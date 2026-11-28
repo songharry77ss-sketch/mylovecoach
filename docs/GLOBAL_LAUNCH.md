@@ -61,6 +61,9 @@
 - **앱 이름·부제는 새 버전과 함께만 바뀐다** — 편집용 앱 정보는 새 버전을 만들면 생긴다.
 - **해외 가격 (11-27 사장님 위임으로 정함)**: 미국 기준 하루 $1.99 · 특가 $0.99 · 주간 $5.99 · 1년권 $19.99, 한국 가격 그대로. Play 는 `play-global.mjs --products --usd day=1.99,daysale=0.99,weekly=5.99,year=19.99 --apply` 로 KR 밖 모든 지역을 달러 기준 환산. App Store 는 주간·1년권·하루가 KRW 기준 자동 환산으로 이미 같은 값, 특가만 `tools/asc-usd-price.mjs mylovecoach.pass.day.sale=0.99 --apply`(기준 지역 USA, 한국 ₩2,900 유지).
 - **유럽·영국·스위스 (기본안: 첫 출시에서 뺌)**: GDPR 대리인(제27조)·App Store DSA 판매자 정보 공개가 정해지면 연다. App Store 는 판매자 상태가 없으면 EU 에 자동으로 안 나간다.
+- **2026-11-29 사장님 결정 — 유럽도 연다 (GDPR 대리인 없이 일단)**: GDPR 제27조 대리인(EU·영국)은 지정하지 않은 채 연다(규제 위험은 알고 감수, 나중에 대행 업체 지정 가능 — 그때 처리방침 18절에 대리인 연락처를 적는다).
+  남은 일은 사람 몫: ① App Store Connect → 비즈니스 → 디지털 서비스법(DSA) 판매자(트레이더) 신고 ② Play Console → 설정 → 개발자 계정 → 판매자 상태 신고 ③ Play Console → 프로덕션 → 국가/지역에 유럽 32곳 추가(API 로 못 바꿈).
+  App Store 판매 국가는 1.5.0(영어판) 출시 뒤 `asc-global.mjs --availability --apply --confirm-live`(--hold-europe 없이)로 연다 — DSA 신고 전이면 EU 는 `TRADER_STATUS_*` 로 막혀 있다가 신고 뒤 저절로 나간다.
 - **평생권**: 판매 지역은 두 스토어 모두 건드리지 않는다. 영어 문구는 App Store 는 이름만 들어가고, Play 는 설명이 꼭 있어야 해서 표에 영어 설명이 생길 때까지 건너뛴다 (→ Play 기본 언어 변경이 막힘).
 - **되돌림 위험**: 세계 출시 뒤 `asc-iap.mjs`(옵션 없이 바로 씀)·`year-pass-products.mjs --apply`·`day-sale-products.mjs --apply` 를 다시 돌리면 상품 판매 지역이 「대한민국만」으로 돌아간다. `asc-listing.mjs` 의 판매 국가 단계는 설정이 이미 있으면 건너뛰어 안전하다.
 - **App Store 「새 지역 자동」**: `--availability --apply` 가 Apple 에 거절(409)되면 지역마다 고치고, 「새 국가 또는 지역에서 자동으로 사용 가능」은 웹에서 직접 켜라고 알려 준다.
