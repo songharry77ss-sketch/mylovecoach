@@ -116,7 +116,11 @@
           "b": "tools/social-make/samples/late-reply/jiwoo-ep3-b.jpg",
           "c": "tools/social-make/samples/late-reply/jiwoo-ep3-c.jpg"
         },
-        "motion": { "a": "tools/social-make/samples/late-reply/motion/jiwoo-ep3-a.mp4" },
+        "motion": {
+          "a": "tools/social-make/samples/late-reply/motion/jiwoo-ep3-a.mp4",
+          "b": "tools/social-make/samples/late-reply/motion/jiwoo-ep3-b.mp4",
+          "c": "tools/social-make/samples/late-reply/motion/jiwoo-ep3-c.mp4"
+        },
         "captionTop": 1150,
         "other": {
           "caption": "근데 이 남자\n답장을 어디서\n고르냐면…",
