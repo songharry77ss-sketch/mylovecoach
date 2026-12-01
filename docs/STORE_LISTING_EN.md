@@ -8,9 +8,9 @@
 ## 공통
 
 - **App name (30)**: My Love Coach: AI Rizz Replies
-- **Subtitle (iOS, 30)**: Dating Coach & Text Wingman
+- **Subtitle (iOS, 30)**: Dating Advice & Flirty Texts
 - **Short description (Play, 80)**: Upload a chat screenshot, get 3 perfect replies + their interest level. AI coach
-- **Keywords (iOS, 100)**: flirt,texting,message,reply,crush,relationship,advice,chat,pickup,lines,love,boyfriend,girlfriend
+- **Keywords (iOS, 100)**: crush,pickup,lines,generator,wingman,texting,message,what,say,back,screenshot,situationship,ghosted
 - **Promotional text (iOS, 170)**: Stuck on what to text back? Upload a chat screenshot and get 3 ready-to-send replies, their interest level and what they really mean. Built with psychology researchers.
 - **Privacy policy URL**: https://mylovecoach.vercel.app/en/privacy.html
 - **Support URL**: https://mylovecoach.vercel.app/en/support.html
