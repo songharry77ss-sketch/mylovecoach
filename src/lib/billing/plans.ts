@@ -59,11 +59,12 @@ export const FREE_DAILY = 1;
 
 /**
  * 회원가입을 쓸 수 있는 빌드의 무료 규칙:
- * 비회원은 맛보기 3회 → 카카오·Google·Apple 로 가입하면 보너스 3회 + 매일 1회 충전.
- * (2026-10 결정은 맛보기 1회였으나, 11-23 사장님 결정으로 3회 — 안드로이드는 가입이 브라우저를 거쳐야 해서
- *  14일 새 안드로이드 이용자 36명 중 1명만 가입했고, 첫 코칭 직후 결제·가입 벽에서 대부분 떠났다)
+ * 비회원은 맛보기 1회 → 카카오·Google·Apple 로 가입하면 보너스 3회 + 매일 1회 충전.
+ * (2026-10 결정 1회 → 11-23 3회(안드로이드 가입이 브라우저를 거쳐 어렵던 때) → 12-01 사장님 결정으로 다시 1회.
+ *  안드로이드 가입은 1.4.1 부터 앱 안 계정 선택 창이라 쉬워졌다. 10-26~12-01 실데이터: 맛보기 1회 버전은 코칭한 사람의
+ *  73~81% 가 무료를 다 써 결제 화면을 봤고 결제 4건이 모두 여기서 나왔다. 3회 버전은 0~29% 만 닿아 결제 0건)
  */
-export const GUEST_TRIAL_TOTAL = 3;
+export const GUEST_TRIAL_TOTAL = 1;
 export const SIGNUP_BONUS = 3;
 
 /**
@@ -88,7 +89,7 @@ export interface FreeRules {
 /** 예전 규칙 (가입 없음): 체험 3회 + 매일 1회 */
 export const DEFAULT_RULES: FreeRules = { trial: FREE_TRIAL_TOTAL, daily: FREE_DAILY };
 
-/** 가입을 쓸 수 있으면 비회원은 맛보기 3회(충전 없음), 회원은 매일 1회 충전 */
+/** 가입을 쓸 수 있으면 비회원은 맛보기 1회(충전 없음), 회원은 매일 1회 충전 */
 export const freeRules = (authAvailable: boolean, member: boolean): FreeRules =>
   !authAvailable ? DEFAULT_RULES : { trial: GUEST_TRIAL_TOTAL, daily: member ? FREE_DAILY : 0 };
 
