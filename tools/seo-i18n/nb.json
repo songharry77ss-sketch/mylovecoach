@@ -1,0 +1,38 @@
+{
+  "lang": "nb",
+  "landing": {
+    "htmlLang": "nb",
+    "ogLocale": "nb_NO",
+    "label": "Norsk bokmål",
+    "h1": "My Love Coach: AI-datingcoach som hjelper deg å svare",
+    "how": {
+      "h": "Slik fungerer det",
+      "steps": [
+        "Last opp et skjermbilde av chatten, eller beskriv situasjonen.",
+        "Få 3 svar du kan sende med en gang, og et anslag på personens interesse.",
+        "Velg svaret som høres ut som deg, kopier det, og send."
+      ]
+    },
+    "featuresH": "Dette hjelper My Love Coach deg med",
+    "cta": {
+      "play": "Tilgjengelig på Google Play",
+      "ios": "Last ned fra App Store",
+      "web": "Eller prøv i nettleseren (på engelsk)"
+    },
+    "shot": {
+      "alt": "My Love Coach med 3 svarforslag og en anslått sjanse for å lykkes med hvert svar",
+      "caption": "Fra appen, med en eksempelsamtale. Sjansene for å lykkes er AI-estimater."
+    },
+    "guides": {
+      "h": "Guider til meldinger (på engelsk)",
+      "intro": "Praktiske råd med respekt for den andre når du står fast og ikke vet hva du skal skrive.",
+      "all": "Alle guider til meldinger (på engelsk)"
+    },
+    "footer": {
+      "ai": "Svar, tolkninger og analyser er AI-genererte forslag. Sjekk at de passer til situasjonen din før du sender.",
+      "privacy": "Personvernerklæring (på engelsk)",
+      "terms": "Bruksvilkår (på engelsk)",
+      "support": "Hjelp (på engelsk)"
+    }
+  }
+}

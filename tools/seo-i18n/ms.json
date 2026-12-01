@@ -1,0 +1,38 @@
+{
+  "lang": "ms",
+  "landing": {
+    "htmlLang": "ms",
+    "ogLocale": "ms_MY",
+    "label": "Bahasa Melayu",
+    "h1": "My Love Coach: jurulatih percintaan AI untuk memilih balasan",
+    "how": {
+      "h": "Cara menggunakan",
+      "steps": [
+        "Muat naik tangkap layar sembang atau ceritakan saja situasi anda.",
+        "Dapatkan 3 balasan siap hantar dan anggaran tahap minat si dia.",
+        "Pilih balasan yang paling kena dengan gaya anda, salin dan hantar."
+      ]
+    },
+    "featuresH": "Apa yang boleh dilakukan dengan My Love Coach",
+    "cta": {
+      "play": "Dapatkan di Google Play",
+      "ios": "Muat turun di App Store",
+      "web": "Atau cuba dalam pelayar (bahasa Inggeris)"
+    },
+    "shot": {
+      "alt": "Skrin My Love Coach dengan 3 cadangan balasan dan anggaran kadar kejayaan",
+      "caption": "Paparan aplikasi dengan contoh sembang dalam bahasa Inggeris. Kadar kejayaan ialah anggaran AI."
+    },
+    "guides": {
+      "h": "Panduan bermesej (bahasa Inggeris)",
+      "intro": "Nasihat praktikal yang menghormati orang lain untuk saat kita buntu memikirkan apa yang hendak ditulis.",
+      "all": "Semua panduan bermesej (bahasa Inggeris)"
+    },
+    "footer": {
+      "ai": "Balasan, tafsiran dan analisis ialah cadangan yang dijana oleh AI. Semak kesesuaiannya dengan situasi anda sebelum menghantar.",
+      "privacy": "Dasar Privasi (bahasa Inggeris)",
+      "terms": "Terma Penggunaan (bahasa Inggeris)",
+      "support": "Sokongan (bahasa Inggeris)"
+    }
+  }
+}

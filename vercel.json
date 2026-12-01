@@ -109,20 +109,20 @@
       "destination": "/guide/:slug/index.html"
     },
     {
-      "source": "/:lang(en|ja|es|pt)",
+      "source": "/:lang(en|ja|es|pt|ar|ca|cs|da|de|el|fi|fr|he|hi|hr|hu|id|it|ms|nb|nl|pl|ro|ru|sk|sv|th|tr|uk|vi|zh-Hans|zh-Hant)",
       "destination": "/:lang/index.html"
     },
     {
-      "source": "/:lang(en|ja|es|pt)/",
+      "source": "/:lang(en|ja|es|pt|ar|ca|cs|da|de|el|fi|fr|he|hi|hr|hu|id|it|ms|nb|nl|pl|ro|ru|sk|sv|th|tr|uk|vi|zh-Hans|zh-Hant)/",
       "destination": "/:lang/index.html"
     },
     {
-      "source": "/en/guide",
-      "destination": "/en/guide/index.html"
+      "source": "/:lang(en|de|es|fr|id|ja|pt)/guide",
+      "destination": "/:lang/guide/index.html"
     },
     {
-      "source": "/en/guide/:slug",
-      "destination": "/en/guide/:slug/index.html"
+      "source": "/:lang(en|de|es|fr|id|ja|pt)/guide/:slug",
+      "destination": "/:lang/guide/:slug/index.html"
     },
     {
       "source": "/api/kkti-share",

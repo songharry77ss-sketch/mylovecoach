@@ -1,10 +1,12 @@
 // 세계판 검색 페이지(tools/seo-global.mjs) 검사 — node --test tools/seo-global.test.mjs
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { Buffer } from 'node:buffer';
 import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
 
-import { GLOBAL_PATHS, LANDING_LANGS, SITE, globalPages, guidePath, guideTexts, guideWords, hreflangLinks, landingPath, listingBlocks, listingOf } from './seo-global.mjs';
+import { GLOBAL_PATHS, GUIDE_LANGS, GUIDES, LANDING_LANGS, SITE, VERCEL_LANG_GROUPS, globalPages, guideHreflang, guideHub, guidePath, guideTexts, guideWords, hreflangLinks, hubHreflang, landingPath, listingBlocks, listingOf } from './seo-global.mjs';
 import { GUIDES_EN } from './seo-guides-en.mjs';
 import { SITE as KO_SITE, appVariants, staticPages } from './seo-pages.mjs';
 
@@ -58,7 +60,8 @@ test('랜딩: 언어마다 canonical·hreflang 묶음(x-default 포함)·html la
     assert.ok(html, `${lang} 랜딩 없음`);
     assert.ok(html.includes(`<link rel="canonical" href="${SITE}${landingPath(lang)}">`));
     for (const l of links) assert.ok(html.includes(l), `${lang}: ${l} 빠짐`);
-    assert.match(html, new RegExp(`<html lang="${lang}(-[A-Z]{2})?">`));
+    assert.match(html, new RegExp(`<html lang="${lang}(-[A-Z]{2})?"( dir="rtl")?>`));
+    if (['ar', 'he'].includes(lang)) assert.ok(html.includes(' dir="rtl"'), `${lang}: 오른쪽에서 왼쪽`);
     assert.equal((html.match(/<h1>/g) ?? []).length, 1);
   }
 });
@@ -75,7 +78,8 @@ test('랜딩: 기능 설명은 스토어 문구를 그대로 쓴다', () => {
       const plain = line.replace(/https:\/\/\S+/g, '').trim();
       assert.ok(text.includes(plain), `${lang}: 스토어 문구 빠짐 — ${plain.slice(0, 40)}`);
     }
-    assert.ok(pages[`${lang}/index.html`].includes(`<title>${listing.appName.replace(/&/g, '&amp;')} · ${listing.subtitle.replace(/&/g, '&amp;')}</title>`));
+    const esc = (t) => t.replace(/&/g, '&amp;').replace(/'/g, '&#39;').replace(/"/g, '&quot;');
+    assert.ok(pages[`${lang}/index.html`].includes(`<title>${esc(listing.appName)} · ${esc(listing.subtitle)}</title>`), `${lang}: 제목`);
   }
 });
 
@@ -121,8 +125,7 @@ function rewrite(path) {
 test('vercel.json: 세계판 주소가 앱 화면 넘기기보다 먼저 제 파일로 간다', () => {
   const cases = [
     ...LANDING_LANGS.flatMap((l) => [[`/${l}`, `${l}/index.html`], [`/${l}/`, `${l}/index.html`]]),
-    ['/en/guide', 'en/guide/index.html'],
-    ...GUIDES_EN.map((g) => [guidePath(g), `en/guide/${g.slug}/index.html`]),
+    ...GUIDE_LANGS.flatMap((l) => [[guideHub(l), `${l}/guide/index.html`], ...GUIDES[l].map((g) => [guidePath(g, l), `${l}/guide/${g.slug}/index.html`])]),
   ];
   for (const [path, file] of cases) {
     assert.equal(rewrite(path), `/${file}`, path);
@@ -168,4 +171,35 @@ test('Vercel 배포에 빌드가 읽는 스토어 문구 폴더가 실린다 (.v
   // Vercel 은 폴더를 끝 슬래시 없이 검사한다 — 「!docs/store-listing/」는 안 먹고 「!docs/store-listing」여야 한다 (11-28 두 번 실패)
   if (ignore.includes('docs/*') || ignore.includes('docs/')) assert.ok(ignore.includes('!docs/store-listing'), '.vercelignore 에 !docs/store-listing (끝 슬래시 없이) 가 필요');
   for (const lang of LANDING_LANGS) assert.ok(existsSync(new URL(`../docs/store-listing/${lang}.json`, import.meta.url)), `${lang}.json`);
+});
+
+test('번역 파일(tools/seo-i18n/<언어>.json)이 검사를 통과한다', () => {
+  assert.doesNotThrow(() => execFileSync(process.execPath, [fileURLToPath(new URL('./seo-i18n/check.mjs', import.meta.url))], { stdio: 'pipe' }), '— node tools/seo-i18n/check.mjs 로 확인');
+});
+
+test('vercel.json 언어 묶음이 지금 언어 목록과 같다 (node tools/seo-i18n/sync-vercel.mjs)', () => {
+  const sources = vercel.rewrites.map((r) => r.source);
+  assert.ok(sources.includes(`/:lang(${VERCEL_LANG_GROUPS.landing})`), '랜딩 묶음');
+  assert.ok(sources.includes(`/:lang(${VERCEL_LANG_GROUPS.landing})/`), '랜딩 묶음 /');
+  assert.ok(sources.includes(`/:lang(${VERCEL_LANG_GROUPS.guide})/guide`), '가이드 모음 묶음');
+  assert.ok(sources.includes(`/:lang(${VERCEL_LANG_GROUPS.guide})/guide/:slug`), '가이드 묶음');
+});
+
+test('가이드: 언어판끼리 hreflang 으로 묶이고(x-default = 영어), canonical·html lang 이 맞다', () => {
+  for (const lang of GUIDE_LANGS) {
+    const hub = pages[`${lang}/guide/index.html`];
+    assert.ok(hub.includes(`<link rel="canonical" href="${SITE}${guideHub(lang)}">`), `${lang} 모음 canonical`);
+    for (const l of hubHreflang()) assert.ok(hub.includes(l), `${lang} 모음: ${l}`);
+    for (const g of GUIDES[lang]) {
+      const html = pages[`${lang}/guide/${g.slug}/index.html`];
+      assert.ok(html.includes(`<link rel="canonical" href="${SITE}${guidePath(g, lang)}">`), `${lang}/${g.slug} canonical`);
+      const alts = guideHreflang(g.slug);
+      for (const l of alts) assert.ok(html.includes(l), `${lang}/${g.slug}: ${l}`);
+      if (lang !== 'en') {
+        assert.ok(alts.some((l) => l.includes('hreflang="x-default"') && l.includes(`/en/guide/${g.slug}"`)), `${g.slug}: x-default 영어`);
+        assert.match(html, new RegExp(`<html lang="${lang}(-[A-Z]{2})?"`));
+        assert.ok(!/Why it works:|Updated [A-Z]/.test(html), `${lang}/${g.slug}: 영어 화면 문구가 남음`);
+      }
+    }
+  }
 });

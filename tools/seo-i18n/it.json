@@ -1,0 +1,38 @@
+{
+  "lang": "it",
+  "landing": {
+    "htmlLang": "it",
+    "ogLocale": "it_IT",
+    "label": "Italiano",
+    "h1": "My Love Coach: il coach sentimentale IA per sapere cosa rispondere",
+    "how": {
+      "h": "Come funziona",
+      "steps": [
+        "Carica uno screenshot della chat o racconta cosa sta succedendo.",
+        "Ricevi 3 risposte pronte da inviare e una stima dell'interesse dell'altra persona.",
+        "Scegli la risposta che rispecchia il tuo stile, copiala e inviala."
+      ]
+    },
+    "featuresH": "Cosa puoi fare con My Love Coach",
+    "cta": {
+      "play": "Disponibile su Google Play",
+      "ios": "Scarica su App Store",
+      "web": "Provalo nel browser (in inglese)"
+    },
+    "shot": {
+      "alt": "Schermata di My Love Coach con 3 risposte suggerite e le relative probabilità di successo",
+      "caption": "Schermata dell'app con una chat dimostrativa (in inglese). Le probabilità di successo sono stime dell'IA."
+    },
+    "guides": {
+      "h": "Guide ai messaggi (in inglese)",
+      "intro": "Consigli pratici e rispettosi per quei momenti in cui non sai cosa scrivere.",
+      "all": "Tutte le guide ai messaggi (in inglese)"
+    },
+    "footer": {
+      "ai": "Risposte, interpretazioni e analisi sono suggerimenti dell'IA. Verifica che siano adatti alla tua situazione prima di inviare un messaggio.",
+      "privacy": "Informativa sulla privacy (in inglese)",
+      "terms": "Termini d'uso (in inglese)",
+      "support": "Assistenza (in inglese)"
+    }
+  }
+}

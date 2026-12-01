@@ -1,0 +1,1450 @@
+{
+  "lang": "es",
+  "landing": {
+    "htmlLang": "es",
+    "ogLocale": "es_ES",
+    "label": "Español",
+    "h1": "My Love Coach: tu coach de citas con IA para saber qué responder",
+    "how": {
+      "h": "Cómo funciona",
+      "steps": [
+        "Sube una captura del chat o, si no tienes, cuenta qué pasa.",
+        "Recibe 3 respuestas listas para enviar y una estimación de su interés.",
+        "Elige la que suene a ti, cópiala y envíala."
+      ]
+    },
+    "featuresH": "Qué puedes hacer con My Love Coach",
+    "cta": {
+      "play": "Disponible en Google Play",
+      "ios": "Consíguelo en el App Store",
+      "web": "Probar en el navegador (en inglés)"
+    },
+    "shot": {
+      "alt": "Pantalla de My Love Coach con 3 respuestas sugeridas y su probabilidad de éxito estimada por IA",
+      "caption": "Captura de la app con un chat de demostración (en inglés). La probabilidad de éxito es una estimación de la IA."
+    },
+    "guides": {
+      "h": "Guías para chatear",
+      "intro": "Consejos prácticos y respetuosos para esos momentos en los que no sabes qué responder.",
+      "all": "Ver todas las guías"
+    },
+    "footer": {
+      "ai": "Las respuestas, interpretaciones y análisis son sugerencias de IA. Comprueba que encajan con tu situación antes de enviarlas.",
+      "privacy": "Política de privacidad (en inglés)",
+      "terms": "Condiciones de uso (en inglés)",
+      "support": "Soporte (en inglés)"
+    }
+  },
+  "guideUi": {
+    "nav": "Guías para chatear",
+    "app": "Aplicación",
+    "hubTitle": "Qué responder por WhatsApp: guías y ejemplos",
+    "hubH1": "Guías para chatear: qué decir cuando no sabes qué responder",
+    "hubLead": "Un mensaje en visto, un «jaja, puede ser», respuestas secas o el primer mensaje después de una cita: hay momentos a los que les damos mil vueltas. Cada guía te ayuda a entender la situación y propone mensajes que puedes adaptar a tu estilo, con respeto y sin juegos.",
+    "hubDescription": "Qué responder si te deja en visto, contesta seco o dice «jaja, puede ser». Guías con ejemplos para ligar por WhatsApp, proponer citas y hacer las paces.",
+    "ctaH": "¿No sabes qué responder en tu chat?",
+    "ctaP": "Sube una captura a My Love Coach o cuenta qué pasa. Recibe 3 respuestas listas para enviar, con tu propio estilo, y una estimación de su interés.",
+    "ctaHubH": "Encuentra respuestas para tu conversación",
+    "ctaHubP": "Sube una captura a My Love Coach o cuenta qué pasa. Recibe 3 respuestas listas para enviar y una estimación de su interés.",
+    "why": "Por qué funciona:",
+    "faqH": "Preguntas frecuentes",
+    "moreH": "Más guías para chatear",
+    "footerNote": "Los mensajes de ejemplo son ideas para adaptar a tu estilo. Cada persona es diferente: respeta su ritmo y su respuesta.",
+    "updated": "Actualizado el {date}",
+    "minRead": "{n} min de lectura",
+    "dateLocale": "es-ES"
+  },
+  "guides": [
+    {
+      "slug": "left-on-read",
+      "title": "Me dejó en visto: qué escribir y cuándo esperar",
+      "h1": "Me dejó en visto: qué decir y cuándo darle espacio",
+      "description": "¿Te dejó en visto en WhatsApp? Aprende a leer la situación, cuánto esperar y qué escribir sin presionar, con ejemplos y señales para dejarlo estar.",
+      "intro": [
+        "Envías el mensaje. Aparece el doble check azul. Y después… nada. De repente, cuesta soltar el móvil. Antes de darle mil vueltas o mandar otro mensaje, recuerda que el visto solo indica que han abierto el chat. No demuestra que te estén juzgando, rechazando o ignorando a propósito.",
+        "Hay quien lee los mensajes en la cola del súper, entre reuniones o medio dormido, pensando en contestar «luego». Y ese luego acaba siendo mañana. Esta guía te ayuda a entender el contexto, esperar un tiempo razonable y retomar la conversación con un mensaje sencillo que no ponga a nadie en un compromiso."
+      ],
+      "sections": [
+        {
+          "h": "Primero, mira cómo terminó la conversación",
+          "body": [
+            "Sube un poco en el chat y relee los últimos mensajes antes de decidir qué significa el silencio.",
+            {
+              "ul": [
+                "**¿Tu último mensaje necesitaba respuesta?** Un «jajaja total» o un meme pueden cerrar una conversación de forma natural. No tiene por qué ser que te hayan dejado en visto; quizá la charla simplemente quedó ahí.",
+                "**¿Era una pregunta importante?** Un «¿qué somos?» o una invitación a una cita pueden necesitar tiempo, sobre todo si la otra persona no sabe qué responder.",
+                "**¿Cuál es su ritmo habitual?** No es lo mismo que alguien que suele contestar en cinco minutos desaparezca un día que hablar con alguien que siempre tarda bastante.",
+                "**¿A qué hora lo leyó?** Un mensaje abierto en el trabajo, en clase o de madrugada puede quedarse sin responder por un despiste."
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Cuánto esperar antes de volver a escribir",
+          "body": [
+            "No hay un tiempo mágico. Como orientación, espera al menos lo que suele tardar en contestar, a menudo un día o dos, antes de escribir una vez más. Esperar no es una estrategia para hacerse de rogar: le da margen para responder por su cuenta y evita que tu mensaje se sienta como una exigencia.",
+            "Si antes contestaba con normalidad y es algo puntual, un mensaje ligero al día siguiente entra dentro de lo normal. Si ya has vuelto a escribir y sigue sin haber respuesta, lo más respetuoso para ambos es dar un paso atrás."
+          ]
+        },
+        {
+          "h": "Qué escribir para retomar el chat",
+          "body": [
+            "A menudo, el mejor mensaje para retomar la conversación ni siquiera menciona el silencio. Abre un tema sencillo al que resulte fácil contestar.",
+            {
+              "ex": [
+                {
+                  "tone": "Desenfadado",
+                  "text": "Por fin he probado el ramen que me recomendaste. Tenías razón, el picante está increíble",
+                  "why": "Retomas algo que te contó y le das una forma fácil de volver a la conversación, sin reproches."
+                },
+                {
+                  "tone": "Con humor",
+                  "text": "Igual mi último mensaje se perdió por el camino 😅 sin prisa, espero que vaya bien la semana",
+                  "why": "Aludes a lo que pasó con ligereza y dejas claro enseguida que no esperas una respuesta inmediata."
+                },
+                {
+                  "tone": "Sincero",
+                  "text": "Oye, sé que a veces no da la vida. Me gustó hablar contigo, escríbeme cuando tengas un rato",
+                  "why": "Expresas lo que sientes una sola vez y dejas que la otra persona decida cuándo responder."
+                },
+                {
+                  "tone": "Tras invitarle",
+                  "text": "Por cierto, lo del sábado sin compromiso. Si no te viene bien, no pasa nada. Me apetece que quedemos otro día",
+                  "why": "Dejas espacio para decir que no o proponer otro momento, algo que quizá faltaba en la invitación."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Mensajes que conviene evitar",
+          "body": [
+            {
+              "ul": [
+                "«¿Por qué me ignoras?» o «Sé que lo has leído». Con esas acusaciones, contestar puede parecer el primer paso hacia una discusión.",
+                "Varios mensajes seguidos o repetir la misma pregunta con otras palabras.",
+                "Indirectas como «ya veo que tienes mucho que hacer 🙃» o «nada, déjalo». Hacen que la otra persona tenga que hacerse cargo de cómo te sientes.",
+                "Sacar a relucir sus redes sociales: «Para subir historias sí tienes tiempo»."
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Cuándo dejarlo estar",
+          "body": [
+            "Si ya has intentado retomar el chat una vez y pasan varios días sin respuesta, acepta ese silencio como la respuesta que tienes por ahora. Puede ser un mal momento o que no haya el mismo interés; mandar más mensajes no lo va a resolver. Dejar la puerta abierta sin perseguir a nadie te permite dedicar tu energía a personas que también quieren conversar contigo.",
+            "Si todavía dudas si enviar ese segundo mensaje, nuestra guía sobre [volver a escribir cuando no te contestan](/es/guide/double-texting) explica con más detalle cuándo hacerlo."
+          ]
+        }
+      ],
+      "faq": [
+        {
+          "q": "¿Cuánto espero si me dejó en visto?",
+          "a": "Normalmente, un día o dos, o al menos lo que suele tardar en contestar. Después puedes enviar un mensaje sencillo sobre otro tema. Si tampoco responde, dale espacio."
+        },
+        {
+          "q": "¿Que me deje en visto significa que no le intereso?",
+          "a": "No necesariamente. A veces la gente abre un mensaje y se olvida, o pospone la respuesta porque no sabe qué decir. Conviene fijarse en si ocurre a menudo, especialmente si nunca inicia la conversación."
+        },
+        {
+          "q": "¿Puedo volver a escribir si me dejó en visto?",
+          "a": "Un mensaje amable para retomar la conversación está bien. Insistir más suele añadir presión."
+        }
+      ],
+      "q": "Ayer me dejó en visto y no sé si volver a escribir ni qué decir."
+    },
+    {
+      "slug": "haha-maybe-reply",
+      "title": "Qué responder a «jaja, puede ser» sin insistir",
+      "h1": "Qué responder cuando te dice «jaja, puede ser»",
+      "description": "¿Le propusiste quedar y te dijo «jaja, puede ser»? Descubre qué puede significar, cómo responder sin presionar y cuándo dejar la iniciativa en sus manos.",
+      "intro": [
+        "Un «jaja, puede ser» puede hacerte darle vueltas al móvil más de la cuenta. No es un sí ni un no, y ese «jajaja» tampoco aclara mucho. ¿Le apetece pero le da corte decirlo? ¿Busca una forma suave de rechazarte? ¿O simplemente no sabe cuándo podrá quedar?",
+        "La buena noticia es que no necesitas descifrarlo a la perfección. Basta con responder de una forma que le facilite decir que sí si le apetece, y que le permita decir que no con la misma libertad. Así es más fácil aclarar la situación."
+      ],
+      "sections": [
+        {
+          "h": "Qué puede significar «jaja, puede ser»",
+          "body": [
+            "El contexto dice más que esas palabras sueltas. Fíjate en el resto de la conversación:",
+            {
+              "ul": [
+                "**Quizá con coqueteo:** participa en la charla, te hace preguntas y usa emojis como 👀 o 😏. Puede haber interés o cierta timidez, pero el coqueteo no convierte ese quizá en un sí.",
+                "**Quizá por falta de concreción:** tu propuesta fue algo como «tenemos que quedar un día». Puede que le guste la idea, pero aún no tenga un plan concreto al que responder.",
+                "**Un no suave:** lleva un tiempo dando respuestas breves, sin preguntarte nada y tardando en contestar. Hay quien dice quizá porque le cuesta decir que no directamente."
+              ]
+            },
+            "No siempre podrás saber cuál de las tres es, y tampoco hace falta. Las respuestas de abajo dejan espacio para cualquiera de esas situaciones."
+          ]
+        },
+        {
+          "h": "Respuestas que ayudan a concretar",
+          "body": [
+            "La idea es pasar de un quizá vago a un plan concreto y sin presión. Es más fácil decidir sobre un día y un lugar que sobre un «ya quedaremos».",
+            {
+              "ex": [
+                {
+                  "tone": "Con humor",
+                  "text": "Jajaja voy a concretar ese plan 😌 ¿el sábado por la tarde en el sitio de tacos que dijiste? Si no te apetece, cero problema",
+                  "why": "Mantienes un tono ligero y propones un plan concreto sin dar por hecho que el quizá sea un sí."
+                },
+                {
+                  "tone": "Natural",
+                  "text": "Jajaja vale. Si te viene bien el sábado, me apunto a un café. Si no, no pasa nada",
+                  "why": "Propones algo concreto y dejas una salida cómoda, sin poner a nadie contra la pared."
+                },
+                {
+                  "tone": "Directo",
+                  "text": "Jajaja vale 😌 Si tienes un rato esta semana, dime. Me apetece verte",
+                  "why": "Dejas claro tu interés y permites que la otra persona tome la iniciativa."
+                },
+                {
+                  "tone": "Concreto",
+                  "text": "Vale, concreto un poco: el jueves a las 7, en el bar que hace el concurso de preguntas. ¿Te apetece? Si no, sin problema",
+                  "why": "Ofreces un plan real sobre el que decidir y haces explícito que también puede decir que no."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Qué hacer si sigue sin decidirse",
+          "body": [
+            "Si has propuesto un plan concreto y recibes otro quizá, un «ya veremos» o ninguna alternativa, puedes dar un paso atrás. Un último mensaje amable deja la puerta abierta sin repetir la invitación:",
+            {
+              "ex": [
+                {
+                  "tone": "Sin presión",
+                  "text": "¡Sin problema! Si algún día te apetece, me dices 🙂",
+                  "why": "Suena amable, sin reproches, y deja claro que la próxima propuesta puede venir de su parte."
+                }
+              ]
+            },
+            "Si el problema era realmente encontrar un hueco, puede que te proponga otro día por su cuenta. Si no lo hace, también es información. Puedes aceptarlo sin forzar una respuesta ni complicar vuestra relación."
+          ]
+        },
+        {
+          "h": "Qué conviene evitar",
+          "body": [
+            {
+              "ul": [
+                "«¿Eso es un sí o un no?». Exigir una respuesta inmediata puede hacer que resulte más incómodo darla.",
+                "Repetir la invitación una y otra vez o añadir culpa: «Ya les he dicho a mis amigos que íbamos».",
+                "Interpretar demasiado un emoji. Un 👀 puede encajar con el coqueteo, pero no es una promesa.",
+                "Responder con frialdad o sarcasmo, como un «ok» seco, porque no has recibido un sí inmediato."
+              ]
+            },
+            "Si todavía no le has propuesto quedar, empieza por nuestra guía sobre [cómo invitar a alguien a salir por WhatsApp](/es/guide/ask-someone-out-over-text)."
+          ]
+        }
+      ],
+      "faq": [
+        {
+          "q": "¿«Jaja, puede ser» significa que no quiere quedar?",
+          "a": "No siempre. Puede ser coqueteo, un problema de horarios o un no suave. Propón una sola vez un plan concreto y sencillo: su respuesta te dirá más que el quizá inicial."
+        },
+        {
+          "q": "¿Debería volver a preguntarle otro día?",
+          "a": "Si siguió sin concretar después de tu propuesta, deja que tome la iniciativa. Si el problema era el horario y sugirió otro día, puedes retomar ese plan."
+        },
+        {
+          "q": "¿Y si dice «puede ser» sin el «jaja»?",
+          "a": "El enfoque es el mismo, pero fíjate en el resto del chat. Un «puede ser» seco después de varias respuestas cortas puede ser una forma suave de decir que no."
+        }
+      ],
+      "q": "Le propuse quedar y me respondió «jaja, puede ser», y no sé qué contestar."
+    },
+    {
+      "slug": "double-texting",
+      "title": "¿Le escribo otra vez si no responde? Cuándo hacerlo",
+      "h1": "Volver a escribir si no responde: cuándo sí y cuándo esperar",
+      "description": "¿Le escribo otra vez si no contesta? Cuándo enviar un segundo mensaje, cuánto esperar y qué decir por WhatsApp sin que se sienta como una presión.",
+      "intro": [
+        "Enviar otro mensaje antes de que te hayan contestado tiene una fama un poco exagerada. Hay quien lo trata como una norma que nunca se puede romper. En realidad, todo el mundo manda mensajes seguidos de vez en cuando, y normalmente no pasa nada.",
+        "Lo que cuenta no es cuántas burbujas hay en el chat, sino qué le estás pidiendo a la otra persona con ese segundo mensaje. Compartir algo nuevo y sencillo resulta natural. Un mensaje que en el fondo dice «¿por qué no me contestas?» puede sentirse como presión. Así puedes distinguirlos."
+      ],
+      "sections": [
+        {
+          "h": "Cuándo está bien enviar otro mensaje",
+          "body": [
+            {
+              "ul": [
+                "Se te ha ocurrido algo nuevo: te ha pasado algo gracioso, has visto algo que te recuerda a esa persona o tienes una novedad que contar.",
+                "Quieres corregir o completar tu mensaje: «Quería decir viernes, no jueves» o «Ah, y trae chaqueta».",
+                "Estáis conversando a gusto y la otra persona simplemente escribe más despacio que tú.",
+                "Ha pasado un día o dos y quieres abrir un tema nuevo, sin insistir en el anterior."
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Cuándo es mejor esperar",
+          "body": [
+            {
+              "ul": [
+                "Tu último mensaje era una pregunta importante, como una invitación o un «¿cómo ves lo nuestro?», y aún no ha respondido. Dale tiempo para pensarlo.",
+                "Sería tu tercer o cuarto mensaje seguido sin ninguna respuesta entre medias.",
+                "En realidad, solo quieres señalar el silencio: «??», «¿hola?» o «¿has visto mi mensaje?».",
+                "Lo estás escribiendo desde el enfado. Guárdalo primero en las notas del móvil y decide mañana si todavía quieres enviarlo."
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Cuánto tiempo conviene esperar",
+          "body": [
+            "Una orientación práctica: si solo añades un detalle relacionado, puedes hacerlo al momento. Si quieres retomar el chat porque no ha respondido, espera al menos lo que suele tardar en contestar, a menudo un día, y abre un tema sencillo. Si suele responder rápido y de pronto tarda, puede que tenga otras cosas que atender; no demuestra que te esté ignorando.",
+            "Volver a escribir una vez es normal. Si tampoco responde a ese mensaje, deja la iniciativa en sus manos. Dos intentos sin respuesta son la información que tienes por ahora, y respetar ese silencio importa. Encontrarás más ideas en [qué escribir cuando te dejan en visto](/es/guide/left-on-read)."
+          ]
+        },
+        {
+          "h": "Ejemplos para volver a escribir",
+          "body": [
+            {
+              "ex": [
+                {
+                  "tone": "Tema nuevo",
+                  "text": "No viene a cuento, pero acabo de ver un perro con un chubasquero diminuto y he pensado que necesitabas saberlo 🐶",
+                  "why": "Es ligero y divertido, y no exige explicar por qué el mensaje anterior quedó sin respuesta."
+                },
+                {
+                  "tone": "Sin presión",
+                  "text": "¡Espero que la semana no esté siendo un caos! Ya voy por el tercer capítulo de la serie que me recomendaste",
+                  "why": "Muestras cercanía y das pie a una respuesta sencilla, sin hacer sentir culpable a nadie."
+                },
+                {
+                  "tone": "Confirmar un plan",
+                  "text": "Oye, ¿te sigue viniendo bien lo del viernes? Si no, sin problema, buscamos otro momento",
+                  "why": "Para organizar un plan sí hace falta una respuesta. Preguntas una vez y dejas una salida fácil."
+                },
+                {
+                  "tone": "Con humor",
+                  "text": "Aquí va mi segundo mensaje, sin miedo al éxito 😌 ¿qué tal fue la entrevista?",
+                  "why": "Te tomas con humor haber escrito otra vez y preguntas por algo que le importa de verdad."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Si responde al segundo mensaje",
+          "body": [
+            "Genial: retoma la conversación con normalidad. No hace falta señalar lo que ha tardado ni disculparte por haber escrito dos veces. Si se disculpa por la demora, puedes quitarle importancia:",
+            {
+              "ex": [
+                {
+                  "tone": "Natural",
+                  "text": "Jajaja tranqui, ¡no pasa nada! ¿Qué tal el viaje?",
+                  "why": "Aceptas su disculpa sin darle más vueltas y vuelves directamente a la conversación."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Qué mensajes conviene evitar",
+          "body": [
+            {
+              "ul": [
+                "Un «??» o un «holaaa» sin nada más.",
+                "Volver a enviar la misma pregunta.",
+                "Un párrafo enorme explicando por qué estás escribiendo otra vez.",
+                "Comentarios sobre su actividad en otras partes: «Veo que estás en línea»."
+              ]
+            },
+            "Antes de enviarlo, piensa si ese mensaje aporta algo que te apetece compartir. Si tiene sentido por sí solo, puede ser una forma natural de retomar el chat. Si solo existe para reclamar una respuesta al anterior, conviene esperar."
+          ]
+        }
+      ],
+      "faq": [
+        {
+          "q": "¿Está mal escribir dos veces seguidas?",
+          "a": "No. Mandar otro mensaje con algo nuevo y sencillo es normal. Lo que puede agobiar es una cadena de mensajes que exigen una respuesta."
+        },
+        {
+          "q": "¿Puedo volver a escribir a alguien que me gusta?",
+          "a": "Sí, una vez y con algo ligero. Si responde con ganas, genial. Si dejas dos mensajes sin respuesta, dale espacio."
+        },
+        {
+          "q": "¿Se pueden enviar tres mensajes seguidos?",
+          "a": "En una conversación activa en la que ambos participáis, claro. Si ya hay dos mensajes sin contestar, es mejor esperar a que responda."
+        }
+      ],
+      "q": "Le escribí ayer y no ha respondido; quiero saber si puedo mandar otro mensaje y qué decir."
+    },
+    {
+      "slug": "ask-someone-out-over-text",
+      "title": "Cómo invitar a alguien a salir por WhatsApp",
+      "h1": "Cómo invitar a alguien a salir por WhatsApp",
+      "description": "Cómo proponer una cita por WhatsApp: elige el momento, plantea un plan concreto y usa ejemplos naturales para invitar a salir y aceptar un no.",
+      "intro": [
+        "Invitar a alguien a salir por WhatsApp tiene una ventaja: puedes pensar lo que vas a escribir. También tiene su dificultad, porque no ves su cara al leerlo. Por suerte, una invitación clara, concreta y sin presión suele ser una buena forma de plantearlo.",
+        "Aquí tienes ideas para elegir el momento, escribir el mensaje y responder con respeto, sea cual sea su respuesta."
+      ],
+      "sections": [
+        {
+          "h": "Elige un buen momento",
+          "body": [
+            {
+              "ul": [
+                "Propón quedar cuando la conversación vaya bien: te contesta, te hace preguntas y hay bromas compartidas. Evita hacerlo justo después de un silencio largo.",
+                "Retoma algo de lo que habéis hablado. Si mencionó una película, una comida, un espectáculo o un sitio, ya tienes una idea para la invitación.",
+                "No hace falta esperar eternamente. Pasar semanas hablando sin proponer nada puede enfriar la conversación. Si os gusta hablar, es natural sugerir que os veáis."
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Un plan concreto, sencillo y sin compromiso",
+          "body": [
+            "Es fácil decir que sí a un «tenemos que quedar un día» y que luego nunca ocurra. Una invitación útil incluye tres cosas:",
+            {
+              "ol": [
+                "**Una idea concreta:** un café, un paseo, un concierto o ese sitio de tacos.",
+                "**Un momento aproximado:** «este finde» o «el jueves por la tarde».",
+                "**Espacio para decir que no** o proponer otra cosa."
+              ]
+            },
+            "Para una primera cita, elige algo sencillo y breve: un café, tomar algo o dar un paseo. Así hay menos presión para ambos y, si estáis a gusto, siempre podéis alargar el plan."
+          ]
+        },
+        {
+          "h": "Mensajes que puedes adaptar",
+          "body": [
+            {
+              "ex": [
+                {
+                  "tone": "Con atención",
+                  "text": "Tanto hablar de ese sitio de empanadillas y ahora necesito probarlo jajaja. ¿Vamos este finde?",
+                  "why": "La propuesta nace de lo que te contó y demuestra que estabas prestando atención."
+                },
+                {
+                  "tone": "Directo",
+                  "text": "Me gusta mucho hablar contigo. ¿Te apetece que tomemos un café esta semana?",
+                  "why": "Dices lo que quieres con claridad. Mostrar seguridad puede ser simplemente expresarte de forma sencilla."
+                },
+                {
+                  "tone": "Juguetón",
+                  "text": "Vale, este debate hay que resolverlo en persona: ¿pizza el sábado? Quien pierda invita",
+                  "why": "Conviertes una broma compartida en un plan y mantienes el tono desenfadado."
+                },
+                {
+                  "tone": "Desenfadado",
+                  "text": "El domingo voy al concierto gratis del parque, ¿te apetece venir?",
+                  "why": "Sumarse a un plan que ya existe puede resultar más cómodo y generar menos presión."
+                },
+                {
+                  "tone": "Sin compromiso",
+                  "text": "¿Te apetece tomar algo el viernes? Si tienes planes, sin problema, por preguntar que no quede",
+                  "why": "Dejas claro que puede decir que no, lo que también facilita responder que sí con libertad."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Si os conocisteis en una app de citas",
+          "body": [
+            "En las apps, muchas conversaciones se apagan porque nadie propone quedar. Después de uno o dos buenos ratos de charla, con preguntas por ambas partes y respuestas que fluyen, puedes sugerir un primer encuentro breve. Una videollamada o un café rápido en un lugar público pueden ser un primer paso cómodo.",
+            "Deja que elija el momento si lo prefiere y no te lo tomes como algo personal si quiere seguir hablando antes de veros. Cada persona necesita un tiempo distinto para sentirse a gusto al conocer a alguien. Respetarlo también ayuda a empezar con buen pie."
+          ]
+        },
+        {
+          "h": "Cómo responder a lo que te diga",
+          "body": [
+            {
+              "ul": [
+                "**Si dice que sí:** concretad pronto el día, la hora y el lugar. Después podéis seguir hablando con naturalidad; no hace falta pasaros el día escribiendo antes de la cita.",
+                "**Si dice quizá o «ese día no puedo»:** si propone otro momento, genial. Si no, puedes ofrecer una alternativa concreta una sola vez y dejarle la iniciativa. Consulta [qué responder a «jaja, puede ser»](/es/guide/haha-maybe-reply).",
+                "**Si dice que no:** acéptalo con amabilidad. «Sin problema, ¡me ha gustado hablar contigo!». Respetar la respuesta es lo que corresponde y ayuda a conservar un buen trato. No discutas ni le pidas que se justifique."
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Qué conviene evitar",
+          "body": [
+            {
+              "ul": [
+                "Enviar un párrafo larguísimo sobre tus sentimientos antes de haberos conocido en persona.",
+                "Convertir la invitación en una prueba: «Seguro que no quieres, pero…».",
+                "Insistir después de un no claro o repetir la pregunta una y otra vez.",
+                "Organizar un plan demasiado intenso o elaborado para la primera cita."
+              ]
+            },
+            "Si la cita va bien, nuestra guía sobre [qué escribir después de la primera cita](/es/guide/text-after-first-date) te ayuda con el siguiente paso."
+          ]
+        }
+      ],
+      "faq": [
+        {
+          "q": "¿Está bien invitar a alguien a salir por WhatsApp?",
+          "a": "Sí. Es una forma habitual de proponer una cita, sobre todo si os conocisteis por internet. Haz una propuesta concreta y amable."
+        },
+        {
+          "q": "¿Cuánto espero para proponer una cita si acabamos de empezar a hablar?",
+          "a": "Hasta que veas que la conversación va bien. No hay un plazo fijo, pero pasar semanas hablando sin ningún plan puede hacer que se pierda el interés."
+        },
+        {
+          "q": "¿Qué hago si me dice que no?",
+          "a": "Agradece que te lo haya dicho y acepta su respuesta. Reaccionar con respeto te permite seguir adelante y puede ayudar a mantener la amistad."
+        }
+      ],
+      "q": "Quiero invitar a alguien a salir por WhatsApp y necesito una forma natural de proponerlo."
+    },
+    {
+      "slug": "dry-texter",
+      "title": "Me responde seco por WhatsApp: qué decir y cuándo parar",
+      "h1": "Qué decir cuando te responde con monosílabos por WhatsApp",
+      "description": "¿Solo te responde «jaja», «bien» o «sí»? Descubre si le cuesta hablar por WhatsApp o no tiene interés, qué puedes decir y cuándo dejar de insistir.",
+      "intro": [
+        "«Jaja». «Bien». «Sí». Hablar por WhatsApp con alguien que contesta con monosílabos puede parecer un partido de tenis contra una pared. Tú intentas sacar conversación, la otra persona responde con una palabra y acabas preguntándote si de verdad quiere hablar contigo.",
+        "A veces, no. Pero otras veces simplemente no se le da bien escribir: prefiere hablar en persona o por teléfono. Estas pistas te ayudarán a distinguirlo y a hacer que la conversación resulte más cómoda para los dos."
+      ],
+      "sections": [
+        {
+          "h": "¿Le cuesta escribir o no tiene interés?",
+          "body": [
+            "La pista está en lo que hace, no en cuántas palabras utiliza.",
+            {
+              "ul": [
+                "**Puede que solo escriba poco:** suele contestar, a veces inicia la conversación, acepta planes y en persona muestra más cercanía.",
+                "**Puede que no tenga mucho interés:** tarda y responde poco, no te devuelve ninguna pregunta, nunca empieza a hablar y evita quedar.",
+                "**Revisa también tus mensajes:** si casi siempre preguntas «¿qué tal el día?», hay poco de donde tirar. Las preguntas genéricas suelen recibir respuestas genéricas."
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Ponle fácil responder",
+          "body": [
+            "Los mensajes concretos, entretenidos y sencillos pueden ayudar a alguien a quien le cuesta conversar por escrito. Algunas ideas:",
+            {
+              "ul": [
+                "Haz preguntas con dos opciones. «¿Playa o montaña?» es más fácil de responder que «¿qué te gusta hacer?».",
+                "Cuenta algo tú antes de preguntar. Compartir un poco puede animar a la otra persona a hacer lo mismo.",
+                "Envía una foto, un meme o un audio: algo que no pida un párrafo como respuesta.",
+                "Propón una llamada o un plan. Si por WhatsApp apenas habla pero en persona os lo pasáis bien, quizá conectéis mejor así."
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Mensajes que puedes probar",
+          "body": [
+            {
+              "ex": [
+                {
+                  "tone": "Desenfadado",
+                  "text": "Ponle nota a mi día del 1 al 10: he tirado café encima del portátil pero luego he encontrado 20 euros en una chaqueta 😂",
+                  "why": "Le das algo concreto y divertido a lo que reaccionar."
+                },
+                {
+                  "tone": "Dos opciones",
+                  "text": "Pregunta importante: ¿piña en la pizza sí o delito?",
+                  "why": "Se responde sin esfuerzo y da pie a seguir hablando."
+                },
+                {
+                  "tone": "Curioso",
+                  "text": "Me dijiste que haces escalada, ¿cómo te dio por empezar?",
+                  "why": "Preguntas por algo que le interesa de verdad. Es más fácil soltarse hablando de lo que a uno le gusta."
+                },
+                {
+                  "tone": "Para quedar",
+                  "text": "Creo que contigo me río más en persona. ¿Nos tomamos un café esta semana?",
+                  "why": "Si escribir no es lo suyo, quizá le resulte más natural quedar."
+                },
+                {
+                  "tone": "Con humor",
+                  "text": "Me da que no eres mucho de WhatsApp 😄 cero problema, ¿prefieres hablar por teléfono?",
+                  "why": "Lo planteas con curiosidad y sin reproches, y le das espacio para decir cómo prefiere comunicarse."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Lo que no ayuda",
+          "body": [
+            {
+              "ul": [
+                "Contestar igual de seco para «darle una lección».",
+                "Reprocharle: «¿por qué eres tan aburrido por WhatsApp?».",
+                "Escribir mensajes cada vez más largos para compensar los suyos.",
+                "Convertir el chat en una entrevista: pregunta tras pregunta sin contar nada de ti."
+              ]
+            },
+            "Si necesitas más ideas, consulta [cómo mantener una conversación por WhatsApp](/es/guide/keep-conversation-going)."
+          ]
+        },
+        {
+          "h": "¿Y si quien responde con monosílabos eres tú?",
+          "body": [
+            "Si te dicen a menudo que cuesta hablar contigo por chat, no tienes que cambiar de personalidad. Prueba con pequeños hábitos: añade un detalle a tu respuesta, devuelve una pregunta y cuenta algo que te haya llamado la atención durante el día. Si escribir no es lo tuyo, dilo. «Me apaño mejor por teléfono, ¿te puedo llamar luego?» es una forma sincera de proponer otra opción."
+          ]
+        },
+        {
+          "h": "Cuándo dejar de intentarlo",
+          "body": [
+            "Si ya has puesto de tu parte —preguntas entretenidas, contar algo tú, proponer un plan— y aun así nunca te pregunta nada ni inicia una conversación, puedes tomar distancia y dejarle espacio para que dé el siguiente paso. El interés suele notarse en algún tipo de esfuerzo, incluso cuando a alguien no le gusta escribir. Tú también mereces conversaciones en las que participéis los dos."
+          ]
+        }
+      ],
+      "faq": [
+        {
+          "q": "¿Que me responda seco significa que no le intereso?",
+          "a": "No siempre. Hay personas a las que no les gusta hablar por chat. Fíjate en si suele responder, inicia conversaciones y acepta planes."
+        },
+        {
+          "q": "¿Cómo evito que la conversación sea tan seca?",
+          "a": "Habla de cosas concretas, cuenta algo de ti, haz preguntas con dos opciones y propón una llamada o quedar."
+        },
+        {
+          "q": "¿Le digo que contesta muy seco?",
+          "a": "Si lo mencionas, hazlo con curiosidad y sin criticar. Puedes preguntarle cómo prefiere hablar."
+        }
+      ],
+      "q": "Solo me responde con una palabra, como «jaja» o «bien», y no sé qué decir para seguir hablando."
+    },
+    {
+      "slug": "keep-conversation-going",
+      "title": "Cómo mantener una conversación por WhatsApp sin forzar",
+      "h1": "Cómo mantener una conversación por WhatsApp",
+      "description": "¿Te quedas sin temas por WhatsApp? Ideas para seguir hablando con naturalidad, mensajes para retomar el chat y formas de despedirte sin forzarlo.",
+      "intro": [
+        "Toda conversación tiene sus pausas. Respondes a su pregunta, te dice «jaja sí» y de repente te quedas mirando la pantalla, buscando algo que no sea otro «bueno… ¿qué cuentas?».",
+        "Mantener una conversación no consiste en seguir un guion. Se trata de dar a la otra persona algo interesante y fácil de responder, y de aceptar que también está bien dejar descansar el chat."
+      ],
+      "sections": [
+        {
+          "h": "Cuatro hábitos para que el chat fluya",
+          "body": [
+            {
+              "ol": [
+                "**Responde y añade algo.** No te limites a contestar: suma un detalle o una pregunta. «¡Bien! Por fin he terminado el proyecto y lo estoy celebrando con comida a domicilio. ¿Qué planes tienes para el finde?».",
+                "**Retoma lo que te cuenta.** Fíjate en el viaje, el juego, el examen o la historia de un amigo que menciona de pasada y pregúntale después. Recordar los detalles demuestra que escuchas.",
+                "**Haz preguntas sencillas, pero con algo de gracia.** «¿Qué es lo mejor que has comido esta semana?» da más juego que «¿qué tal el día?».",
+                "**Comparte algo tuyo.** Una anécdota, una foto, una opinión. La conversación crece cuando los dos aportáis."
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Qué enviar cuando os quedáis sin tema",
+          "body": [
+            {
+              "ex": [
+                {
+                  "tone": "Retomando",
+                  "text": "Espera, ¿al final qué pasó con el gato de tu compi de piso? Necesito saber cómo acabó eso",
+                  "why": "Retomas algo que te contó y demuestras que estabas prestando atención."
+                },
+                {
+                  "tone": "Juguetón",
+                  "text": "Va, sin pensarlo mucho: si solo pudieras comer comida de un país durante un año, ¿cuál eliges?",
+                  "why": "Es una pregunta fácil y divertida con la que conoces algo más de esa persona."
+                },
+                {
+                  "tone": "Compartiendo",
+                  "text": "Acabo de volver del súper y ha sido un caos 😂 Te toca: ¿qué es lo más raro que te ha pasado hoy?",
+                  "why": "Empiezas contando algo tuyo y luego le das espacio para compartir."
+                },
+                {
+                  "tone": "Con humor",
+                  "text": "Se me han acabado los temas interesantes, así que va una pregunta improvisada: ¿qué canción tienes en bucle últimamente?",
+                  "why": "Reconocer la pausa con humor os quita presión a los dos."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Preguntas para conoceros un poco más",
+          "body": [
+            "Cuando ya hay confianza, una pregunta algo más personal puede dar más de sí que otra ronda de conversación superficial. Que resulte cómoda y que también estés dispuesto a responderla:",
+            {
+              "ul": [
+                "«¿Qué plan te hace más ilusión este mes?».",
+                "«¿Qué tontería te alegra siempre el día?».",
+                "«¿Qué te obsesionaba de peque?».",
+                "«Si tuvieras un sábado libre, sin ninguna obligación, ¿qué harías?»."
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Fíjate en cómo participa",
+          "body": [
+            "Una conversación es cosa de dos. Si te responde con ganas, cuenta cosas y pregunta, sigue. Si parece que tiene el día complicado —respuestas cortas y pausas largas—, no significa que necesites un tema mejor. Puede ser momento de parar. «Parece que tienes un día movido, ¡hablamos luego!» está perfectamente bien y deja espacio para retomar con más calma.",
+            "Si responde poco siempre, no solo hoy, puede ayudarte nuestra guía sobre [qué decir cuando te responde con monosílabos](/es/guide/dry-texter)."
+          ]
+        },
+        {
+          "h": "No tengas miedo de despedirte",
+          "body": [
+            "No todas las conversaciones tienen que durar toda la noche. Puedes despedirte cuando todavía lo estáis pasando bien, sin alargar el chat hasta que no quede nada que decir. Así también tendréis algo que retomar la próxima vez.",
+            {
+              "ex": [
+                {
+                  "tone": "Cercano",
+                  "text": "Me voy a dormir ya, que se me cierran los ojos, pero me ha encantado hablar contigo. ¡Mañana me cuentas qué tal la presentación!",
+                  "why": "Te despides con cariño y dejas un motivo natural para volver a hablar."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Errores habituales",
+          "body": [
+            {
+              "ul": [
+                "Hacer solo preguntas, hasta que parezca una entrevista.",
+                "Hablar únicamente de ti.",
+                "Responder con una palabra y esperar que la otra persona lo haga todo.",
+                "Forzar la charla cuando está claro que tiene otras cosas que hacer o está respondiendo muy poco."
+              ]
+            }
+          ]
+        }
+      ],
+      "faq": [
+        {
+          "q": "¿Qué escribo cuando la conversación se apaga?",
+          "a": "Retoma algo que te haya contado, haz una pregunta concreta y divertida o comparte una anécdota y pregunta por la suya. También puedes dejarlo ahí y volver a hablar otro día."
+        },
+        {
+          "q": "¿Cómo mantengo una conversación con alguien que me gusta?",
+          "a": "Responde y añade algo, recuerda los detalles y combina las preguntas con historias tuyas. Cuando os sintáis a gusto, puedes proponer quedar."
+        },
+        {
+          "q": "¿Está mal despedirme primero?",
+          "a": "No. Terminar la conversación con buen sabor de boca está bien y facilita retomarla después."
+        }
+      ],
+      "q": "Nuestra conversación se queda sin tema enseguida y necesito ideas para seguir hablando con naturalidad."
+    },
+    {
+      "slug": "signs-they-like-you-over-text",
+      "title": "Cómo saber si le gustas por WhatsApp: señales de interés",
+      "h1": "Cómo saber si le gustas por WhatsApp",
+      "description": "Señales de que le gustas por WhatsApp, gestos que no dicen mucho por sí solos y cómo aclarar si tiene interés con una invitación sin presión.",
+      "intro": [
+        "Intentar saber si le gustas a alguien por sus mensajes puede convertirte en detective. Analizas cada emoji, cada espera y cada «jaja». Pero lo cierto es que un chat solo cuenta una parte de la historia.",
+        "Aun así, hay comportamientos que pueden indicar interés. Ninguno lo demuestra por sí solo: fíjate en si se repiten varios a lo largo del tiempo."
+      ],
+      "sections": [
+        {
+          "h": "Señales de que puede tener interés",
+          "body": [
+            {
+              "ul": [
+                "Inicia conversaciones, no se limita a responder a las tuyas.",
+                "Te devuelve preguntas y vuelve a interesarse por cosas que le has contado.",
+                "Recuerda pequeños detalles: tu examen, el nombre de un amigo, la serie que estabas viendo.",
+                "Responde con cierta constancia, aunque no sea al momento. Cuando hay interés, suele buscar algún rato para hablar.",
+                "Participa con unas ganas parecidas a las tuyas: mensajes más largos, bromas o emojis en el mismo tono.",
+                "Propone planes o acepta los tuyos y, cuando no puede, sugiere otro momento.",
+                "Hay bromas cariñosas, cumplidos o emojis de coqueteo (😏, 👀, 😉) que parecen dirigidos especialmente a ti."
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Gestos que no dicen mucho por sí solos",
+          "body": [
+            {
+              "ul": [
+                "**La rapidez al responder.** Hay quien vive pendiente del móvil y quien lo mira dos veces al día. Compara con su ritmo habitual, no con el tuyo.",
+                "**Una respuesta corta.** Todo el mundo tiene días complicados.",
+                "**Que le gusten tus publicaciones o vea tus historias.** Es un gesto, pero requiere poco esfuerzo.",
+                "**Muchos emojis o «jaja».** Algunas personas escriben así con todo el mundo."
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Señales de que quizá no tenga interés",
+          "body": [
+            {
+              "ul": [
+                "Siempre empiezas tú la conversación.",
+                "Casi nunca pregunta nada sobre ti.",
+                "Los planes se quedan en un «ya veremos» sin que proponga otro día.",
+                "Con el tiempo, sus respuestas tardan más y son más cortas."
+              ]
+            },
+            "Si ves estas señales, no significa que hayas hecho algo mal. A veces no es el momento y otras simplemente no hay la misma conexión."
+          ]
+        },
+        {
+          "h": "Cómo aclararlo con respeto",
+          "body": [
+            "Las señales son pistas, no certezas. Una invitación sincera y sin presión puede aclararte más que seguir interpretando cada mensaje.",
+            {
+              "ex": [
+                {
+                  "tone": "Con un plan",
+                  "text": "Me está gustando mucho hablar contigo. ¿Te apetece un café este finde?",
+                  "why": "Una invitación clara facilita una respuesta más clara que analizar el chat una y otra vez."
+                },
+                {
+                  "tone": "Coqueto",
+                  "text": "Creo que hablar contigo se está convirtiendo en mi parte favorita del día 😌",
+                  "why": "Expresas tu interés con naturalidad y das espacio para que la otra persona responda."
+                },
+                {
+                  "tone": "Sincero",
+                  "text": "Me está gustando conocerte, ¿te apetece que quedemos un día?",
+                  "why": "Dices lo que sientes y planteas una invitación a la que puede responder que sí o que no."
+                },
+                {
+                  "tone": "Cercano",
+                  "text": "Jajaja justo iba a escribirte. ¿Qué tal el examen?",
+                  "why": "Respondes a su iniciativa con cercanía y demuestras que recuerdas lo que te contó."
+                }
+              ]
+            },
+            "Si tiene interés, normalmente también pondrá de su parte. Si no, un «¡no pasa nada!» respeta su respuesta y evita incomodidades. Y si te contesta «jaja, puede ser», tienes [una guía para responder a esa duda](/es/guide/haha-maybe-reply)."
+          ]
+        },
+        {
+          "h": "No le des mil vueltas a un solo mensaje",
+          "body": [
+            "Es fácil repasar una respuesta una y otra vez. Intenta mirar el conjunto: durante la última semana o las dos últimas, ¿habéis participado los dos? ¿Parece que le alegra saber de ti? Lo que se repite con el tiempo dice mucho más que un mensaje, un emoji o una respuesta que tarda."
+          ]
+        },
+        {
+          "h": "Lo que un chat no puede decirte",
+          "body": [
+            "Hay personas que son cercanas en persona y se sienten torpes por chat; otras escriben genial pero nunca concretan nada. Los mensajes no transmiten el tono de voz, los gestos ni cómo se comporta alguien cuando estáis juntos. Si ya os habéis visto, cómo te trata en persona suele decir más que cualquier mensaje. Si aún no habéis quedado, puedes proponerlo cuando la conversación resulte cómoda."
+          ]
+        }
+      ],
+      "faq": [
+        {
+          "q": "¿Cómo sé si le gusto por WhatsApp?",
+          "a": "Fíjate en un conjunto de señales: inicia conversaciones, pregunta, recuerda detalles, responde con cierta constancia y acepta planes."
+        },
+        {
+          "q": "¿Que responda rápido significa que le gusto?",
+          "a": "Puede ser una señal, pero algunas personas responden rápido a todo el mundo. La constancia y el interés por participar dicen más que la velocidad."
+        },
+        {
+          "q": "¿Cómo distingo si coquetea o solo es amable?",
+          "a": "La amabilidad puede explicar que responda; si además pregunta, retoma lo que le cuentas y propone planes, puede haber interés. Una invitación sin presión ayuda a aclararlo."
+        }
+      ],
+      "ctaNote": "My Love Coach también estima su nivel de interés de 0° a 100° a medida que avanzan vuestras conversaciones. Es una estimación de IA, no una certeza: tómala como una pista más.",
+      "q": "Quiero saber si nuestra conversación muestra que le intereso o si solo está siendo amable."
+    },
+    {
+      "slug": "rizz-lines",
+      "title": "Frases para ligar por WhatsApp sin dar vergüenza",
+      "h1": "Frases para ligar por WhatsApp sin dar vergüenza",
+      "description": "Ideas para ligar por WhatsApp con naturalidad: primeros mensajes, respuestas coquetas y frases que puedes adaptar sin recurrir a piropos copiados.",
+      "intro": [
+        "Buscas «frases para ligar» y aparecen cientos de piropos que darían vergüenza a quien los recibiera. Porque el encanto no está en memorizar una frase. Está en prestar atención, tener un poco de confianza y usar un humor que encaje con el momento.",
+        "Los mejores mensajes tienen que ver con la persona con la que hablas. Aquí tienes ejemplos para adaptar y la explicación de por qué pueden funcionar, para que encuentres tus propias palabras."
+      ],
+      "sections": [
+        {
+          "h": "Qué hace que una frase encaje",
+          "body": [
+            {
+              "ul": [
+                "**Es personal.** Mencionar algo de su perfil, de una foto o de vuestra última conversación demuestra que te has fijado.",
+                "**Es fácil de responder.** Un buen primer mensaje da pie a contestar: una pregunta, una elección divertida o un pequeño reto.",
+                "**Muestra interés sin presionar.** En los primeros mensajes, mejor un tono juguetón que comentarios sexuales. Puedes mostrar interés sin agobiar.",
+                "**Suena a ti.** Si nunca lo dirías en voz alta, tampoco hace falta escribirlo."
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Primeros mensajes que puedes adaptar",
+          "body": [
+            {
+              "ex": [
+                {
+                  "tone": "Curioso",
+                  "text": "Necesito saber la historia de esa foto con la cabra. Eso tiene explicación seguro 😂",
+                  "why": "Es concreto, muestra curiosidad y le da una historia entretenida que contar."
+                },
+                {
+                  "tone": "Juguetón",
+                  "text": "Ayúdame a resolver un debate: ¿un perrito caliente cuenta como bocadillo? Me juego mucho con esta pregunta",
+                  "why": "Un debate absurdo permite empezar a intercambiar bromas enseguida."
+                },
+                {
+                  "tone": "Cumplido sincero",
+                  "text": "Tienes muy buen gusto musical. ¿Qué canción debería escuchar ahora mismo?",
+                  "why": "El cumplido se centra en algo que ha elegido y va acompañado de una pregunta."
+                },
+                {
+                  "tone": "Directo",
+                  "text": "Tu sonrisa en la última foto me ha dado ganas de saludarte. ¿Qué tal va la semana?",
+                  "why": "Muestras interés de forma directa y sin exagerar."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Respuestas coquetas cuando ya estáis hablando",
+          "body": [
+            {
+              "ex": [
+                {
+                  "tone": "Siguiendo la broma",
+                  "text": "Jajaja vaya ataque. Te lo perdono porque me gustas",
+                  "why": "Sigues el juego y añades un cumplido."
+                },
+                {
+                  "tone": "Devolviendo el cumplido",
+                  "text": "Cuidado, que al final me lo voy a creer. Tú tampoco te quedas atrás 😉",
+                  "why": "Aceptas el cumplido con humor y correspondes al coqueteo."
+                },
+                {
+                  "tone": "Para quedar",
+                  "text": "Me has hablado tan bien de ese sitio que ahora tendrás que enseñármelo. ¿Vamos este finde?",
+                  "why": "Pasas de coquetear a proponer un plan, si os apetece dar ese paso."
+                }
+              ]
+            },
+            "Si quieres proponerlo, consulta [cómo invitar a salir a alguien por WhatsApp](/es/guide/ask-someone-out-over-text)."
+          ]
+        },
+        {
+          "h": "Si la frase no hace gracia",
+          "body": [
+            "A veces una broma no se entiende y te contestan «¿eh?». No hace falta insistir ni dedicar tres mensajes a explicarla. Puedes reírte de ti y cambiar de tema:",
+            {
+              "ex": [
+                {
+                  "tone": "Con humor",
+                  "text": "Vale, en mi cabeza sonaba bastante mejor 😂 En fin, ¿qué tal el finde?",
+                  "why": "Reconocer que la broma no ha salido quita tensión y permite retomar la conversación."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Frases que conviene evitar",
+          "body": [
+            {
+              "ul": [
+                "Comentarios sexuales o cumplidos sobre su cuerpo en los primeros mensajes. Pueden incomodar y rara vez ayudan a conectar.",
+                "Piropos copiados que podrías enviarle a cualquiera.",
+                "Cumplidos con desprecio que buscan hacer sentir insegura a la otra persona. Eso es manipulación, no encanto.",
+                "Seguir insistiendo cuando está claro que no le interesa. Si no quiere seguir o te dice que no, respeta su respuesta."
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Lo que de verdad ayuda a conectar",
+          "body": [
+            "Lo mejor que puedes aportar a una conversación es interés real por la otra persona. Pregunta por lo que le importa, recuerda lo que te ha contado y permítete hacer alguna tontería. Ahí está el encanto. Las frases solo sirven para empezar.",
+            "Y no pasa nada si un mensaje no cuaja. No todos los primeros mensajes reciben respuesta; eso puede tener más que ver con el momento y la afinidad que contigo. Mantén un tono amable y ligero, y acepta cuando toca seguir adelante."
+          ]
+        }
+      ],
+      "faq": [
+        {
+          "q": "¿Funcionan las frases para ligar?",
+          "a": "Las frases genéricas no suelen ayudar mucho. Es más fácil conectar con un mensaje personal y juguetón que demuestre que te has fijado en algo de esa persona."
+        },
+        {
+          "q": "¿Qué primer mensaje envío en una app de citas?",
+          "a": "Menciona algo concreto de su perfil y añade una pregunta fácil. «Necesito saber la historia de…» puede servirte como punto de partida."
+        },
+        {
+          "q": "¿Cómo coqueteo por WhatsApp sin dar vergüenza?",
+          "a": "Usa un tono ligero, habla de algo concreto y responde a lo que te cuenta. Adáptate a sus ganas de conversar y respeta sus límites."
+        }
+      ],
+      "q": "Quiero escribir un primer mensaje natural a alguien con quien he conectado en una app de citas."
+    },
+    {
+      "slug": "text-after-first-date",
+      "title": "Qué escribir después de la primera cita y cuándo hacerlo",
+      "h1": "Qué escribir después de la primera cita",
+      "description": "Cuándo escribir después de la primera cita y qué decir si quieres repetir o si no hubo química, con ejemplos de mensajes para cada situación.",
+      "intro": [
+        "Se acabó la primera cita y ahora viene lo que, por algún motivo, parece aún más difícil: el primer WhatsApp. Si tardas mucho, quizá piense que no te interesa; si escribes nada más llegar a casa, te preocupa parecer demasiado pendiente.",
+        "La respuesta es más sencilla de lo que parece: si lo pasaste bien, decirlo está bien. Vamos a ver cuándo escribir y cómo hacerlo."
+      ],
+      "sections": [
+        {
+          "h": "Cuándo escribir",
+          "body": [
+            "Esa misma noche o al día siguiente suele ser un buen momento. Un mensaje breve al llegar, como «¡Ya en casa! Me lo he pasado genial», resulta cercano y natural. No hace falta esperar tres días: esa vieja regla suele crear más dudas que otra cosa.",
+            "Si te escribe primero, genial: responde con cariño cuando puedas. Si llega la tarde siguiente y nadie ha dicho nada, puedes dar tú el primer paso."
+          ]
+        },
+        {
+          "h": "Si quieres una segunda cita",
+          "body": [
+            {
+              "ex": [
+                {
+                  "tone": "Cercano",
+                  "text": "Me lo he pasado muy bien hoy 😊 ¿Has llegado bien a casa?",
+                  "why": "Es claro, amable y fácil de responder."
+                },
+                {
+                  "tone": "Cómplice",
+                  "text": "Sigo riéndome con lo del camarero y el cumpleaños jajaja. Gracias por el plan 😄",
+                  "why": "Recordar un momento compartido hace que la cita se sienta especial."
+                },
+                {
+                  "tone": "Con iniciativa",
+                  "text": "Me apetece repetir. ¿Tienes algún hueco la semana que viene? Nos quedó pendiente ese postre",
+                  "why": "Muestras interés y propones algo concreto."
+                },
+                {
+                  "tone": "Sin presión",
+                  "text": "Me ha gustado mucho conocerte. Si te apetece, me gustaría volver a verte",
+                  "why": "Dices lo que sientes y dejas espacio para que responda con sinceridad."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Cómo interpretar su respuesta",
+          "body": [
+            {
+              "ul": [
+                "**Responde con ganas, menciona detalles y propone una fecha:** son buenas señales. Concretad el plan.",
+                "**Responde con simpatía, pero sin concretar («¡Sí, estuvo muy bien!»):** propón una opción clara. Si sigue sin concretar, deja que dé el siguiente paso.",
+                "**No responde en uno o dos días:** puedes enviar un mensaje ligero más. Si tampoco contesta, acepta el silencio y deja espacio."
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Si todavía no sabes qué sientes",
+          "body": [
+            "A veces una primera cita está bien, sin más: había nervios, el sitio era ruidoso o costó arrancar. Es normal, y puedes darle otra oportunidad si te apetece conocer mejor a esa persona. Se puede ser sincero sin prometer demasiado:",
+            {
+              "ex": [
+                {
+                  "tone": "Abierto",
+                  "text": "Lo he pasado bien hoy. Si te apetece, podemos repetir con algo más tranquilo, ¿un paseo quizá?",
+                  "why": "Es sincero, propone un ambiente más cómodo y deja la decisión abierta para ambos."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Si no hubo química",
+          "body": [
+            "No todas las primeras citas llevan a una segunda, y no pasa nada. Dejar a alguien esperando suele hacer más daño que enviar un mensaje amable y claro.",
+            {
+              "ex": [
+                {
+                  "tone": "Amable y claro",
+                  "text": "Gracias por el rato de hoy. Lo he pasado bien, pero no he sentido esa química para seguir quedando. ¡Te deseo lo mejor!",
+                  "why": "Hablas con sinceridad y respeto, sin dejar a la otra persona intentando adivinar qué pasa."
+                }
+              ]
+            },
+            "Si ha dedicado tiempo a conocerte, un mensaje breve así es un gesto considerado. Si insiste o te pide explicaciones, no tienes que entrar en una discusión. Basta con «No he sentido esa conexión, pero me ha gustado conocerte»."
+          ]
+        },
+        {
+          "h": "Qué conviene evitar",
+          "body": [
+            {
+              "ul": [
+                "Preguntar «¿Qué tal lo he hecho?» o buscar que te ponga una nota.",
+                "Analizar cada detalle de la cita en un mensaje larguísimo.",
+                "Escribir sin parar antes de la segunda cita: dejad también conversación para cuando os veáis.",
+                "Desaparecer sin decir nada cuando la otra persona espera claramente una respuesta."
+              ]
+            },
+            "Cuando habléis con frecuencia entre citas, nuestros [consejos para cuando os estáis conociendo](/es/guide/talking-stage-texting) pueden ayudaros a encontrar un ritmo cómodo."
+          ]
+        }
+      ],
+      "faq": [
+        {
+          "q": "¿Cuánto espero para escribir después de la primera cita?",
+          "a": "Esa misma noche o al día siguiente es un buen momento. Esperar varios días a propósito no aporta nada."
+        },
+        {
+          "q": "¿Quién debe escribir primero después de una cita?",
+          "a": "Quien tenga ganas. Si lo pasaste bien, puedes dar tú el primer paso."
+        },
+        {
+          "q": "¿Y si no me responde después de la primera cita?",
+          "a": "Deja pasar un día y, si te apetece, envía un mensaje ligero más. Si sigue sin responder, respeta su espacio y sigue adelante."
+        }
+      ],
+      "q": "Acabamos de tener nuestra primera cita y no sé qué escribirle ahora."
+    },
+    {
+      "slug": "make-up-after-fight-text",
+      "title": "Qué escribir después de una discusión para hacer las paces",
+      "h1": "Cómo hacer las paces por WhatsApp después de una discusión",
+      "description": "Cómo pedir perdón por WhatsApp después de una discusión: cuándo escribir, mensajes para hacer las paces y qué conviene hablar en persona.",
+      "intro": [
+        "Después de discutir, el silencio puede pesar más que la propia discusión. Quieres arreglarlo, pero no sabes si escribir, qué decir o si un mensaje acabará empeorando las cosas.",
+        "Un buen mensaje para hacer las paces ayuda a bajar la tensión y abre la puerta a hablar de verdad, mejor en persona o por teléfono. No pretende ganar la discusión ni resolverlo todo de golpe."
+      ],
+      "sections": [
+        {
+          "h": "Antes de escribir",
+          "body": [
+            {
+              "ul": [
+                "**Espera a calmarte.** Si sigues enfadado, se notará en lo que escribas. Esperar unas horas o dormir puede ayudarte.",
+                "**Piensa por qué quieres pedir perdón.** Una disculpa concreta llega mejor que un «perdón si te has molestado» sin más.",
+                "**Ten claro qué buscas.** Quieres recuperar el diálogo, no volver a discutir.",
+                "**Si es algo serio, buscad un momento para hablarlo bien.** El mensaje sirve para abrir el diálogo; lo demás podéis hablarlo con calma."
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Mensajes que pueden ayudar",
+          "body": [
+            {
+              "ex": [
+                {
+                  "tone": "Responsable",
+                  "text": "He estado pensando en lo de antes. Perdón por contestarte así, no estuvo bien y no te lo merecías.",
+                  "why": "Nombras lo que hiciste sin añadir un «pero». Eso hace que la disculpa resulte creíble."
+                },
+                {
+                  "tone": "Conciliador",
+                  "text": "No me gusta cómo hemos dejado las cosas. ¿Podemos hablar esta noche? Quiero entender cómo lo has vivido tú.",
+                  "why": "Demuestras que te importa la otra persona y que quieres escucharla."
+                },
+                {
+                  "tone": "Sincero",
+                  "text": "Creo que se nos fue de las manos. Siento lo que dije. Me importas más que esta discusión.",
+                  "why": "Asumes tu parte sin exigir que la otra persona se disculpe primero."
+                },
+                {
+                  "tone": "Sin presión",
+                  "text": "Entiendo que necesites un poco de tiempo. Cuando quieras hablar, aquí estoy ❤️",
+                  "why": "Respetas su ritmo sin pedir que todo se arregle al instante."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Qué conviene evitar",
+          "body": [
+            {
+              "ul": [
+                "«Siento que te lo hayas tomado así». Parece una disculpa, pero pone la responsabilidad en la otra persona.",
+                "«Perdón, pero…». Lo que viene después del «pero» suele quitar valor a la disculpa.",
+                "Reabrir la discusión con un mensaje enorme defendiendo tu versión.",
+                "Mandar un meme como si no hubiera pasado nada.",
+                "Enviar un mensaje detrás de otro cuando te ha pedido espacio."
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Si te escribe primero",
+          "body": [
+            "Si la otra persona da el primer paso, puedes mostrar disposición a hablar. Aceptar una disculpa no significa fingir que lo ocurrido no importa; significa que queréis trabajar en ello.",
+            {
+              "ex": [
+                {
+                  "tone": "Receptivo",
+                  "text": "Gracias por decírmelo. Yo también lo siento, no lo llevé bien. ¿Lo hablamos con calma esta noche?",
+                  "why": "Recibes su gesto, reconoces tu parte y propones un momento mejor para hablar en serio."
+                }
+              ]
+            },
+            "Procura no aprovechar su disculpa para enumerar todo lo que hizo mal. Si algo sigue doliéndote, sácalo con calma cuando estéis hablando de verdad."
+          ]
+        },
+        {
+          "h": "Seguid la conversación fuera del chat",
+          "body": [
+            "Cuando baje la tensión, hablad por teléfono o en persona. El tono de voz y los gestos evitan muchos malentendidos del chat. Escucha primero, confirma que has entendido lo que te cuenta y hablad de qué podéis hacer de otra manera la próxima vez.",
+            "Si no responde enseguida, no pasa nada. Un mensaje sincero es suficiente. Dale el tiempo que necesite y evita mandar otra disculpa que, en el fondo, le pida que se dé prisa.",
+            "Si las discusiones te hacen sentir miedo, humillación o control con frecuencia, el problema va más allá de los mensajes. Puede ayudarte hablar con alguien de confianza o con un profesional."
+          ]
+        }
+      ],
+      "faq": [
+        {
+          "q": "¿Está bien pedir perdón por WhatsApp?",
+          "a": "Un mensaje puede ser un buen comienzo para disculparte y mostrar que te importa, sobre todo si necesita espacio. Después, buscad un momento para hablarlo bien."
+        },
+        {
+          "q": "¿Cuánto espero para escribir después de discutir?",
+          "a": "Lo suficiente para calmarte: a veces unas horas o hasta el día siguiente. Procura que el silencio no se convierta en otro problema."
+        },
+        {
+          "q": "¿Y si no responde a mi disculpa?",
+          "a": "Dale tiempo. Un mensaje sincero basta; insistir con más mensajes puede hacer que se sienta bajo presión."
+        }
+      ],
+      "q": "Hemos discutido y quiero hacer las paces, pero no sé qué mensaje enviar."
+    },
+    {
+      "slug": "talking-stage-texting",
+      "title": "Qué escribir cuando os estáis conociendo: ritmo y temas",
+      "h1": "Qué escribir cuando os estáis conociendo",
+      "description": "Cada cuánto escribir cuando os estáis conociendo, de qué hablar y cómo preguntar «qué somos», con mensajes que puedes adaptar a tu situación.",
+      "intro": [
+        "Esa etapa en la que os gustáis, pero todavía no sois pareja, puede ser divertida, ilusionante y algo confusa. ¿Cada cuánto deberías escribir? ¿Está mal hablar todos los días? ¿Cuándo se pregunta qué está pasando entre vosotros?",
+        "No hay un calendario que sirva para todo el mundo, pero algunos hábitos ayudan a disfrutar de esta etapa y otros hacen que se quede estancada."
+      ],
+      "sections": [
+        {
+          "h": "Cada cuánto escribir",
+          "body": [
+            "No hay una frecuencia correcta. Hay personas que hablan casi todos los días cuando se están conociendo y otras que no. La pregunta más útil es si ese ritmo os resulta cómodo a ambos.",
+            {
+              "ul": [
+                "Ten en cuenta su ritmo habitual. Si responde unas pocas veces al día, no necesitas enviar veinte mensajes.",
+                "La calidad cuenta más que la cantidad. Un mensaje atento aporta más que repetir «¿qué haces?» durante todo el día.",
+                "No pasa nada si no contestas al instante. También hay espacio para vuestra vida fuera del chat."
+              ]
+            }
+          ]
+        },
+        {
+          "h": "De qué hablar",
+          "body": [
+            {
+              "ul": [
+                "Planes y cosas que os hacen ilusión a cada uno.",
+                "Algo que te haya contado antes y que puedas retomar.",
+                "Preguntas personales sencillas, profundizando poco a poco: «¿De qué te sientes más orgulloso este año?».",
+                "Cómo ha sido tu día, con algún detalle, en vez de quedarte en «bien, ¿y tú?»."
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Mensajes que puedes probar",
+          "body": [
+            {
+              "ex": [
+                {
+                  "tone": "Atento",
+                  "text": "¡Buenos días! Mucha suerte con la presentación de hoy, te va a salir genial 💪",
+                  "why": "Demuestras que recuerdas las cosas que le importan."
+                },
+                {
+                  "tone": "Curioso",
+                  "text": "Pregunta del día: ¿qué es algo de ti que casi nadie sabe?",
+                  "why": "Permite salir de la charla superficial sin ir demasiado deprisa."
+                },
+                {
+                  "tone": "Con iniciativa",
+                  "text": "Llevamos un tiempo hablando y me apetece verte en persona. ¿Tienes un hueco este finde?",
+                  "why": "Proponer verse puede ayudar a que la relación avance más allá del chat."
+                },
+                {
+                  "tone": "Claro",
+                  "text": "Me gusta mucho cómo va lo nuestro. ¿Tú también lo ves como algo más?",
+                  "why": "Preguntas con claridad y cariño, dejando espacio para una respuesta sincera."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Señales de que la relación avanza",
+          "body": [
+            {
+              "ul": [
+                "Los dos iniciáis conversaciones.",
+                "Ya os habéis visto y habéis hecho más planes.",
+                "Menciona cosas que podríais hacer juntos: «Este sitio te encantaría, tenemos que ir».",
+                "Su interés es constante, sin pasar de mucha atención a la indiferencia."
+              ]
+            },
+            "Para entender mejor sus mensajes, consulta las [señales de que le gustas por WhatsApp](/es/guide/signs-they-like-you-over-text)."
+          ]
+        },
+        {
+          "h": "Cuándo preguntar «¿qué somos?»",
+          "body": [
+            "Si lleváis un tiempo viéndoos y quieres saber en qué punto estáis, ya tienes motivo para preguntar. Mejor en persona, aunque puedes abrir el tema con un mensaje tranquilo. Habla con sinceridad sobre lo que buscas y escucha su respuesta, incluso si no es la que esperabas. Preguntar con respeto por lo que necesitas saber es válido."
+          ]
+        },
+        {
+          "h": "Si parece que solo tú pones interés",
+          "body": [
+            "A veces esta etapa se va apagando sin una conversación clara. Si siempre empiezas tú las charlas o propones los planes, puedes dejar de sostenerlo todo y dar espacio a que la otra persona tome la iniciativa. También puedes preguntar con cariño:",
+            {
+              "ex": [
+                {
+                  "tone": "Sincero",
+                  "text": "Oye, me está gustando conocerte, pero siento que igual tienes mucho lío o no te apetece seguir. No pasa nada, prefiero saberlo.",
+                  "why": "Es directo, sin reproches, y facilita que responda con sinceridad."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Qué conviene evitar",
+          "body": [
+            {
+              "ul": [
+                "Ponerle a prueba, por ejemplo dejando de escribir para medir cuánto tarda en buscarte.",
+                "Reclamar exclusividad o actuar por celos cuando todavía no habéis acordado una relación exclusiva.",
+                "Pasar meses hablando sin llegar a proponer un encuentro."
+              ]
+            }
+          ]
+        }
+      ],
+      "faq": [
+        {
+          "q": "¿Cuánto dura la etapa de conocerse antes de ser pareja?",
+          "a": "Depende mucho de cada relación. Si lleváis semanas hablando sin veros o sin tener claro qué buscáis, puedes proponer una cita o preguntar en qué punto estáis."
+        },
+        {
+          "q": "¿Es malo hablar todos los días cuando os estáis conociendo?",
+          "a": "Si los dos lo disfrutáis, está bien. Si parece que solo tú pones interés, baja el ritmo y deja espacio para que la otra persona tome la iniciativa."
+        },
+        {
+          "q": "¿Cómo pregunto «qué somos» por WhatsApp?",
+          "a": "Con sencillez y sinceridad: «Me gusta mucho cómo va lo nuestro. ¿Cómo te sientes tú con esto?». Deja la conversación más larga para cuando os veáis."
+        }
+      ],
+      "q": "Nos estamos conociendo y quiero saber cada cuánto escribir y cómo preguntar qué somos."
+    },
+    {
+      "slug": "text-your-ex",
+      "title": "Cómo escribir a tu ex: cuándo hacerlo y qué decir",
+      "h1": "Cómo escribir a tu ex y decidir si te conviene",
+      "description": "¿Quieres escribir a tu ex? Qué preguntarte antes, mensajes respetuosos según lo que buscas y cuándo es mejor no volver a contactar.",
+      "intro": [
+        "Es tarde, suena una canción y, de repente, estás buscando el nombre de tu ex en WhatsApp. Quizá le echas de menos, necesitas cerrar una etapa o solo quieres saber si está bien.",
+        "Escribir a tu ex no tiene por qué ser una mala idea. Aun así, merece la pena tener claro por qué quieres hacerlo y cómo afrontarás lo que responda."
+      ],
+      "sections": [
+        {
+          "h": "Pregúntate esto primero",
+          "body": [
+            {
+              "ul": [
+                "**¿Qué busco de verdad?** ¿Volver, cerrar una etapa, una amistad, devolverle algo o aliviar la soledad de esta noche?",
+                "**¿Puedo aceptar cualquier respuesta,** incluido que no responda?",
+                "**¿Ha cambiado algo desde la ruptura?** Si no, es probable que vuelvan los mismos problemas.",
+                "**¿Son las dos de la mañana o he bebido?** Escribe el mensaje en tus notas y decide por la mañana."
+              ]
+            }
+          ]
+        },
+        {
+          "h": "No escribas si…",
+          "body": [
+            {
+              "ul": [
+                "Te ha pedido que no contactes o te ha bloqueado. Respétalo: intentar contactar de todas formas no está bien.",
+                "En la relación había control, maltrato o situaciones que te hacían sentir en peligro.",
+                "Lo que buscas es provocar celos o hacer que se sienta culpable.",
+                "Ya le has escrito y no ha respondido. Respeta esa respuesta."
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Si decides escribir",
+          "body": [
+            "Envía algo breve y sin presión, dejando claro que no tiene obligación de responder. Buscas abrir una posibilidad de hablar, no resolver toda vuestra historia por mensajes.",
+            {
+              "ex": [
+                {
+                  "tone": "Cercano",
+                  "text": "Hola, he visto que el grupo que nos gustaba ha sacado disco y me he acordado de ti. Espero que te vaya bien.",
+                  "why": "Es cercano y ligero, sin exigir una respuesta."
+                },
+                {
+                  "tone": "Para cerrar",
+                  "text": "He pensado bastante en cómo acabaron las cosas. Siento lo que hice mal. Espero que estés bien, no hace falta que respondas.",
+                  "why": "Asumes tu responsabilidad sin pedir nada a cambio."
+                },
+                {
+                  "tone": "Para retomar",
+                  "text": "He pensado mucho desde que lo dejamos. ¿Te apetecería tomar un café y hablar algún día? Si no quieres, lo entiendo.",
+                  "why": "Dices lo que buscas y dejas claro que un no es una respuesta válida."
+                },
+                {
+                  "tone": "Práctico",
+                  "text": "Hola, aún tengo tu chaqueta. ¿Prefieres que te la acerque o que te la mande?",
+                  "why": "Resuelve algo concreto con respeto y sin segundas intenciones."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Qué conviene evitar",
+          "body": [
+            {
+              "ul": [
+                "Mandar solo un «te echo de menos» a las dos de la mañana.",
+                "Escribir mensajes larguísimos reabriendo los problemas de la relación.",
+                "Preguntar con quién está saliendo ahora.",
+                "Inventarte una excusa para retomar el contacto."
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Si responde",
+          "body": [
+            "Guíate por su tono. Si responde con amabilidad pero brevemente, no alargues la conversación: un intercambio agradable puede quedarse ahí. Si parece que quiere seguir hablando, propón hacerlo con calma en otro momento:",
+            {
+              "ex": [
+                {
+                  "tone": "Desenfadado",
+                  "text": "Me alegro mucho de que te vaya bien. ¡Cuídate!",
+                  "why": "Cierra con cariño cuando la otra persona es amable, pero no busca retomar el contacto."
+                },
+                {
+                  "tone": "Abierto",
+                  "text": "Me ha hecho ilusión saber de ti. ¿Te apetece un café y nos ponemos al día con calma?",
+                  "why": "Lleva una conversación delicada a un momento en el que podéis escucharos de verdad."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Después de enviar el mensaje",
+          "body": [
+            "Pase lo que pase, acepta su respuesta o su silencio. Si quiere hablar, id despacio y buscad un momento para veros; en persona puede ser más fácil reconocer antiguas dinámicas. Si no quiere, dolerá, pero ya conoces su postura y puedes seguir adelante. Hablar con alguien de confianza suele ayudar más que mandar otro mensaje.",
+            "Si lo que necesitas es arreglar las cosas después de una discusión reciente, consulta [cómo hacer las paces por WhatsApp](/es/guide/make-up-after-fight-text)."
+          ]
+        }
+      ],
+      "faq": [
+        {
+          "q": "¿Es buena idea escribir a mi ex?",
+          "a": "Depende del motivo. Si quieres cerrar una etapa, disculparte o retomar el contacto y algo ha cambiado de verdad, puede tener sentido un mensaje breve y respetuoso. Si te ha pedido que no contactes, no lo hagas."
+        },
+        {
+          "q": "¿Qué le escribo a mi ex para volver?",
+          "a": "Habla con sinceridad: cuenta que has reflexionado y pregunta si le gustaría hablar. Después, respeta su respuesta."
+        },
+        {
+          "q": "¿Cuánto espero después de una ruptura para escribir a mi ex?",
+          "a": "No hay un plazo fijo. Date el espacio necesario para entender con calma qué quieres y por qué, sin actuar solo por un momento de soledad."
+        }
+      ],
+      "q": "Estoy pensando en escribir a mi ex y quiero decidir si hacerlo y qué decir."
+    }
+  ]
+}

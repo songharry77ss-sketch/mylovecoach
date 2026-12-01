@@ -1,0 +1,38 @@
+{
+  "lang": "ro",
+  "landing": {
+    "htmlLang": "ro",
+    "ogLocale": "ro_RO",
+    "label": "Română",
+    "h1": "My Love Coach: coach AI pentru întâlniri, care te ajută să răspunzi",
+    "how": {
+      "h": "Cum funcționează",
+      "steps": [
+        "Încarcă o captură de ecran a conversației sau descrie situația.",
+        "Primești 3 răspunsuri gata de trimis și o estimare a interesului celeilalte persoane.",
+        "Alege răspunsul care sună ca tine, copiază-l și trimite-l."
+      ]
+    },
+    "featuresH": "Cu ce te ajută My Love Coach",
+    "cta": {
+      "play": "Descarcă din Google Play",
+      "ios": "Descarcă din App Store",
+      "web": "Sau încearcă în browser (în engleză)"
+    },
+    "shot": {
+      "alt": "Ecran My Love Coach cu 3 răspunsuri sugerate și rate de succes estimate",
+      "caption": "Imagine din aplicație, cu o conversație demonstrativă. Ratele de succes sunt estimări AI."
+    },
+    "guides": {
+      "h": "Ghiduri pentru mesaje (în engleză)",
+      "intro": "Sfaturi practice, bazate pe respect, pentru momentele în care nu știi ce să scrii.",
+      "all": "Toate ghidurile pentru mesaje (în engleză)"
+    },
+    "footer": {
+      "ai": "Răspunsurile, interpretările și analizele sunt sugestii generate de AI. Verifică dacă se potrivesc situației tale înainte să trimiți mesajul.",
+      "privacy": "Politica de confidențialitate (în engleză)",
+      "terms": "Condiții de utilizare (în engleză)",
+      "support": "Asistență (în engleză)"
+    }
+  }
+}

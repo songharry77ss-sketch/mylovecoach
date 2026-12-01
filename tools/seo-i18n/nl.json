@@ -1,0 +1,38 @@
+{
+  "lang": "nl",
+  "landing": {
+    "htmlLang": "nl",
+    "ogLocale": "nl_NL",
+    "label": "Nederlands",
+    "h1": "My Love Coach: je AI-datingcoach voor wat je terug kunt appen",
+    "how": {
+      "h": "Zo werkt het",
+      "steps": [
+        "Upload een screenshot van je chat of beschrijf de situatie.",
+        "Krijg 3 antwoorden die je meteen kunt sturen en een inschatting van de interesse van de ander.",
+        "Kies het antwoord dat bij jou past, kopieer het en verstuur het."
+      ]
+    },
+    "featuresH": "Wat My Love Coach voor je doet",
+    "cta": {
+      "play": "Ontdek het op Google Play",
+      "ios": "Download in de App Store",
+      "web": "Of probeer het in je browser (Engelstalig)"
+    },
+    "shot": {
+      "alt": "My Love Coach met 3 voorgestelde antwoorden en hun geschatte slagingskansen",
+      "caption": "Uit de app, met een voorbeeldgesprek. De slagingskansen zijn AI-inschattingen."
+    },
+    "guides": {
+      "h": "Tips voor appjes (Engelstalig)",
+      "intro": "Praktisch advies met respect voor de ander, voor als je even niet weet wat je moet sturen.",
+      "all": "Alle tips voor appjes (Engelstalig)"
+    },
+    "footer": {
+      "ai": "Antwoorden, interpretaties en analyses zijn AI-suggesties. Controleer vóór het versturen of ze bij je situatie passen.",
+      "privacy": "Privacybeleid (Engelstalig)",
+      "terms": "Gebruiksvoorwaarden (Engelstalig)",
+      "support": "Hulp (Engelstalig)"
+    }
+  }
+}

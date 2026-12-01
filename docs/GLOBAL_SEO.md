@@ -1,5 +1,7 @@
 # 세계판 검색 페이지 (My Love Coach, 2026-11-28~)
 
+> **2026-12-01 확장 (해외 구글 상위노출)**: 랜딩을 스토어 문구가 있는 **32개 언어** 모두로, 가이드를 **일·스·포·독·프·인니**로 현지화(영어 첫 12편과 같은 slug), 영어 가이드 **12편 추가**(24편). 다른 언어 문구는 `tools/seo-i18n/<언어>.json`(Codex 현지화 — 지시서 `docs/codex/tasks/seo-i18n-20261201.md`), 검사 `node tools/seo-i18n/check.mjs`. 언어를 더하거나 빼면 `node tools/seo-i18n/sync-vercel.mjs` 로 vercel.json 을 맞춘다. 배포 뒤 `node tools/indexnow.mjs --apply` 로 빙·네이버 등에 알린다(구글은 서치 콘솔 사이트맵).
+
 해외에서 「what to text when left on read」 같은 검색으로 들어오는 사람을 위한 정적 페이지다.
 한국어 검색 페이지(`/guide/*`·`/kkti/type/*`, `tools/seo-pages.mjs`)와 같은 방식 — **웹 빌드 때 HTML 을 만들어 `dist/` 에 넣고, 서버 함수는 늘리지 않는다.**
 
@@ -7,9 +9,10 @@
 
 | 주소 | 내용 | 만드는 곳 |
 |---|---|---|
-| `/en/` `/ja/` `/es/` `/pt/` | 언어별 소개(랜딩) — 스토어 버튼, 사용법 3줄, 기능 설명 | `tools/seo-global.mjs` (`LANDING` + `docs/store-listing/<언어>.json`) |
-| `/en/guide` | 영어 가이드 모아 보기 | `tools/seo-global.mjs` |
-| `/en/guide/<slug>` | 영어 상황별 문자 가이드 12편 | 글: `tools/seo-guides-en.mjs` |
+| `/<언어>/` (32개) | 언어별 소개(랜딩) — 스토어 버튼, 사용법 3줄, 기능 설명, 바닥에 모든 언어 링크 | en·ja·es·pt 는 `tools/seo-global.mjs` `LANDING`, 그 밖은 `tools/seo-i18n/<언어>.json` 의 `landing` + `docs/store-listing/<언어>.json` |
+| `/<언어>/guide` | 가이드 모아 보기 (가이드가 있는 언어: en·de·es·fr·id·ja·pt) | `tools/seo-global.mjs` (화면 문구: 영어 `GUIDE_UI_EN`, 그 밖은 `guideUi`) |
+| `/<언어>/guide/<slug>` | 상황별 문자 가이드 — 영어 24편, 다른 언어는 영어 첫 12편 현지화 | 영어 글: `tools/seo-guides-en.mjs`·`tools/seo-guides-en-more.mjs`, 다른 언어: `tools/seo-i18n/<언어>.json` 의 `guides` |
+| `/<키>.txt` | IndexNow 키 파일(공개 — 비밀 아님) | `site/` · `tools/indexnow.mjs` |
 | `sitemap.xml` | 위 주소 + 영어 약관·지원(`/en/*.html`)을 뒤에 더함 | `tools/seo-pages.mjs` 의 `staticPages()` |
 
 그림: `site/en/og.png`(링크 미리보기 — `docs/store-assets/en-1.5/feature-graphic-1024x500.png` 복사본), `site/en/app-replies.jpg`(랜딩의 앱 화면 — `play-framed/2-replies.png` 를 540px JPEG 로 줄인 것).
@@ -100,3 +103,19 @@ cd <임시>/run && node <저장소>/tools/copy-site.mjs     # → <임시>/run/d
 - Google Search Console 에 `sitemap.xml` 을 다시 제출하고 `/en/` · `/en/guide/left-on-read` URL 검사 → 색인 요청.
 - 유럽·영국·스위스는 Play 출시 지역이 아니라(`docs/GLOBAL_LAUNCH.md`) 그곳 사람이 Play 버튼을 누르면 「이 국가에서 사용할 수 없음」이 뜬다. 지역을 열면 저절로 해결.
 - App Store 는 세계 판매 지역을 열기 전(`node tools/asc-global.mjs --availability --apply`)에는 한국 밖에서 아이폰 버튼을 누르면 「이 국가 또는 지역에서 사용할 수 없음」이 뜬다. 영어판 승인·지역 열기 뒤 확인할 것.
+
+## 다른 언어 (2026-12-01~)
+
+- **파일 하나 = 언어 하나**: `tools/seo-i18n/<언어>.json` = `{ lang, landing, guideUi?, guides? }`. 모양은 영어 원본 `docs/codex/tasks/seo-i18n-src-en.json`(`node tools/seo-i18n/en-source.mjs 12` 로 다시 만든다)과 같다.
+  - 랜딩만 있는 언어는 `guideUi`·`guides` 가 없고, 랜딩의 가이드 칸이 영어 가이드 모음(`/en/guide`)으로 간다.
+  - 가이드가 있는 언어는 영어 첫 12편과 **같은 slug·같은 짜임**(섹션 수·블록 순서·예시 수·FAQ 수). 예시 문장은 그 나라 말투로 다시 썼다(직역 아님).
+- **hreflang**: 랜딩끼리(+한국어 홈), 같은 slug 가이드끼리, 가이드 모음끼리 묶는다. x-default 는 영어. 바닥글에 같은 글의 다른 언어판 링크.
+- **오른쪽에서 왼쪽 언어**(ar·he)는 `<html dir="rtl">`.
+- **읽는 시간**: 일본어·중국어·태국어는 글자 수로, 나머지는 낱말 수로 센다(`readMinutes`).
+- **검사**: `node tools/seo-i18n/check.mjs`(칸·짜임·링크·퍼센트 수치·번역 안 된 영어 문장) — `tools/seo-global.test.mjs` 가 함께 돌린다. vercel.json 언어 묶음이 목록과 다르면 테스트가 실패한다 → `node tools/seo-i18n/sync-vercel.mjs`.
+- **번역을 고칠 때**: 영어 첫 12편을 크게 바꾸면 `en-source.mjs` 로 원본을 다시 만들고, 바뀐 글만 Codex 에 다시 맡긴다. 영어 새 글(13~24편)은 아직 다른 언어판이 없다 — 다음 차례로 같은 지시서에 slug 를 더해 맡기면 된다.
+
+## 검색엔진에 알리기
+
+- **구글**: 서치 콘솔에서 `sitemap.xml` 다시 제출(주소 그대로 — 언어별 사이트맵은 따로 만들지 않았다).
+- **빙·얀덱스·네이버 등(IndexNow)**: 웹 배포 뒤 `node tools/indexnow.mjs`(마른 실행) → `--apply`. `--all` 이면 sitemap 의 모든 주소.

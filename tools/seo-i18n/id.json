@@ -1,0 +1,1450 @@
+{
+  "lang": "id",
+  "landing": {
+    "htmlLang": "id",
+    "ogLocale": "id_ID",
+    "label": "Bahasa Indonesia",
+    "h1": "My Love Coach: coach kencan AI untuk bantu balas chat gebetan",
+    "how": {
+      "h": "Cara kerjanya",
+      "steps": [
+        "Unggah tangkapan layar chat, atau cukup ceritakan situasinya.",
+        "Dapatkan 3 balasan siap kirim dan perkiraan ketertarikannya.",
+        "Pilih yang paling sesuai gayamu, salin, lalu kirim."
+      ]
+    },
+    "featuresH": "Yang bisa dilakukan My Love Coach",
+    "cta": {
+      "play": "Dapatkan di Google Play",
+      "ios": "Unduh di App Store",
+      "web": "Atau coba di browser (bahasa Inggris)"
+    },
+    "shot": {
+      "alt": "Layar My Love Coach dengan 3 saran balasan dan perkiraan peluang berhasil",
+      "caption": "Tampilan aplikasi dengan contoh chat. Peluang berhasil adalah estimasi AI."
+    },
+    "guides": {
+      "h": "Panduan chat dan PDKT",
+      "intro": "Saran praktis yang menghargai perasaan dan batasan, untuk saat kamu bingung mau bilang apa.",
+      "all": "Semua panduan chat"
+    },
+    "footer": {
+      "ai": "Balasan, tafsiran, dan analisis adalah saran dari AI. Pastikan sesuai situasimu sebelum mengirim.",
+      "privacy": "Kebijakan Privasi (bahasa Inggris)",
+      "terms": "Ketentuan Penggunaan (bahasa Inggris)",
+      "support": "Bantuan (bahasa Inggris)"
+    }
+  },
+  "guideUi": {
+    "nav": "Panduan chat",
+    "app": "Aplikasi",
+    "hubTitle": "Panduan Chat dan PDKT: Bingung Mau Balas Apa?",
+    "hubH1": "Panduan chat dan PDKT saat bingung mau bilang apa",
+    "hubLead": "Chat cuma di-read, dibalas \"wkwk mungkin\", gebetan cuek, atau bingung mau chat apa setelah kencan pertama? Hal seperti ini gampang bikin kepikiran. Tiap panduan membantu kamu memahami situasi dan memberi contoh pesan yang bisa disesuaikan, tanpa tarik ulur atau memaksa.",
+    "hubDescription": "Bingung balas chat gebetan? Temukan contoh pesan saat cuma di-read, dibalas cuek, mau ajak kencan, atau ingin baikan, tanpa memaksa.",
+    "ctaH": "Bingung mau balas apa?",
+    "ctaP": "Unggah tangkapan layar ke My Love Coach, atau ceritakan situasinya. Dapatkan 3 balasan siap kirim sesuai gaya chatmu, plus perkiraan ketertarikannya.",
+    "ctaHubH": "Cari balasan yang pas untuk chatmu",
+    "ctaHubP": "Unggah tangkapan layar ke My Love Coach, atau cukup ceritakan situasinya, untuk mendapat 3 balasan siap kirim dan perkiraan ketertarikannya.",
+    "why": "Kenapa cocok:",
+    "faqH": "Pertanyaan umum",
+    "moreH": "Panduan chat lainnya",
+    "footerNote": "Contoh pesan ini untuk inspirasi, bukan untuk disalin mentah-mentah. Setiap orang berbeda. Hargai ritme dan jawaban mereka.",
+    "updated": "Diperbarui {date}",
+    "minRead": "{n} menit baca",
+    "dateLocale": "id-ID"
+  },
+  "guides": [
+    {
+      "slug": "left-on-read",
+      "title": "Chat Cuma Di-read? Harus Balas Apa atau Tunggu Dulu?",
+      "h1": "Chat cuma di-read: kapan chat lagi dan kapan perlu menunggu",
+      "description": "Chat gebetan cuma di-read? Pahami situasinya, kapan boleh chat lagi, contoh pesan tanpa memaksa, dan kapan sebaiknya berhenti menunggu.",
+      "intro": [
+        "Kamu sudah kirim chat. Di WhatsApp, centangnya sudah biru. Setelah itu… sepi. Rasanya jadi ingin mengecek HP terus. Sebelum keburu kepikiran atau langsung mengirim pesan lagi, ingat bahwa tanda dibaca hanya berarti pesannya sudah dibuka. Itu belum membuktikan dia menilai, menolak, atau sengaja mengabaikanmu.",
+        "Orang bisa membuka chat sambil antre, di sela rapat, atau saat setengah mengantuk. Niatnya membalas nanti, lalu tanpa terasa sudah besok. Panduan ini membantu kamu memahami situasi, memberi jeda yang wajar, dan mengirim satu pesan lanjutan yang ringan tanpa membuat dia merasa ditagih."
+      ],
+      "sections": [
+        {
+          "h": "Lihat dulu obrolannya berhenti di mana",
+          "body": [
+            "Gulir ke atas dan baca beberapa pesan terakhir sebelum menyimpulkan arti diamnya.",
+            {
+              "ul": [
+                "**Pesan terakhirmu memang perlu dibalas?** \"Wkwk iya juga\" atau meme kadang memang menutup topik secara alami. Belum tentu kamu dicuekin; bisa saja obrolannya sedang jeda.",
+                "**Pertanyaannya cukup berat?** \"Sebenarnya kita ini apa?\" atau ajakan kencan bisa butuh waktu untuk dijawab, apalagi kalau dia sendiri belum tahu harus bilang apa.",
+                "**Biasanya dia membalas secepat apa?** Orang yang biasanya membalas dalam lima menit lalu menghilang seharian berbeda dari orang yang memang selalu lama membalas.",
+                "**Kamu mengirimnya jam berapa?** Pesan yang dibuka saat kerja, kuliah, atau larut malam lebih mudah terlupakan."
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Berapa lama perlu menunggu sebelum chat lagi?",
+          "body": [
+            "Tidak ada hitungan waktu yang pasti. Patokan yang masuk akal: tunggu setidaknya selama kebiasaan dia membalas, sering kali sehari atau dua hari, sebelum mengirim satu pesan lanjutan. Menunggu bukan cara tarik ulur. Kamu sedang memberi dia ruang untuk membalas sendiri, supaya pesan berikutnya tidak terasa seperti desakan.",
+            "Kalau biasanya dia rutin membalas dan baru kali ini menghilang, satu pesan santai setelah sehari itu wajar. Kalau kamu sudah menghubungi sekali lagi dan tetap tidak mendapat balasan, mundur dulu adalah pilihan yang lebih baik untuk kalian berdua."
+          ]
+        },
+        {
+          "h": "Contoh chat lanjutan yang ringan",
+          "body": [
+            "Pesan lanjutan sering kali lebih enak diterima kalau tidak membahas kenapa dia diam. Buka topik baru yang ringan dan mudah dijawab.",
+            {
+              "ex": [
+                {
+                  "tone": "Santai",
+                  "text": "Akhirnya nyobain ramen yang kamu rekomendasiin. Bener kata kamu, yang pedes enak banget",
+                  "why": "Kamu mengingat sesuatu yang pernah dia ceritakan dan memberi jalan untuk ngobrol lagi tanpa membuatnya merasa bersalah."
+                },
+                {
+                  "tone": "Bercanda",
+                  "text": "Aku sampai mikir chatku nyasar ke mana 😅 santai aja balasnya, semoga minggu ini nggak terlalu hectic ya",
+                  "why": "Kamu menyinggung situasinya dengan ringan, lalu langsung menunjukkan bahwa dia tidak harus buru-buru membalas."
+                },
+                {
+                  "tone": "Tulus",
+                  "text": "Hei, aku tahu kamu mungkin lagi sibuk. Aku seneng ngobrol sama kamu, kabarin aja kalau udah senggang ya.",
+                  "why": "Kamu jujur soal perasaanmu sekali, lalu memberi dia kesempatan menentukan langkah berikutnya."
+                },
+                {
+                  "tone": "Soal ajakan",
+                  "text": "Soal Sabtu, kalau nggak bisa nggak apa-apa kok. Aku masih pengin ketemu kapan-kapan kalau kamu juga mau.",
+                  "why": "Memberi ruang untuk menolak atau mengusulkan waktu lain bisa membantu dia menjawab tanpa merasa terpojok."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Pesan yang sebaiknya tidak dikirim",
+          "body": [
+            {
+              "ul": [
+                "\"Kenapa kamu ngacangin aku?\" atau \"Aku tahu kamu udah baca.\" Tuduhan membuat balasan terasa seperti awal pertengkaran.",
+                "Beberapa pesan berturut-turut, atau pertanyaan yang sama diulang dengan kata-kata berbeda.",
+                "Sindiran seperti \"oh, sibuk banget ya 🙃\" atau \"ya udah deh\" untuk memancing reaksi. Itu membebani dia untuk menenangkan perasaanmu.",
+                "Mengungkit aktivitas media sosialnya, misalnya \"tapi sempat bikin story, ya?\""
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Kapan sebaiknya berhenti mengejar balasan?",
+          "body": [
+            "Kalau kamu sudah mengirim satu pesan lanjutan dan beberapa hari berlalu tanpa jawaban, anggap itu sebagai jawaban untuk saat ini. Mungkin waktunya kurang pas, mungkin ketertarikannya berbeda. Apa pun alasannya, menambah chat tidak akan menyelesaikannya. Kamu bisa tetap bersikap baik sambil berhenti mengejar, lalu memberi perhatian pada orang yang juga mau hadir dalam obrolan.",
+            "Kalau masih ragu apakah perlu mengirim pesan kedua, baca [panduan chat lagi sebelum dibalas](/id/guide/double-texting) untuk membahas waktunya lebih lanjut."
+          ]
+        }
+      ],
+      "faq": [
+        {
+          "q": "Berapa lama harus menunggu kalau chat cuma di-read?",
+          "a": "Biasanya sehari atau dua hari, atau setidaknya selama kebiasaan dia membalas. Setelah itu, boleh kirim satu pesan baru yang ringan. Kalau tetap tidak dibalas, beri dia ruang."
+        },
+        {
+          "q": "Apakah chat cuma di-read berarti dia tidak tertarik?",
+          "a": "Belum tentu. Orang bisa membuka pesan lalu lupa, atau menunda karena belum tahu harus menjawab apa. Perhatikan kalau ini berulang, terutama kalau dia juga tidak pernah memulai obrolan."
+        },
+        {
+          "q": "Boleh chat lagi setelah cuma di-read?",
+          "a": "Boleh mengirim satu pesan lanjutan yang ramah. Lebih dari itu biasanya mulai terasa seperti tekanan."
+        }
+      ],
+      "q": "Chatku dari kemarin cuma di-read, sebaiknya chat lagi nggak dan bilang apa?"
+    },
+    {
+      "slug": "haha-maybe-reply",
+      "title": "Dibalas \"Wkwk Mungkin\"? Ini Cara Balas Tanpa Memaksa",
+      "h1": "Cara membalas \"wkwk mungkin\" dari gebetan",
+      "description": "Ajakan kencan dibalas \"wkwk mungkin\"? Pahami kemungkinan artinya, contoh balasan tanpa memaksa, dan kapan perlu memberi dia ruang.",
+      "intro": [
+        "\"Wkwk mungkin\" bisa bikin bingung setengah mati. Bukan iya, bukan juga tidak, dan tawanya malah membuat maksudnya makin susah ditebak. Dia tertarik tapi malu menunjukkannya? Menolak secara halus? Atau jadwalnya memang belum jelas?",
+        "Kabar baiknya, kamu tidak perlu menebak sampai benar-benar yakin. Kamu cukup memberi balasan yang memudahkan dia bilang iya kalau memang mau, sekaligus merasa nyaman untuk menolak. Itulah yang lebih membantu kalian mendapat kejelasan."
+      ],
+      "sections": [
+        {
+          "h": "Apa arti balasan \"wkwk mungkin\"?",
+          "body": [
+            "Konteks lebih penting daripada dua kata itu. Lihat juga bagian obrolan yang lain:",
+            {
+              "ul": [
+                "**Mungkin sambil menggoda:** dia aktif mengobrol, bertanya balik, atau memakai emoji seperti 👀 dan 😏. Bisa jadi dia tertarik dan sedang bercanda, tetapi itu tetap belum berarti dia setuju.",
+                "**Mungkin karena rencananya belum jelas:** ajakanmu masih samar, misalnya \"kapan-kapan ketemu, yuk\". Dia mungkin suka idenya, tapi belum tahu rencana apa yang sedang dia setujui.",
+                "**Penolakan halus:** balasannya sudah lama singkat, lambat, dan tidak pernah bertanya balik. Sebagian orang bilang mungkin karena merasa tidak enak menolak langsung."
+              ]
+            },
+            "Kamu tidak selalu bisa memastikan yang mana, dan itu tidak apa-apa. Balasan di bawah tetap memberi ruang untuk ketiga kemungkinan tersebut."
+          ]
+        },
+        {
+          "h": "Balasan yang memudahkan langkah berikutnya",
+          "body": [
+            "Coba ubah ajakan yang samar menjadi rencana yang jelas dan santai. Waktu dan tempat yang konkret lebih mudah ditanggapi daripada sekadar \"kapan-kapan\".",
+            {
+              "ex": [
+                {
+                  "tone": "Bercanda",
+                  "text": "Wkwk masih mungkin ya 😄 kalau Sabtu sore ke tempat taco yang kamu ceritain, gimana?",
+                  "why": "Nadanya tetap ringan, tanpa menganggap \"mungkin\" sebagai persetujuan, dan kamu menawarkan satu rencana yang jelas."
+                },
+                {
+                  "tone": "Natural",
+                  "text": "Wkwk oke. Kalau Sabtu bisa, ngopi yuk. Kalau nggak bisa juga santai kok",
+                  "why": "Ada usulan yang konkret sekaligus ruang untuk menolak. Dia tidak perlu merasa terpojok."
+                },
+                {
+                  "tone": "Percaya diri",
+                  "text": "Oke, masih mungkin 😌 kabarin kalau minggu ini ada waktu ya, aku pengin ketemu kamu",
+                  "why": "Kamu jujur soal ketertarikanmu dan menyerahkan langkah berikutnya kepada dia."
+                },
+                {
+                  "tone": "Lebih jelas",
+                  "text": "Oke, aku perjelas ya: Kamis jam 7 malam, ke kafe yang ada kuisnya itu. Mau ikut? Kalau nggak juga gapapa.",
+                  "why": "Dia bisa menanggapi rencana nyata, bukan sekadar kemungkinan. Kamu juga menunjukkan bahwa menolak boleh."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Kalau jawabannya tetap \"mungkin\"",
+          "body": [
+            "Kalau kamu sudah menawarkan rencana yang jelas lalu dia kembali menjawab \"mungkin\", \"lihat nanti, ya\", atau tidak memberi alternatif, kamu boleh mundur dulu. Tutup dengan ramah tanpa mengajak lagi:",
+            {
+              "ex": [
+                {
+                  "tone": "Memberi ruang",
+                  "text": "Oke, santai! Kalau nanti pengin ketemu, kabarin aja ya 🙂",
+                  "why": "Tetap ramah tanpa menyindir, dan sekarang giliran dia yang mengusulkan pertemuan."
+                }
+              ]
+            },
+            "Kalau masalahnya memang kesibukan, dia bisa mengusulkan waktu lain saat sudah tahu jadwalnya. Kalau tidak, itu juga informasi yang perlu kamu terima. Kamu tetap bisa menghargai diri sendiri dan menjaga hubungan baik."
+          ]
+        },
+        {
+          "h": "Hindari balasan seperti ini",
+          "body": [
+            {
+              "ul": [
+                "\"Jadi iya atau nggak?\" Menuntut jawaban saat itu juga justru bisa membuatnya makin sulit menjawab dengan nyaman.",
+                "Mengulang ajakan terus-menerus atau membuat dia merasa bersalah, seperti \"aku udah bilang ke teman-teman kita bakal pergi\".",
+                "Terlalu mengandalkan emoji sebagai bukti. 👀 bisa terasa menggoda, tetapi bukan janji.",
+                "Mendadak dingin atau menyindir dengan \"y\" karena dia tidak langsung setuju."
+              ]
+            },
+            "Kalau kamu belum benar-benar mengajak, mulai dari panduan [cara mengajak gebetan kencan lewat chat](/id/guide/ask-someone-out-over-text)."
+          ]
+        }
+      ],
+      "faq": [
+        {
+          "q": "Apakah \"wkwk mungkin\" berarti menolak?",
+          "a": "Tidak selalu. Bisa jadi dia sedang menggoda, jadwalnya belum jelas, atau ingin menolak dengan halus. Tawarkan satu rencana yang jelas dan ringan. Responsnya akan lebih membantu daripada menebak kata \"mungkin\" saja."
+        },
+        {
+          "q": "Perlu mengajak lagi nanti?",
+          "a": "Kalau jawabannya tetap samar setelah kamu memberi rencana konkret, biarkan dia mengambil langkah berikutnya. Kalau dia belum bisa karena waktu dan menawarkan hari lain, lanjutkan membahas hari itu."
+        },
+        {
+          "q": "Kalau cuma dibalas \"mungkin\" tanpa wkwk?",
+          "a": "Pendekatannya tetap sama, tetapi perhatikan obrolan secara keseluruhan. \"Mungkin\" yang datar setelah serangkaian balasan singkat bisa lebih mengarah ke penolakan halus."
+        }
+      ],
+      "q": "Aku ngajak gebetan ketemu, tapi dibalas \"wkwk mungkin\", sebaiknya jawab apa?"
+    },
+    {
+      "slug": "double-texting",
+      "title": "Chat Lagi Sebelum Dibalas: Boleh atau Tunggu Dulu?",
+      "h1": "Chat lagi sebelum dibalas: kapan wajar dan kapan perlu menunggu",
+      "description": "Boleh chat lagi sebelum dibalas gebetan? Kenali kapan pesan kedua terasa wajar, kapan perlu menunggu, dan contoh chat yang tidak menekan.",
+      "intro": [
+        "Mengirim chat lagi sebelum pesan sebelumnya dibalas sering dianggap pantangan saat PDKT. Seolah ada aturan bahwa dua pesan berturut-turut pasti bikin kamu terlihat terlalu mengejar. Padahal dalam keseharian, orang sering melakukannya dan biasanya tidak ada masalah.",
+        "Yang penting bukan jumlah gelembung chat, melainkan apa yang kamu harapkan dari dia lewat pesan kedua. Cerita baru yang ringan terasa santai. Pesan lanjutan yang sebenarnya berarti \"kenapa belum dibalas?\" terasa menekan. Berikut cara membedakannya."
+      ],
+      "sections": [
+        {
+          "h": "Kapan mengirim chat lagi itu wajar?",
+          "body": [
+            {
+              "ul": [
+                "Kamu punya hal baru untuk dibagikan: kejadian lucu, sesuatu yang mengingatkanmu padanya, atau kabar yang memang perlu disampaikan.",
+                "Kamu sedang membetulkan atau menambahkan pesan sendiri, misalnya \"maksudku Jumat, bukan Kamis\" atau \"oh iya, bawa jaket juga\".",
+                "Kalian sedang asyik saling membalas, hanya saja dia mengetik atau membalas lebih pelan darimu.",
+                "Sudah lewat sehari atau dua hari dan kamu membuka topik baru, bukan menagih jawaban untuk topik sebelumnya."
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Kapan sebaiknya menahan diri?",
+          "body": [
+            {
+              "ul": [
+                "Pesan terakhirmu berisi pertanyaan penting, seperti ajakan ketemu atau \"kamu ngerasa gimana soal kita?\", dan belum dijawab. Beri dia waktu untuk berpikir.",
+                "Ini akan menjadi pesan ketiga atau keempat berturut-turut tanpa satu pun balasan darinya.",
+                "Pesan kedua sebenarnya hanya menyoroti diamnya, seperti \"??\", \"halo?\", atau \"pesanku udah dibaca belum?\".",
+                "Kamu sedang kesal. Tulis dulu di catatan, lalu putuskan besok apakah masih ingin mengirimnya."
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Berapa lama harus menunggu?",
+          "body": [
+            "Patokan sederhananya: kalau hanya menambahkan hal kecil yang masih berkaitan, boleh langsung. Kalau kamu ingin menghubungi lagi karena belum mendapat balasan, tunggu setidaknya selama kebiasaan dia membalas, sering kali sekitar sehari, lalu buka topik baru yang ringan. Kalau biasanya cepat lalu mendadak lambat, bisa saja dia sedang sibuk, bukan sengaja mengabaikanmu.",
+            "Satu pesan lanjutan itu wajar. Kalau itu pun tidak dibalas, sekarang giliran dia. Dua kali menghubungi tanpa jawaban sudah cukup menjadi petunjuk untuk berhenti dulu. Menghargai ruangnya juga penting. Baca selengkapnya di [apa yang bisa dikirim saat chat cuma di-read](/id/guide/left-on-read)."
+          ]
+        },
+        {
+          "h": "Contoh pesan kedua yang bisa dicoba",
+          "body": [
+            {
+              "ex": [
+                {
+                  "tone": "Topik baru",
+                  "text": "Tadi lihat anjing pakai jas hujan kecil banget, langsung kepikiran kamu pasti gemes 🐶",
+                  "why": "Ringan dan menyenangkan, tanpa meminta penjelasan soal pesan sebelumnya."
+                },
+                {
+                  "tone": "Tanya kabar",
+                  "text": "Semoga minggu ini nggak terlalu padat ya! Aku udah nonton 3 episode serial rekomendasi kamu, masih kepikiran ceritanya",
+                  "why": "Terasa hangat, memberi bahan yang mudah ditanggapi, dan tidak menyalahkan dia."
+                },
+                {
+                  "tone": "Pastikan rencana",
+                  "text": "Hei, mau mastiin aja, Jumat masih bisa? Kalau nggak juga gapapa, bisa cari waktu lain",
+                  "why": "Rencana memang perlu kepastian. Kamu bertanya sekali sambil tetap memberi ruang kalau dia tidak bisa."
+                },
+                {
+                  "tone": "Bercanda",
+                  "text": "Aku chat lagi karena penasaran 😌 wawancaranya kemarin gimana?",
+                  "why": "Ada humor ringan sekaligus perhatian pada sesuatu yang sedang terjadi dalam hidupnya."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Kalau dia membalas setelah pesan kedua",
+          "body": [
+            "Bagus, lanjutkan saja obrolannya seperti biasa. Tidak perlu mengungkit dia lama membalas atau meminta maaf karena mengirim dua pesan. Kalau dia minta maaf karena baru membalas, tanggapi dengan santai:",
+            {
+              "ex": [
+                {
+                  "tone": "Santai",
+                  "text": "Wkwk santai, nggak apa-apa! Jadi, liburannya gimana?",
+                  "why": "Kamu langsung melepaskan rasa tidak enaknya dan kembali ke obrolan yang menyenangkan."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Pesan yang sebaiknya dilewati",
+          "body": [
+            {
+              "ul": [
+                "Hanya mengirim \"??\" atau \"halooo\" tanpa isi lain.",
+                "Mengirim ulang pertanyaan yang sama.",
+                "Menjelaskan panjang lebar alasan kamu mengirim chat lagi.",
+                "Mengomentari aktivitasnya di tempat lain, seperti \"aku lihat kamu lagi online\"."
+              ]
+            },
+            "Kirim pesan kedua kalau kamu memang punya sesuatu untuk dibagikan. Kalau pesan itu tetap menyenangkan dibaca tanpa perlu mengingat pesan sebelumnya, boleh dikirim. Kalau satu-satunya tujuanmu adalah menagih balasan pertama, tunggu dulu."
+          ]
+        }
+      ],
+      "faq": [
+        {
+          "q": "Apakah chat lagi sebelum dibalas itu salah?",
+          "a": "Tidak. Mengirim pesan baru yang ringan itu wajar. Yang bisa membuat tidak nyaman adalah rentetan pesan yang menekan seseorang untuk segera membalas."
+        },
+        {
+          "q": "Boleh mengirim dua chat berturut-turut ke gebetan?",
+          "a": "Boleh menghubungi sekali lagi dengan topik yang ringan. Kalau dia membalas hangat, lanjutkan. Kalau dua pesan tetap tidak dijawab, beri dia ruang."
+        },
+        {
+          "q": "Kalau mengirim tiga chat berturut-turut, boleh?",
+          "a": "Dalam obrolan yang sedang aktif dan saling berbalas, tentu boleh. Kalau dua pesan sebelumnya belum dijawab, lebih baik tunggu dia dulu."
+        }
+      ],
+      "q": "Aku chat dia kemarin tapi belum dibalas, boleh chat lagi nggak dan sebaiknya kirim apa?"
+    },
+    {
+      "slug": "ask-someone-out-over-text",
+      "title": "Cara Ajak Gebetan Kencan Lewat Chat Tanpa Canggung",
+      "h1": "Cara mengajak gebetan kencan lewat chat",
+      "description": "Mau ajak gebetan kencan lewat chat? Pilih momen yang pas, buat ajakan yang jelas, lihat contoh pesannya, dan pelajari cara menerima penolakan.",
+      "intro": [
+        "Mengajak seseorang kencan lewat chat terasa lebih mudah karena kamu punya waktu menyusun kata-kata. Di sisi lain, kamu tidak bisa melihat ekspresinya, jadi lebih gampang menebak-nebak. Kabar baiknya, ajakan yang jelas, spesifik, dan santai biasanya sudah cukup.",
+        "Berikut cara memilih momen, menyampaikan ajakan, dan menanggapi jawaban apa pun dengan baik."
+      ],
+      "sections": [
+        {
+          "h": "Pilih momen yang pas",
+          "body": [
+            {
+              "ul": [
+                "Ajak saat obrolan sedang mengalir: dia membalas, bertanya balik, dan ikut bercanda. Hindari tiba-tiba mengajak tepat setelah lama tidak ada kabar.",
+                "Ambil ide dari obrolan kalian. Kalau dia menyebut film, makanan, acara, atau tempat yang ingin dicoba, itu bisa jadi awal ajakan.",
+                "Tidak perlu menunggu tanpa ujung. Chat berminggu-minggu tanpa rencana bisa kehilangan arah. Kalau kalian menikmati obrolannya, wajar untuk mengusulkan bertemu."
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Buat ajakan yang jelas, ringan, dan bebas ditolak",
+          "body": [
+            "Ajakan samar seperti \"kapan-kapan main, yuk\" mudah disetujui, tetapi sering tidak jadi apa-apa. Ajakan yang lebih jelas punya tiga bagian:",
+            {
+              "ol": [
+                "**Ide kegiatan yang spesifik:** ngopi, jalan santai, menonton acara, atau mencoba tempat makan yang pernah dibahas.",
+                "**Perkiraan waktu:** \"akhir pekan ini\" atau \"Kamis malam\".",
+                "**Ruang untuk menolak** atau mengusulkan pilihan lain."
+              ]
+            },
+            "Buat kencan pertama sederhana dan tidak terlalu panjang, misalnya ngopi atau jalan santai. Kalian berdua jadi lebih nyaman, dan kalau ternyata seru, waktunya bisa diperpanjang."
+          ]
+        },
+        {
+          "h": "Contoh ajakan yang bisa kamu kirim",
+          "body": [
+            {
+              "ex": [
+                {
+                  "tone": "Dari obrolan",
+                  "text": "Kamu sering banget cerita tempat dimsum itu, aku jadi penasaran. Mau ke sana bareng akhir pekan ini?",
+                  "why": "Alasan mengajaknya terasa alami dan menunjukkan kamu mendengarkan ceritanya."
+                },
+                {
+                  "tone": "Terus terang",
+                  "text": "Aku seneng ngobrol sama kamu. Mau ngopi bareng minggu ini?",
+                  "why": "Jujur dan jelas tanpa membuat dia menebak-nebak. Percaya diri bisa sesederhana mengatakannya langsung."
+                },
+                {
+                  "tone": "Bercanda",
+                  "text": "Oke, debat pizza terenak sekota kita lanjutin langsung aja. Sabtu gimana? Yang kalah traktir wkwk",
+                  "why": "Candaan kalian menjadi rencana nyata dengan suasana yang tetap ringan."
+                },
+                {
+                  "tone": "Santai",
+                  "text": "Minggu aku mau ke konser gratis di taman itu. Mau ikut?",
+                  "why": "Bergabung dengan rencana yang memang sudah ada bisa terasa lebih santai."
+                },
+                {
+                  "tone": "Tanpa memaksa",
+                  "text": "Jumat mau ngopi bareng? Kalau lagi sibuk nggak apa-apa kok, aku cuma mau ngajak",
+                  "why": "Menunjukkan bahwa penolakan bisa diterima membantu dia menjawab sesuai keinginannya."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Kalau kenal lewat aplikasi kencan",
+          "body": [
+            "Di aplikasi kencan, obrolan kadang berhenti begitu saja karena tidak ada yang mengusulkan bertemu. Setelah beberapa kali ngobrol dengan nyaman, kalian sama-sama bertanya dan tidak merasa dipaksa membalas, wajar untuk mengajak pertemuan singkat. Panggilan video atau ngopi sebentar di tempat umum bisa menjadi langkah awal yang nyaman.",
+            "Beri dia kesempatan memilih waktu kalau itu lebih enak baginya. Jangan tersinggung kalau dia ingin mengobrol lebih lama dulu. Setiap orang punya tingkat kenyamanan yang berbeda saat akan bertemu orang baru, dan menghargai itu juga bagian dari kesan pertama yang baik."
+          ]
+        },
+        {
+          "h": "Cara menanggapi jawabannya",
+          "body": [
+            {
+              "ul": [
+                "**Iya:** segera sepakati hari, jam, dan tempat, lalu lanjutkan chat dengan santai sampai waktunya tiba. Tidak perlu mengobrol tanpa henti sebelum kencan.",
+                "**Mungkin, atau \"hari itu aku sibuk\":** kalau dia menawarkan waktu lain, bagus. Kalau tidak, boleh usulkan satu pilihan yang lebih jelas, lalu tunggu dia menghubungi lagi. Lihat [cara membalas \"wkwk mungkin\"](/id/guide/haha-maybe-reply).",
+                "**Tidak:** terima dengan baik. \"Santai, nggak apa-apa. Seneng bisa ngobrol sama kamu!\" Respons yang ramah menjaga suasana tetap nyaman dan menghargai pilihannya. Jangan berdebat atau menuntut alasan."
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Hal yang sebaiknya dihindari",
+          "body": [
+            {
+              "ul": [
+                "Mengajak lewat pesan sangat panjang sambil menumpahkan semua perasaan padahal belum pernah bertemu.",
+                "Membuat ajakan seperti tes, misalnya \"kamu pasti nggak mau, tapi…\".",
+                "Memaksa setelah dia jelas menolak, atau mengajak berulang kali.",
+                "Merencanakan kegiatan yang terlalu besar dan intens untuk kencan pertama."
+              ]
+            },
+            "Kalau kencannya berjalan baik, baca panduan [chat setelah kencan pertama](/id/guide/text-after-first-date) untuk langkah berikutnya."
+          ]
+        }
+      ],
+      "faq": [
+        {
+          "q": "Boleh mengajak seseorang kencan lewat chat?",
+          "a": "Boleh. Banyak orang mengajak dengan cara ini, apalagi kalau kenalnya secara daring. Sampaikan ajakan dengan jelas dan ramah."
+        },
+        {
+          "q": "Kapan sebaiknya mengajak ketemu setelah mulai chat?",
+          "a": "Saat obrolannya sudah terasa nyaman dan saling berbalas. Tidak ada jadwal pasti, tetapi chat berminggu-minggu tanpa rencana bisa kehilangan momentum."
+        },
+        {
+          "q": "Bagaimana kalau dia menolak?",
+          "a": "Ucapkan terima kasih dan terima jawabannya. Respons yang baik membantu kamu tetap menghargai diri sendiri sekaligus menjaga hubungan baik."
+        }
+      ],
+      "q": "Aku mau ngajak gebetan kencan lewat chat, gimana cara bilangnya biar nggak canggung?"
+    },
+    {
+      "slug": "dry-texter",
+      "title": "Gebetan Balas Chat Singkat? Begini Cara Menanggapinya",
+      "h1": "Cara menghadapi gebetan yang balas chat singkat",
+      "description": "Gebetan cuma balas \"wkwk\" atau \"iya\"? Kenali bedanya cuek di chat dan tidak tertarik, contoh balasan yang bisa dicoba, serta kapan perlu mundur.",
+      "intro": [
+        "\"Wkwk.\" \"Keren.\" \"Iya.\" Chat dengan orang yang jawabannya pendek terus bisa terasa seperti ngobrol sendiri. Kamu sudah berusaha, dia cuma membalas satu kata, sampai kamu bertanya-tanya apakah sebenarnya dia mau ngobrol denganmu.",
+        "Kadang memang tidak. Tapi ada juga orang yang kurang nyaman mengobrol lewat chat dan jauh lebih suka bicara langsung atau lewat telepon. Begini cara memahami situasinya dan membuat obrolan lebih nyaman untuk kalian berdua."
+      ],
+      "sections": [
+        {
+          "h": "Memang irit kata atau nggak tertarik?",
+          "body": [
+            "Petunjuknya ada pada usahanya, bukan sekadar jumlah kata dalam balasannya.",
+            {
+              "ul": [
+                "**Mungkin memang irit kata di chat:** dia cukup konsisten membalas, sesekali memulai obrolan, mau diajak ketemu, dan lebih hangat saat bertemu langsung.",
+                "**Mungkin kurang tertarik:** balasannya lama sekaligus pendek, tidak pernah bertanya balik atau memulai chat, dan selalu menghindari ajakan ketemu.",
+                "**Cek juga pesanmu sendiri:** kalau isinya selalu \"gimana harimu?\", dia mungkin bingung mau cerita apa. Pertanyaan yang terlalu umum sering dibalas seadanya."
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Buat pesannya gampang dibalas",
+          "body": [
+            "Orang yang irit kata biasanya lebih mudah menanggapi pesan yang jelas, ringan, dan tidak butuh jawaban panjang. Coba beberapa cara ini:",
+            {
+              "ul": [
+                "Beri dua pilihan daripada pertanyaan yang terlalu luas. \"Pantai atau gunung?\" lebih gampang dijawab daripada \"Kamu sukanya ngapain?\"",
+                "Ceritakan sesuatu dulu, baru bertanya. Obrolan sering lebih hidup kalau kamu juga ikut berbagi.",
+                "Kirim foto, meme, atau pesan suara di WhatsApp yang bisa ditanggapi tanpa mengetik panjang.",
+                "Ajak telepon atau buat rencana ketemu. Kalau dia datar di chat tapi seru saat bertemu, mungkin kalian lebih cocok ngobrol langsung."
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Contoh balasan yang bisa dicoba",
+          "body": [
+            {
+              "ex": [
+                {
+                  "tone": "Balas wkwk",
+                  "text": "Coba kasih nilai hariku dari 1-10: kopi tumpah ke laptop, tapi habis itu nemu 50 ribu di jaket lama 😭",
+                  "why": "Ada kejadian yang jelas dan agak konyol untuk dia tanggapi, jadi dia tidak perlu mencari topik dari nol."
+                },
+                {
+                  "tone": "Dua pilihan",
+                  "text": "Pertanyaan penting: nanas di pizza itu enak atau sebuah kesalahan? wkwk",
+                  "why": "Jawabannya ringan, dan perbedaan selera bisa jadi bahan obrolan berikutnya."
+                },
+                {
+                  "tone": "Penasaran",
+                  "text": "Kemarin kamu bilang suka panjat tebing kan? Awalnya bisa suka itu gimana?",
+                  "why": "Kamu bertanya tentang hal yang dia sukai. Biasanya orang lebih nyaman bercerita soal minatnya."
+                },
+                {
+                  "tone": "Ajak ketemu",
+                  "text": "Kayaknya kamu jauh lebih seru pas ketemu langsung deh. Mau ngopi minggu ini?",
+                  "why": "Kalau chat bukan cara favoritnya untuk ngobrol, ajakan bertemu bisa lebih cocok."
+                },
+                {
+                  "tone": "Santai",
+                  "text": "Kayaknya kamu bukan tipe yang suka chat panjang ya 😄 gapapa kok, lebih suka telepon?",
+                  "why": "Nadanya penasaran tanpa menyalahkan. Dia punya kesempatan menjelaskan cara ngobrol yang paling nyaman."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Yang malah bikin obrolan makin sulit",
+          "body": [
+            {
+              "ul": [
+                "Sengaja membalas sama singkatnya untuk \"ngasih pelajaran\".",
+                "Menyindir, misalnya \"kok kamu kalau chat ngebosenin banget?\"",
+                "Mengirim pesan makin panjang untuk menutupi balasannya yang pendek.",
+                "Bertanya terus seperti wawancara, tanpa pernah bercerita tentang dirimu."
+              ]
+            },
+            "Untuk ide lain agar obrolan tetap mengalir, baca [cara melanjutkan chat tanpa memaksa](/id/guide/keep-conversation-going)."
+          ]
+        },
+        {
+          "h": "Kalau justru kamu yang irit kata?",
+          "body": [
+            "Kalau orang sering bilang kamu susah diajak chat, kamu tidak harus mengubah kepribadian. Kebiasaan kecil sudah membantu: tambahkan satu detail dalam jawaban, tanyakan satu hal balik, dan ceritakan sesuatu yang menarik perhatianmu hari itu. Kalau memang kurang suka chat, bilang saja. \"Aku lebih enak ngobrol lewat telepon, nanti boleh aku telepon?\" itu jujur dan memberi pilihan yang jelas."
+          ]
+        },
+        {
+          "h": "Kapan perlu berhenti berusaha?",
+          "body": [
+            "Kalau kamu sudah memudahkan obrolan dengan pertanyaan ringan, cerita lebih dulu, dan ajakan ketemu, tetapi dia tetap tidak pernah bertanya balik atau memulai percakapan, wajar untuk mengurangi usaha. Beri ruang baginya untuk ikut menghubungi. Ketertarikan biasanya terlihat lewat suatu bentuk usaha, bahkan dari orang yang tidak suka chat. Kamu juga layak menikmati obrolan yang berjalan dua arah."
+          ]
+        }
+      ],
+      "faq": [
+        {
+          "q": "Apakah balasan singkat berarti dia tidak tertarik?",
+          "a": "Belum tentu. Ada orang yang memang tidak suka chat. Perhatikan apakah dia konsisten membalas, ikut memulai obrolan, dan mau diajak ketemu."
+        },
+        {
+          "q": "Gimana supaya chat nggak terasa kering?",
+          "a": "Bahas hal yang spesifik, ceritakan sesuatu tentang dirimu, beri pertanyaan dengan dua pilihan, atau ajak telepon maupun bertemu."
+        },
+        {
+          "q": "Perlu bilang kalau balasan dia terlalu singkat?",
+          "a": "Boleh, asal nadanya ringan dan ingin memahami, bukan mengkritik. Tanyakan juga cara ngobrol yang paling nyaman buat dia."
+        }
+      ],
+      "q": "Dia cuma balas satu kata seperti \"wkwk\" atau \"iya\". Gimana caranya biar obrolan tetap jalan?"
+    },
+    {
+      "slug": "keep-conversation-going",
+      "title": "Cara Cari Topik Chat agar Obrolan Nggak Cepat Habis",
+      "h1": "Cara melanjutkan chat tanpa memaksakan obrolan",
+      "description": "Kehabisan topik chat sama gebetan? Coba cara membuka obrolan, contoh pesan saat chat mulai sepi, dan cara mengakhirinya dengan hangat.",
+      "intro": [
+        "Semua obrolan pernah terasa buntu. Kamu menjawab pertanyaannya, dia membalas \"wkwk iya\", lalu kamu cuma menatap layar sambil mencari kalimat selain \"terus… lagi apa?\"",
+        "Supaya chat tetap mengalir, kamu tidak perlu hafal daftar kalimat. Cukup beri dia sesuatu yang menarik dan gampang ditanggapi, sambil ingat bahwa obrolan juga boleh berhenti sejenak."
+      ],
+      "sections": [
+        {
+          "h": "Empat kebiasaan agar chat lebih mengalir",
+          "body": [
+            {
+              "ol": [
+                "**Jawab, lalu tambahkan sesuatu.** Jangan hanya menjawab pertanyaannya. Tambahkan detail atau pertanyaanmu sendiri. \"Baik! Akhirnya proyekku beres, sekarang mau rayain sambil pesan makan. Akhir pekan kamu ada rencana?\"",
+                "**Sambung cerita sebelumnya.** Ingat hal yang sempat dia sebut, seperti perjalanan, teman, permainan, atau ujian, lalu tanyakan lagi nanti. Mengingat detail kecil bisa membuat dia merasa diperhatikan.",
+                "**Tanya hal yang mudah dijawab tapi tetap menarik.** \"Makanan paling enak yang kamu makan minggu ini apa?\" memberi lebih banyak bahan cerita daripada \"gimana harimu?\"",
+                "**Bagikan sesuatu dari keseharianmu.** Bisa cerita kecil, foto, atau pendapat. Obrolan berkembang ketika kalian sama-sama berbagi."
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Contoh pesan saat obrolan mulai buntu",
+          "body": [
+            {
+              "ex": [
+                {
+                  "tone": "Lanjut cerita",
+                  "text": "Eh gimana kelanjutan cerita kucing temen kosmu kemarin? Aku penasaran ending-nya wkwk",
+                  "why": "Kamu menyambung topik sebelumnya dan menunjukkan bahwa kamu menyimak ceritanya."
+                },
+                {
+                  "tone": "Iseng",
+                  "text": "Coba jawab cepet: kalau setahun cuma boleh makan masakan dari satu daerah, kamu pilih apa?",
+                  "why": "Pertanyaannya ringan, seru, dan memberi sedikit gambaran tentang seleranya."
+                },
+                {
+                  "tone": "Cerita dulu",
+                  "text": "Tadi cuma mau belanja bentar malah jadi kejadian paling rusuh hari ini 😭 kalau kamu, ada kejadian random apa hari ini?",
+                  "why": "Kamu membuka dengan ceritamu, lalu memberi dia ruang untuk bercerita juga."
+                },
+                {
+                  "tone": "Jujur",
+                  "text": "Aku udah kehabisan topik nih wkwk jadi nanya random aja: akhir-akhir ini muter lagu apa terus?",
+                  "why": "Mengakui bahwa topik habis dengan sedikit humor membuat kalian tidak perlu memaksakan diri."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Pertanyaan untuk saling kenal lebih jauh",
+          "body": [
+            "Kalau sudah sama-sama nyaman, pertanyaan yang sedikit lebih pribadi bisa membuat obrolan lebih berkesan daripada basa-basi terus. Tetap ringan, dan bersiaplah menjawab pertanyaan yang sama:",
+            {
+              "ul": [
+                "\"Bulan ini ada hal yang paling kamu tunggu-tunggu nggak?\"",
+                "\"Hal kecil apa yang selalu bikin harimu lebih enak?\"",
+                "\"Waktu kecil kamu pernah suka banget sama apa?\"",
+                "\"Kalau Sabtu benar-benar kosong tanpa urusan apa pun, kamu pengin ngapain?\""
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Perhatikan suasana obrolannya",
+          "body": [
+            "Obrolan melibatkan dua orang. Kalau dia membalas panjang dan bertanya balik, lanjutkan. Kalau dia kelihatan sibuk, balasannya pendek dan jedanya lama, belum tentu kamu perlu topik yang lebih bagus. Mungkin memang waktunya berhenti dulu. \"Kayaknya hari ini padat banget ya, nanti kita lanjut lagi!\" sudah cukup hangat, dan memberi ruang untuk ngobrol lagi saat lebih senggang.",
+            "Kalau balasannya selalu singkat, bukan cuma hari ini, coba baca [cara menghadapi gebetan yang irit kata di chat](/id/guide/dry-texter)."
+          ]
+        },
+        {
+          "h": "Nggak apa-apa mengakhiri obrolan duluan",
+          "body": [
+            "Tidak semua chat harus berlangsung sampai larut malam. Mengakhiri obrolan saat masih menyenangkan lebih nyaman daripada memanjangkannya sampai sama-sama kehabisan kata. Kamu juga masih punya cerita untuk dilanjutkan nanti.",
+            {
+              "ex": [
+                {
+                  "tone": "Tutup hangat",
+                  "text": "Aku tidur dulu ya, seru banget ngobrolnya tadi. Besok cerita ya presentasimu gimana!",
+                  "why": "Obrolan ditutup dengan hangat, sekaligus menyisakan hal yang bisa dibahas lagi."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Kesalahan yang sering terjadi",
+          "body": [
+            {
+              "ul": [
+                "Hanya mengajukan pertanyaan sampai obrolan terasa seperti wawancara.",
+                "Hanya bercerita tentang diri sendiri.",
+                "Menjawab satu kata lalu berharap dia yang terus mencari topik.",
+                "Memaksakan obrolan saat dia jelas sibuk atau terus memberi balasan pendek."
+              ]
+            }
+          ]
+        }
+      ],
+      "faq": [
+        {
+          "q": "Harus chat apa kalau obrolan sudah buntu?",
+          "a": "Angkat cerita yang pernah dia sebut, ajukan pertanyaan ringan yang spesifik, atau bagikan kejadian kecil lalu tanyakan ceritanya. Kamu juga boleh berhenti dulu dan mulai lagi nanti."
+        },
+        {
+          "q": "Gimana cara menjaga obrolan sama gebetan?",
+          "a": "Jawab sambil menambahkan detail, ingat ceritanya, dan seimbangkan pertanyaan dengan ceritamu sendiri. Kalau sudah terasa nyambung, kamu bisa mengajak bertemu."
+        },
+        {
+          "q": "Apa buruk kalau aku mengakhiri chat duluan?",
+          "a": "Tidak. Mengakhiri obrolan dengan hangat itu wajar dan membuat kalian lebih mudah melanjutkannya lain kali."
+        }
+      ],
+      "q": "Chat kami sering kehabisan topik. Aku bisa kirim apa supaya obrolannya tetap mengalir?"
+    },
+    {
+      "slug": "signs-they-like-you-over-text",
+      "title": "Tanda Gebetan Suka Lewat Chat atau Cuma Ramah?",
+      "h1": "Tanda gebetan tertarik lewat chat, bukan sekadar ramah",
+      "description": "Kenali tanda gebetan suka lewat chat, sinyal yang belum tentu berarti apa-apa, dan cara menanyakan ketertarikannya tanpa membuatnya tertekan.",
+      "intro": [
+        "Menebak perasaan seseorang dari chat bisa terasa seperti jadi detektif. Setiap emoji, lama balasan, sampai \"wkwk\" ikut dianalisis. Padahal, chat hanya memperlihatkan sebagian dari hubungan kalian.",
+        "Meski begitu, ada pola yang bisa menunjukkan ketertarikan. Tidak ada satu tanda yang jadi bukti pasti. Perhatikan beberapa tanda sekaligus dan lihat apakah polanya bertahan seiring waktu."
+      ],
+      "sections": [
+        {
+          "h": "Tanda dia mungkin tertarik",
+          "body": [
+            {
+              "ul": [
+                "Dia ikut memulai obrolan, bukan hanya membalas chat darimu.",
+                "Dia bertanya balik dan menanyakan kelanjutan cerita yang pernah kamu sampaikan.",
+                "Dia ingat detail kecil, seperti ujianmu, nama temanmu, atau serial yang sedang kamu tonton.",
+                "Dia cukup konsisten membalas, meski tidak selalu cepat. Usahanya meluangkan waktu lebih berarti daripada balasan seketika.",
+                "Dia menyambut antusiasmemu dengan pesan lebih panjang, lelucon, atau emoji yang sejalan dengan gayamu.",
+                "Dia mengusulkan rencana atau menerima ajakanmu. Kalau tidak bisa, dia menawarkan waktu lain.",
+                "Ada candaan menggoda, pujian, atau emoji seperti 😏, 👀, dan 😉 yang terasa ditujukan khusus kepadamu."
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Sinyal yang belum cukup kalau berdiri sendiri",
+          "body": [
+            {
+              "ul": [
+                "**Cepat atau lambat membalas.** Ada orang yang selalu memegang ponsel, ada juga yang jarang mengeceknya. Bandingkan dengan kebiasaannya sendiri, bukan kebiasaanmu.",
+                "**Satu balasan pendek.** Semua orang bisa punya hari yang sibuk.",
+                "**Menyukai unggahan atau melihat status WhatsApp-mu.** Itu bentuk perhatian kecil, tapi belum menunjukkan banyak usaha.",
+                "**Banyak emoji atau \"wkwk\".** Bisa saja memang begitu gaya chat dia dengan semua orang."
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Tanda dia mungkin kurang tertarik",
+          "body": [
+            {
+              "ul": [
+                "Kamu selalu jadi orang yang memulai chat.",
+                "Dia jarang bertanya tentang dirimu.",
+                "Ajakanmu terus dibalas \"mungkin\" tanpa usulan waktu lain.",
+                "Seiring waktu, balasannya makin lambat dan makin pendek."
+              ]
+            },
+            "Kalau kamu melihat pola ini, bukan berarti kamu melakukan kesalahan. Kadang waktunya kurang pas, dan kadang kalian memang belum cocok."
+          ]
+        },
+        {
+          "h": "Cara mencari kejelasan tanpa memaksa",
+          "body": [
+            "Menafsirkan sinyal tetaplah menebak. Cara yang lebih jelas adalah menyampaikan ajakan dengan jujur, tanpa tekanan, lalu menghargai jawabannya.",
+            {
+              "ex": [
+                {
+                  "tone": "Ajak ketemu",
+                  "text": "Aku seneng ngobrol sama kamu. Mau ngopi akhir pekan ini?",
+                  "why": "Ajakan yang jelas membuka ruang untuk jawaban yang lebih jelas daripada terus menganalisis setiap pesan."
+                },
+                {
+                  "tone": "Menggoda",
+                  "text": "Kayaknya kamu mulai jadi orang yang paling aku tunggu chatnya deh 😌",
+                  "why": "Kamu menyatakan ketertarikan secara terbuka. Tanggapannya bisa membantu kamu memahami perasaannya."
+                },
+                {
+                  "tone": "Cari kejelasan",
+                  "text": "Seru ya makin kenal kamu. Kapan-kapan mau ketemu nggak?",
+                  "why": "Pesannya jujur dan memberi ruang untuk menjawab iya maupun tidak."
+                },
+                {
+                  "tone": "Sambut hangat",
+                  "text": "Wkwk pas banget aku baru mau chat kamu. Gimana ujian tadi?",
+                  "why": "Menyambut usahanya dengan hangat membuat kalian lebih nyaman menunjukkan ketertarikan."
+                }
+              ]
+            },
+            "Kalau dia tertarik, biasanya dia juga akan menunjukkan usaha. Kalau tidak, balasan seperti \"oke, gapapa kok!\" membantu menjaga suasana tetap nyaman. Kalau jawabannya \"wkwk mungkin\", baca [cara menanggapi jawaban yang belum pasti](/id/guide/haha-maybe-reply)."
+          ]
+        },
+        {
+          "h": "Jangan terlalu terpaku pada satu pesan",
+          "body": [
+            "Satu pesan memang mudah dipikirkan berulang-ulang. Coba lihat gambaran yang lebih luas: selama satu atau dua minggu terakhir, apakah obrolannya seimbang? Apakah dia terlihat senang mendengar kabarmu? Pola yang muncul dari waktu ke waktu lebih berguna daripada satu balasan, emoji, atau jeda yang panjang."
+          ]
+        },
+        {
+          "h": "Hal yang tidak bisa dijelaskan oleh chat",
+          "body": [
+            "Ada orang yang hangat saat bertemu tapi kaku lewat chat. Ada juga yang jago merangkai pesan tetapi tidak pernah menepati rencana. Chat tidak memperlihatkan nada suara, bahasa tubuh, atau sikapnya ketika kalian benar-benar bersama. Kalau sudah pernah bertemu, cara dia memperlakukanmu secara langsung biasanya lebih berarti daripada pesan apa pun. Kalau belum, kalian bisa mempertimbangkan bertemu setelah obrolan terasa nyaman."
+          ]
+        }
+      ],
+      "faq": [
+        {
+          "q": "Gimana tahu seseorang suka sama kita lewat chat?",
+          "a": "Lihat polanya: dia ikut memulai chat, bertanya, mengingat cerita kecil, cukup konsisten membalas, dan mau membuat rencana bertemu."
+        },
+        {
+          "q": "Kalau dia cepat balas, berarti dia suka?",
+          "a": "Bisa jadi, tapi sebagian orang memang cepat membalas semua pesan. Konsistensi dan usaha lebih berarti daripada kecepatan."
+        },
+        {
+          "q": "Gimana membedakan dia menggoda atau cuma ramah?",
+          "a": "Jangan hanya lihat apakah dia membalas dengan ramah. Perhatikan juga pertanyaan balik, kelanjutan ceritamu yang dia ingat, dan usaha membuat rencana. Ajakan tanpa tekanan bisa membantu memperjelas."
+        }
+      ],
+      "ctaNote": "My Love Coach juga memperkirakan tingkat ketertarikannya dari 0° sampai 100° seiring percakapan kalian. Ini estimasi AI, bukan kepastian. Anggap sebagai satu petunjuk tambahan.",
+      "q": "Dari chat kami, apakah dia terlihat tertarik sama aku?"
+    },
+    {
+      "slug": "rizz-lines",
+      "title": "Gombalan Chat yang Natural dan Nggak Bikin Ilfeel",
+      "h1": "Gombalan chat yang natural, tanpa bikin ilfeel",
+      "description": "Cari gombalan chat yang nggak bikin ilfeel? Temukan contoh pembuka obrolan, balasan menggoda yang natural, dan kalimat yang sebaiknya dihindari.",
+      "intro": [
+        "Cari \"gombalan chat\" atau \"rizz\" dan kamu akan menemukan banyak kalimat rayuan yang justru bikin penerimanya mengernyit. Soalnya, daya tarik tidak terletak pada kalimatnya saja. Rizz, atau pesona saat ngobrol, lebih banyak datang dari perhatian, sedikit rasa percaya diri, dan humor yang pas dengan situasi.",
+        "Kalimat yang terasa menarik biasanya sesuai dengan orang yang kamu ajak ngobrol. Contoh di bawah bisa kamu sesuaikan, lengkap dengan alasannya, supaya kamu bisa menemukan kata-kata versimu sendiri."
+      ],
+      "sections": [
+        {
+          "h": "Apa yang bikin gombalan terasa pas?",
+          "body": [
+            {
+              "ul": [
+                "**Ada kaitannya dengan dia.** Menyebut sesuatu dari profil, foto, atau obrolan terakhir menunjukkan bahwa kamu benar-benar memperhatikan.",
+                "**Gampang ditanggapi.** Pembuka yang enak mengundang balasan, misalnya pertanyaan ringan, dua pilihan lucu, atau tantangan kecil yang santai.",
+                "**Percaya diri tanpa memaksa.** Di awal, pilih candaan ringan dan hindari komentar seksual. Tunjukkan ketertarikan tanpa membuatnya kewalahan.",
+                "**Tetap terdengar seperti kamu.** Kalau kamu tidak akan mengucapkannya saat ngobrol langsung, tidak perlu mengirimkannya lewat chat."
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Pembuka obrolan yang bisa kamu sesuaikan",
+          "body": [
+            {
+              "ex": [
+                {
+                  "tone": "Dari profil",
+                  "text": "Aku butuh cerita di balik foto kamu sama kambing itu wkwk kayaknya ada kejadian seru",
+                  "why": "Kamu menyebut detail tertentu, menunjukkan rasa penasaran, dan membuka topik yang seru dijawab."
+                },
+                {
+                  "tone": "Debat iseng",
+                  "text": "Bantu selesaikan perdebatan penting: bubur diaduk atau nggak? Aku siap denger pembelaanmu wkwk",
+                  "why": "Perdebatan ringan yang akrab memberi bahan untuk saling menanggapi tanpa canggung."
+                },
+                {
+                  "tone": "Pujian tulus",
+                  "text": "Selera musik kamu enak banget sih. Aku harus dengerin lagu apa sekarang?",
+                  "why": "Kamu memuji pilihannya, lalu memberi pertanyaan yang mudah dibalas."
+                },
+                {
+                  "tone": "Langsung",
+                  "text": "Hai, senyum kamu di foto terakhir bikin aku pengin nyapa. Minggu ini gimana kabarnya?",
+                  "why": "Ketertarikanmu jelas tanpa pujian yang berlebihan."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Balasan menggoda saat obrolan sudah nyambung",
+          "body": [
+            {
+              "ex": [
+                {
+                  "tone": "Diledek",
+                  "text": "Waduh kena ledek 😭 untung kamu gemesin, jadi aku maafin",
+                  "why": "Kamu ikut bercanda sambil menyelipkan pujian."
+                },
+                {
+                  "tone": "Dipuji",
+                  "text": "Awas lho, nanti aku beneran percaya wkwk. Kamu juga bikin aku senyum-senyum sendiri kok",
+                  "why": "Kamu menerima pujian dengan santai dan membalas ketertarikannya."
+                },
+                {
+                  "tone": "Ajak kencan",
+                  "text": "Kamu udah muji tempat itu terus, sekarang aku penasaran. Mau buktiin bareng akhir pekan ini?",
+                  "why": "Obrolan menggoda berubah jadi ajakan yang jelas untuk bertemu."
+                }
+              ]
+            },
+            "Sudah siap mengajak bertemu? Baca [cara mengajak gebetan kencan lewat chat](/id/guide/ask-someone-out-over-text)."
+          ]
+        },
+        {
+          "h": "Kalau gombalannya nggak nyambung",
+          "body": [
+            "Kadang candaan tidak kena atau malah dibalas \"hah?\". Jangan memaksakan lelucon yang sama atau menjelaskannya panjang lebar. Kamu bisa menertawakan kecanggungan itu sebentar, lalu pindah topik:",
+            {
+              "ex": [
+                {
+                  "tone": "Cairkan suasana",
+                  "text": "Oke ternyata di kepalaku tadi lebih lucu 😂 ngomong-ngomong, akhir pekanmu gimana?",
+                  "why": "Mengakui candaan yang gagal dengan santai membantu mencairkan suasana dan memulai topik baru."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Kalimat yang sebaiknya dihindari",
+          "body": [
+            {
+              "ul": [
+                "Komentar seksual atau pujian tentang tubuh di pesan pertama. Ini mudah membuat orang merasa tidak nyaman.",
+                "Gombalan salin-tempel yang bisa dikirim ke siapa saja tanpa melihat siapa orangnya.",
+                "Pujian yang diselipi hinaan untuk menjatuhkan rasa percaya dirinya. Itu manipulasi, bukan cara menunjukkan ketertarikan.",
+                "Terus menggoda setelah dia jelas tidak nyaman atau tidak tertarik. Balasan pendek dalam situasi itu, apalagi penolakan, perlu dihargai."
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Yang paling berarti saat ngobrol",
+          "body": [
+            "Hal yang paling menarik dalam obrolan adalah rasa ingin mengenal dia dengan tulus. Tanyakan hal yang dia sukai, ingat ceritanya, dan tidak perlu takut sedikit konyol. Itulah inti pesona saat ngobrol. Gombalan cuma salah satu cara membuka percakapan.",
+            "Tidak perlu menyalahkan diri kalau satu kalimat kurang berhasil. Tidak semua pembuka mendapat balasan, dan itu bisa berkaitan dengan waktu atau kecocokan kalian. Tetap ramah, santai, dan terima jika obrolannya tidak berlanjut."
+          ]
+        }
+      ],
+      "faq": [
+        {
+          "q": "Apa gombalan benar-benar bisa bikin orang tertarik?",
+          "a": "Gombalan yang terlalu umum sering terasa kurang pas. Candaan ringan yang menyebut sesuatu tentang dirinya biasanya lebih enak ditanggapi."
+        },
+        {
+          "q": "Pesan pertama yang bagus di aplikasi kencan itu seperti apa?",
+          "a": "Sebut hal tertentu dari profilnya, lalu beri pertanyaan ringan. Misalnya, \"Aku penasaran cerita di balik foto kamu yang…\" lalu sesuaikan dengan fotonya."
+        },
+        {
+          "q": "Gimana cara menggoda lewat chat tanpa bikin ilfeel?",
+          "a": "Jaga tetap ringan, sesuai dengan dia, dan tanggapi apa yang dia ceritakan. Ikuti suasana obrolan dan jangan melewati batas kenyamanannya."
+        }
+      ],
+      "q": "Bantu aku menulis pesan pertama ke kenalan baru di aplikasi kencan, yang natural dan nggak bikin ilfeel."
+    },
+    {
+      "slug": "text-after-first-date",
+      "title": "Chat Setelah Kencan Pertama: Contoh dan Waktu yang Pas",
+      "h1": "Mau chat apa setelah kencan pertama?",
+      "description": "Kapan sebaiknya chat setelah kencan pertama? Ini contoh pesan untuk ajak ketemu lagi, saat masih ragu, atau saat kamu merasa kurang cocok.",
+      "intro": [
+        "Kencan pertama sudah selesai. Sekarang muncul bagian yang entah kenapa terasa lebih sulit: kirim chat pertama setelahnya. Kalau kelamaan, takut dikira nggak tertarik. Kalau langsung buka WhatsApp begitu sampai rumah, takut kelihatan terlalu antusias.",
+        "Sebenarnya, kalau kamu menikmati pertemuannya, nggak ada salahnya bilang begitu. Berikut waktu dan cara menyampaikannya."
+      ],
+      "sections": [
+        {
+          "h": "Kapan sebaiknya kirim chat?",
+          "body": [
+            "Malam itu juga atau keesokan harinya adalah waktu yang pas. Pesan singkat malam itu, seperti \"Udah sampai rumah! Tadi seru banget\", terasa hangat dan wajar. Nggak perlu sengaja menunggu tiga hari. Aturan lama itu justru sering bikin bingung.",
+            "Kalau dia chat duluan, bagus; balas dengan hangat saat kamu sempat. Kalau sampai besok siang belum ada yang mulai, kamu boleh kok menyapa duluan."
+          ]
+        },
+        {
+          "h": "Kalau kamu ingin kencan kedua",
+          "body": [
+            {
+              "ex": [
+                {
+                  "tone": "Hangat",
+                  "text": "Tadi seru banget, makasih ya. Udah sampai rumah dengan aman?",
+                  "why": "Pesannya jelas, perhatian, dan gampang dibalas."
+                },
+                {
+                  "tone": "Kenangan lucu",
+                  "text": "Masih ngakak inget pelayan sama lagu ulang tahun tadi wkwk. Makasih ya buat malam ini 😄",
+                  "why": "Mengingat momen yang kalian alami bareng bikin pertemuannya terasa berkesan."
+                },
+                {
+                  "tone": "Ajak lagi",
+                  "text": "Aku pengin ketemu lagi. Minggu depan kamu ada waktu? Kita belum jadi nyobain dessert yang tadi kan",
+                  "why": "Kamu menunjukkan ketertarikan sekaligus mengusulkan rencana yang jelas."
+                },
+                {
+                  "tone": "Santai",
+                  "text": "Seneng banget akhirnya bisa ketemu kamu. Kalau kamu juga mau, aku pengin ketemu lagi",
+                  "why": "Jujur soal perasaanmu, sambil memberi dia ruang untuk menjawab sesuai perasaannya."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Cara memahami balasannya",
+          "body": [
+            {
+              "ul": [
+                "**Balasannya hangat, jelas, dan dia mengusulkan waktu:** ini tanda yang baik. Lanjutkan dengan menyepakati rencana.",
+                "**Ramah tapi masih samar, seperti \"Iya, seru!\", tanpa rencana:** tawarkan satu pilihan waktu atau kegiatan yang jelas. Kalau tetap samar, biarkan dia yang menghubungi lagi.",
+                "**Belum membalas setelah satu atau dua hari:** boleh kirim satu pesan ringan. Kalau setelah itu tetap diam, terima dan berhenti mengejar."
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Kalau kamu belum yakin dengan perasaanmu",
+          "body": [
+            "Kadang kencan pertama terasa lumayan, tapi belum bikin berdebar. Bisa karena gugup, tempatnya berisik, atau obrolannya baru cair menjelang pulang. Itu wajar. Kalau masih ingin mengenalnya, boleh mencoba bertemu lagi. Kamu bisa jujur tanpa menjanjikan sesuatu yang belum kamu rasakan:",
+            {
+              "ex": [
+                {
+                  "tone": "Jujur",
+                  "text": "Makasih buat tadi, aku seneng bisa ngobrol. Kalau kamu mau, kapan-kapan ketemu lagi yuk? Mungkin yang lebih santai, jalan sore gitu",
+                  "why": "Pesannya tulus, menawarkan suasana yang lebih santai, dan memberi kalian berdua pilihan."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Kalau kamu merasa kurang cocok",
+          "body": [
+            "Nggak semua kencan pertama perlu berlanjut ke kencan kedua, dan itu nggak apa-apa. Membiarkan seseorang menunggu tanpa kepastian biasanya lebih menyakitkan daripada pesan yang baik dan jelas.",
+            {
+              "ex": [
+                {
+                  "tone": "Baik dan tegas",
+                "text": "Makasih ya udah ketemu. Aku seneng ngobrol sama kamu, tapi aku nggak ngerasa cocok buat lanjut ke arah romantis. Semoga kamu ketemu yang pas ya",
+                  "why": "Jujur, tetap menghargai dia, dan nggak membuatnya menebak-nebak."
+                }
+              ]
+            },
+            "Kalau dia sudah meluangkan waktu untuk bertemu, pesan singkat seperti ini adalah bentuk menghargai usahanya. Kalau dia mendesak atau meminta alasan, kamu nggak wajib memperdebatkannya. \"Aku memang nggak ngerasa cocok, tapi seneng bisa kenal kamu\" sudah cukup."
+          ]
+        },
+        {
+          "h": "Hal yang sebaiknya dihindari",
+          "body": [
+            {
+              "ul": [
+                "Bertanya \"Jadi, aku tadi gimana?\" atau meminta dia memberi nilai.",
+                "Membedah seluruh kencan lewat satu pesan panjang.",
+                "Chat tanpa henti sebelum kencan kedua. Sisakan juga cerita untuk dibahas saat bertemu.",
+                "Menghilang tanpa penjelasan saat dia jelas sedang menunggu kabarmu."
+              ]
+            },
+            "Kalau kalian sudah rutin chat di antara pertemuan, [tips chat saat PDKT](/id/guide/talking-stage-texting) bisa membantu menemukan ritme yang nyaman."
+          ]
+        }
+      ],
+      "faq": [
+        {
+          "q": "Berapa lama harus menunggu sebelum chat setelah kencan pertama?",
+          "a": "Malam itu juga atau keesokan harinya adalah waktu yang pas. Nggak ada manfaatnya sengaja menunggu berhari-hari."
+        },
+        {
+          "q": "Siapa yang harus chat duluan setelah kencan pertama?",
+          "a": "Siapa pun yang ingin. Kalau kamu menikmati pertemuannya, nggak masalah jadi yang menyapa duluan."
+        },
+        {
+          "q": "Bagaimana kalau chat setelah kencan pertama nggak dibalas?",
+          "a": "Beri waktu sehari. Kalau mau, kirim satu pesan ringan. Kalau tetap nggak ada balasan, terima dan lanjutkan harimu tanpa mengejar."
+        }
+      ],
+      "q": "Kami baru selesai kencan pertama, sebaiknya aku chat apa sekarang?"
+    },
+    {
+      "slug": "make-up-after-fight-text",
+      "title": "Cara Minta Maaf ke Pacar Lewat Chat Setelah Bertengkar",
+      "h1": "Cara baikan setelah bertengkar lewat chat",
+      "description": "Ingin baikan setelah bertengkar? Pelajari kapan mengirim chat, contoh permintaan maaf yang tulus, dan hal yang perlu dibicarakan langsung.",
+      "intro": [
+        "Setelah bertengkar, saling diam kadang terasa lebih berat daripada pertengkarannya. Kamu ingin memperbaiki keadaan, tapi bingung harus chat atau nggak, mau bilang apa, dan apakah pesanmu justru akan memperkeruh suasana.",
+        "Pesan untuk baikan bukan tempat memenangkan perdebatan atau menyelesaikan semuanya sekaligus. Tujuannya menenangkan suasana dan membuka jalan untuk bicara baik-baik, idealnya saat bertemu atau lewat telepon."
+      ],
+      "sections": [
+        {
+          "h": "Sebelum mengirim pesan",
+          "body": [
+            {
+              "ul": [
+                "**Tenangkan diri dulu.** Kalau masih marah, nada itu bisa terbawa ke pesanmu. Beri jeda beberapa jam atau istirahat semalam.",
+              "**Pahami dulu kesalahan apa yang kamu sesali.** Permintaan maaf yang spesifik lebih berarti daripada \"Maaf kalau kamu tersinggung\" yang samar.",
+                "**Tentukan tujuanmu.** Kamu ingin membangun komunikasi lagi, bukan mengulang perdebatan.",
+                "**Kalau masalahnya serius, rencanakan obrolan langsung.** Chat cukup untuk membuka percakapan, bukan menyelesaikan seluruh masalah."
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Contoh pesan untuk membuka jalan baikan",
+          "body": [
+            {
+              "ex": [
+                {
+                  "tone": "Bertanggung jawab",
+                  "text": "Aku kepikiran yang tadi. Maaf ya aku bentak kamu. Aku salah, kamu nggak pantas diperlakukan kayak gitu.",
+                  "why": "Kamu menyebut tindakanmu dengan jelas tanpa menambahkan \"tapi\". Itu membuat permintaan maaf terasa tulus."
+                },
+                {
+                  "tone": "Ajak bicara",
+                  "text": "Aku nggak enak kita tadi berakhir kayak gitu. Bisa ngobrol malam ini? Aku pengin ngerti dari sisi kamu juga.",
+                  "why": "Kamu menunjukkan bahwa perasaannya penting, bukan sekadar ingin membuktikan dirimu benar."
+                },
+                {
+                  "tone": "Saling terluka",
+                  "text": "Tadi kayaknya kita sama-sama kebawa emosi. Aku minta maaf buat kata-kataku. Aku sayang kamu, nggak mau cuma mikirin siapa yang menang.",
+                  "why": "Kamu mengakui bagianmu tanpa menuntut dia meminta maaf lebih dulu."
+                },
+                {
+                  "tone": "Beri ruang",
+                  "text": "Aku ngerti kalau kamu masih butuh waktu. Kalau udah siap ngobrol, aku ada ya ❤️",
+                  "why": "Kamu menghargai waktunya, tanpa memaksa semuanya langsung kembali seperti semula."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Hal yang sebaiknya dihindari",
+          "body": [
+            {
+              "ul": [
+                "\"Maaf kalau kamu merasa begitu.\" Kedengarannya seperti meminta maaf, tapi justru menaruh masalah pada perasaannya.",
+                "\"Aku minta maaf, tapi…\" Bagian setelah \"tapi\" bisa membuat permintaan maaf terasa ditarik kembali.",
+                "Mengulang pertengkaran lewat pesan panjang yang hanya membela sudut pandangmu.",
+                "Mengirim meme sambil berpura-pura nggak terjadi apa-apa.",
+                "Mengirim pesan bertubi-tubi ketika dia sudah meminta waktu sendiri."
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Kalau dia menghubungi lebih dulu",
+          "body": [
+            "Kalau dia yang memulai, sambut niat baiknya. Menerima permintaan maaf bukan berarti menganggap masalahnya sepele. Artinya, kalian bersedia berusaha memperbaikinya bersama.",
+            {
+              "ex": [
+                {
+                  "tone": "Menyambut baik",
+                  "text": "Makasih ya udah bilang gitu. Aku juga minta maaf, tadi caraku nanggepin kurang baik. Nanti malam bisa kita obrolin lagi?",
+                  "why": "Kamu menerima niat baiknya, mengakui bagianmu, dan mengajak bicara di waktu yang lebih tepat."
+                }
+              ]
+            },
+            "Usahakan nggak menjadikan permintaan maafnya kesempatan untuk menyebut semua kesalahannya. Kalau ada yang masih mengganjal, sampaikan dengan tenang ketika kalian sudah bisa bicara baik-baik."
+          ]
+        },
+        {
+          "h": "Lanjutkan lewat telepon atau saat bertemu",
+          "body": [
+            "Setelah suasana lebih tenang, bicarakan lewat telepon atau langsung. Nada suara dan ekspresi wajah membantu mengurangi salah paham yang mudah muncul di chat. Dengarkan dulu, ulangi inti yang kamu tangkap untuk memastikan, lalu bahas apa yang bisa kalian lakukan berbeda ke depannya.",
+            "Kalau dia belum langsung membalas, nggak apa-apa. Satu pesan yang tulus sudah cukup. Beri waktu yang dia butuhkan dan hindari permintaan maaf kedua yang sebenarnya mendesaknya agar segera merespons.",
+            "Kalau pertengkaran sering membuatmu takut, direndahkan, atau dikendalikan, masalahnya bukan sekadar cara chat. Coba bicarakan dengan orang yang kamu percaya atau tenaga profesional."
+          ]
+        }
+      ],
+      "faq": [
+        {
+          "q": "Boleh nggak minta maaf lewat chat?",
+          "a": "Boleh untuk memulai permintaan maaf dan menunjukkan kepedulian, terutama kalau dia butuh ruang. Setelah itu, lanjutkan dengan percakapan langsung atau lewat telepon."
+        },
+        {
+          "q": "Berapa lama sebaiknya menunggu untuk chat setelah bertengkar?",
+          "a": "Tunggu sampai kamu cukup tenang, bisa beberapa jam atau keesokan harinya. Tapi jangan sengaja berdiam terlalu lama sampai diamnya menjadi masalah baru."
+        },
+        {
+          "q": "Bagaimana kalau permintaan maafku nggak dibalas?",
+          "a": "Beri dia waktu. Satu pesan yang tulus sudah cukup; pesan berulang bisa terasa seperti tekanan untuk segera memaafkan."
+        }
+      ],
+      "q": "Kami habis bertengkar dan aku ingin baikan, sebaiknya aku kirim pesan apa?"
+    },
+    {
+      "slug": "talking-stage-texting",
+      "title": "Tips Chat Saat PDKT: Seberapa Sering dan Bahas Apa?",
+      "h1": "Tips chat saat PDKT supaya sama-sama nyaman",
+      "description": "Harus chat setiap hari saat PDKT? Cari topik obrolan, kenali tanda hubungan berkembang, dan pelajari cara menanyakan kejelasan tanpa memaksa.",
+      "intro": [
+        "Masa PDKT, saat kalian kelihatan saling tertarik tapi belum resmi pacaran, bisa terasa seru, bikin deg-degan, sekaligus membingungkan. Harus seberapa sering chat? Kalau tiap hari, berlebihan nggak? Kapan boleh menanyakan arah hubungan?",
+        "Nggak ada jadwal yang berlaku untuk semua orang. Tapi ada kebiasaan yang bikin PDKT nyaman, dan ada juga yang membuatnya jalan di tempat."
+      ],
+      "sections": [
+        {
+          "h": "Seberapa sering sebaiknya chat?",
+          "body": [
+            "Nggak ada jumlah yang paling benar. Ada PDKT yang berjalan baik dengan chat hampir setiap hari, ada juga yang lebih jarang. Pertanyaan yang lebih berguna: ritmenya nyaman buat kalian berdua nggak?",
+            {
+              "ul": [
+                "Cari ritme yang seimbang. Kalau dia membalas beberapa kali sehari, kamu nggak perlu mengirim dua puluh pesan.",
+                "Isi obrolan lebih penting daripada jumlahnya. Satu pesan yang penuh perhatian lebih berarti daripada terus-terusan bertanya \"Lagi apa?\" sepanjang hari.",
+                "Nggak harus langsung membalas. Tetap punya kegiatan dan kehidupan sendiri itu wajar."
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Topik yang bisa dibahas",
+          "body": [
+            {
+              "ul": [
+                "Rencana dan hal-hal yang sedang kalian nantikan.",
+                "Cerita yang pernah dia sampaikan sebelumnya.",
+                "Pertanyaan personal ringan yang perlahan bisa lebih dalam, misalnya \"Tahun ini, apa yang paling bikin kamu bangga sama diri sendiri?\"",
+                "Cerita harimu dengan detail kecil, bukan cuma \"Baik, kamu?\""
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Contoh chat yang bisa kamu coba",
+          "body": [
+            {
+              "ex": [
+                {
+                  "tone": "Perhatian",
+                  "text": "Pagiii! Semangat presentasinya hari ini ya, kamu pasti bisa",
+                  "why": "Kamu menunjukkan bahwa kamu ingat hal yang penting buat dia."
+                },
+                {
+                  "tone": "Lebih dekat",
+                  "text": "Tiba-tiba penasaran, ada nggak hal tentang kamu yang jarang orang tahu?",
+                  "why": "Obrolan bisa bergerak dari basa-basi ke saling mengenal, dengan ritme yang tetap nyaman."
+                },
+                {
+                  "tone": "Ajak ketemu",
+                  "text": "Kita udah lumayan lama chat ya. Aku pengin ngobrol langsung juga. Akhir pekan ini kamu ada waktu?",
+                  "why": "Kalau hanya chat tanpa pernah bertemu, PDKT bisa terasa jalan di tempat."
+                },
+                {
+                  "tone": "Cari kejelasan",
+                  "text": "Aku seneng kita makin deket. Kamu juga kepikiran buat lanjut ke arah yang lebih serius nggak?",
+                  "why": "Jelas dan tetap hangat, sambil memberi dia kesempatan menjawab dengan jujur."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Tanda PDKT mulai berkembang",
+          "body": [
+            {
+              "ul": [
+                "Kalian sama-sama memulai obrolan.",
+                "Kalian sudah bertemu dan membuat rencana untuk bertemu lagi.",
+                "Dia menyebut rencana ke depan, seperti \"Kamu pasti suka tempat ini, kapan-kapan ke sana yuk\".",
+                "Sikapnya cukup konsisten, bukan bergantian sangat dekat lalu mendadak menjauh."
+              ]
+            },
+            "Untuk memahami chatnya lebih lanjut, baca [tanda gebetan tertarik lewat chat](/id/guide/signs-they-like-you-over-text)."
+          ]
+        },
+        {
+          "h": "Kapan menanyakan \"Kita ini apa?\"",
+          "body": [
+            "Kalau kalian sudah beberapa kali bertemu dan kamu ingin tahu arahnya, itu sudah cukup jadi alasan untuk bertanya. Lebih baik bicara langsung, tapi membuka topik lewat pesan yang lembut juga boleh. Jujurlah tentang keinginanmu dan bersiap menerima jawaban jujur, termasuk yang mungkin nggak sesuai harapan. Keinginanmu untuk mendapat kejelasan tetap layak dihargai."
+          ]
+        },
+        {
+          "h": "Kalau mulai terasa cuma kamu yang berusaha",
+          "body": [
+            "PDKT kadang meredup pelan-pelan tanpa percakapan penutup yang jelas. Kalau selalu kamu yang memulai chat atau membuat rencana, boleh mengurangi usaha dan memberi dia ruang untuk menghubungi. Ini bukan tes; kamu juga boleh bertanya langsung dengan baik:",
+            {
+              "ex": [
+                {
+                  "tone": "Jujur",
+                  "text": "Aku seneng deket sama kamu, tapi belakangan ngerasa kamu mungkin lagi sibuk atau kurang tertarik. Apa pun jawabannya nggak apa-apa, aku cuma pengin tahu.",
+                  "why": "Kamu menyampaikan perasaan tanpa menyalahkan dan memudahkan dia untuk jujur."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Hal yang sebaiknya dihindari",
+          "body": [
+            {
+              "ul": [
+                "Menguji dia, misalnya sengaja diam untuk menghitung berapa lama dia akan chat duluan.",
+                "Menuntut dia hanya dekat denganmu padahal kalian belum sepakat untuk hubungan eksklusif.",
+                "Chat berbulan-bulan tanpa pernah mencoba membuat rencana bertemu."
+              ]
+            }
+          ]
+        }
+      ],
+      "faq": [
+        {
+          "q": "Biasanya masa PDKT berlangsung berapa lama?",
+          "a": "Tiap orang berbeda. Kalau sudah berminggu-minggu ngobrol tanpa bertemu atau mendapat kejelasan, wajar untuk mengajak kencan atau menanyakan arah hubungan."
+        },
+        {
+          "q": "Boleh nggak chat setiap hari saat PDKT?",
+          "a": "Boleh kalau kalian berdua menikmatinya. Kalau terasa hanya kamu yang berusaha, kurangi tekanan untuk terus memulai dan beri dia kesempatan menghubungi."
+        },
+        {
+          "q": "Bagaimana cara menanyakan \"Kita ini apa?\" lewat chat?",
+          "a": "Buat singkat dan jujur: \"Aku seneng kita makin deket. Kamu sendiri ngerasa gimana soal kita?\" Lanjutkan pembahasan yang lebih dalam saat bertemu."
+        }
+      ],
+      "q": "Kami sedang PDKT, sebaiknya seberapa sering aku chat dan bagaimana cara menanyakan arah hubungan?"
+    },
+    {
+      "slug": "text-your-ex",
+      "title": "Chat Mantan: Perlu Nggak, dan Sebaiknya Bilang Apa?",
+      "h1": "Cara chat mantan, dan kapan sebaiknya nggak menghubungi",
+      "description": "Kepikiran chat mantan? Pahami dulu alasanmu, lihat contoh pesan yang menghargai batasan, dan kenali kapan sebaiknya nggak menghubungi lagi.",
+      "intro": [
+        "Sudah larut malam, sebuah lagu diputar, dan tiba-tiba kamu mengetik nama mantan. Mungkin kamu kangen. Mungkin ingin berdamai dengan akhir hubungan. Atau cuma ingin tahu apakah dia baik-baik saja.",
+        "Menghubungi mantan nggak otomatis jadi keputusan buruk. Tapi penting untuk jujur pada diri sendiri soal alasannya, dan apa yang akan kamu lakukan setelah menerima jawabannya."
+      ],
+      "sections": [
+        {
+          "h": "Tanyakan dulu ke diri sendiri",
+          "body": [
+            {
+              "ul": [
+                "**Sebenarnya aku ingin apa?** Balikan, menutup hubungan dengan baik, berteman, mengembalikan barang, atau cuma meredakan sepi malam ini?",
+                "**Aku siap menerima jawaban apa pun nggak,** termasuk kalau dia sama sekali nggak membalas?",
+                "**Apa yang sudah berubah sejak putus?** Kalau belum ada, masalah yang sama mungkin akan muncul lagi.",
+                "**Ini sudah jam dua pagi, atau aku habis minum alkohol?** Tulis dulu di catatan dan putuskan besok pagi."
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Jangan menghubungi kalau…",
+          "body": [
+            {
+              "ul": [
+                "Dia meminta kamu nggak menghubunginya lagi atau sudah memblokirmu. Hormati batasan itu. Tetap mencari cara untuk menghubungi bukan tindakan yang bisa dibenarkan.",
+                "Hubungan kalian penuh kontrol, kekerasan, atau membuatmu merasa nggak aman.",
+                "Tujuanmu membuat dia cemburu atau merasa bersalah.",
+                "Kamu sudah menghubungi dan dia nggak merespons. Terima itu sebagai jawabannya."
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Kalau kamu memutuskan untuk chat",
+          "body": [
+            "Buat pesannya singkat, tanpa tekanan, dan tanpa kewajiban membalas. Tujuannya membuka kesempatan bicara, bukan langsung menumpahkan semua perasaan lewat chat.",
+            {
+              "ex": [
+                {
+                  "tone": "Sapa ringan",
+                  "text": "Hai, tadi lihat band yang dulu kita suka rilis album baru, jadi keinget kamu. Semoga kamu baik-baik aja ya.",
+                  "why": "Hangat dan ringan, tanpa tuntutan untuk membalas."
+                },
+                {
+                  "tone": "Menutup baik-baik",
+                  "text": "Aku kepikiran cara hubungan kita berakhir. Maaf ya buat kesalahan-kesalahanku waktu itu. Semoga kamu baik-baik aja, nggak perlu dibalas kok.",
+                  "why": "Kamu bertanggung jawab atas bagianmu tanpa meminta sesuatu sebagai balasan."
+                },
+                {
+                  "tone": "Ingin dekat lagi",
+                  "text": "Sejak kita putus, banyak yang aku pikirin. Kamu terbuka nggak buat ngopi dan ngobrol kapan-kapan? Kalau nggak mau juga nggak apa-apa.",
+                  "why": "Jujur tentang keinginanmu dan jelas bahwa kamu akan menghormati penolakan."
+                },
+                {
+                  "tone": "Urusan barang",
+                  "text": "Hai, jaketmu masih ada di aku. Mau aku antar atau kirim paket aja?",
+                  "why": "Fokus pada urusan yang jelas, tetap sopan, dan tanpa maksud tersembunyi."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Hal yang sebaiknya dihindari",
+          "body": [
+            {
+              "ul": [
+                "Mengirim \"Aku kangen\" jam dua pagi tanpa penjelasan lain.",
+                "Pesan panjang yang membuka lagi semua masalah hubungan kalian.",
+                "Menanyakan siapa yang sedang dekat dengannya sekarang.",
+                "Mengarang alasan supaya bisa menghubungi lagi."
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Kalau dia membalas",
+          "body": [
+            "Ikuti nada balasannya. Kalau dia ramah tapi singkat, jawab singkat juga. Obrolan yang baik boleh selesai sampai di situ. Kalau dia terlihat terbuka untuk bicara lebih lanjut, ajak ngobrol langsung daripada membahas semuanya lewat chat:",
+            {
+              "ex": [
+                {
+                  "tone": "Tetap ringan",
+                  "text": "Seneng dengernya kamu baik-baik aja. Jaga diri ya!",
+                  "why": "Menutup obrolan dengan hangat saat dia bersikap sopan tapi nggak ingin dekat lagi."
+                },
+                {
+                  "tone": "Ajak ngobrol",
+                  "text": "Seneng bisa denger kabarmu lagi. Kapan-kapan mau ngopi sambil ngobrol langsung?",
+                  "why": "Obrolan yang sensitif dipindahkan ke situasi yang memungkinkan kalian benar-benar saling mendengar."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Setelah pesannya terkirim",
+          "body": [
+            "Apa pun yang terjadi, terima balasannya atau diamnya sebagai jawaban. Kalau dia terbuka untuk bicara, jalani pelan-pelan dan bertemu langsung jika kalian sama-sama nyaman. Pola lama bisa lebih mudah terlihat saat berhadapan. Kalau dia nggak mau, rasanya memang sakit, tapi kamu mendapat kejelasan untuk melangkah. Cerita ke teman sering lebih membantu daripada mengirim pesan lagi.",
+            "Kalau sebenarnya kamu ingin memperbaiki hubungan setelah pertengkaran, bukan setelah putus, baca [cara baikan setelah bertengkar lewat chat](/id/guide/make-up-after-fight-text)."
+          ]
+        }
+      ],
+      "faq": [
+        {
+          "q": "Apakah menghubungi mantan itu ide yang baik?",
+          "a": "Tergantung alasannya. Kalau ingin menutup hubungan dengan baik, meminta maaf, atau mencoba dekat lagi setelah ada perubahan nyata, pesan singkat yang sopan bisa dipertimbangkan. Kalau dia meminta jangan dihubungi, jangan."
+        },
+        {
+          "q": "Harus chat apa ke mantan kalau ingin balikan?",
+          "a": "Jujurlah tentang perasaanmu tanpa trik. Bilang kamu sudah memikirkan hubungan kalian dan tanyakan apakah dia terbuka untuk ngobrol. Setelah itu, hormati jawabannya."
+        },
+        {
+          "q": "Berapa lama setelah putus boleh chat mantan?",
+          "a": "Nggak ada aturan pasti. Beri dirimu cukup waktu untuk memahami keinginan dan alasanmu dengan kepala jernih, supaya pesanmu bukan hanya reaksi atas rasa sepi sesaat."
+        }
+      ],
+      "q": "Aku kepikiran mau chat mantan, sebaiknya menghubungi nggak dan bilang apa?"
+    }
+  ]
+}

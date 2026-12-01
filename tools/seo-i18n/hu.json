@@ -1,0 +1,38 @@
+{
+  "lang": "hu",
+  "landing": {
+    "htmlLang": "hu",
+    "ogLocale": "hu_HU",
+    "label": "Magyar",
+    "h1": "My Love Coach: AI randitanácsadó, ha nem tudod, mit írj vissza",
+    "how": {
+      "h": "Így működik",
+      "steps": [
+        "Tölts fel egy képernyőképet a csevegésről, vagy egyszerűen írd le a helyzetet.",
+        "Kapsz 3 azonnal küldhető választ és egy becslést a másik érdeklődéséről.",
+        "Válaszd ki a hozzád illő választ, másold ki, és küldd el."
+      ]
+    },
+    "featuresH": "Miben segít a My Love Coach?",
+    "cta": {
+      "play": "Szerezd meg: Google Play",
+      "ios": "Letöltés az App Store-ból",
+      "web": "Vagy próbáld ki böngészőben (angolul)"
+    },
+    "shot": {
+      "alt": "A My Love Coach képernyője 3 válaszjavaslattal és a sikerük becsült esélyével",
+      "caption": "Képernyőkép az appból, angol nyelvű példabeszélgetéssel. A siker esélye az AI becslése."
+    },
+    "guides": {
+      "h": "Üzenetírási útmutatók (angolul)",
+      "intro": "Gyakorlati tanácsok a tiszteletteljes üzenetváltáshoz, amikor nem tudod, mit írj.",
+      "all": "Az összes üzenetírási útmutató (angolul)"
+    },
+    "footer": {
+      "ai": "A válaszok, értelmezések és elemzések AI-javaslatok. Küldés előtt ellenőrizd, hogy illenek-e a helyzetedhez.",
+      "privacy": "Adatvédelmi tájékoztató (angolul)",
+      "terms": "Használati feltételek (angolul)",
+      "support": "Ügyfélszolgálat (angolul)"
+    }
+  }
+}

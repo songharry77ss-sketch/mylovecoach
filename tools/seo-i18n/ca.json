@@ -1,0 +1,38 @@
+{
+  "lang": "ca",
+  "landing": {
+    "htmlLang": "ca",
+    "ogLocale": "ca_ES",
+    "label": "Català",
+    "h1": "My Love Coach: assessor de cites amb IA per saber què respondre",
+    "how": {
+      "h": "Com funciona",
+      "steps": [
+        "Puja una captura del xat o explica què està passant.",
+        "Rep 3 respostes a punt per enviar i una estimació del seu grau d'interès.",
+        "Tria la resposta que encaixi amb el teu estil, copia-la i envia-la."
+      ]
+    },
+    "featuresH": "Què pots fer amb My Love Coach",
+    "cta": {
+      "play": "Disponible a Google Play",
+      "ios": "Descarrega a l'App Store",
+      "web": "Prova-ho al navegador (en anglès)"
+    },
+    "shot": {
+      "alt": "Pantalla de My Love Coach amb 3 respostes suggerides i la seva probabilitat d'èxit",
+      "caption": "Captura de l'app amb un xat de demostració (en anglès). Les probabilitats d'èxit són estimacions de la IA."
+    },
+    "guides": {
+      "h": "Guies per conversar per missatges (en anglès)",
+      "intro": "Consells pràctics i respectuosos per als moments en què no saps què dir.",
+      "all": "Totes les guies de missatges (en anglès)"
+    },
+    "footer": {
+      "ai": "Les respostes, interpretacions i anàlisis són suggeriments de la IA. Comprova que encaixin amb la teva situació abans d'enviar res.",
+      "privacy": "Política de privacitat (en anglès)",
+      "terms": "Condicions d'ús (en anglès)",
+      "support": "Assistència (en anglès)"
+    }
+  }
+}

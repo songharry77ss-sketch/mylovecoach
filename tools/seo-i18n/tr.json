@@ -1,0 +1,38 @@
+{
+  "lang": "tr",
+  "landing": {
+    "htmlLang": "tr",
+    "ogLocale": "tr_TR",
+    "label": "Türkçe",
+    "h1": "My Love Coach: ne cevap yazacağını öneren yapay zekâ destekli ilişki koçun",
+    "how": {
+      "h": "Nasıl çalışır?",
+      "steps": [
+        "Sohbetin ekran görüntüsünü yükle ya da sadece durumu anlat.",
+        "Hemen gönderebileceğin 3 yanıt önerisi ve karşı tarafın ilgisine dair bir tahmin al.",
+        "Sana en uygun yanıtı seç, kopyala ve gönder."
+      ]
+    },
+    "featuresH": "My Love Coach neler yapar?",
+    "cta": {
+      "play": "Google Play'den alın",
+      "ios": "App Store'dan indirin",
+      "web": "Ya da tarayıcında dene (İngilizce)"
+    },
+    "shot": {
+      "alt": "3 yanıt önerisini ve her birinin tahmini başarı olasılığını gösteren My Love Coach ekranı",
+      "caption": "Uygulamadan, İngilizce bir örnek sohbetin yer aldığı ekran görüntüsü. Başarı olasılıkları yapay zekâ tahminleridir."
+    },
+    "guides": {
+      "h": "Mesajlaşma rehberleri (İngilizce)",
+      "intro": "Ne yazacağını bilemediğin anlar için karşı tarafa saygıyı gözeten, uygulanabilir öneriler.",
+      "all": "Tüm mesajlaşma rehberleri (İngilizce)"
+    },
+    "footer": {
+      "ai": "Yanıtlar, yorumlar ve analizler yapay zekâ önerileridir. Göndermeden önce durumuna uygun olduklarını kontrol et.",
+      "privacy": "Gizlilik Politikası (İngilizce)",
+      "terms": "Kullanım Koşulları (İngilizce)",
+      "support": "Destek (İngilizce)"
+    }
+  }
+}

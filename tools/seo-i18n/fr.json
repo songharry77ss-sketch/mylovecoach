@@ -1,0 +1,1450 @@
+{
+  "lang": "fr",
+  "landing": {
+    "htmlLang": "fr",
+    "ogLocale": "fr_FR",
+    "label": "Français",
+    "h1": "My Love Coach : ton coach amoureux IA pour savoir quoi répondre",
+    "how": {
+      "h": "Comment ça marche",
+      "steps": [
+        "Envoie une capture de la conversation ou décris simplement la situation.",
+        "Reçois 3 réponses prêtes à envoyer et une estimation de son intérêt.",
+        "Choisis celle qui te ressemble, copie-la et envoie-la."
+      ]
+    },
+    "featuresH": "Ce que fait My Love Coach",
+    "cta": {
+      "play": "Disponible sur Google Play",
+      "ios": "Télécharger dans l’App Store",
+      "web": "Ou essaie dans ton navigateur (en anglais)"
+    },
+    "shot": {
+      "alt": "Écran de My Love Coach avec 3 suggestions de réponses et leurs chances de réussite estimées",
+      "caption": "Capture de l’appli avec une conversation de démonstration. Les chances de réussite sont des estimations de l’IA."
+    },
+    "guides": {
+      "h": "Conseils pour tes messages",
+      "intro": "Des conseils concrets et respectueux pour les moments où tu ne sais plus quoi écrire.",
+      "all": "Tous les guides pour tes messages"
+    },
+    "footer": {
+      "ai": "Les réponses, interprétations et analyses sont des suggestions de l’IA. Vérifie qu’elles conviennent à ta situation avant d’envoyer un message.",
+      "privacy": "Politique de confidentialité (en anglais)",
+      "terms": "Conditions d’utilisation (en anglais)",
+      "support": "Assistance (en anglais)"
+    }
+  },
+  "guideUi": {
+    "nav": "Conseils par message",
+    "app": "Appli",
+    "hubTitle": "Que répondre par message ? Conseils et exemples",
+    "hubH1": "Que répondre quand tu bloques sur un message ?",
+    "hubLead": "Un message laissé en vu, un « haha peut-être », des réponses froides ou le premier message après un rendez-vous : on peut vite tout surinterpréter. Chaque guide t’aide à comprendre la situation et propose des exemples à adapter, dans le respect de chacun et sans jouer avec les sentiments.",
+    "hubDescription": "Que répondre après un vu, un message froid ou un premier rendez-vous ? Des conseils respectueux et des exemples pour tes conversations amoureuses.",
+    "ctaH": "Tu bloques sur ta conversation ?",
+    "ctaP": "Envoie une capture à My Love Coach ou décris la situation : reçois 3 réponses prêtes à envoyer, dans ton style, et une estimation de son intérêt.",
+    "ctaHubH": "Trouve les mots pour ta conversation",
+    "ctaHubP": "Envoie une capture à My Love Coach ou décris la situation : reçois 3 réponses prêtes à envoyer et une estimation de son intérêt.",
+    "why": "Pourquoi ça aide :",
+    "faqH": "Questions fréquentes",
+    "moreH": "D’autres guides pour tes messages",
+    "footerNote": "Ces exemples sont des idées à adapter. Chaque personne est différente : respecte son rythme et sa réponse.",
+    "updated": "Mis à jour le {date}",
+    "minRead": "{n} min de lecture",
+    "dateLocale": "fr-FR"
+  },
+  "guides": [
+    {
+      "slug": "left-on-read",
+      "title": "Laissé en vu : que répondre et quand relancer ?",
+      "h1": "Laissé en vu : quoi envoyer et quand attendre",
+      "description": "Ton message est laissé en vu ? Comprends la situation, découvre quand relancer et quoi écrire sans pression, ou quand passer à autre chose.",
+      "intro": [
+        "Tu as envoyé ton message. Il est marqué « vu ». Et puis… plus rien. Difficile de ne pas garder les yeux rivés sur ton téléphone. Avant de te faire des scénarios ou d’envoyer un autre message, rappelle-toi qu’un « vu » indique seulement que le message a été ouvert. Il ne veut pas dire qu’on te juge, qu’on te rejette ou qu’on t’ignore exprès.",
+        "On ouvre ses messages dans la queue d’un magasin, entre deux réunions ou à moitié endormi, en se disant qu’on répondra plus tard. Et « plus tard » devient vite « demain ». Ce guide t’aide à comprendre la situation, à laisser un peu de temps et à envoyer une seule relance qui laisse l’autre libre de répondre."
+      ],
+      "sections": [
+        {
+          "h": "Regarde d’abord où la conversation s’est arrêtée",
+          "body": [
+            "Relis les derniers messages avant de donner un sens à ce silence.",
+            {
+              "ul": [
+                "**Ton dernier message appelait-il une réponse ?** Un « haha c’est clair » ou un mème termine souvent un échange naturellement. Ce n’est pas forcément un vent : la conversation a simplement fait une pause.",
+                "**As-tu posé une question importante ?** « On est quoi, tous les deux ? » ou une invitation à se voir peut demander un peu de réflexion, surtout si l’autre ne sait pas encore quoi répondre.",
+                "**Quel est son rythme habituel ?** Une personne qui répond d’ordinaire en cinq minutes et disparaît une journée, ce n’est pas la même chose qu’une personne qui prend toujours son temps.",
+                "**À quel moment le message a-t-il été lu ?** Au travail, en cours ou tard le soir, on peut ouvrir un message puis oublier d’y revenir."
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Combien de temps attendre avant de relancer ?",
+          "body": [
+            "Il n’y a pas de délai magique. Un repère utile : laisse au moins passer son délai de réponse habituel, souvent un jour ou deux, avant de relancer une fois. Attendre n’est pas une technique de séduction. C’est laisser à l’autre le temps de revenir de lui-même, sans que ta relance ressemble à une pression.",
+            "Si vos échanges étaient réguliers et que ce silence est inhabituel, un petit message léger le lendemain n’a rien d’étrange. Si tu as déjà relancé sans réponse, prendre du recul est ce qu’il y a de plus respectueux pour vous deux."
+          ]
+        },
+        {
+          "h": "Quoi envoyer : des relances simples",
+          "body": [
+            "Une bonne relance n’a généralement pas besoin de parler du silence. Lance un sujet léger auquel on peut répondre facilement.",
+            {
+              "ex": [
+                {
+                  "tone": "Détendu",
+                  "text": "Bon j’ai enfin testé le resto de ramen dont tu m’avais parlé. T’avais raison, celui qui pique est incroyable",
+                  "why": "Tu reprends quelque chose que cette personne t’a confié et tu lui donnes une façon simple de reprendre l’échange, sans la culpabiliser."
+                },
+                {
+                  "tone": "Taquin",
+                  "text": "Je crois que mon dernier message s’est perdu dans une autre dimension 😅 aucune urgence, j’espère que ta semaine se passe bien",
+                  "why": "Tu évoques le silence avec légèreté et tu retires tout de suite la pression en précisant qu’il n’y a aucune urgence."
+                },
+                {
+                  "tone": "Sincère",
+                  "text": "Coucou, je sais que les journées passent vite. J’aimais bien discuter avec toi, écris-moi quand tu as un moment.",
+                  "why": "Tu exprimes une fois ce que tu ressens, puis tu laisses l’autre décider de la suite."
+                },
+                {
+                  "tone": "Invitation",
+                  "text": "Au fait, aucune pression pour samedi, si ça colle pas c’est pas grave. Ça me ferait plaisir qu’on se voie une autre fois.",
+                  "why": "Il manquait peut-être simplement la possibilité de décliner ou de proposer un autre moment sans se sentir mal."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Les messages à éviter",
+          "body": [
+            {
+              "ul": [
+                "« Pourquoi tu m’ignores ? » ou « Je vois bien que tu as lu. » Les accusations donnent l’impression que répondre va déclencher une dispute.",
+                "Plusieurs messages à la suite, ou la même question reformulée encore et encore.",
+                "Les petites piques comme « bon, t’as l’air super occupé 🙃 » ou « laisse tomber ». Elles demandent à l’autre de gérer tes émotions.",
+                "Les remarques sur son activité ailleurs : « Par contre, t’as eu le temps de mettre une story. »"
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Quand passer à autre chose",
+          "body": [
+            "Si tu as relancé une fois et que plusieurs jours passent sans nouvelles, prends ce silence comme une réponse pour le moment. Ce n’est peut-être pas le bon moment, ou l’intérêt n’est peut-être pas partagé. Dans les deux cas, multiplier les messages n’y changera rien. Tu peux laisser la porte ouverte et consacrer ton énergie aux personnes qui participent aussi à la conversation.",
+            "Si tu hésites encore à envoyer un deuxième message, notre [guide pour relancer sans réponse](/fr/guide/double-texting) t’aide à choisir le bon moment."
+          ]
+        }
+      ],
+      "faq": [
+        {
+          "q": "Combien de temps attendre après un message laissé en vu ?",
+          "a": "En général, un jour ou deux, ou au moins son délai de réponse habituel. Tu peux ensuite envoyer un seul message léger sur un nouveau sujet. S’il reste lui aussi sans réponse, laisse de l’espace."
+        },
+        {
+          "q": "Un message laissé en vu veut-il dire que je ne lui plais pas ?",
+          "a": "Pas forcément. On peut ouvrir un message puis oublier de répondre, ou remettre sa réponse à plus tard faute de savoir quoi dire. En revanche, si cela se répète et que l’autre ne lance jamais la conversation, mieux vaut en tenir compte."
+        },
+        {
+          "q": "Est-ce que je peux relancer après un vu ?",
+          "a": "Oui, une relance amicale est tout à fait acceptable. Au-delà, les messages risquent surtout d’ajouter de la pression."
+        }
+      ],
+      "q": "Mon message est laissé en vu depuis hier et j’hésite à relancer sans savoir quoi écrire."
+    },
+    {
+      "slug": "haha-maybe-reply",
+      "title": "Que répondre à « haha peut-être » sans insister ?",
+      "h1": "Que répondre à « haha peut-être » ?",
+      "description": "Ton invitation reçoit un « haha peut-être » ? Voici comment proposer quelque chose de concret, sans pression, et réagir si la réponse reste floue.",
+      "intro": [
+        "« Haha peut-être » a de quoi te faire cogiter. Ce n’est ni un oui ni un non, et le « haha » n’aide pas vraiment. Ton idée plaît mais l’autre n’ose pas le montrer ? C’est une façon gentille de décliner ? Son emploi du temps est juste compliqué ?",
+        "Bonne nouvelle : tu n’as pas besoin de tout décoder. Il te faut une réponse qui permette de dire oui si l’envie est là, et non tout aussi facilement. C’est ce qui aide vraiment à clarifier la situation."
+      ],
+      "sections": [
+        {
+          "h": "Ce que « haha peut-être » peut vouloir dire",
+          "body": [
+            "Le contexte compte plus que ces quelques mots. Regarde le reste de la conversation :",
+            {
+              "ul": [
+                "**Un peut-être joueur :** l’autre participe, pose des questions, envoie des emojis comme 👀 ou 😏. Il peut y avoir du flirt ou une hésitation à montrer son enthousiasme, mais ce n’est pas encore un oui.",
+                "**Un peut-être pratique :** ton invitation était vague, du genre « faudrait qu’on se voie un jour ». L’idée lui plaît peut-être, mais il manque un programme concret auquel répondre.",
+                "**Un non en douceur :** les réponses sont courtes, sans questions en retour, et espacées depuis un moment. Certaines personnes disent « peut-être » parce qu’un refus direct leur semble trop dur."
+              ]
+            },
+            "Tu ne peux pas toujours savoir de quel cas il s’agit, et ce n’est pas indispensable. Les réponses ci-dessous conviennent aux trois."
+          ]
+        },
+        {
+          "h": "Des réponses pour proposer une suite simple",
+          "body": [
+            "L’idée est de passer d’un « peut-être » vague à une proposition précise, sans pression. Un lieu et un moment concrets permettent de se décider plus facilement qu’un « un de ces jours ».",
+            {
+              "ex": [
+                {
+                  "tone": "Taquin",
+                  "text": "Haha je note le peut-être 😌 Et si on testait le resto de tacos dont tu parlais samedi aprem ?",
+                  "why": "Tu gardes un ton léger sans prendre son hésitation pour un accord, et tu proposes quelque chose de précis."
+                },
+                {
+                  "tone": "Naturel",
+                  "text": "Haha ok. Si t’es dispo samedi, ça me dit bien de prendre un café. Sinon aucun souci",
+                  "why": "Une idée concrète et une porte de sortie : personne ne se sent coincé."
+                },
+                {
+                  "tone": "Assuré",
+                  "text": "Ça marche, je te laisse voir 😌 Dis-moi si t’as un moment cette semaine, ça me ferait plaisir de te voir",
+                  "why": "Tu assumes ton envie de la voir ou de le voir et tu laisses l’initiative à l’autre."
+                },
+                {
+                  "tone": "Concret",
+                  "text": "Bon, je précise un peu : jeudi à 19 h, au bar qui fait une soirée quiz. Ça te tente ? Aucun souci si non",
+                  "why": "Tu proposes un vrai choix, pas une idée abstraite, en montrant clairement qu’un refus est possible."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Si la réponse reste « peut-être »",
+          "body": [
+            "Si tu as proposé un programme précis et que tu reçois encore « peut-être », « on verra » ou aucune autre proposition, tu peux prendre du recul. Un dernier message peut laisser la porte ouverte sans redemander :",
+            {
+              "ex": [
+                {
+                  "tone": "Sans pression",
+                  "text": "Pas de souci ! Si ça te dit une prochaine fois, tu sais où me trouver 🙂",
+                  "why": "Le ton reste amical, sans reproche, et la prochaine invitation pourra venir de l’autre."
+                }
+              ]
+            },
+            "Une personne qui manque réellement de temps mais veut te voir pourra proposer un autre moment. Si elle ne le fait pas, c’est aussi une information. Tu auras exprimé ton envie tout en respectant votre relation et tes propres limites."
+          ]
+        },
+        {
+          "h": "Ce qu’il vaut mieux éviter",
+          "body": [
+            {
+              "ul": [
+                "« C’est oui ou c’est non ? » Exiger une réponse immédiate peut mettre l’autre mal à l’aise.",
+                "Répéter la même invitation ou culpabiliser l’autre : « J’ai déjà dit à mes potes qu’on venait. »",
+                "Tout déduire d’un emoji. Un 👀 peut montrer de l’intérêt, mais ce n’est pas une promesse.",
+                "Devenir froid ou sarcastique, avec un « ok. » sec, parce que le oui n’est pas arrivé tout de suite."
+              ]
+            },
+            "Si tu n’as pas encore proposé de vous voir, commence par notre guide pour [proposer un rendez-vous par message](/fr/guide/ask-someone-out-over-text)."
+          ]
+        }
+      ],
+      "faq": [
+        {
+          "q": "Est-ce que « haha peut-être » veut dire non ?",
+          "a": "Pas toujours. Cela peut être du flirt, une question d’emploi du temps ou un refus poli. Propose une fois quelque chose de simple et précis : sa réaction t’en dira davantage que le « peut-être » tout seul."
+        },
+        {
+          "q": "Faut-il proposer à nouveau plus tard ?",
+          "a": "Si la réponse reste floue après une proposition concrète, laisse l’autre revenir vers toi. Si le problème était le moment choisi et qu’un autre jour a été proposé, reprends cette proposition."
+        },
+        {
+          "q": "Et si la réponse est juste « peut-être », sans « haha » ?",
+          "a": "L’approche reste la même, mais regarde le reste de l’échange. Un « peut-être » assez froid après plusieurs réponses courtes peut davantage ressembler à un refus en douceur."
+        }
+      ],
+      "q": "J’ai proposé un rendez-vous et reçu « haha peut-être », et je cherche une réponse naturelle sans insister."
+    },
+    {
+      "slug": "double-texting",
+      "title": "Relancer sans réponse : quand envoyer un deuxième message ?",
+      "h1": "Envoyer deux messages de suite : quand relancer ou attendre",
+      "description": "Faut-il relancer sans réponse ? Voici quand un deuxième message reste naturel, combien de temps attendre et quoi envoyer sans mettre la pression.",
+      "intro": [
+        "Envoyer un deuxième message avant d’avoir reçu une réponse au premier a une drôle de réputation. À entendre certains conseils, ce serait une règle à ne jamais enfreindre. Dans la vraie vie, tout le monde envoie parfois plusieurs messages de suite, et ce n’est généralement pas un problème.",
+        "Ce qui compte, ce n’est pas le nombre de bulles dans la conversation. C’est ce que ton deuxième message demande à l’autre. Une nouvelle idée légère laisse l’échange respirer. Une relance qui veut en réalité dire « pourquoi tu ne réponds pas ? » met la pression. Voici comment faire la différence."
+      ],
+      "sections": [
+        {
+          "h": "Quand un deuxième message est tout à fait normal",
+          "body": [
+            {
+              "ul": [
+                "Tu as quelque chose de nouveau à raconter : une scène drôle, un détail qui t’a fait penser à l’autre ou une vraie nouvelle.",
+                "Tu corriges ou complètes ton message : « Je voulais dire vendredi, pas jeudi » ou « Au fait, prends une veste ».",
+                "La conversation est fluide et réciproque, mais l’autre écrit simplement moins vite que toi.",
+                "Un jour ou deux ont passé et tu ouvres un nouveau sujet, sans revenir à la charge sur le précédent."
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Quand il vaut mieux attendre",
+          "body": [
+            {
+              "ul": [
+                "Ton dernier message posait une question importante, comme une invitation ou « tu en es où avec nous ? », et tu n’as pas encore de réponse. Laisse le temps d’y réfléchir.",
+                "Ce serait ton troisième ou quatrième message à la suite, sans aucune réponse entre les deux.",
+                "Ton deuxième message sert surtout à souligner le silence : « ?? », « allô ? », « t’as vu mon message ? ».",
+                "Tu es en colère ou à fleur de peau. Écris d’abord dans tes notes et relis demain, avant de décider si tu veux toujours l’envoyer."
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Combien de temps attendre ?",
+          "body": [
+            "Un repère simple : si tu ajoutes un petit détail lié à ton message, tu peux le faire tout de suite. Si tu relances parce que tu n’as pas de réponse, laisse au moins passer son délai habituel, souvent une journée, puis repars sur un sujet facile. Une personne qui répond vite d’habitude peut simplement avoir une journée chargée.",
+            "Une relance est normale. Si elle reste elle aussi sans réponse, c’est à l’autre de revenir vers toi. Après deux messages sans nouvelles, mieux vaut prendre ce silence en compte pour le moment et respecter son espace. Tu trouveras d’autres repères dans notre guide sur [les messages laissés en vu](/fr/guide/left-on-read)."
+          ]
+        },
+        {
+          "h": "Des exemples de deuxièmes messages",
+          "body": [
+            {
+              "ex": [
+                {
+                  "tone": "Nouveau sujet",
+                  "text": "Rien à voir mais je viens de croiser un chien avec un mini imperméable et je me suis dit qu’il fallait que tu le saches 🐶",
+                  "why": "C’est léger et amusant, sans demander de comptes sur le message précédent."
+                },
+                {
+                  "tone": "Attentionné",
+                  "text": "J’espère que ta semaine est pas trop chargée ! J’ai commencé la série que tu m’avais conseillée, déjà 3 épisodes de vus",
+                  "why": "Tu prends des nouvelles et tu donnes un sujet facile à reprendre, sans culpabiliser l’autre."
+                },
+                {
+                  "tone": "Organisation",
+                  "text": "Coucou, je voulais juste savoir si c’est toujours bon pour vendredi. Sinon aucun souci, on peut trouver un autre moment",
+                  "why": "Un rendez-vous demande une confirmation. Tu la demandes une fois, avec la possibilité de changer de programme."
+                },
+                {
+                  "tone": "Humour",
+                  "text": "Oui je renvoie un message, j’assume 😌 Alors, ça a donné quoi ton entretien ?",
+                  "why": "Un peu d’autodérision accompagne une vraie question sur sa vie."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Si tu reçois une réponse après ta relance",
+          "body": [
+            "Tu peux simplement reprendre la conversation. Pas besoin de rappeler le temps d’attente ni de t’excuser d’avoir envoyé deux messages. Si l’autre s’excuse de répondre tard, reste dans la simplicité :",
+            {
+              "ex": [
+                {
+                  "tone": "Détendu",
+                  "text": "Haha t’inquiète ! Alors, c’était comment ce voyage ?",
+                  "why": "Tu accueilles la réponse sans reproche et vous revenez directement à ce qui vous intéresse."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Les relances à éviter",
+          "body": [
+            {
+              "ul": [
+                "« ?? » ou « allôôô » sans rien ajouter.",
+                "Renvoyer exactement la même question.",
+                "Un long pavé pour expliquer pourquoi tu écris encore.",
+                "Les remarques sur son activité ailleurs : « Je vois que t’es en ligne. »"
+              ]
+            },
+            "Garde un repère : ton deuxième message doit apporter quelque chose à partager. S’il serait agréable à recevoir tout seul, tu peux l’envoyer. S’il sert uniquement à obtenir une réponse au premier, laisse plutôt du temps."
+          ]
+        }
+      ],
+      "faq": [
+        {
+          "q": "Est-ce mal d’envoyer deux messages de suite ?",
+          "a": "Non. Envoyer un nouveau message léger est courant. Ce qui peut peser, c’est une série de relances qui pousse l’autre à répondre."
+        },
+        {
+          "q": "Puis-je envoyer un deuxième message à mon crush ?",
+          "a": "Oui, une fois, avec quelque chose de léger. Si la réponse est chaleureuse, tant mieux. Si deux messages restent sans réponse, laisse de l’espace."
+        },
+        {
+          "q": "Peut-on envoyer trois messages à la suite ?",
+          "a": "Dans une conversation active où vous échangez tous les deux, bien sûr. Après deux messages restés sans réponse, mieux vaut attendre que l’autre revienne."
+        }
+      ],
+      "q": "J’ai envoyé un message hier sans recevoir de réponse et je voudrais savoir si je peux relancer et quoi écrire."
+    },
+    {
+      "slug": "ask-someone-out-over-text",
+      "title": "Proposer un rendez-vous par message : quoi écrire ?",
+      "h1": "Comment proposer un rendez-vous par message",
+      "description": "Comment proposer un rendez-vous par message ? Choisis le bon moment, trouve une invitation simple grâce à nos exemples et accueille aussi un non.",
+      "intro": [
+        "Proposer un rendez-vous par message a un avantage : tu peux prendre le temps de trouver tes mots. Mais sans voir la réaction de l’autre, tu peux aussi vite douter. Une invitation claire, précise et détendue reste généralement la meilleure façon de faire.",
+        "Voici comment choisir ton moment, quoi écrire concrètement et comment réagir, quelle que soit la réponse."
+      ],
+      "sections": [
+        {
+          "h": "Choisis le bon moment",
+          "body": [
+            {
+              "ul": [
+                "Propose quand l’échange se passe bien : l’autre répond, te pose des questions et plaisante avec toi. Évite de lancer une invitation juste après un long silence.",
+                "Repars d’un sujet de votre conversation. Un film, un plat, un spectacle ou un lieu évoqué peut devenir une idée de sortie.",
+                "N’attends pas indéfiniment. Des semaines de messages sans jamais prévoir de se voir peuvent essouffler l’échange. Si vous prenez plaisir à discuter, proposer une rencontre est naturel."
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Une invitation précise, simple et sans obligation",
+          "body": [
+            "Les invitations vagues, comme « faudrait qu’on se voie un de ces jours », reçoivent facilement un oui mais n’aboutissent pas toujours. Une bonne proposition contient trois éléments :",
+            {
+              "ol": [
+                "**Une idée concrète :** un café, une balade, un spectacle ou ce resto de tacos dont vous avez parlé.",
+                "**Un moment approximatif :** « ce week-end » ou « jeudi soir ».",
+                "**La possibilité de refuser facilement** ou de proposer autre chose."
+              ]
+            },
+            "Pour un premier rendez-vous, fais simple et assez court : un café, un verre, une promenade. Vous aurez moins de pression, et rien n’empêche de prolonger si vous passez un bon moment."
+          ]
+        },
+        {
+          "h": "Des exemples de messages à envoyer",
+          "body": [
+            {
+              "ex": [
+                {
+                  "tone": "À l’écoute",
+                "text": "Tu parles tellement de ce resto de raviolis que j’ai trop envie de le tester. Ça te dit qu’on y aille ce week-end ?",
+                  "why": "L’idée vient naturellement de votre échange et montre que tu fais attention à ce que l’autre raconte."
+                },
+                {
+                  "tone": "Direct",
+                  "text": "J’aime bien parler avec toi. Ça te dirait qu’on prenne un café cette semaine ?",
+                  "why": "Tu dis clairement ce que tu souhaites, sans laisser l’autre deviner. L’assurance, c’est parfois simplement oser le dire."
+                },
+                {
+                  "tone": "Taquin",
+                  "text": "Bon, on tranche ce débat en vrai : meilleure pizza de la ville, samedi ? La personne qui a tort invite 😌",
+                  "why": "Tu transformes une plaisanterie entre vous en proposition concrète, tout en gardant un ton léger."
+                },
+                {
+                  "tone": "Décontracté",
+                  "text": "Je vais au concert gratuit dans le parc dimanche, ça te dit de venir ?",
+                  "why": "Se joindre à une sortie déjà prévue peut sembler plus simple et moins intimidant."
+                },
+                {
+                  "tone": "Sans pression",
+                  "text": "Ça te dirait de prendre un verre vendredi ? Aucun souci si t’es pas dispo, je me suis dit que j’allais te proposer",
+                  "why": "Montrer qu’un refus sera bien reçu permet aussi de dire oui plus librement."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Si vous vous êtes rencontrés sur une appli",
+          "body": [
+            "Sur les applis de rencontres, beaucoup de conversations s’arrêtent parce que personne ne propose de se voir. Après quelques échanges agréables, où chacun pose des questions et où la discussion est facile, tu peux suggérer une première rencontre courte. Un appel vidéo ou un café dans un lieu public peut être une première étape rassurante.",
+            "Laisse l’autre choisir le moment si cela lui convient mieux, et ne le prends pas contre toi si cette personne souhaite discuter encore un peu. Chacun avance à son rythme face à une nouvelle rencontre. Le respecter compte aussi pour une bonne première impression."
+          ]
+        },
+        {
+          "h": "Comment réagir à sa réponse",
+          "body": [
+            {
+              "ul": [
+                "**Oui :** confirme assez vite le jour, l’heure et le lieu, puis garde des échanges légers en attendant. Vous n’avez pas besoin de vous écrire sans arrêt avant le rendez-vous.",
+                "**Peut-être, ou « je ne suis pas dispo ce jour-là » :** si l’autre propose un autre moment, parfait. Sinon, tu peux proposer une seule autre option précise, puis laisser l’initiative à l’autre. Consulte aussi [que répondre à « haha peut-être »](/fr/guide/haha-maybe-reply).",
+                "**Non :** accueille le refus simplement. « Aucun souci, ça m’a fait plaisir de discuter avec toi ! » Une réponse bienveillante préserve un échange respectueux. N’essaie pas de négocier et ne demande pas de justification."
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Ce qu’il vaut mieux éviter",
+          "body": [
+            {
+              "ul": [
+                "Un long message avec une déclaration de sentiments alors que vous ne vous êtes pas encore rencontrés.",
+                "Une invitation qui demande surtout à être rassuré : « Tu voudras sûrement pas, mais… »",
+                "Insister après un non clair ou multiplier les demandes.",
+                "Prévoir quelque chose de très long ou de trop intense pour une première rencontre."
+              ]
+            },
+            "Si le rendez-vous se passe bien, notre guide sur [le message après un premier rendez-vous](/fr/guide/text-after-first-date) t’accompagne pour la suite."
+          ]
+        }
+      ],
+      "faq": [
+        {
+          "q": "Peut-on proposer un rendez-vous par message ?",
+          "a": "Oui. C’est très courant, surtout après une rencontre en ligne. Fais une proposition précise et chaleureuse."
+        },
+        {
+          "q": "Au bout de combien de temps proposer un rendez-vous ?",
+          "a": "Quand vous prenez clairement plaisir à discuter. Il n’y a pas de délai fixe, mais des semaines de messages sans projet de rencontre peuvent finir par essouffler la conversation."
+        },
+        {
+          "q": "Que faire si la réponse est non ?",
+          "a": "Remercie l’autre de sa réponse et respecte son choix. Accueillir un refus avec bienveillance permet de préserver ton estime de toi et, parfois, votre amitié."
+        }
+      ],
+      "q": "J’aimerais proposer un rendez-vous par message et je cherche une façon naturelle de le dire sans mettre l’autre mal à l’aise."
+    },
+    {
+      "slug": "dry-texter",
+      "title": "Réponses froides par message : comment réagir ?",
+      "h1": "Comment parler à quelqu’un qui répond froidement",
+      "description": "Des « mdr », « cool » et des réponses en un mot ? Apprends à distinguer un style bref d’un manque d’intérêt, à relancer et à savoir quand arrêter.",
+      "intro": [
+        "« Mdr. » « Cool. » « Ouais. » Écrire à quelqu’un qui répond toujours en un mot, c’est un peu comme jouer au tennis contre un mur. Tu fais des efforts, tu reçois le minimum et tu finis par te demander si cette personne a seulement envie de te parler.",
+        "Parfois, la réponse est non. Mais souvent, la personne n’est simplement pas à l’aise par message : elle préfère discuter en face à face ou au téléphone. Voici comment faire la différence et rendre vos échanges plus faciles pour tous les deux."
+      ],
+      "sections": [
+        {
+          "h": "Des messages brefs ou un manque d’intérêt ?",
+          "body": [
+            "Regarde ce que la personne fait, pas seulement le nombre de mots qu’elle écrit.",
+            {
+              "ul": [
+                "**Sans doute juste un style bref :** elle répond assez régulièrement, lance parfois la conversation, accepte de te voir et se montre plus chaleureuse en vrai.",
+                "**Sans doute peu d’intérêt :** les réponses sont lentes et courtes, elle ne pose jamais de questions, ne lance aucun échange et esquive les rendez-vous.",
+                "**Regarde aussi tes messages :** si tu envoies surtout « ta journée s’est bien passée ? », il n’y a pas grand-chose à développer. Les questions vagues appellent souvent des réponses vagues."
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Facilite la réponse",
+          "body": [
+            "Quand quelqu’un écrit peu, un message précis, léger et facile à comprendre peut aider. Quelques idées :",
+            {
+              "ul": [
+                "Propose un choix entre deux options. « Mer ou montagne ? » est plus simple que « T’aimes faire quoi ? »",
+                "Raconte quelque chose avant de poser une question. L’ambiance que tu donnes peut encourager l’autre à se livrer aussi.",
+                "Envoie une photo, un mème ou un vocal : quelque chose qui n’exige pas un paragraphe en retour.",
+                "Propose un appel ou une sortie. Si la personne écrit peu mais que le courant passe en vrai, privilégie ces moments-là."
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Des réponses à essayer",
+          "body": [
+            {
+              "ex": [
+                {
+                  "tone": "Après un « mdr »",
+                  "text": "Bon, note ma journée sur 10 : j’ai renversé mon café sur mon ordi, mais j’ai retrouvé 20 € dans une vieille veste",
+                  "why": "Tu lui donnes une petite histoire concrète et drôle à laquelle réagir."
+                },
+                {
+                  "tone": "Au choix",
+                  "text": "Question sérieuse : l’ananas sur la pizza, oui ou crime contre la cuisine ?",
+                  "why": "La réponse demande peu d’effort et ouvre facilement la discussion."
+                },
+                {
+                  "tone": "Curieux",
+                  "text": "Tu m’avais dit que tu faisais de l’escalade, t’as commencé comment ?",
+                  "why": "Tu t’intéresses à un sujet qui lui tient à cœur. C’est plus facile de parler de ce qu’on aime."
+                },
+                {
+                  "tone": "En vrai",
+                  "text": "On rigole tellement plus en vrai. Ça te dit un café cette semaine ?",
+                  "why": "Si les messages ne sont pas son truc, une sortie peut mieux lui convenir."
+                },
+                {
+                  "tone": "Sans reproche",
+                  "text": "J’ai l’impression que les messages, c’est pas trop ton truc 😄 aucun souci, tu préfères qu’on s’appelle ?",
+                  "why": "Tu abordes le sujet avec curiosité, sans accuser. La personne peut t’expliquer comment elle préfère échanger."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Ce qui n’aide pas",
+          "body": [
+            {
+              "ul": [
+                "Répondre aussi froidement pour « lui donner une leçon ».",
+                "Lui faire un reproche : « Pourquoi t’es aussi ennuyeux par message ? »",
+                "Écrire des messages de plus en plus longs pour compenser les siens.",
+                "Enchaîner les questions comme dans un entretien sans rien raconter de toi."
+              ]
+            },
+            "Pour d’autres pistes, consulte notre guide pour [faire durer une conversation](/fr/guide/keep-conversation-going)."
+          ]
+        },
+        {
+          "h": "Et si c’est toi qui écris peu ?",
+          "body": [
+            "Si on te dit souvent que c’est difficile de discuter avec toi par message, tu n’as pas besoin de changer de personnalité. Quelques habitudes peuvent suffire : ajoute un détail à ta réponse, pose une question en retour et partage un petit moment de ta journée. Si les messages ne sont vraiment pas ton truc, dis-le : « Je suis plus à l’aise au téléphone, je peux t’appeler plus tard ? » C’est honnête et souvent apprécié."
+          ]
+        },
+        {
+          "h": "Quand arrêter de relancer",
+          "body": [
+            "Tu as facilité la discussion avec des questions légères, raconté des choses et proposé une sortie, mais la personne ne pose toujours aucune question et ne vient jamais vers toi ? Tu peux prendre du recul et lui laisser l’initiative. L’intérêt se traduit généralement par des efforts, sous une forme ou une autre, même chez les gens qui détestent écrire. Tu mérites des échanges où chacun participe."
+          ]
+        }
+      ],
+      "faq": [
+        {
+          "q": "Des réponses froides veulent-elles dire que je ne lui plais pas ?",
+          "a": "Pas forcément. Certaines personnes n’aiment pas écrire. Regarde si la personne répond régulièrement, vient parfois vers toi et accepte de te voir."
+        },
+        {
+          "q": "Comment rendre la conversation moins froide ?",
+          "a": "Sois précis, raconte quelque chose sur toi, propose des questions à deux choix et suggère un appel ou une sortie."
+        },
+        {
+          "q": "Est-ce que je peux lui dire que ses réponses sont froides ?",
+          "a": "Si tu en parles, garde un ton léger et curieux, sans critique. Demande-lui quel mode de discussion lui convient le mieux."
+        }
+      ],
+      "q": "Je ne reçois que des réponses en un mot comme « mdr » ou « cool » ; comment faire durer la conversation ?"
+    },
+    {
+      "slug": "keep-conversation-going",
+      "title": "Comment relancer une conversation par message ?",
+      "h1": "Comment faire durer une conversation par message",
+      "description": "Tu ne sais plus quoi dire par message ? Des habitudes simples pour relancer une conversation naturellement et savoir quand faire une pause.",
+      "intro": [
+        "Toutes les conversations ont leurs moments de creux. Tu réponds à une question, l’autre envoie « haha ouais » et te voilà devant l’écran à chercher mieux que « sinon, quoi de neuf ? ».",
+        "Faire durer une conversation ne demande pas de suivre un scénario. Il s’agit de donner à l’autre quelque chose d’intéressant auquel répondre facilement, tout en acceptant qu’un échange puisse aussi faire une pause."
+      ],
+      "sections": [
+        {
+          "h": "Quatre habitudes pour des échanges plus vivants",
+          "body": [
+            {
+              "ol": [
+                "**Réponds, puis ajoute quelque chose.** Ne te limite pas à la question : raconte un détail ou pose la tienne. « Ça va ! J’ai enfin fini mon projet, je fête ça avec un plat à emporter. T’as prévu quoi ce week-end ? »",
+                "**Reprends les sujets évoqués.** Repère ce que la personne mentionne au passage : un voyage, un ami, un jeu, un examen. Demande-lui des nouvelles plus tard. Se souvenir des détails est une belle façon de montrer son intérêt.",
+                "**Pose des questions faciles, mais pas banales.** « C’est quoi le meilleur truc que t’as mangé cette semaine ? » donne plus de matière que « Ta journée s’est bien passée ? »",
+                "**Partage quelque chose de personnel.** Une anecdote, une photo, un avis. Une conversation prend vie quand chacun y met un peu du sien."
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Que dire quand la conversation s’essouffle ?",
+          "body": [
+            {
+              "ex": [
+                {
+                  "tone": "Petit rappel",
+                  "text": "Attends, ça s’est fini comment l’histoire avec le chat de ton coloc ? Il me faut la suite",
+                  "why": "Tu reprends un sujet précédent et montres que tu as suivi ce que la personne racontait."
+                },
+                {
+                  "tone": "Question légère",
+                  "text": "Bon, sans réfléchir : si tu devais manger la cuisine d’un seul pays pendant un an, tu choisirais quoi ?",
+                  "why": "C’est simple, amusant et ça te permet d’en apprendre un peu plus sur l’autre."
+                },
+                {
+                  "tone": "À ton tour",
+                  "text": "Je viens de faire les courses les plus chaotiques de ma vie. À toi : c’est quoi le truc le plus improbable qui t’est arrivé aujourd’hui ?",
+                  "why": "Tu pars de ce que tu as vécu, puis tu invites l’autre à raconter son histoire."
+                },
+                {
+                  "tone": "Franc et léger",
+                  "text": "J’ai officiellement plus de transition, alors question au hasard : t’écoutes quoi en boucle en ce moment ?",
+                  "why": "Reconnaître le petit blanc avec humour enlève de la pression à tout le monde."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Des questions pour aller un peu plus loin",
+          "body": [
+            "Quand vous êtes à l’aise, des questions un peu plus personnelles rendent l’échange plus marquant qu’une nouvelle série de banalités. Reste léger et sois prêt à y répondre aussi :",
+            {
+              "ul": [
+                "« Y a quelque chose que t’attends avec impatience ce mois-ci ? »",
+                "« C’est quoi le petit truc qui te met toujours de bonne humeur ? »",
+                "« C’était quoi ta grande passion quand t’étais petit ? »",
+                "« Si t’avais un samedi libre sans aucune obligation, tu ferais quoi ? »"
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Tiens compte de la disponibilité de l’autre",
+          "body": [
+            "Une conversation se construit à deux. Si la personne développe ses réponses et te pose des questions, continue. Si elle semble débordée, avec des réponses courtes et espacées, tu n’as pas forcément besoin d’un meilleur sujet : c’est peut-être le moment de faire une pause. « Ça a l’air chargé aujourd’hui, on se parle plus tard ! » convient très bien et laisse de la place pour un prochain échange plus agréable.",
+            "Si les réponses sont toujours brèves, et pas seulement aujourd’hui, notre guide pour [parler à quelqu’un qui répond froidement](/fr/guide/dry-texter) peut t’aider."
+          ]
+        },
+        {
+          "h": "Tu peux aussi terminer la conversation",
+          "body": [
+            "Toutes les conversations n’ont pas besoin de durer jusqu’au bout de la nuit. Tu peux terminer sur un moment agréable sans prolonger l’échange jusqu’à ce qu’il s’essouffle. Vous aurez quelque chose à reprendre la prochaine fois.",
+            {
+              "ex": [
+                {
+                  "tone": "Fin chaleureuse",
+                  "text": "Bon, faut que je dorme, mais ça m’a fait plaisir de parler avec toi. Tu me raconteras ta présentation demain !",
+                  "why": "Tu termines avec chaleur et laisses une occasion toute simple de vous reparler."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Les erreurs fréquentes",
+          "body": [
+            {
+              "ul": [
+                "Ne faire que poser des questions : ça finit par ressembler à un entretien.",
+                "Ne parler que de toi.",
+                "Répondre en un mot en espérant que l’autre porte toute la conversation.",
+                "Insister quand la personne semble occupée ou répond très brièvement."
+              ]
+            }
+          ]
+        }
+      ],
+      "faq": [
+        {
+          "q": "Que dire quand la conversation s’arrête ?",
+          "a": "Reprends un sujet évoqué plus tôt, pose une question précise et légère, ou raconte une petite anecdote avant de demander la sienne. Tu peux aussi faire une pause et revenir plus tard."
+        },
+        {
+          "q": "Comment faire durer une conversation avec mon crush ?",
+          "a": "Réponds en ajoutant un détail, retiens ce que la personne te raconte et alterne les questions avec tes propres histoires. Quand le courant passe, propose de vous voir."
+        },
+        {
+          "q": "Est-ce mal de terminer la conversation en premier ?",
+          "a": "Non. Terminer sur un moment agréable est tout à fait normal et permet de reprendre facilement la discussion plus tard."
+        }
+      ],
+      "q": "Nos conversations s’essoufflent toujours ; qu’est-ce que je peux écrire pour les relancer ?"
+    },
+    {
+      "slug": "signs-they-like-you-over-text",
+      "title": "Comment savoir si je lui plais par message ?",
+      "h1": "Est-ce que je lui plais ? Les signes par message",
+      "description": "Comment savoir si ton crush s’intéresse à toi par message ? Les signes à observer, les indices ambigus et une façon respectueuse d’y voir plus clair.",
+      "intro": [
+        "Chercher à savoir si tu plais à quelqu’un à travers ses messages peut vite tourner à l’enquête. Chaque emoji, chaque délai de réponse, chaque « haha » passe à la loupe. Pourtant, les messages ne racontent qu’une partie de l’histoire.",
+        "Certains comportements répétés peuvent tout de même suggérer un intérêt. Aucun ne constitue une preuve à lui seul : regarde s’il y en a plusieurs et s’ils se confirment avec le temps."
+      ],
+      "sections": [
+        {
+          "h": "Les signes d’un intérêt possible",
+          "body": [
+            {
+              "ul": [
+                "La personne lance des conversations, au lieu de seulement répondre aux tiennes.",
+                "Elle te pose des questions en retour et demande des nouvelles de ce que tu lui as raconté.",
+                "Elle retient les petits détails : ton examen, le prénom de ton ami, la série que tu regardais.",
+                "Ses réponses sont assez régulières, même si elles ne sont pas immédiates. Une personne intéressée peut chercher du temps pour toi malgré un emploi du temps chargé.",
+                "Elle participe autant que toi, voire davantage : messages plus développés, blagues, emojis dans le même esprit que les tiens.",
+                "Elle propose des sorties ou accepte les tiennes et suggère un autre moment quand elle n’est pas disponible.",
+                "Elle te taquine gentiment, te fait des compliments ou utilise des emojis complices (😏, 👀, 😉) qui semblent s’adresser particulièrement à toi."
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Les indices qui ne suffisent pas à eux seuls",
+          "body": [
+            {
+              "ul": [
+                "**La vitesse de réponse.** Certaines personnes vivent avec leur téléphone, d’autres le regardent deux fois par jour. Compare à son rythme habituel, pas au tien.",
+                "**Une seule réponse courte.** Tout le monde peut avoir une journée chargée.",
+                "**Les mentions J’aime et les vues sur tes stories.** C’est un petit signe d’attention, mais ça demande peu d’effort.",
+                "**Beaucoup d’emojis ou de « haha ».** Certaines personnes écrivent comme ça à tout le monde."
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Les signes d’un possible manque d’intérêt",
+          "body": [
+            {
+              "ul": [
+                "C’est toujours toi qui lances la conversation.",
+                "La personne te pose rarement des questions sur toi.",
+                "Tes propositions restent sans suite, avec un vague « peut-être » et aucun autre créneau.",
+                "Les réponses deviennent de plus en plus lentes et de plus en plus courtes."
+              ]
+            },
+            "Si tu reconnais ces signes, ça ne veut pas dire que tu as fait quelque chose de mal. Parfois, ce n’est pas le bon moment ; parfois, l’attirance n’est simplement pas réciproque."
+          ]
+        },
+        {
+          "h": "Comment y voir plus clair avec respect",
+          "body": [
+            "Interpréter des signes reste une supposition. Une invitation honnête, sans pression, te donnera souvent une réponse plus claire.",
+            {
+              "ex": [
+                {
+                  "tone": "Une proposition",
+                  "text": "J’aime vraiment bien discuter avec toi. Ça te dit un café ce week-end ?",
+                  "why": "Une invitation claire t’en apprend davantage que des heures passées à analyser les messages."
+                },
+                {
+                  "tone": "Léger et charmeur",
+                "text": "Bon, je crois que c’est avec toi que je préfère discuter par message 😌",
+                  "why": "Tu exprimes ton intérêt ouvertement et sa réaction peut t’aider à comprendre le sien."
+                },
+                {
+                  "tone": "Pour se situer",
+                  "text": "Ça me plaît d’apprendre à te connaître. Ça te dirait qu’on se voie un de ces jours ?",
+                  "why": "C’est honnête et ça laisse la liberté de répondre oui ou non."
+                },
+                {
+                  "tone": "À son initiative",
+                  "text": "Ah, j’allais justement t’écrire ! Alors, ton exam, ça a donné quoi ?",
+                  "why": "Accueillir son initiative avec chaleur permet à la complicité de se développer des deux côtés."
+                }
+              ]
+            },
+            "Si l’intérêt est réciproque, la personne fera généralement aussi un pas vers toi. Sinon, un simple « pas de souci ! » permet de respecter sa réponse sans créer de malaise. Et si tu reçois un « haha peut-être », consulte [notre guide pour répondre à ce message](/fr/guide/haha-maybe-reply)."
+          ]
+        },
+        {
+          "h": "Ne reste pas bloqué sur un seul message",
+          "body": [
+            "On peut facilement relire le même message cent fois. Essaie de prendre du recul : sur la dernière semaine ou les deux dernières, est-ce que l’échange est équilibré ? La personne semble-t-elle contente d’avoir de tes nouvelles ? Ce qui se répète dans le temps en dit bien plus qu’une réponse, un emoji ou un délai isolé."
+          ]
+        },
+        {
+          "h": "Ce que les messages ne disent pas",
+          "body": [
+            "Certaines personnes sont chaleureuses en vrai mais maladroites à l’écrit ; d’autres écrivent très bien sans jamais donner suite. Les messages ne transmettent ni l’intonation, ni les gestes, ni la façon dont l’autre se comporte à tes côtés. Si vous vous êtes déjà vus, son attitude en personne en dit souvent plus que ses messages. Sinon, quand la conversation se passe bien, c’est une bonne raison de proposer une rencontre."
+          ]
+        }
+      ],
+      "faq": [
+        {
+          "q": "Comment savoir si quelqu’un est attiré par moi par message ?",
+          "a": "Observe plusieurs signes qui se répètent : la personne lance des conversations, pose des questions, retient les détails, répond régulièrement et accepte de te voir."
+        },
+        {
+          "q": "Une réponse rapide veut-elle dire que je lui plais ?",
+          "a": "C’est possible, mais certaines personnes répondent vite à tout le monde. La régularité et les efforts comptent davantage que la vitesse."
+        },
+        {
+          "q": "Comment distinguer le flirt de la simple gentillesse ?",
+          "a": "La gentillesse peut expliquer une réponse agréable ; les initiatives, les questions et l’envie de te voir apportent d’autres indices. Rien n’est certain : une invitation sans pression aide à clarifier les choses."
+        }
+      ],
+      "ctaNote": "My Love Coach estime aussi son intérêt de 0° à 100° au fil de vos conversations. C’est une estimation de l’IA, pas une certitude : considère-la comme un indice supplémentaire.",
+      "q": "D’après notre conversation, est-ce que cette personne semble s’intéresser à moi ?"
+    },
+    {
+      "slug": "rizz-lines",
+      "title": "Phrases de drague par message : flirter sans gêne",
+      "h1": "Des phrases de drague par message qui restent naturelles",
+      "description": "Comment flirter par message sans être gênant ? Des premières approches et des réponses à adapter, avec les phrases de drague à éviter.",
+      "intro": [
+        "Cherche « phrases de drague » et tu trouveras des centaines de répliques, dont beaucoup risquent surtout de mettre l’autre mal à l’aise. Le charme ne tient pas à une formule toute faite : il vient surtout de l’attention, d’un peu d’assurance et d’un humour adapté au moment.",
+        "Les meilleures approches font écho à la personne à qui tu parles. Voici des exemples à adapter, avec une explication pour chacun, afin de trouver tes propres mots."
+      ],
+      "sections": [
+        {
+          "h": "Ce qui rend une approche agréable",
+          "body": [
+            {
+              "ul": [
+                "**Elle est personnelle.** Mentionner un détail de son profil, d’une photo ou de votre dernière conversation montre que tu fais attention à cette personne.",
+                "**Elle appelle une réponse simple.** Une bonne entrée en matière donne envie de répondre : une question, un choix amusant, un petit défi léger.",
+                "**Elle est assurée, sans insistance.** Dans les premiers messages, reste dans le jeu plutôt que dans les allusions sexuelles. Montre ton intérêt sans en faire trop.",
+                "**Elle te ressemble.** Si tu ne dirais jamais cette phrase à voix haute, ne l’envoie pas par message."
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Des premiers messages à adapter",
+          "body": [
+            {
+              "ex": [
+                {
+                  "tone": "Détail du profil",
+                  "text": "Bon, il me faut l’histoire de la photo avec la chèvre. Il y a forcément une histoire",
+                  "why": "C’est précis, curieux et ça donne une anecdote amusante à raconter."
+                },
+                {
+                  "tone": "Débat léger",
+                  "text": "Aide-moi à trancher : un hot-dog, c’est un sandwich ou pas ? Ta réponse est capitale",
+                  "why": "Un débat sans enjeu permet de commencer à échanger facilement."
+                },
+                {
+                  "tone": "Compliment sincère",
+                  "text": "Franchement, tes goûts musicaux sont incroyables. Tu me conseilles quoi à écouter là tout de suite ?",
+                  "why": "Tu complimentes ses choix, puis tu lui poses une question."
+                },
+                {
+                  "tone": "Simple et direct",
+                  "text": "Ton sourire sur la dernière photo m’a donné envie de venir te parler. Ça se passe bien, ta semaine ?",
+                  "why": "Tu montres ton intérêt simplement, sans en faire trop."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Des réponses pour flirter pendant la discussion",
+          "body": [
+            {
+              "ex": [
+                {
+                  "tone": "Après une taquinerie",
+                  "text": "Ah oui, ça attaque 😂 je te pardonne, t’as trop de charme",
+                  "why": "Tu joues le jeu tout en glissant un compliment."
+                },
+                {
+                  "tone": "Après un compliment",
+                  "text": "Attention, je vais finir par te croire. Mais je pourrais bien te retourner le compliment",
+                  "why": "Tu accueilles le compliment avec humour et réponds dans le même esprit."
+                },
+                {
+                  "tone": "Vers un rendez-vous",
+                  "text": "Tu me vends tellement bien cet endroit, maintenant faut qu’on y aille. Ce week-end ?",
+                  "why": "Tu transformes votre complicité en une proposition concrète pour vous voir."
+                }
+              ]
+            },
+            "Envie de passer à cette étape ? Voici [comment proposer un rendez-vous par message](/fr/guide/ask-someone-out-over-text)."
+          ]
+        },
+        {
+          "h": "Si ta blague tombe à plat",
+          "body": [
+            "Parfois, une blague ne passe pas ou reçoit un « hein ? » perplexe. Inutile d’insister ou de l’expliquer sur trois messages. Tu peux rire de toi-même et passer à autre chose :",
+            {
+              "ex": [
+                {
+                  "tone": "Petit rattrapage",
+                  "text": "Bon, ça sonnait beaucoup mieux dans ma tête 😂 sinon, ton week-end se passe bien ?",
+                  "why": "Reconnaître un raté avec humour peut être charmant et permet de reprendre la conversation simplement."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Les phrases à éviter",
+          "body": [
+            {
+              "ul": [
+                "Les commentaires sexuels ou les compliments sur le corps dès les premiers messages. Ils passent rarement bien et peuvent mettre l’autre mal à l’aise.",
+                "Les phrases de drague copiées-collées qu’on pourrait envoyer à n’importe qui.",
+                "Les faux compliments qui rabaissent pour fragiliser la confiance de l’autre. C’est de la manipulation, pas du charme.",
+                "L’insistance quand l’autre montre clairement que ça ne lui plaît pas. Prends les réponses brèves au sérieux et respecte toujours un refus."
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Ce qui fait vraiment la différence",
+          "body": [
+            "Ce qui rend une conversation agréable, c’est d’abord l’intérêt sincère que tu portes à l’autre. Pose des questions sur ce qui lui tient à cœur, retiens ce que cette personne te raconte et accepte d’être parfois un peu ridicule. Le charme est là ; les phrases ne servent qu’à ouvrir la discussion.",
+            "Et si ton approche ne reçoit pas la réponse espérée, ne te juge pas trop durement. Tous les premiers messages ne trouvent pas d’écho : le moment et les affinités comptent aussi. Reste bienveillant, garde de la légèreté et accepte de passer à autre chose."
+          ]
+        }
+      ],
+      "faq": [
+        {
+          "q": "Est-ce que les phrases de drague marchent vraiment ?",
+          "a": "Les formules toutes faites ont rarement l’effet espéré. Une approche personnelle et légère, qui montre que tu as remarqué quelque chose chez l’autre, se prête mieux à l’échange."
+        },
+        {
+          "q": "Quel premier message envoyer sur une appli de rencontres ?",
+          "a": "Pars d’un détail de son profil et ajoute une question facile. « Il me faut l’histoire derrière cette photo… » peut être un bon point de départ."
+        },
+        {
+          "q": "Comment flirter par message sans être gênant ?",
+          "a": "Reste léger, parle de choses précises et rebondis sur ce que la personne dit. Adapte-toi à son enthousiasme et respecte ses limites."
+        }
+      ],
+      "q": "Aide-moi à écrire un premier message naturel et pas gênant à une personne avec qui j’ai une affinité sur une appli de rencontres."
+    },
+    {
+      "slug": "text-after-first-date",
+      "title": "Quel message envoyer après un premier rendez-vous ?",
+      "h1": "Quoi écrire après un premier rendez-vous ?",
+      "description": "Quand écrire après un premier rendez-vous ? Trouve quoi dire pour proposer de se revoir ou en rester là, avec des exemples de messages.",
+      "intro": [
+        "Le premier rendez-vous est terminé. Et voilà le moment qui paraît presque plus compliqué : envoyer le premier message. Si tu attends trop, l’autre risque de penser que ça ne t’intéresse pas. Si tu écris dès ton retour, tu crains d’en faire trop.",
+        "En réalité, dire que tu as passé un bon moment est tout à fait normal. Voici quand écrire et comment trouver les mots."
+      ],
+      "sections": [
+        {
+          "h": "Quand envoyer le premier message",
+          "body": [
+            "Le soir même ou le lendemain, c’est un bon moment. Un petit message dans la soirée (« Bien rentré ! C’était trop sympa ») est une attention simple et chaleureuse. Inutile d’attendre trois jours : cette vieille règle crée surtout des malentendus.",
+            "Si l’autre écrit en premier, tant mieux : réponds avec plaisir quand tu peux. Si personne n’a écrit le lendemain après-midi, tu peux tout à fait faire le premier pas."
+          ]
+        },
+        {
+          "h": "Si tu veux un deuxième rendez-vous",
+          "body": [
+            {
+              "ex": [
+                {
+                  "tone": "Simple",
+                  "text": "J’ai passé une super soirée avec toi. T’es bien rentré ?",
+                  "why": "C’est clair, attentionné et facile à relancer."
+                },
+                {
+                  "tone": "Complice",
+                  "text": "Je rigole encore en repensant au serveur et à la chanson d’anniversaire. Merci pour cette soirée 😄",
+                  "why": "Revenir sur un moment partagé montre qu’il t’a marqué."
+                },
+                {
+                  "tone": "Partant pour la suite",
+                  "text": "Ça me ferait plaisir de te revoir. T’es dispo la semaine prochaine ? On a toujours ce dessert à rattraper",
+                  "why": "Tu exprimes ton envie et tu proposes quelque chose de concret."
+                },
+                {
+                  "tone": "Sans pression",
+                  "text": "Ça m’a vraiment fait plaisir de te rencontrer. J’aimerais bien qu’on se revoie, si ça te dit",
+                  "why": "Tu dis ce que tu ressens en laissant à l’autre la liberté de répondre sincèrement."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Comment comprendre sa réponse",
+          "body": [
+            {
+              "ul": [
+                "**La réponse est chaleureuse, précise et propose un créneau :** ce sont de bons signes. Vous pouvez fixer le prochain rendez-vous.",
+                "**La réponse est sympa mais vague (« Oui, c’était cool ! »), sans proposition :** suggère un créneau précis. Si ça reste flou, laisse l’autre revenir vers toi.",
+                "**Pas de réponse après un jour ou deux :** tu peux envoyer une petite relance. Si elle reste sans réponse, respecte ce silence et passe à autre chose."
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Si tu ne sais pas encore ce que tu ressens",
+          "body": [
+            "Parfois, le premier rendez-vous est agréable sans être incroyable : du stress, un endroit bruyant, un début un peu hésitant. Ça arrive, et tu peux avoir envie d’un deuxième rendez-vous pour mieux connaître la personne. Tu peux le dire sans promettre plus que tu ne ressens :",
+            {
+              "ex": [
+                {
+                  "tone": "Sincère",
+                  "text": "C’était sympa ce soir. Ça me dirait qu’on se revoie si t’en as envie aussi. Peut-être un truc plus tranquille, genre une balade ?",
+                  "why": "Tu restes honnête, tu proposes un cadre plus détendu et vous gardez tous les deux le choix."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Si tu n’as pas envie de poursuivre",
+          "body": [
+            "Tous les premiers rendez-vous ne donnent pas envie d’un deuxième, et ce n’est pas un problème. Laisser quelqu’un dans l’attente est souvent plus difficile à vivre qu’un message clair et bienveillant.",
+            {
+              "ex": [
+                {
+                  "tone": "Bienveillant",
+                  "text": "Merci pour ce moment, c’était sympa de te rencontrer. De mon côté, je n’ai pas senti de déclic amoureux. Je te souhaite une belle continuation !",
+                  "why": "Tu es honnête et respectueux, sans laisser l’autre se demander où il en est."
+                }
+              ]
+            },
+            "Si la personne a pris le temps de te rencontrer, ce petit message est une attention appréciable. Si elle insiste ou réclame des explications, tu n’as pas à te justifier indéfiniment. « Je n’ai pas ressenti de déclic, mais ça m’a fait plaisir de te rencontrer » suffit."
+          ]
+        },
+        {
+          "h": "Ce qu’il vaut mieux éviter",
+          "body": [
+            {
+              "ul": [
+                "Demander « Alors, j’ai été comment ? » ou chercher à obtenir une note.",
+                "Décortiquer tout le rendez-vous dans un long message.",
+                "Écrire sans arrêt avant le deuxième rendez-vous : gardez aussi des choses à vous raconter en face.",
+                "Disparaître sans un mot alors que la personne attend clairement de tes nouvelles."
+              ]
+            },
+            "Quand vous échangez régulièrement entre deux rendez-vous, nos [conseils pour les débuts d’une relation](/fr/guide/talking-stage-texting) peuvent vous aider à trouver votre rythme."
+          ]
+        }
+      ],
+      "faq": [
+        {
+          "q": "Combien de temps attendre pour écrire après un premier rendez-vous ?",
+          "a": "Le soir même ou le lendemain est un bon moment. Attendre plusieurs jours n’apporte rien de particulier."
+        },
+        {
+          "q": "Qui doit envoyer le premier message après un rendez-vous ?",
+          "a": "La personne qui en a envie. Si tu as passé un bon moment, tu peux très bien écrire en premier."
+        },
+        {
+          "q": "Que faire sans réponse après un premier rendez-vous ?",
+          "a": "Laisse passer une journée, puis envoie un petit message si tu en as envie. S’il reste sans réponse, passe à autre chose sans insister."
+        }
+      ],
+      "q": "On vient d’avoir notre premier rendez-vous et je ne sais pas quel message envoyer maintenant."
+    },
+    {
+      "slug": "make-up-after-fight-text",
+      "title": "Quel message envoyer après une dispute pour s’excuser ?",
+      "h1": "Comment se réconcilier par message après une dispute",
+      "description": "Quel message envoyer après une dispute ? Des exemples d’excuses sincères, le bon moment pour écrire et des conseils pour reprendre le dialogue.",
+      "intro": [
+        "Après une dispute, le silence peut peser encore plus que les mots échangés. Tu veux arranger les choses, mais tu hésites : faut-il écrire, quoi dire, et est-ce qu’un message risque d’aggraver la situation ?",
+        "Un bon message de réconciliation ne cherche ni à gagner la dispute ni à tout régler d’un coup. Il apaise la tension et ouvre la voie à une vraie discussion, de préférence en face ou au téléphone."
+      ],
+      "sections": [
+        {
+          "h": "Avant d’envoyer ton message",
+          "body": [
+            {
+              "ul": [
+                "**Laisse d’abord retomber la colère.** Si tu écris encore à chaud, ça se sentira. Quelques heures, ou une nuit de sommeil, peuvent aider.",
+                "**Identifie précisément ce que tu regrettes.** Des excuses concrètes ont du sens ; un vague « désolé si tu l’as mal pris » beaucoup moins.",
+                "**Clarifie ton intention.** Le but est de renouer le dialogue, pas de relancer la dispute.",
+                "**Si le sujet est important, prévois une vraie discussion.** Un message peut ouvrir la porte, mais ne remplace pas tout l’échange."
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Des messages qui peuvent aider",
+          "body": [
+            {
+              "ex": [
+                {
+                  "tone": "Responsable",
+                  "text": "J’ai repensé à tout à l’heure. Pardon de t’avoir parlé aussi sèchement. C’était pas juste, tu méritais pas ça.",
+                  "why": "Tu reconnais précisément ce que tu as fait, sans ajouter de « mais ». C’est ce qui rend les excuses crédibles."
+                },
+                {
+                  "tone": "Ouvert au dialogue",
+                  "text": "Ça me pèse qu’on en soit restés là. On peut en parler ce soir ? J’ai envie de comprendre ton point de vue.",
+                  "why": "Tu montres que ce que l’autre ressent compte pour toi, au-delà de l’envie d’avoir raison."
+                },
+                {
+                  "tone": "Sincère",
+                  "text": "On s’est un peu emportés tous les deux. Je regrette ce que j’ai dit. Je tiens à toi, et c’est plus important que cette dispute.",
+                  "why": "Tu reconnais ta part sans exiger que l’autre s’excuse d’abord."
+                },
+                {
+                  "tone": "Patient",
+                  "text": "Je comprends que tu aies besoin de temps. Je suis là quand tu auras envie d’en parler ❤️",
+                  "why": "Tu respectes son rythme au lieu de demander que tout s’arrange immédiatement."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Ce qu’il vaut mieux éviter",
+          "body": [
+            {
+              "ul": [
+                "« Désolé que tu le prennes comme ça. » Ça ressemble à des excuses, mais ça renvoie la faute à l’autre.",
+                "« Pardon, mais… » Ce qui suit le « mais » risque d’annuler les excuses.",
+                "Repartir dans la dispute avec un pavé pour défendre ton point de vue.",
+                "Faire comme si rien ne s’était passé en envoyant une image drôle.",
+                "Enchaîner les messages alors que l’autre t’a demandé de lui laisser de l’espace."
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Si l’autre fait le premier pas",
+          "body": [
+            "Si l’autre t’écrit en premier, tu peux accueillir ce pas vers toi. Accepter des excuses ne signifie pas faire comme si le problème n’avait aucune importance : c’est accepter d’essayer de le résoudre ensemble.",
+            {
+              "ex": [
+                {
+                  "tone": "Conciliant",
+                  "text": "Merci de me dire ça. Je regrette aussi ma façon de réagir, j’ai pas bien géré. On peut en reparler ce soir ?",
+                  "why": "Tu accueilles ses excuses, tu reconnais ta part et tu proposes un moment plus propice à la discussion."
+                }
+              ]
+            },
+            "Essaie de ne pas transformer ses excuses en occasion de lui énumérer tous ses torts. Si quelque chose te pèse encore, aborde-le calmement pendant votre discussion."
+          ]
+        },
+        {
+          "h": "Poursuivre la discussion de vive voix",
+          "body": [
+            "Une fois la tension retombée, parlez au téléphone ou en face. La voix et les expressions du visage évitent beaucoup de malentendus liés aux messages. Commence par écouter, reformule ce que tu as compris et discutez de ce que chacun pourrait faire autrement la prochaine fois.",
+            "Si la réponse n’arrive pas tout de suite, ce n’est pas grave. Un message sincère suffit. Laisse à l’autre le temps nécessaire, sans envoyer de nouvelles excuses qui lui demandent en réalité de se dépêcher.",
+            "Si vos disputes te laissent souvent dans la peur, avec le sentiment d’être rabaissé ou contrôlé, le problème dépasse les messages. En parler à une personne de confiance ou à un professionnel peut t’aider."
+          ]
+        }
+      ],
+      "faq": [
+        {
+          "q": "Est-ce une bonne idée de s’excuser par message ?",
+          "a": "Un message peut permettre de faire un premier pas et de montrer que l’autre compte, surtout s’il a besoin d’espace. Poursuis ensuite avec une vraie discussion."
+        },
+        {
+          "q": "Combien de temps attendre pour écrire après une dispute ?",
+          "a": "Attends de retrouver ton calme, souvent quelques heures ou jusqu’au lendemain, sans laisser le silence devenir un problème à son tour."
+        },
+        {
+          "q": "Que faire si mes excuses restent sans réponse ?",
+          "a": "Laisse du temps à l’autre. Un message sincère suffit ; multiplier les messages peut être vécu comme une pression."
+        }
+      ],
+      "q": "On s’est disputés et j’aimerais qu’on se réconcilie, mais je ne sais pas quoi écrire."
+    },
+    {
+      "slug": "talking-stage-texting",
+      "title": "Début de relation : quoi écrire et à quelle fréquence ?",
+      "h1": "Quels messages échanger au début d’une relation ?",
+      "description": "À quelle fréquence écrire quand on apprend à se connaître ? Des idées de messages, des signes d’intérêt et des conseils pour savoir où vous en êtes.",
+      "intro": [
+        "Cette période où vous vous plaisez sans être officiellement ensemble peut être agréable, excitante et un peu floue. À quelle fréquence écrire ? Est-ce trop de se parler tous les jours ? Quand demander où vous en êtes ?",
+        "Il n’y a pas de calendrier valable pour tout le monde. Mais certaines habitudes rendent ces débuts agréables, alors que d’autres risquent de faire durer le flou."
+      ],
+      "sections": [
+        {
+          "h": "À quelle fréquence s’écrire",
+          "body": [
+            "Il n’y a pas de nombre idéal de messages. Certaines personnes qui se plaisent échangent presque tous les jours, d’autres moins souvent. La question la plus utile est plutôt : est-ce que ce rythme vous convient à tous les deux ?",
+            {
+              "ul": [
+                "Tiens compte de son rythme. Si la personne répond quelques fois par jour, inutile d’envoyer vingt messages entre-temps.",
+                "La qualité compte plus que la quantité. Un message attentionné vaut mieux qu’une série de « tu fais quoi ? » toute la journée.",
+                "Tu n’es pas obligé de répondre immédiatement. Garder du temps pour ta propre vie est tout à fait normal."
+              ]
+            }
+          ]
+        },
+        {
+          "h": "De quoi parler",
+          "body": [
+            {
+              "ul": [
+                "Vos projets et les choses que vous attendez avec impatience.",
+                "Un sujet que l’autre a évoqué plus tôt, pour prendre de ses nouvelles.",
+                "Des questions personnelles légères, puis un peu plus profondes au fil du temps : « Y a un truc que t’as fait cette année dont tu es particulièrement fier ? »",
+                "Ta journée, avec quelques détails, au lieu d’un simple « ça va, et toi ? »."
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Des messages à adapter",
+          "body": [
+            {
+              "ex": [
+                {
+                  "tone": "Attentionné",
+                  "text": "Coucou ! Bon courage pour ta présentation, tu vas assurer",
+                  "why": "Tu montres que tu te souviens de ce qui compte pour l’autre."
+                },
+                {
+                  "tone": "Curieux",
+                  "text": "Petite question comme ça : c’est quoi un truc que peu de gens savent sur toi ?",
+                  "why": "Tu dépasses les banalités sans brusquer la conversation."
+                },
+                {
+                  "tone": "Concret",
+                  "text": "Ça fait un moment qu’on se parle, j’aimerais bien qu’on se voie en vrai. T’es dispo ce week-end ?",
+                  "why": "Les échanges peuvent finir par tourner en rond si vous ne vous rencontrez jamais."
+                },
+                {
+                  "tone": "Clair",
+                  "text": "J’aime bien ce qui se passe entre nous. Tu le vois aussi comme quelque chose qui pourrait aller plus loin ?",
+                  "why": "C’est clair et bienveillant, et ça laisse à l’autre la liberté de répondre honnêtement."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Les signes que la relation avance",
+          "body": [
+            {
+              "ul": [
+                "Vous prenez tous les deux l’initiative d’écrire.",
+                "Vous vous êtes déjà vus et vous avez prévu de vous revoir.",
+                "L’autre évoque des projets à deux : « Cet endroit te plairait trop, on devrait y aller. »",
+                "Son attitude est régulière, sans alterner sans cesse entre proximité et distance."
+              ]
+            },
+            "Pour mieux comprendre vos échanges, consulte les [signes que ton crush s’intéresse à toi](/fr/guide/signs-they-like-you-over-text)."
+          ]
+        },
+        {
+          "h": "Quand demander « On est quoi, tous les deux ? »",
+          "body": [
+            "Si vous vous voyez depuis un moment et que tu as envie de savoir où vous en êtes, c’est une raison suffisante pour en parler. Le mieux est d’en discuter en face, mais tu peux ouvrir le sujet par un message doux et clair. Dis honnêtement ce que tu souhaites et prépare-toi à entendre une réponse sincère, même si ce n’est pas celle que tu espères. Dans une relation respectueuse, tu dois pouvoir poser cette question."
+          ]
+        },
+        {
+          "h": "Si tu as l’impression de faire tous les efforts",
+          "body": [
+            "Parfois, ces débuts s’essoufflent sans qu’une discussion marque clairement la fin. Si c’est toujours toi qui lances les conversations ou proposes de vous voir, tu peux prendre du recul et laisser l’autre prendre aussi l’initiative. Tu peux également poser la question simplement :",
+            {
+              "ex": [
+                {
+                  "tone": "Franc",
+                  "text": "J’aime bien nos échanges, mais j’ai l’impression que t’as moins de temps ou moins envie en ce moment. Aucun souci dans les deux cas, j’aimerais juste savoir.",
+                  "why": "Tu exprimes ton ressenti sans reproche et tu facilites une réponse honnête."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Ce qu’il vaut mieux éviter",
+          "body": [
+            {
+              "ul": [
+                "Tester l’autre, par exemple en chronométrant le temps qu’il met à t’écrire.",
+                "Faire des reproches par jalousie alors que vous n’avez pas encore convenu d’une relation exclusive.",
+                "Échanger des messages pendant des mois sans jamais se rencontrer."
+              ]
+            }
+          ]
+        }
+      ],
+      "faq": [
+        {
+          "q": "Combien de temps dure la phase où l’on apprend à se connaître ?",
+          "a": "Ça varie beaucoup. Si vous échangez depuis plusieurs semaines sans vous voir ou sans savoir où vous allez, tu peux proposer un rendez-vous ou demander où vous en êtes."
+        },
+        {
+          "q": "Est-ce trop de s’écrire tous les jours au début ?",
+          "a": "Pas si vous en avez tous les deux envie. Si tu as l’impression de faire tous les efforts, ralentis un peu et laisse à l’autre la place de prendre l’initiative."
+        },
+        {
+          "q": "Comment demander « On est quoi ? » par message ?",
+          "a": "Reste simple et sincère : « J’aime bien ce qui se passe entre nous. Comment tu vois les choses, toi ? » Gardez la discussion plus approfondie pour un moment en face."
+        }
+      ],
+      "q": "On apprend à se connaître et je voudrais savoir à quelle fréquence écrire et comment demander où on en est."
+    },
+    {
+      "slug": "text-your-ex",
+      "title": "Écrire à son ex : faut-il le faire et que dire ?",
+      "h1": "Faut-il écrire à ton ex, et que dire ?",
+      "description": "Tu hésites à écrire à ton ex ? Fais le point sur tes intentions, découvre des messages respectueux et repère les situations où mieux vaut s’abstenir.",
+      "intro": [
+        "Il est tard, une chanson passe et te voilà en train de taper le nom de ton ex. Cette personne te manque peut-être. Tu as peut-être besoin de tourner la page, ou simplement de savoir si tout va bien.",
+        "Écrire à son ex n’est pas forcément une mauvaise idée. Mais avant de le faire, prends le temps d’être honnête avec toi-même sur tes raisons et sur la façon dont tu accueilleras sa réponse."
+      ],
+      "sections": [
+        {
+          "h": "Les questions à te poser avant",
+          "body": [
+            {
+              "ul": [
+                "**Qu’est-ce que je veux vraiment ?** Vous remettre ensemble, tourner la page, garder une amitié, rendre une affaire… ou juste combler un moment de solitude ?",
+                "**Est-ce que je peux accepter n’importe quelle réponse,** y compris aucune réponse ?",
+                "**Quelque chose a-t-il changé depuis la rupture ?** Sinon, les mêmes problèmes risquent de revenir.",
+                "**Est-il deux heures du matin, ou ai-je bu ?** Écris dans tes notes et décide demain matin."
+              ]
+            }
+          ]
+        },
+        {
+          "h": "N’écris pas si…",
+          "body": [
+            {
+              "ul": [
+                "Ton ex t’a demandé de ne plus le contacter ou t’a bloqué. Respecte cette limite : reprendre contact malgré tout n’est pas acceptable.",
+                "La relation était faite de contrôle, de violences ou te faisait te sentir en danger.",
+                "Tu espères provoquer de la jalousie ou de la culpabilité.",
+                "Tu as déjà envoyé un message resté sans réponse. Ce silence doit être respecté."
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Si tu décides d’envoyer un message",
+          "body": [
+            "Fais court, sans pression et sans exiger de réponse. L’idée est de laisser une possibilité de dialogue, pas de lancer une longue discussion chargée d’émotions par message.",
+            {
+              "ex": [
+                {
+                  "tone": "Amical",
+                  "text": "Salut, j’ai vu que le groupe qu’on aimait bien avait sorti un album, ça m’a fait penser à toi. J’espère que tu vas bien.",
+                  "why": "C’est chaleureux et léger, sans mettre de pression pour obtenir une réponse."
+                },
+                {
+                  "tone": "Apaisé",
+                "text": "J’ai repensé à la façon dont ça s’est terminé. Je regrette la façon dont j’ai agi. J’espère que tu vas bien, pas besoin de répondre.",
+                  "why": "Tu prends ta part de responsabilité sans demander quelque chose en retour."
+                },
+                {
+                  "tone": "Sincère",
+                  "text": "J’ai pas mal réfléchi depuis notre séparation. Est-ce que ça te dirait de prendre un café pour discuter un de ces jours ? Je comprends tout à fait si tu préfères pas.",
+                  "why": "Tu exprimes clairement ce que tu souhaites et tu montres qu’un refus sera respecté."
+                },
+                {
+                  "tone": "Pratique",
+                  "text": "Salut, j’ai toujours ta veste. Tu préfères que je te la dépose ou que je te l’envoie ?",
+                  "why": "Le message est concret, respectueux et sans intention cachée."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Ce qu’il vaut mieux éviter",
+          "body": [
+            {
+              "ul": [
+                "Un simple « Tu me manques » envoyé à deux heures du matin.",
+                "Des pavés qui rouvrent tous les problèmes de votre relation.",
+                "Demander à ton ex qui il voit en ce moment.",
+                "Inventer un prétexte pour reprendre contact."
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Si ton ex répond",
+          "body": [
+            "Tiens compte du ton de sa réponse. Si elle est aimable mais brève, reste bref aussi : un échange agréable peut très bien s’arrêter là. Si la personne semble ouverte à une discussion plus longue, propose un moment pour parler de vive voix plutôt que de tout aborder par message :",
+            {
+              "ex": [
+                {
+                  "tone": "Chaleureux",
+                  "text": "Ça me fait plaisir de savoir que tout va bien. Prends soin de toi !",
+                  "why": "Tu termines avec bienveillance si la personne reste polie sans chercher à renouer."
+                },
+                {
+                  "tone": "Ouvert",
+                  "text": "Ça me fait vraiment plaisir d’avoir de tes nouvelles. Ça te dirait qu’on prenne un café pour discuter un peu ?",
+                  "why": "Tu proposes un cadre où vous pourrez vraiment vous entendre pour une discussion délicate."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Après l’envoi",
+          "body": [
+            "Quoi qu’il arrive, accepte sa réponse, ou son silence. Si ton ex accepte de parler, avance doucement et propose de vous voir : les anciens schémas sont plus faciles à repérer en face. Sinon, même si ça fait mal, tu sais à quoi t’en tenir et tu peux avancer. Parler à un ami aide souvent davantage qu’envoyer un message de plus.",
+            "Si tu cherches surtout à apaiser une dispute récente plutôt qu’à reprendre contact après une rupture, consulte nos [conseils pour se réconcilier par message](/fr/guide/make-up-after-fight-text)."
+          ]
+        }
+      ],
+      "faq": [
+        {
+          "q": "Est-ce une bonne idée d’écrire à son ex ?",
+          "a": "Tout dépend de tes raisons. Pour tourner la page, présenter des excuses ou renouer si les choses ont réellement changé, un message bref et respectueux peut convenir. Si ton ex a demandé à ne plus être contacté, n’écris pas."
+        },
+        {
+          "q": "Quel message envoyer à son ex pour se remettre ensemble ?",
+          "a": "Sois sincère, sans chercher de formule magique : explique que tu as réfléchi et demande si ton ex accepterait d’en parler. Respecte ensuite sa réponse."
+        },
+        {
+          "q": "Combien de temps attendre après une rupture pour écrire à son ex ?",
+          "a": "Il n’y a pas de délai fixe. Prends assez de recul pour comprendre ce que tu veux et pourquoi, afin de ne pas écrire uniquement sous le coup d’un moment de solitude."
+        }
+      ],
+      "q": "J’hésite à écrire à mon ex et je voudrais savoir si c’est une bonne idée et quoi dire."
+    }
+  ]
+}

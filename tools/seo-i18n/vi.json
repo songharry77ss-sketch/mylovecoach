@@ -1,0 +1,38 @@
+{
+  "lang": "vi",
+  "landing": {
+    "htmlLang": "vi",
+    "ogLocale": "vi_VN",
+    "label": "Tiếng Việt",
+    "h1": "My Love Coach: trợ lý hẹn hò AI gợi ý cách trả lời tin nhắn",
+    "how": {
+      "h": "Cách sử dụng",
+      "steps": [
+        "Tải lên ảnh chụp đoạn chat hoặc kể tình huống bạn đang gặp.",
+        "Nhận 3 câu trả lời có thể gửi ngay cùng ước tính mức độ quan tâm của người ấy.",
+        "Chọn câu trả lời đúng chất bạn, sao chép rồi gửi."
+      ]
+    },
+    "featuresH": "My Love Coach giúp bạn những gì?",
+    "cta": {
+      "play": "Tải trên Google Play",
+      "ios": "Tải về trên App Store",
+      "web": "Hoặc dùng thử trên trình duyệt (tiếng Anh)"
+    },
+    "shot": {
+      "alt": "Màn hình My Love Coach hiển thị 3 gợi ý trả lời cùng tỷ lệ thành công ước tính",
+      "caption": "Ảnh từ ứng dụng với đoạn chat minh họa. Tỷ lệ thành công là ước tính của AI."
+    },
+    "guides": {
+      "h": "Cẩm nang nhắn tin (tiếng Anh)",
+      "intro": "Lời khuyên thiết thực, tôn trọng đối phương cho những lúc bạn bí lời.",
+      "all": "Tất cả cẩm nang nhắn tin (tiếng Anh)"
+    },
+    "footer": {
+      "ai": "Câu trả lời, diễn giải và phân tích là gợi ý do AI tạo. Trước khi gửi, hãy kiểm tra xem các gợi ý có phù hợp với tình huống của bạn không.",
+      "privacy": "Chính sách riêng tư (tiếng Anh)",
+      "terms": "Điều khoản sử dụng (tiếng Anh)",
+      "support": "Hỗ trợ (tiếng Anh)"
+    }
+  }
+}
