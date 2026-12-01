@@ -10,8 +10,12 @@
  *
  * 형식: sections[].body 의 문자열은 문단, { ul }·{ ol } 은 목록, { ex } 는 예시 문장 카드({ tone, text, why }).
  * 문장 안의 [글자](/en/guide/<slug>) 는 링크, **글자** 는 굵게 바뀐다. q 는 웹 앱 입력칸에 미리 채울 상황(200자 이내).
+ *
+ * 2026-12-01~: 새 글 12편은 tools/seo-guides-en-more.mjs (GUIDES_EN_MORE) — 아래 첫 12편 뒤에 붙는다.
  */
-export const GUIDES_EN = [
+import { GUIDES_EN_MORE } from './seo-guides-en-more.mjs';
+
+const GUIDES_EN_FIRST = [
   {
     slug: 'left-on-read',
     title: `Left on Read? What to Text (and When to Wait)`,
@@ -1044,3 +1048,6 @@ export const GUIDES_EN = [
     q: `I'm thinking about texting my ex. Should I, and what should I say?`,
   },
 ];
+
+/** 첫 12편(2026-11-28) + 더한 글(2026-12-01~). 다른 언어 번역(tools/seo-i18n/<언어>.json)은 slug 로 짝을 맞춘다 */
+export const GUIDES_EN = [...GUIDES_EN_FIRST, ...GUIDES_EN_MORE];

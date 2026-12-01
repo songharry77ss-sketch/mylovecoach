@@ -1,0 +1,38 @@
+{
+  "lang": "cs",
+  "landing": {
+    "htmlLang": "cs",
+    "ogLocale": "cs_CZ",
+    "label": "Čeština",
+    "h1": "My Love Coach: AI kouč randění poradí, co odepsat",
+    "how": {
+      "h": "Jak to funguje",
+      "steps": [
+        "Nahraj snímek chatu, nebo jednoduše popiš, co se děje.",
+        "Získej 3 odpovědi připravené k odeslání a odhad zájmu druhé strany.",
+        "Vyber odpověď, která zní jako ty, zkopíruj ji a pošli."
+      ]
+    },
+    "featuresH": "Co My Love Coach umí",
+    "cta": {
+      "play": "Nyní na Google Play",
+      "ios": "Stáhnout v App Storu",
+      "web": "Nebo vyzkoušej v prohlížeči (anglicky)"
+    },
+    "shot": {
+      "alt": "Obrazovka My Love Coach se 3 návrhy odpovědí a odhady úspěšnosti",
+      "caption": "Ukázka z aplikace s ilustrační konverzací v angličtině. Úspěšnost je odhad AI."
+    },
+    "guides": {
+      "h": "Rady pro psaní zpráv (anglicky)",
+      "intro": "Praktické rady, jak psát s respektem, když nevíš, co říct.",
+      "all": "Všechny rady pro psaní zpráv (anglicky)"
+    },
+    "footer": {
+      "ai": "Odpovědi, výklady i analýzy jsou návrhy vytvořené AI. Před odesláním ověř, zda se hodí do tvé situace.",
+      "privacy": "Ochrana soukromí (anglicky)",
+      "terms": "Podmínky použití (anglicky)",
+      "support": "Podpora (anglicky)"
+    }
+  }
+}

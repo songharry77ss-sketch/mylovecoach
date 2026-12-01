@@ -1,0 +1,38 @@
+{
+  "lang": "hr",
+  "landing": {
+    "htmlLang": "hr",
+    "ogLocale": "hr_HR",
+    "label": "Hrvatski",
+    "h1": "My Love Coach: AI trener za spojeve koji ti pomaže odabrati odgovor",
+    "how": {
+      "h": "Kako funkcionira",
+      "steps": [
+        "Pošalji snimku zaslona razgovora ili jednostavno opiši što se događa.",
+        "Dobij 3 odgovora spremna za slanje i procjenu interesa druge osobe.",
+        "Odaberi odgovor koji zvuči kao ti, kopiraj ga i pošalji."
+      ]
+    },
+    "featuresH": "Što možeš uz My Love Coach",
+    "cta": {
+      "play": "Dostupno na Google Playu",
+      "ios": "Preuzmi na usluzi App Store",
+      "web": "Isprobaj u pregledniku (na engleskom)"
+    },
+    "shot": {
+      "alt": "Zaslon aplikacije My Love Coach s 3 predložena odgovora i procjenama uspjeha",
+      "caption": "Prikaz aplikacije s primjerom razgovora (na engleskom). Vjerojatnosti uspjeha procjene su umjetne inteligencije."
+    },
+    "guides": {
+      "h": "Vodiči za dopisivanje (na engleskom)",
+      "intro": "Praktični savjeti za dopisivanje s poštovanjem, kad ne znaš što napisati.",
+      "all": "Svi vodiči za dopisivanje (na engleskom)"
+    },
+    "footer": {
+      "ai": "Odgovori, tumačenja i analize prijedlozi su umjetne inteligencije. Prije slanja provjeri odgovaraju li tvojoj situaciji.",
+      "privacy": "Pravila privatnosti (na engleskom)",
+      "terms": "Uvjeti korištenja (na engleskom)",
+      "support": "Podrška (na engleskom)"
+    }
+  }
+}

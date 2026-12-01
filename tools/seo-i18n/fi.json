@@ -1,0 +1,38 @@
+{
+  "lang": "fi",
+  "landing": {
+    "htmlLang": "fi",
+    "ogLocale": "fi_FI",
+    "label": "Suomi",
+    "h1": "My Love Coach: tekoälydeittivalmentaja auttaa vastaamaan viesteihin",
+    "how": {
+      "h": "Näin se toimii",
+      "steps": [
+        "Lataa chatin kuvakaappaus tai kuvaile tilannetta omin sanoin.",
+        "Saat 3 heti lähetettävää vastausta ja arvion toisen kiinnostuksesta.",
+        "Valitse sinulta kuulostava vastaus, kopioi ja lähetä."
+      ]
+    },
+    "featuresH": "Miten My Love Coach auttaa",
+    "cta": {
+      "play": "Lataa Google Playsta",
+      "ios": "Lataa App Storesta",
+      "web": "Tai kokeile selaimessa (englanniksi)"
+    },
+    "shot": {
+      "alt": "My Love Coach -näkymä, jossa on 3 vastausehdotusta ja arviot niiden onnistumisen todennäköisyydestä",
+      "caption": "Sovelluksen näkymä, jossa on englanninkielinen esimerkkikeskustelu. Onnistumisen todennäköisyydet ovat tekoälyn arvioita."
+    },
+    "guides": {
+      "h": "Viestittelyoppaat (englanniksi)",
+      "intro": "Käytännön vinkkejä toista kunnioittavaan viestittelyyn, kun et keksi, mitä sanoa.",
+      "all": "Kaikki viestittelyoppaat (englanniksi)"
+    },
+    "footer": {
+      "ai": "Vastaukset, tulkinnat ja analyysit ovat tekoälyn ehdotuksia. Tarkista ennen lähettämistä, että ne sopivat tilanteeseesi.",
+      "privacy": "Tietosuojakäytäntö (englanniksi)",
+      "terms": "Käyttöehdot (englanniksi)",
+      "support": "Tuki (englanniksi)"
+    }
+  }
+}

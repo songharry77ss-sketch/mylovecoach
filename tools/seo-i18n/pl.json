@@ -1,0 +1,38 @@
+{
+  "lang": "pl",
+  "landing": {
+    "htmlLang": "pl",
+    "ogLocale": "pl_PL",
+    "label": "Polski",
+    "h1": "My Love Coach: doradca randkowy AI, który podpowie, co odpisać",
+    "how": {
+      "h": "Jak to działa",
+      "steps": [
+        "Dodaj zrzut ekranu czatu lub po prostu opisz sytuację.",
+        "Otrzymaj 3 gotowe odpowiedzi i ocenę zainteresowania drugiej osoby.",
+        "Wybierz odpowiedź w swoim stylu, skopiuj ją i wyślij."
+      ]
+    },
+    "featuresH": "W czym pomoże My Love Coach",
+    "cta": {
+      "play": "Pobierz z Google Play",
+      "ios": "Pobierz w App Store",
+      "web": "Lub wypróbuj w przeglądarce (po angielsku)"
+    },
+    "shot": {
+      "alt": "Ekran My Love Coach z 3 propozycjami odpowiedzi i szacowanymi szansami powodzenia",
+      "caption": "Ekran aplikacji z przykładową rozmową. Szanse powodzenia to szacunki AI."
+    },
+    "guides": {
+      "h": "Poradniki pisania wiadomości (po angielsku)",
+      "intro": "Praktyczne porady z szacunkiem dla drugiej osoby, gdy nie wiesz, co napisać.",
+      "all": "Wszystkie poradniki pisania wiadomości (po angielsku)"
+    },
+    "footer": {
+      "ai": "Odpowiedzi, interpretacje i analizy to sugestie AI. Przed wysłaniem sprawdź, czy pasują do twojej sytuacji.",
+      "privacy": "Polityka prywatności (po angielsku)",
+      "terms": "Warunki użytkowania (po angielsku)",
+      "support": "Pomoc (po angielsku)"
+    }
+  }
+}
