@@ -9,7 +9,7 @@
 
 - **App name (30)**: My Love Coach: AI Rizz Replies
 - **Subtitle (iOS, 30)**: Dating Advice & Flirty Texts
-- **Short description (Play, 80)**: Upload a chat screenshot, get 3 perfect replies + their interest level. AI coach
+- **Short description (Play, 80)**: Rizz app & AI dating coach: 3 flirty replies from one chat screenshot
 - **Keywords (iOS, 100)**: crush,pickup,lines,generator,wingman,texting,message,what,say,back,screenshot,situationship,ghosted
 - **Promotional text (iOS, 170)**: Stuck on what to text back? Upload a chat screenshot and get 3 ready-to-send replies, their interest level and what they really mean. Built with psychology researchers.
 - **Privacy policy URL**: https://mylovecoach.vercel.app/en/privacy.html
@@ -18,7 +18,7 @@
 
 ## Full description
 
-My Love Coach is an AI dating coach developed with psychology researchers at Korea University.
+My Love Coach is an AI rizz app and dating coach developed with psychology researchers at Korea University.
 Not sure what to text back? From that first message to your crush, to making up after a fight — upload a screenshot of your chat or just describe the situation, and your coach reads the vibe and gives you 3 replies you can send right now, plus how interested they seem.
 
 📸 One screenshot is all it takes
@@ -35,6 +35,7 @@ Replies keep your texting style — your nicknames, your level of formality, you
 • You want a second date without sounding desperate
 • You can't tell if they're flirting or just being nice
 • They sent a dry reply and you're stuck
+• You want pickup lines or a rizz reply that still sounds like you
 • You had a fight and want to make up first
 
 🎯 Pick your vibe
