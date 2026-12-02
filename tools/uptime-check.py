@@ -123,6 +123,24 @@ def main():
             else:
                 print(f'{label} 정상 ({sec:.1f}초, 답장 {replies}개, 답한 AI {provider or "?"})')
 
+        # 속마음(mode mind) — 12-02 추가: 11-29 안드로이드에서 속마음만 연달아 실패했는데 감시는 코칭만 봐서 알 수 없었다
+        if hourly or os.environ.get('GITHUB_EVENT_NAME') == 'workflow_dispatch':
+            mind = {'mode': 'mind', 'situation': '썸남이 하루 종일 답이 없다가 밤에 「오늘 바빴어 ㅠ」라고만 보냈어', 'perspective': 'male', 'user': {'gender': 'female'}}
+            status, _, body, sec = call('/api/coach', 'POST', mind, {'x-app-token': APP_TOKEN, 'x-ai-consent': 'anthropic,openai,google'}, timeout=90)
+            headline = ''
+            try:
+                headline = str((json.loads(body).get('result') or {}).get('headline') or '')
+            except Exception:
+                pass
+            if status != 200 or not headline:
+                try:
+                    err = str(json.loads(body).get('error') or '')[:80]
+                except Exception:
+                    err = ''
+                problems.append(f'속마음 {status}' + (f' · {err}' if err else ''))
+            else:
+                print(f'속마음 정상 ({sec:.1f}초) — {headline[:40]}')
+
         # 영어판(My Love Coach, 2026-11-27~) — 설명은 영어, 답장은 대화 언어(여기선 영어)로 오는지. 한글이 섞이면 문제로 본다
         if hourly or os.environ.get('GITHUB_EVENT_NAME') == 'workflow_dispatch':
             en = {
