@@ -7,6 +7,7 @@ import handler, {
   clampMin,
   cleanVersion,
   iosLatestFromLookup,
+  lookupUrl,
   RELEASE_SETTLE_MS,
   resetVersionCacheForTest,
   setStoreListingForTest,
@@ -272,5 +273,14 @@ describe('GET /api/version', () => {
     // iOS: 오타로 너무 높게 적어도 스토어의 최신 버전까지만 요구한다
     process.env.IOS_MIN_VERSION = '2.0.0';
     expect((await get({ platform: 'ios' })).body).toEqual({ latest: '1.0.3', min: '1.0.3' });
+  });
+});
+
+describe('App Store 조회 주소 (애플 캐시 피하기)', () => {
+  it('10분마다 바뀌고, 같은 10분 안에서는 같다 — 12-02 같은 주소가 몇 시간 동안 옛 버전(1.5.0)을 돌려줬다', () => {
+    const t = Date.UTC(2026, 11, 2, 3, 0, 0);
+    expect(lookupUrl(t)).toMatch(/^https:\/\/itunes\.apple\.com\/lookup\?id=6813404855&country=kr&_=\d+$/);
+    expect(lookupUrl(t + 60_000)).toBe(lookupUrl(t));
+    expect(lookupUrl(t + 10 * 60_000)).not.toBe(lookupUrl(t));
   });
 });

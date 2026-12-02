@@ -26,10 +26,15 @@ import { compareVersions } from '../src/lib/version';
 export const config = { maxDuration: 10 };
 
 const ANDROID_PACKAGE = 'app.mylovecoach.android';
-/** App Store 앱 ID — 번들 ID 조회(lookup?bundleId=)는 애플 캐시가 오래 남아 새 버전이 몇 시간~하루 늦게 보인다
- *  (2026-12-02: 1.5.3 출시 뒤에도 bundleId 조회는 1.5.0, id 조회는 1.5.3). 그래서 앱 ID 로 묻는다 */
+/** App Store 앱 ID */
 const IOS_APP_ID = '6813404855';
-const LOOKUP_URL = `https://itunes.apple.com/lookup?id=${IOS_APP_ID}&country=kr`;
+/**
+ * App Store 조회 주소. 애플은 같은 주소의 답을 캐시에 오래 남긴다 — 2026-12-02 1.5.3 출시(10:01 KST) 뒤 몇 시간이 지나도
+ * 같은 주소는 1.5.0, 끝에 다른 값을 붙인 주소는 1.5.3 이었다(번들 ID·앱 ID 차이가 아님). 그래서 서버 기억 주기(CACHE_MS)마다
+ * 바뀌는 값을 붙인다 — 같은 10분 안의 서버들은 같은 주소를 써서 애플 쪽 부담은 그대로다
+ */
+export const lookupUrl = (now: number): string =>
+  `https://itunes.apple.com/lookup?id=${IOS_APP_ID}&country=kr&_=${Math.floor(now / CACHE_MS)}`;
 const PLAY_URL = `https://play.google.com/store/apps/details?id=${ANDROID_PACKAGE}&hl=ko&gl=KR`;
 /** 출시 뒤 이만큼 지나야 새 버전을 알린다 (스토어에 퍼지는 시간) */
 export const RELEASE_SETTLE_MS = 6 * 60 * 60 * 1000;
@@ -108,7 +113,7 @@ export const setStoreListingForTest = (markdown: string | null | undefined) => {
 
 async function readStore(platform: StorePlatform, now: number, signal: AbortSignal): Promise<string | null> {
   if (platform === 'ios') {
-    const res = await fetch(LOOKUP_URL, { signal });
+    const res = await fetch(lookupUrl(now), { signal });
     if (!res.ok) throw new Error(`lookup ${res.status}`);
     return iosLatestFromLookup(await res.json(), now);
   }
