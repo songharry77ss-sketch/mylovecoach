@@ -37,7 +37,7 @@ const RESEARCH = L(RESEARCH_LINE, RESEARCH_LINE_EN);
 const COVER = {
   fresh: {
     pill: null,
-    title: L(`뭐라고 보낼지,\n${APP_NAME}가 같이 골라 줄게요`, "Not sure what to text?\nLet's figure it out together"),
+    title: L('뭐라고 보낼지,\n코치가 같이 골라 줄게요',"Not sure what to text?\nLet's figure it out together"),
     body: L('대화 캡처 한 장이면 답장 3가지와 호감 온도가 바로 나와요. 쓰는 법을 30초만 볼까요?', 'One chat screenshot gets you 3 reply ideas and their interest level, instantly. Take a 30-second tour?'),
   },
   // 영어판은 이름이 바뀐 적이 없어(예전 「나만의 연애코치」 = My Love Coach) 「새 모습」만 알린다
