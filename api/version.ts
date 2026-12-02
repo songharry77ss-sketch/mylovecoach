@@ -25,9 +25,11 @@ import { compareVersions } from '../src/lib/version';
 
 export const config = { maxDuration: 10 };
 
-const IOS_BUNDLE_ID = 'app.mylovecoach.ios';
 const ANDROID_PACKAGE = 'app.mylovecoach.android';
-const LOOKUP_URL = `https://itunes.apple.com/lookup?bundleId=${IOS_BUNDLE_ID}&country=kr`;
+/** App Store 앱 ID — 번들 ID 조회(lookup?bundleId=)는 애플 캐시가 오래 남아 새 버전이 몇 시간~하루 늦게 보인다
+ *  (2026-12-02: 1.5.3 출시 뒤에도 bundleId 조회는 1.5.0, id 조회는 1.5.3). 그래서 앱 ID 로 묻는다 */
+const IOS_APP_ID = '6813404855';
+const LOOKUP_URL = `https://itunes.apple.com/lookup?id=${IOS_APP_ID}&country=kr`;
 const PLAY_URL = `https://play.google.com/store/apps/details?id=${ANDROID_PACKAGE}&hl=ko&gl=KR`;
 /** 출시 뒤 이만큼 지나야 새 버전을 알린다 (스토어에 퍼지는 시간) */
 export const RELEASE_SETTLE_MS = 6 * 60 * 60 * 1000;
