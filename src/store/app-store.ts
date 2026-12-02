@@ -226,7 +226,7 @@ export interface AppState {
   setGuideSeen: (version: string) => void;
   /** 타임 세일 시작 시각을 남긴다 */
   startSaleOffer: (at: number) => void;
-  /** 센딧이 기억하는 이야기를 바꾼다 (null 이면 모두 지움) */
+  /** 코치가 기억하는 이야기를 바꾼다 (null 이면 모두 지움) */
   setCrushMemory: (crushId: string, facts: string[] | null) => void;
   /** 사용자가 기억 줄을 지운다 (lines 를 주지 않으면 모두) — 지운 줄은 다시 기억하지 않게 memoryForgotten 에 남긴다 */
   forgetCrushMemory: (crushId: string, lines?: string[]) => void;

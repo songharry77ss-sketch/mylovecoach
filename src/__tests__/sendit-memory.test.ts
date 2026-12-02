@@ -1,5 +1,5 @@
 /**
- * 「센딧이 기억하는 이야기」 — 대화방마다 오래 가는 기억(Crush.memory.facts).
+ * 「코치가 기억하는 이야기」 — 대화방마다 오래 가는 기억(Crush.memory.facts).
  * 요청: 상대 정보에 기억을 싣고(코칭·상대 분석 보고서), 오늘 날짜와 「기억: 남기지 않음」(비밀 상담·다른 답장)을 알린다.
  * 응답: 코치가 이번 대화까지 고친 전체 기억(memory)을 돌려주고, 앱은 새 결과일 때만 저장한다.
  */
@@ -38,7 +38,7 @@ const crush = { name: '민지', gender: 'female' as const, relationship: 'talkin
 const user = { name: '지훈', gender: 'male' as const, style: [] };
 const facts = ['민지는 성수 카페를 좋아함', '11/1(토) 첫 만남에서 전시를 봄', '민지가 "다음엔 파스타 먹자"고 함'];
 
-describe('센딧이 기억하는 이야기 — 요청과 프롬프트', () => {
+describe('코치가 기억하는 이야기 — 요청과 프롬프트', () => {
   it('상대 정보에 기억을 싣고, 코칭 프롬프트에는 참고 자료 뒤·지난 대화 앞에 한 번만 둔다', () => {
     const parsed = CoachRequestSchema.parse({
       crush: { ...crush, memory: facts },
@@ -50,20 +50,20 @@ describe('센딧이 기억하는 이야기 — 요청과 프롬프트', () => {
       today: '11/6(목)',
     });
     const context = buildContextText(parsed);
-    expect(context).toContain('[센딧이 기억하는 이 사람과의 이야기 (오래된 순) — 지난 대화에서 알게 된 사실]\n- 민지는 성수 카페를 좋아함\n- 11/1(토) 첫 만남에서 전시를 봄');
-    expect(context.split('[센딧이 기억하는').length).toBe(2);
-    expect(context.indexOf('[상대방 프로필]')).toBeLessThan(context.indexOf('[센딧이 기억하는'));
-    expect(context.indexOf('[센딧이 기억하는')).toBeLessThan(context.indexOf('[더 앞선 대화'));
-    expect(context.indexOf('[센딧이 기억하는')).toBeLessThan(context.indexOf('[최근 코칭 맥락'));
+    expect(context).toContain('[코치가 기억하는 이 사람과의 이야기 (오래된 순) — 지난 대화에서 알게 된 사실]\n- 민지는 성수 카페를 좋아함\n- 11/1(토) 첫 만남에서 전시를 봄');
+    expect(context.split('[코치가 기억하는').length).toBe(2);
+    expect(context.indexOf('[상대방 프로필]')).toBeLessThan(context.indexOf('[코치가 기억하는'));
+    expect(context.indexOf('[코치가 기억하는')).toBeLessThan(context.indexOf('[더 앞선 대화'));
+    expect(context.indexOf('[코치가 기억하는')).toBeLessThan(context.indexOf('[최근 코칭 맥락'));
     const task = buildTaskBlock(parsed);
     expect(task).toContain('- [오늘] 11/6(목)');
     expect(task).not.toContain('[기억: 남기지 않음]');
   });
 
   it('지시문: 기억을 이어서 쓰고, 이번 대화까지 고친 전체 목록을 돌려주며, 요청·추측·개인정보는 담지 않는다', () => {
-    expect(COACH_SYSTEM_PROMPT).toContain('센딧');
-    expect(COACH_SYSTEM_PROMPT).not.toContain('나만의 연애코치');
-    expect(COACH_SYSTEM_PROMPT).toContain('[센딧이 기억하는 이 사람과의 이야기]');
+    expect(COACH_SYSTEM_PROMPT).toContain('나만의 연애코치');
+    expect(COACH_SYSTEM_PROMPT).not.toContain('센딧');
+    expect(COACH_SYSTEM_PROMPT).toContain('[코치가 기억하는 이 사람과의 이야기]');
     expect(COACH_SYSTEM_PROMPT).toContain(`최대 ${MEMORY_MAX}개, 각 40~60자의 짧은 한 문장`);
     expect(COACH_SYSTEM_PROMPT).toContain('답장 말투·길이·이모지 같은 사용자의 요청(따로 기억함)');
     expect(COACH_SYSTEM_PROMPT).toContain('확실하지 않은 추측');
@@ -78,7 +78,7 @@ describe('센딧이 기억하는 이야기 — 요청과 프롬프트', () => {
 
   it('예전 앱 요청(기억·오늘 없음)은 기억 블록 없이 그대로 받는다', () => {
     const parsed = CoachRequestSchema.parse({ crush, user, tone: 'natural', text: '안녕' });
-    expect(buildContextText(parsed)).not.toContain('[센딧이 기억하는');
+    expect(buildContextText(parsed)).not.toContain('[코치가 기억하는');
     expect(buildTaskBlock(parsed)).not.toContain('[오늘]');
     // 예전 앱은 기억을 읽지 않으니 모델이 기억을 쓰지 않게 한다 (출력 토큰 절약)
     expect(buildTaskBlock(parsed)).toContain('[기억: 남기지 않음]');
@@ -95,7 +95,7 @@ describe('센딧이 기억하는 이야기 — 요청과 프롬프트', () => {
     const parsed = parseAiRequest({ mode: 'report', crush: { ...crush, memory: facts }, user, sessions: [], heatLog: [] });
     if (!parsed.ok) throw new Error('보고서 요청이 거절됐어요');
     const context = buildTask(parsed).context;
-    expect(context).toContain('[센딧이 기억하는 이 사람과의 이야기');
+    expect(context).toContain('[코치가 기억하는 이 사람과의 이야기');
     expect(context).toContain('민지가 "다음엔 파스타 먹자"고 함');
   });
 
@@ -116,7 +116,7 @@ describe('센딧이 기억하는 이야기 — 요청과 프롬프트', () => {
   });
 });
 
-describe('센딧이 기억하는 이야기 — 응답', () => {
+describe('코치가 기억하는 이야기 — 응답', () => {
   const raw = { callName: null, speechLevel: 'casual', summary: '좋아요', temperature: 'warm', interestScore: 60, heatDelta: 4, insights: [], replies: [], nextStep: '', warnings: [] };
 
   it('모델에게 주는 출력 형식에 memory 가 꼭 써야 하는 칸으로, 맨 끝 순서로 들어간다 (Gemini 형식도)', () => {
@@ -158,7 +158,7 @@ describe('센딧이 기억하는 이야기 — 응답', () => {
   });
 });
 
-describe('센딧이 기억하는 이야기 — 앱에 저장', () => {
+describe('코치가 기억하는 이야기 — 앱에 저장', () => {
   beforeEach(() => useAppStore.getState().resetAll());
 
   const addCrush = (secret = false) => useAppStore.getState().addCrush({ name: '민지', gender: 'female', relationship: 'talking', style: [], notes: '', ...(secret ? { secret: true } : {}) }).id;

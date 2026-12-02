@@ -123,9 +123,9 @@ export const GUIDE_STEPS: GuideStep[] = [
   {
     key: 'memory',
     pill: L('4 · 기억', '4 · Memory'),
-    title: L('지난 대화도 센딧이 기억해요', 'Your coach remembers past chats'),
-    body: L('나눈 이야기를 「센딧이 기억하는 이야기」에 모아 두고, 다음 답장에 살려 줘요.', 'Key details from your chats are saved under “Coach remembers” and used in your next replies.'),
-    // 채팅방 맨 위 — 「센딧이 기억하는 이야기」(영어: Coach remembers)
+    title: L('지난 대화도 코치가 기억해요', 'Your coach remembers past chats'),
+    body: L('나눈 이야기를 「코치가 기억하는 이야기」에 모아 두고, 다음 답장에 살려 줘요.', 'Key details from your chats are saved under “Coach remembers” and used in your next replies.'),
+    // 채팅방 맨 위 — 「코치가 기억하는 이야기」(영어: Coach remembers)
     shot: shot(pick(require('../../../assets/images/guide/step-4.png'), require('../../../assets/images/guide/en/step-4.png')), {
       crop: { top: 0, bottom: 0.5 },
       spots: [{ x: L(0.898, 0.906), y: 0.174, label: L('눌러서 보기', 'Tap to view'), side: 'bottom' }],

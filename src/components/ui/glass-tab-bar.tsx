@@ -242,7 +242,7 @@ function TabContent({ focused, lift, children }: { focused: boolean; lift: Share
   return <Animated.View style={[styles.tabInner, style]}>{children}</Animated.View>;
 }
 
-/** 새 채팅 — 센딧 파랑 단색 원(1.4 개편: 광택·파란 빛 그림자를 걷었다). 누르면 눌렸다 튕기고 + 가 90° 돈다 */
+/** 새 채팅 — 브랜드 파랑 단색 원(1.4 개편: 광택·파란 빛 그림자를 걷었다). 누르면 눌렸다 튕기고 + 가 90° 돈다 */
 function NewChatButton({ onPress, reduced }: { onPress: () => void; reduced: boolean }) {
   const press = useSharedValue(0);
   const spin = useSharedValue(0);

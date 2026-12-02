@@ -190,7 +190,7 @@ export function testMessage(): string {
     sumRevenue([{ amount: 3900, currency: 'KRW' }]),
   );
   return [
-    '🔔 <b>센딧 서버 알림 시험</b>',
+    '🔔 <b>연애코치 서버 알림 시험</b>',
     '이 메시지가 보이면 운영 서버의 가입·결제·장애 알림이 이 대화방으로 정상 도착해요.',
     '',
     '— 아래는 <b>예시</b>예요 (실제 가입·결제 아님) —',

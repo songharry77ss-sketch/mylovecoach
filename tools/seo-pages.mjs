@@ -20,11 +20,11 @@ export const MARK = '<!-- mylovecoach:head -->';
 const IOS_APP_ID = '6813404855';
 const APP_STORE_URL = `https://apps.apple.com/kr/app/id${IOS_APP_ID}`;
 const PLAY_URL = 'https://play.google.com/store/apps/details?id=app.mylovecoach.android';
-// 2026-11-06 이름을 「센딧」으로 바꾸고 「나만의 연애 코치」는 부제로 (src/constants/brand.ts 와 같게)
-const BRAND = '센딧';
-const BRAND_FULL = '센딧 - 나만의 연애 코치';
+// 2026-12-02 이름을 다시 「나만의 연애코치」로 (11-06~12-02 「센딧」) — src/constants/brand.ts 와 같게
+const BRAND = '나만의 연애코치';
+const BRAND_FULL = '나만의 연애코치 - AI 연애 상담·카톡 답장 추천';
 /** 예전 이름으로 찾는 사람도 같은 앱으로 이어지게 (검색 엔진이 읽는 구조화 데이터의 다른 이름) */
-const BRAND_ALIASES = ['Sendit', '나만의 연애 코치', '나만의 연애코치', '나만의연애코치', '연애코치'];
+const BRAND_ALIASES = ['My Love Coach', '나만의 연애 코치', '나만의연애코치', '연애코치', '센딧', 'Sendit'];
 
 const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 const e = (s) => String(s).replace(/[&<>"']/g, (c) => ESC[c]);
@@ -107,9 +107,9 @@ const app = (os, url) => ({
 const HOME = {
   head: () =>
     headTags({
-      title: '센딧(Sendit) - 나만의 연애 코치 · 카톡 답장 추천·호감도 분석 AI 연애 상담',
-      description: '센딧(옛 이름 나만의 연애코치)은 고려대학교 심리학 연구진이 개발한 연애 특화 AI 코치. 카톡·인스타 DM 캡처 한 장이면 상대 속마음과 호감 온도를 읽고 보낼 답장 3개를 추천해요. 썸·소개팅·읽씹 고민부터 연애 연습, 카톡 연애 MBTI 테스트까지.',
-      ogTitle: '센딧 - 나만의 연애 코치 · 캡처 한 장이면 답장이 나와요',
+      title: '나만의 연애코치 - 카톡 답장 추천·호감도 분석 AI 연애 상담',
+      description: '나만의 연애코치는 고려대학교 심리학 연구진이 개발한 연애 특화 AI 코치. 카톡·인스타 DM 캡처 한 장이면 상대 속마음과 호감 온도를 읽고 보낼 답장 3개를 추천해요. 썸·소개팅·읽씹 고민부터 연애 연습, 카톡 연애 MBTI 테스트까지.',
+      ogTitle: '나만의 연애코치 · 캡처 한 장이면 답장이 나와요',
       ogDescription: APP_DESC,
       path: '/',
       extra: [
@@ -130,9 +130,9 @@ const HOME = {
       ],
     }),
   body: () => `<main class="seo">
-<h1>센딧 - 나만의 연애 코치 · 카톡 캡처 한 장으로 받는 AI 연애 상담</h1>
-<p>고려대학교 심리학 연구진이 개발한 연애 특화 AI 코치예요. 카톡·인스타 DM 캡처를 올리거나 지금 상황을 글로 적으면, 센딧이 상대의 속마음과 호감 온도를 읽고 지금 보내기 좋은 답장 3개를 추천해요. 회원가입 없이 먼저 체험할 수 있어요.</p>
-<p>센딧(Sendit)은 「나만의 연애코치」의 새 이름이에요. App Store·Google Play에서 「센딧」이나 「연애코치」로 찾을 수 있어요.</p>
+<h1>나만의 연애코치 · 카톡 캡처 한 장으로 받는 AI 연애 상담</h1>
+<p>고려대학교 심리학 연구진이 개발한 연애 특화 AI 코치예요. 카톡·인스타 DM 캡처를 올리거나 지금 상황을 글로 적으면, 나만의 연애코치가 상대의 속마음과 호감 온도를 읽고 지금 보내기 좋은 답장 3개를 추천해요. 회원가입 없이 먼저 체험할 수 있어요.</p>
+<p>App Store·Google Play에서 「나만의 연애코치」나 「연애코치」로 찾을 수 있어요. (11월에 잠시 쓰던 이름 「센딧」으로 찾아도 같은 앱이에요.)</p>
 <h2>이런 고민에 써요</h2>
 <ul>
 <li><b><a href="/guide/ai-love-counseling">AI 연애 상담</a></b> — 썸·연애·다툼·재회·이별 고민을 캡처 한 장이나 상황 한 줄로</li>
@@ -203,7 +203,7 @@ export function appVariants(expoHtml) {
       .replace('<html lang="en">', '<html lang="ko">')
       .replace(/<title>[^<]*<\/title>\s*/, '')
       .replace('</head>', `${head()}\n</head>`)
-      .replace(/<noscript>[\s\S]*?<\/noscript>/, '<noscript>자바스크립트를 켜면 센딧을 바로 쓸 수 있어요.</noscript>')
+      .replace(/<noscript>[\s\S]*?<\/noscript>/, '<noscript>자바스크립트를 켜면 나만의 연애코치를 바로 쓸 수 있어요.</noscript>')
       .replace('<div id="root"></div>', `<div id="root">${body()}</div>`);
   return { 'index.html': make(HOME), 'kkti.html': make(KKTI), 'kkti-result.html': make(RESULT) };
 }
@@ -325,7 +325,7 @@ ${g.replies.map((r) => `<div class="card"><p><b>${e(r.tone)}</b></p><p>「${e(r.
 <h2>이런 말은 피해요</h2>
 <ul>${g.avoid.map((a) => `<li>${e(a)}</li>`).join('')}</ul>
 <a class="cta" href="${e(cta)}">내 상황에 맞는 답장 3가지 받기</a>
-<p>캡처 한 장이나 상황 한 줄이면 센딧이 호칭·말투를 살린 답장 3가지와 호감 온도를 알려 줘요.</p>
+<p>캡처 한 장이나 상황 한 줄이면 나만의 연애코치가 호칭·말투를 살린 답장 3가지와 호감 온도를 알려 줘요.</p>
 ${storeLinks}
 <h2>자주 묻는 질문</h2>
 ${g.faq.map((f) => `<h3>${e(f.q)}</h3><p>${e(f.a)}</p>`).join('\n')}

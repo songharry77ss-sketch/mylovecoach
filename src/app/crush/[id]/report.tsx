@@ -121,7 +121,7 @@ export default function CrushReportScreen() {
         requestAi(
           'report',
           {
-            // 상대 정보에 「센딧이 기억하는 이야기」도 실려 간다 (crushToRequest)
+            // 상대 정보에 「코치가 기억하는 이야기」도 실려 간다 (crushToRequest)
             ...profile,
             sessions: buildReportSessions(messages ?? []),
             heatLog: log.slice(-40),
@@ -211,7 +211,7 @@ export default function CrushReportScreen() {
           </View>
           {memoryCount ? (
             <AppText variant="small" color="textSecondary">
-              {L(`${APP_NAME}이 기억하는 이야기 ${memoryCount}개도 같이 반영해요.`, `Also uses ${memoryCount} ${memoryCount === 1 ? 'thing' : 'things'} your coach remembers.`)}
+              {L(`코치가 기억하는 이야기 ${memoryCount}개도 같이 반영해요.`, `Also uses ${memoryCount} ${memoryCount === 1 ? 'thing' : 'things'} your coach remembers.`)}
             </AppText>
           ) : null}
           <Button title={L('분석 보고서 만들기', 'Create crush report')} variant="brand" onPress={generate} style={styles.cta} />

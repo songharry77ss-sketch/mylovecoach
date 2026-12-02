@@ -118,7 +118,7 @@ export function useCoach() {
       const seenBefore = Boolean(useAppStore.getState().analysisCache[cacheKey]) || (imageHash ? analyzedCaptureBefore(past, imageHash) : false);
       const cached = input.variationOf || secret ? null : useAppStore.getState().getCachedAnalysis(cacheKey, lastRequestAt(past));
       const latest = useAppStore.getState().crushes[crush.id] ?? crush;
-      // 센딧이 기억하는 이야기 — 상대 정보에 실려 간다(crushToRequest). 비밀 상담과 「다른 답장 더 보기」는 기억을 고치지 않는다
+      // 코치가 기억하는 이야기 — 상대 정보에 실려 간다(crushToRequest). 비밀 상담과 「다른 답장 더 보기」는 기억을 고치지 않는다
       const remember = !secret && !input.variationOf;
       const sentMemory = latest.memory?.facts;
       const analysis =

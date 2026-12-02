@@ -355,7 +355,7 @@ function Quiz({ onComplete, onExit }: { onComplete: (answers: number[]) => void;
           style={[styles.iconCircle, { backgroundColor: fill }]}>
           <Ionicons name="chevron-back" size={20} color={theme.text} />
         </Pressable>
-        {/* 진행 막대 — 가는 단색(진행 중 표시는 센딧 파랑) */}
+        {/* 진행 막대 — 가는 단색(진행 중 표시는 브랜드 파랑) */}
         <View style={[styles.track, { backgroundColor: fill }]}>
           <Animated.View style={[styles.fill, { backgroundColor: theme.primary }, barStyle]} />
         </View>

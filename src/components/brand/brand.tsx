@@ -1,5 +1,5 @@
 /**
- * 센딧 공통 부품. 1.4 개편부터 색 면·버튼은 센딧 파랑 단색(Brand.* 값이 단색) — 그라데이션·빛 스침·빛 그림자 없이.
+ * 센딧 공통 부품. 1.4 개편부터 색 면·버튼은 브랜드 파랑 단색(Brand.* 값이 단색) — 그라데이션·빛 스침·빛 그림자 없이.
  * 화면마다 따로 만들지 말고 여기 것을 쓴다 (모양이 한 앱처럼 맞도록).
  */
 import { Ionicons } from '@expo/vector-icons';
@@ -38,7 +38,7 @@ export function WashBackground({ children, style }: { children?: ReactNode; styl
 }
 
 /**
- * 화면의 주요 버튼 — 센딧 파랑 단색 알약(이름은 예전 그대로).
+ * 화면의 주요 버튼 — 브랜드 파랑 단색 알약(이름은 예전 그대로).
  * shine(빛 스침)은 1.4 개편에서 걷었다(「AI 티」) — 받기는 하지만 아무것도 하지 않는다.
  */
 export function GradientButton({
@@ -100,7 +100,7 @@ export function GradientButton({
 }
 
 /**
- * 색 면 큰 카드(센딧 파랑 단색) — 흰 글자. 1.4 개편부터 장식 동그라미·빛 그림자 없이.
+ * 색 면 큰 카드(브랜드 파랑 단색) — 흰 글자. 1.4 개편부터 장식 동그라미·빛 그림자 없이.
  * 화면의 큰 색 면은 「AI 티」라서 새 화면에서는 쓰지 말고 회색 면(theme.surface) 카드를 쓴다.
  */
 export function HeroCard({
@@ -139,7 +139,7 @@ export function SenditLogo({ size = 'md', subtitle = false, tone = 'ink' }: { si
   const color = tone === 'white' ? Brand.onBrand : theme.text;
   return (
     <View style={styles.logoRow} accessibilityRole="header" accessibilityLabel={subtitle ? `${NAME}, ${SUBTITLE}` : NAME}>
-      <Image source={require('../../../assets/images/sendit-mark.png')} style={{ width: mark, height: mark, borderRadius: mark * 0.24 }} contentFit="contain" />
+      <Image source={require('../../../assets/images/brand-mark.png')} style={{ width: mark, height: mark, borderRadius: mark * 0.24 }} contentFit="contain" />
       <View>
         <Text style={[styles.logoText, { fontSize: font, color }]}>{NAME}</Text>
         {subtitle ? <Text style={[styles.logoSub, { color: tone === 'white' ? Brand.onBrandDim : theme.textSecondary }]}>{SUBTITLE}</Text> : null}

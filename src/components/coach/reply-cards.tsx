@@ -188,7 +188,7 @@ function ReplyCard({ reply, index, best, copied, chosen, partnerName, locked, lo
             <PressableScale accessibilityLabel={L(`답장 ${index + 1} 공유하기`, `Share reply ${index + 1}`)} feedback="tap" onPress={onShare} hitSlop={6} style={styles.round}>
               <Ionicons name="share-outline" size={18} color={theme.textSecondary} />
             </PressableScale>
-            {/* 카드마다 색이 찬 버튼은 「복사」 하나 — 검정 알약, 복사하면 센딧 파랑 */}
+            {/* 카드마다 색이 찬 버튼은 「복사」 하나 — 검정 알약, 복사하면 브랜드 파랑 */}
             <PressableScale
               accessibilityLabel={copied ? L(`답장 ${index + 1} 복사했어요`, `Reply ${index + 1} copied`) : L(`답장 ${index + 1} 복사하기`, `Copy reply ${index + 1}`)}
               feedback={false}

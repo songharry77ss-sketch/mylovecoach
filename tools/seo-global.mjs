@@ -308,7 +308,7 @@ function landingPage(lang) {
   const app = (os, url) => ({
     '@type': 'MobileApplication',
     name: BRAND,
-    alternateName: [listing.appName, '센딧'],
+    alternateName: [listing.appName, '나만의 연애코치', '센딧'],
     operatingSystem: os,
     applicationCategory: 'LifestyleApplication',
     inLanguage: lang,

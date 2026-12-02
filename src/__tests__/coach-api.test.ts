@@ -190,14 +190,14 @@ describe('사용량 로그', () => {
     for (const secret of ['민지', '지훈', '첫 메시지', '헬스장', '10.0.']) expect(raw).not.toContain(secret);
   });
 
-  it('코칭 응답에 센딧이 기억하는 이야기(memory)를 정리해 싣고, 모델이 빠뜨렸으면 빈 목록으로 (실패로 돌려보내지 않는다)', async () => {
+  it('코칭 응답에 코치가 기억하는 이야기(memory)를 정리해 싣고, 모델이 빠뜨렸으면 빈 목록으로 (실패로 돌려보내지 않는다)', async () => {
     succeed({ ...ANALYSIS, memory: ['- 민지는 카페를 좋아함', '민지는 카페를 좋아함', '토요일 약속'] });
     const res = await post({}, { ...BODY, crush: { ...BODY.crush, memory: ['민지는 카페를 좋아함'] }, today: '11/6(금)' });
     expect(res.statusCode).toBe(200);
     expect((res.body as { analysis: { memory: string[] } }).analysis.memory).toEqual(['민지는 카페를 좋아함', '토요일 약속']);
     // 프롬프트에 기억과 오늘 날짜가 들어간다
     const task = gemini.mock.calls[0][0] as { context: string; task: string };
-    expect(task.context).toContain('[센딧이 기억하는 이 사람과의 이야기');
+    expect(task.context).toContain('[코치가 기억하는 이 사람과의 이야기');
     expect(task.task).toContain('[오늘] 11/6(금)');
     succeed(ANALYSIS);
     const old = await post();

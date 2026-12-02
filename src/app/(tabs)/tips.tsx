@@ -346,7 +346,7 @@ const styles = StyleSheet.create({
   situation: { fontSize: 18, lineHeight: 26, letterSpacing: -0.4 },
   cardActions: { flexDirection: 'row', gap: Spacing.sm, marginTop: Spacing.sm },
   shuffle: { flex: 1, height: 50, borderRadius: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
-  // 이 화면에서 색이 있는 단 하나의 버튼 — 센딧 파랑 단색
+  // 이 화면에서 색이 있는 단 하나의 버튼 — 브랜드 파랑 단색
   reveal: { flex: 1.3, height: 50, borderRadius: 16, backgroundColor: Brand.blue, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4 },
   revealText: { color: Brand.onBrand, fontSize: 15, lineHeight: 20, fontWeight: '600', letterSpacing: -0.2 },
   revealCost: { color: Brand.onBrand, fontSize: 13, lineHeight: 20, fontWeight: '500' },

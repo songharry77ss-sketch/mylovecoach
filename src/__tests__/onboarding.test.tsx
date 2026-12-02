@@ -225,8 +225,8 @@ describe('사용법 안내 — 처음 설치', () => {
   it('첫 장에 로고·부제·연구진 문구, 이어서 실제 화면 네 장. 「건너뛰기」는 첫 캡처 화면으로 가고 이번 판 안내를 본 것으로 적는다', () => {
     const t = mount(<Welcome />);
     const shown = texts(t);
-    expect(shown).toContain('센딧');
-    expect(shown).toContain('나만의 연애 코치');
+    expect(shown).toContain('나만의 연애코치');
+    expect(shown).toContain('AI 연애 상담 · 카톡 답장 추천');
     expect(shown).toContain('고려대학교 심리학 연구진이 개발한 연애 특화 AI 코치');
     for (const step of GUIDE_STEPS) expect(shown).toContain(step.title);
     expect(t.root.findByProps({ accessibilityLabel: `${GUIDE_STEPS.length + 1}장 중 1번째` })).toBeDefined();
@@ -271,7 +271,7 @@ describe('사용법 안내 — 업데이트한 기존 이용자', () => {
     mockParams = { from: 'update' };
     const t = mount(<Welcome />);
     const shown = texts(t);
-    expect(shown).toContain('나만의 연애 코치가\n센딧으로 새로워졌어요');
+    expect(shown).toContain('나만의 연애코치가\n새로워졌어요');
     expect(shown).toContain('채팅방과 기록은 그대로예요');
     for (const step of GUIDE_STEPS) expect(shown).toContain(step.title);
     pageThrough(t, GUIDE_STEPS.length + 1);
@@ -329,7 +329,7 @@ describe('사용법 안내 — 센딧 판에서 링크로 먼저 시작한 이�
     const t = mount(<Welcome />);
     const shown = texts(t);
     expect(shown).toContain('고려대학교 심리학 연구진이 개발한 연애 특화 AI 코치');
-    expect(shown).toContain('센딧이 같이 골라 줄게요');
+    expect(shown).toContain('코치가 같이 골라 줄게요');
     expect(shown).not.toContain('새로워졌어요');
     pageThrough(t, GUIDE_STEPS.length + 1);
     act(() => pressable(t, '다 봤어요').props.onPress());
@@ -348,7 +348,7 @@ describe('사용법 안내 — 마이 → 「사용법 다시 보기」', () => 
     useAppStore.setState({ onboardingSeen: true, user: PROFILE });
     mockParams = { from: 'my' };
     const t = mount(<Welcome />);
-    expect(texts(t)).not.toContain('센딧으로 새로워졌어요');
+    expect(texts(t)).not.toContain('나만의 연애코치가\n새로워졌어요');
     expect(texts(t)).toContain(GUIDE_STEPS[0].title);
     pageThrough(t, GUIDE_STEPS.length);
     act(() => pressable(t, '다 봤어요').props.onPress());
@@ -375,7 +375,7 @@ describe('나에 대해 알려주세요 — 코치와의 짧은 대화', () => {
     expect(t.root.findAll((n) => n.props.accessibilityLabel === '부를 이름')).toHaveLength(0);
     talk();
     const shown = texts(t);
-    expect(shown).toContain('오늘부터 함께할 연애 코치, 센딧이에요');
+    expect(shown).toContain('오늘부터 함께할 연애 코치, 나만의 연애코치예요');
     expect(shown).toContain('뭐라고 불러 드릴까요?');
     act(() => byLabel(t, '나에 대해 알려주기 나중에 하기').props.onPress());
     expect(useAppStore.getState().user).toBeNull();

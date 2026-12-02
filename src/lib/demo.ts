@@ -85,7 +85,7 @@ export async function demoAnalysis(req: CoachRequest): Promise<CoachAnalysis> {
 }
 
 /**
- * 데모용 「센딧이 기억하는 이야기」 — 요청마다 한 줄씩 늘어나게 해서 기억 카드·시트를 확인할 수 있게 한다.
+ * 데모용 「코치가 기억하는 이야기」 — 요청마다 한 줄씩 늘어나게 해서 기억 카드·시트를 확인할 수 있게 한다.
  * 실제로는 AI 가 캡처·대화를 읽고 기존 기억을 고쳐 돌려준다
  */
 function demoMemory(req: CoachRequest, remembered: string[]): string[] {

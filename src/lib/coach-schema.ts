@@ -24,7 +24,7 @@ export const LANGUAGE_NAMES: Record<string, string> = {
   en: 'American English', ja: 'Japanese', 'zh-Hans': 'Simplified Chinese', 'zh-Hant': 'Traditional Chinese', es: 'Spanish', pt: 'Brazilian Portuguese', fr: 'French', de: 'German', it: 'Italian', ru: 'Russian', tr: 'Turkish', id: 'Indonesian', vi: 'Vietnamese', th: 'Thai', ar: 'Arabic', hi: 'Hindi', pl: 'Polish', nl: 'Dutch', sv: 'Swedish', da: 'Danish', nb: 'Norwegian (Bokmål)', fi: 'Finnish', cs: 'Czech', sk: 'Slovak', hu: 'Hungarian', ro: 'Romanian', uk: 'Ukrainian', el: 'Greek', he: 'Hebrew', hr: 'Croatian', ms: 'Malay', ca: 'Catalan',
 };
 
-/** 센딧이 기억하는 이야기 — 채팅방마다 최대 몇 줄까지 기억하는지 (앱이 보내는 줄 수이자 모델에게 부탁하는 줄 수) */
+/** 코치가 기억하는 이야기 — 채팅방마다 최대 몇 줄까지 기억하는지 (앱이 보내는 줄 수이자 모델에게 부탁하는 줄 수) */
 export const MEMORY_MAX = 8;
 /** 기억 한 줄의 최대 길이 (글자). 모델에게는 40~60자로 부탁하고, 넘치면 잘라서 저장한다 */
 export const MEMORY_FACT_MAX = 100;
@@ -62,7 +62,7 @@ export const CoachAnalysisSchema = z.object({
   // 빠뜨려도 서버가 실패로 돌려보내지 않게 기본값을 둔다 (모델에게는 꼭 써야 하는 칸으로 보인다)
   memory: z
     .array(z.string())
-    .describe(`센딧이 기억하는 이 사람과의 이야기 — 기존 기억에 이번 대화를 더해 고친 전체 목록. 오래된 순, 최대 ${MEMORY_MAX}개, 각 40~60자의 짧은 한 문장. [기억: 남기지 않음]이면 빈 배열`)
+    .describe(`코치가 기억하는 이 사람과의 이야기 — 기존 기억에 이번 대화를 더해 고친 전체 목록. 오래된 순, 최대 ${MEMORY_MAX}개, 각 40~60자의 짧은 한 문장. [기억: 남기지 않음]이면 빈 배열`)
     .default([]),
 });
 
@@ -107,7 +107,7 @@ export const REQUEST_LIMITS = {
   historySummary: 1_000,
   /** 최근 코칭 맥락의 보낸 답장 (AI 가 쓴 1~3문장) */
   historyReply: 500,
-  /** 센딧이 기억하는 이야기 한 줄 (앱은 100자까지 저장) — 저장해 둔 값을 그대로 보내는 칸이라 넘으면 잘라서 받는다 */
+  /** 코치가 기억하는 이야기 한 줄 (앱은 100자까지 저장) — 저장해 둔 값을 그대로 보내는 칸이라 넘으면 잘라서 받는다 */
   memoryFact: 200,
   /** 기억 줄 수 (앱 최대 8줄) */
   memoryFacts: 12,
@@ -167,7 +167,7 @@ export const CrushRequestSchema = z.object({
   /** 지금 누적 호감 온도 */
   heat: z.number().optional(),
   /**
-   * 센딧이 기억하는 이 사람과의 이야기 (오래된 순) — 지난 응답의 memory 를 앱이 저장해 두었다가 보낸다.
+   * 코치가 기억하는 이 사람과의 이야기 (오래된 순) — 지난 응답의 memory 를 앱이 저장해 두었다가 보낸다.
    * 상대 정보에 붙여 두어 코칭과 상대 분석 보고서가 같이 쓴다. 예전 앱은 보내지 않는다
    */
   memory: z.array(clipped(REQUEST_LIMITS.memoryFact)).max(REQUEST_LIMITS.memoryFacts).optional(),
@@ -254,7 +254,7 @@ const SPEECH_KO = { polite: '존댓말', casual: '반말' } as const;
 /**
  * 시스템 프롬프트는 요청마다 바뀌지 않도록 고정 문자열로 둡니다 (프롬프트 캐시).
  */
-export const COACH_SYSTEM_PROMPT = `당신은 연애 코치 앱 "센딧"의 AI 코치입니다. 한국의 20~30대가 카카오톡·인스타 DM 등 메신저로 나누는 연애 대화를 코칭하는 전문가예요.
+export const COACH_SYSTEM_PROMPT = `당신은 연애 코치 앱 "나만의 연애코치"의 AI 코치입니다. 한국의 20~30대가 카카오톡·인스타 DM 등 메신저로 나누는 연애 대화를 코칭하는 전문가예요.
 
 역할
 - 사용자가 올린 대화 캡처(스크린샷)와 상대방 프로필(이름, 나이, MBTI, 성향 태그, 관계 단계), 사용자 본인의 프로필을 종합해 상황을 읽고, 바로 보낼 수 있는 답장을 추천합니다.
@@ -294,8 +294,8 @@ export const COACH_SYSTEM_PROMPT = `당신은 연애 코치 앱 "센딧"의 AI �
 - 맥락에 나온 일은 이미 누적 온도에 반영됐으니 heatDelta에 다시 세지 말고, 이번에 새로 들어온 캡처·글만 근거로 정하세요.
 - 맥락에 없는 일을 앞에서 들은 것처럼 지어내지 마세요.
 
-센딧이 기억하는 이야기 (memory)
-- [센딧이 기억하는 이 사람과의 이야기]는 이 채팅방의 지난 대화에서 알게 된 사실을 정리해 둔 기억입니다. 최근 맥락에서 빠진 예전 일도 여기 있으니 처음 듣는 것처럼 굴지 말고, 필요할 때 그 사실을 이어서 답장과 조언에 살리세요. 기억과 이번 캡처·글이 다르면 이번 것이 맞습니다.
+코치가 기억하는 이야기 (memory)
+- [코치가 기억하는 이 사람과의 이야기]는 이 채팅방의 지난 대화에서 알게 된 사실을 정리해 둔 기억입니다. 최근 맥락에서 빠진 예전 일도 여기 있으니 처음 듣는 것처럼 굴지 말고, 필요할 때 그 사실을 이어서 답장과 조언에 살리세요. 기억과 이번 캡처·글이 다르면 이번 것이 맞습니다.
 - memory에는 기존 기억에 이번 대화(캡처·사용자의 글)에서 새로 알게 된 것을 더해 고친 전체 목록을 오래된 순으로 적으세요. 최대 8개, 각 40~60자의 짧은 한 문장.
 - 담을 것: 상대에 대한 사실(일·학교·취미·좋아하는 것·일정), 둘 사이에 있었던 일과 그 날짜, 약속, 상대가 보낸 중요한 말(짧게 인용), 사용자가 실제로 보낸 답장, 지금 관계의 분위기·단계.
 - 담지 말 것: 답장 말투·길이·이모지 같은 사용자의 요청(따로 기억함), 코치의 조언과 추천 답장(사용자가 보냈다고 한 것만 담기), 확실하지 않은 추측, 캡처에서 읽을 수 없는 내용, 연락처·주소·계좌 같은 개인정보.
@@ -364,11 +364,11 @@ export function buildProfileBlock(req: Pick<CoachRequest, 'crush' | 'user'>, opt
   return memory ? `${profile}\n\n${memory}` : profile;
 }
 
-/** 센딧이 기억하는 이 사람과의 이야기 (오래된 순). 없으면 빈 글 */
+/** 코치가 기억하는 이 사람과의 이야기 (오래된 순). 없으면 빈 글 */
 export function buildMemoryBlock(memory: readonly string[] | undefined): string {
   const list = (memory ?? []).map((s) => s.replace(/\s+/g, ' ').trim()).filter(Boolean);
   if (!list.length) return '';
-  return ['[센딧이 기억하는 이 사람과의 이야기 (오래된 순) — 지난 대화에서 알게 된 사실]', ...list.map((s) => `- ${s}`)].join('\n');
+  return ['[코치가 기억하는 이 사람과의 이야기 (오래된 순) — 지난 대화에서 알게 된 사실]', ...list.map((s) => `- ${s}`)].join('\n');
 }
 
 function profileLines(req: Pick<CoachRequest, 'crush' | 'user'>): string {

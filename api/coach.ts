@@ -224,7 +224,7 @@ async function alertAiFailures(failures: { provider: AiProviderName; model?: str
   if (!fresh.length) return;
   const lines = fresh.map((f) => `- ${escapeHtml(AI_NAME[f.provider])}(${escapeHtml(f.model ?? '?')}): ${escapeHtml(failureReason(f))}`);
   const then = servedBy ? `→ ${AI_NAME[servedBy]}가 대신 답했어요 (답장은 정상)` : '→ 모든 AI 가 답하지 못해 답장이 안 나갔어요';
-  const title = servedBy ? '⚠️ <b>센딧 AI 일부 실패</b>' : '🚨 <b>센딧 답장 실패</b>';
+  const title = servedBy ? '⚠️ <b>연애코치 AI 일부 실패</b>' : '🚨 <b>연애코치 답장 실패</b>';
   await notifyTelegram(`${title}\n${lines.join('\n')}\n${escapeHtml(then)}`).catch(() => false);
 }
 
@@ -282,7 +282,7 @@ function watchRequest(req: VercelRequest, res: VercelResponse, deadlineMs: numbe
 export function updateRequiredMessage(platform: RequestPlatform | null): string {
   const store = platform === 'ios' ? 'App Store' : platform === 'android' ? 'Play 스토어' : '앱 스토어';
   // 예전 이름(나만의 연애코치)으로 깔려 있어도 찾을 수 있게 새 이름과 부제를 같이 적는다
-  return `🎁 새 버전이 나왔어요!\n지금 버전에서는 코칭을 더 받을 수 없어요. ${store}에서 「${APP_NAME}(${APP_SUBTITLE})」를 업데이트하면 바로 다시 쓸 수 있어요.\n채팅방과 기록은 그대로 남아요.`;
+  return `🎁 새 버전이 나왔어요!\n지금 버전에서는 코칭을 더 받을 수 없어요. ${store}에서 「${APP_NAME}」를 업데이트하면 바로 다시 쓸 수 있어요.\n채팅방과 기록은 그대로 남아요.`;
 }
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {

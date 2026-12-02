@@ -556,7 +556,7 @@ function ResultView({ result, partner }: { result: KktiResult; partner: KktiResu
         {/* 코치 한마디 → 앱 코칭 (예전엔 아홉 번째 카드였다 — 유형 카드 가까이로 올렸다) */}
         <FadeUp delay={T.rest + 90} style={[styles.box, { backgroundColor: fill }]}>
           <AppText variant="caption" color="textSecondary" weight="600">
-            {L(`${APP_NAME} 코치 한마디`, 'A tip from My Love Coach')}
+            {L('연애코치 한마디', 'A tip from My Love Coach')}
           </AppText>
           <AppText variant="bodyStrong">{shown.coachTip}</AppText>
           <AppText variant="small" color="textSecondary">

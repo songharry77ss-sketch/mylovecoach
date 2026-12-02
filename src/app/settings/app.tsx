@@ -65,7 +65,7 @@ export default function AppSettings() {
     Alert.alert(
       L('다른 앱 위에 표시 권한', 'Allow display over other apps'),
       L(
-        `카톡을 쓰면서 버블을 누르려면 「다른 앱 위에 표시」를 허용해 주세요. 목록이 나오면 「${APP_NAME}」을 찾아 켜고 돌아오면 버블이 켜져요.`,
+        `카톡을 쓰면서 버블을 누르려면 「다른 앱 위에 표시」를 허용해 주세요. 목록이 나오면 「${APP_NAME}」를 찾아 켜고 돌아오면 버블이 켜져요.`,
         `To tap the bubble while texting, allow “Display over other apps.” Find “${APP_NAME_EN}” in the list, turn it on, and come back — the bubble will turn on.`,
       ),
       [

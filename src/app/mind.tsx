@@ -185,7 +185,7 @@ export default function MindScreen() {
                   accessibilityLabel={copied ? L('보낼 메시지 복사했어요', 'Message copied') : L(`보낼 메시지 예시 복사: ${reading.sampleReply}`, `Copy suggested message: ${reading.sampleReply}`)}
                   style={[styles.inner, { backgroundColor: inner, borderColor: copied ? theme.primary : 'transparent' }]}>
                   <AppText style={[styles.sampleText, { color: theme.text }]}>{reading.sampleReply}</AppText>
-                  {/* 카드마다 색이 찬 버튼은 「복사」 하나 — 검정 알약, 복사하면 센딧 파랑(채팅방 답장 카드와 같다) */}
+                  {/* 카드마다 색이 찬 버튼은 「복사」 하나 — 검정 알약, 복사하면 브랜드 파랑(채팅방 답장 카드와 같다) */}
                   <View style={[styles.copyPill, { backgroundColor: copied ? theme.primary : theme.text }]}>
                     {copied ? <Ionicons name="checkmark" size={15} color={Brand.onBrand} /> : null}
                     <AppText variant="smallStrong" color={copied ? Brand.onBrand : theme.background}>
