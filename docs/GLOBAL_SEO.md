@@ -1,5 +1,7 @@
 # 세계판 검색 페이지 (My Love Coach, 2026-11-28~)
 
+> **2026-12-02 리런치(이름 「나만의 연애코치 / My Love Coach」로 돌아감)**: 가이드 3편 추가 → **27편 × 9개 언어**(`christmas-texts-for-your-crush`·`how-to-reply-to-a-compliment`·`what-are-we-text`, 영어는 `tools/seo-guides-en-more.mjs`, 다른 언어는 Codex 지시서 `docs/codex/tasks/seo-i18n-20261202.md`). 한국어 가이드에 `christmas-kakao`(크리스마스 썸 카톡) 추가. 원본 `seo-i18n-src-en.json` 은 `en-source.mjs 27`.
+
 > **2026-12-01 확장 (해외 구글 상위노출)**: 랜딩을 스토어 문구가 있는 **32개 언어** 모두로, 가이드를 **일·스·포·독·프·인니·대만(zh-Hant)·이탈리아** 8개 언어로 현지화(영어 24편과 같은 slug — 같은 날 밤 2차로 24편까지), 영어 가이드 **12편 추가**(24편). 다른 언어 문구는 `tools/seo-i18n/<언어>.json`(Codex 현지화 — 지시서 `docs/codex/tasks/seo-i18n-20261201.md`), 검사 `node tools/seo-i18n/check.mjs`. 언어를 더하거나 빼면 `node tools/seo-i18n/sync-vercel.mjs` 로 vercel.json 을 맞춘다. 배포 뒤 `node tools/indexnow.mjs --apply` 로 빙·네이버 등에 알린다(구글은 서치 콘솔 사이트맵).
 
 해외에서 「what to text when left on read」 같은 검색으로 들어오는 사람을 위한 정적 페이지다.

@@ -29,7 +29,10 @@ const BRAND = 'My Love Coach';
 const PUBLISHED_FIRST = '2026-11-28';
 const PUBLISHED_MORE = '2026-12-01';
 const FIRST_EN = new Set(GUIDES_EN.slice(0, 12).map((g) => g.slug));
-const publishedOf = (g, lang) => (lang === 'en' && FIRST_EN.has(g.slug) ? PUBLISHED_FIRST : PUBLISHED_MORE);
+/** 12-02 리런치 때 더한 글 (모든 언어) — 크리스마스·칭찬 답장·「우리 무슨 사이」 */
+const PUBLISHED_RELAUNCH = '2026-12-02';
+const RELAUNCH = new Set(['christmas-texts-for-your-crush', 'how-to-reply-to-a-compliment', 'what-are-we-text']);
+const publishedOf = (g, lang) => (RELAUNCH.has(g.slug) ? PUBLISHED_RELAUNCH : lang === 'en' && FIRST_EN.has(g.slug) ? PUBLISHED_FIRST : PUBLISHED_MORE);
 /** 오른쪽에서 왼쪽으로 쓰는 언어 — <html dir="rtl"> */
 const RTL = new Set(['ar', 'he', 'fa', 'ur']);
 const OG_IMAGE = { url: `${SITE}/en/og.png`, width: 1024, height: 500 };
