@@ -329,7 +329,7 @@ describe('사용법 안내 — 센딧 판에서 링크로 먼저 시작한 이�
     const t = mount(<Welcome />);
     const shown = texts(t);
     expect(shown).toContain('고려대학교 심리학 연구진이 개발한 연애 특화 AI 코치');
-    expect(shown).toContain('나만의 연애코치가 같이 골라 줄게요');
+    expect(shown).toContain('코치가 같이 골라 줄게요');
     expect(shown).not.toContain('새로워졌어요');
     pageThrough(t, GUIDE_STEPS.length + 1);
     act(() => pressable(t, '다 봤어요').props.onPress());
