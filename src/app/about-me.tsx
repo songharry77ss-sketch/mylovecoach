@@ -55,7 +55,7 @@ function introOf(knownName: string | undefined): string[] {
         [`Welcome back, ${knownName}!`, 'Just a few more quick questions so your replies sound even more like you. Skip anything you’re not sure about.'],
       )
     : L(
-        [`안녕하세요! 오늘부터 함께할 연애 코치, ${APP_NAME}이에요.`, '답장을 「나답게」 만들려고 몇 가지만 물어볼게요. 30초면 끝나고, 모르는 건 건너뛰어도 돼요.'],
+        [`안녕하세요! 오늘부터 함께할 연애 코치, ${APP_NAME}예요.`, '답장을 「나답게」 만들려고 몇 가지만 물어볼게요. 30초면 끝나고, 모르는 건 건너뛰어도 돼요.'],
         ['Hey! I’m your new dating coach.', 'A few quick questions so your replies sound like you. Takes 30 seconds, and you can skip anything.'],
       );
 }
@@ -396,7 +396,7 @@ export default function AboutMe() {
 
 /** 코치 얼굴 — 앱 아이콘 */
 function CoachAvatar({ size = 30 }: { size?: number }) {
-  return <Image source={require('../../assets/images/sendit-mark.png')} style={{ width: size, height: size, borderRadius: size * 0.3 }} contentFit="cover" accessibilityIgnoresInvertColors />;
+  return <Image source={require('../../assets/images/brand-mark.png')} style={{ width: size, height: size, borderRadius: size * 0.3 }} contentFit="cover" accessibilityIgnoresInvertColors />;
 }
 
 /** 「입력 중…」 점 세 개 — 차례로 밝아진다 */

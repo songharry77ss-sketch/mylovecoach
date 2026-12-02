@@ -1,6 +1,6 @@
 /**
  * 탐색 탭(연애팁 백서·더 해 볼 것)과 고민 해답 화면 — 11/12 회의 8번(백서)·3번(연애 연습 빨간 점).
- * 고민 카드 → 해답 화면, 해답 화면의 「이 상황, 센딧에게 물어보기」(누구와의 대화예요? → 그 채팅방에 고민 글 보내기),
+ * 고민 카드 → 해답 화면, 해답 화면의 「이 상황, 나만의 연애코치에게 물어보기」(누구와의 대화예요? → 그 채팅방에 고민 글 보내기),
  * 연애 연습 줄의 빨간 점(누르거나 연습 탭을 열면 지움, 탐색 탭을 잠깐 열었다 닫는 것만으로는 안 지움).
  */
 import { act } from 'react';
@@ -205,7 +205,7 @@ describe('고민 해답 화면', () => {
     mockParams = { topic: worry.id };
     const t = mount(<WorryScreen />);
     expect(t.root.findByType(Modal).props.visible).toBe(false);
-    act(() => byLabel(t, '이 상황, 센딧에게 물어보기').props.onPress());
+    act(() => byLabel(t, '이 상황, 나만의 연애코치에게 물어보기').props.onPress());
     expect(t.root.findByType(Modal).props.visible).toBe(true);
     act(() => byLabel(t, '수연과의 대화').props.onPress());
     expect(mockRouter.push).toHaveBeenCalledWith({ pathname: '/crush/[id]', params: { id: ROOM.id, pendingText: worry.ask } });
@@ -215,7 +215,7 @@ describe('고민 해답 화면', () => {
   it('채팅방이 없으면 첫 채팅방을 만들어 바로 보낸다', () => {
     mockParams = { topic: 'ex' };
     const t = mount(<WorryScreen />);
-    act(() => byLabel(t, '이 상황, 센딧에게 물어보기').props.onPress());
+    act(() => byLabel(t, '이 상황, 나만의 연애코치에게 물어보기').props.onPress());
     const rooms = Object.values(useAppStore.getState().crushes);
     expect(rooms).toHaveLength(1);
     expect(mockRouter.push).toHaveBeenCalledWith({ pathname: '/crush/[id]', params: { id: rooms[0].id, pendingText: WORRIES.find((w) => w.id === 'ex')!.ask } });

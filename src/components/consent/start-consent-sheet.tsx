@@ -136,7 +136,7 @@ function Sheet({ onAgree, onClose }: Omit<Props, 'visible'>) {
                       onPress={() => toggle(item.key)}
                       hitSlop={6}
                       style={styles.check}>
-                      {/* 체크한 칸은 센딧 파랑 단색 (1.4 — 그라데이션을 걷었다) */}
+                      {/* 체크한 칸은 브랜드 파랑 단색 (1.4 — 그라데이션을 걷었다) */}
                       <View style={[styles.box, on ? { backgroundColor: theme.primary, borderColor: theme.primary } : { borderColor: theme.textTertiary }]}>
                         {on ? <Ionicons name="checkmark" size={14} color={Brand.onBrand} /> : null}
                       </View>

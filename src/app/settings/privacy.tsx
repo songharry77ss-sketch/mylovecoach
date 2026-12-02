@@ -131,7 +131,7 @@ export default function PrivacySettings() {
         ) : null}
       </ListGroup>
 
-      <CardSection title={L('센딧이 기억하는 이야기', `What ${APP_NAME_EN} remembers`)} subtitle={L('채팅방마다 · 기기에만 저장', 'Per chat · Stored only on this device')}>
+      <CardSection title={L('코치가 기억하는 이야기', `What ${APP_NAME_EN} remembers`)} subtitle={L('채팅방마다 · 기기에만 저장', 'Per chat · Stored only on this device')}>
         <AppText variant="small" style={styles.noticeText}>
           {MEMORY_NOTICE}
         </AppText>

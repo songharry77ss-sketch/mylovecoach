@@ -85,7 +85,7 @@ export default function HelpSettings() {
             onPress={() =>
               openStore().catch(() =>
                 toast.show(
-                  L(`스토어를 열지 못했어요. 스토어에서 「${APP_NAME}」이나 「${APP_SUBTITLE}」를 검색해 주세요.`, `Couldn't open the store. Search for “${APP_NAME_EN}” in the store.`),
+                  L(`스토어를 열지 못했어요. 스토어에서 「${APP_NAME}」를 검색해 주세요.`, `Couldn't open the store. Search for “${APP_NAME_EN}” in the store.`),
                   'error',
                 ),
               )

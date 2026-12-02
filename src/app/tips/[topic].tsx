@@ -196,7 +196,7 @@ export default function WorryScreen() {
         ) : null}
       </Screen>
 
-      {/* 아래 고정 — 이 화면의 주요 행동 하나(센딧 파랑 단색). 무료 1회를 쓰면 버튼에 「· 1회」, 다 썼으면 위에 한 줄 */}
+      {/* 아래 고정 — 이 화면의 주요 행동 하나(브랜드 파랑 단색). 무료 1회를 쓰면 버튼에 「· 1회」, 다 썼으면 위에 한 줄 */}
       <View pointerEvents="box-none" style={styles.ctaWrap}>
         <LinearGradient pointerEvents="none" colors={[`${theme.background}00`, theme.background]} style={styles.ctaFade} />
         <View style={[styles.cta, { backgroundColor: theme.background, paddingBottom: insets.bottom + Spacing.md }]}>

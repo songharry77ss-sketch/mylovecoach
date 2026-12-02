@@ -71,7 +71,7 @@ export default function HomeScreen() {
     const list = messages[id] ?? [];
     for (let i = list.length - 1; i >= 0; i--) {
       const m = list[i];
-      if (m.role === 'coach' && m.analysis) return `${L(APP_NAME, 'Coach')}: ${m.analysis.summary}`;
+      if (m.role === 'coach' && m.analysis) return `${L('코치', 'Coach')}: ${m.analysis.summary}`;
       if (m.role === 'user' && m.text) return `${L('나', 'You')}: ${m.text}`;
       if (m.role === 'user' && m.imageUri) return L('나: 대화 캡처를 보냈어요', 'You: Sent a screenshot');
     }
@@ -290,7 +290,7 @@ export default function HomeScreen() {
   );
 }
 
-/** 「캡처 올리기」 — 홈에서 색이 있는 단 하나의 버튼(센딧 파랑 단색) */
+/** 「캡처 올리기」 — 홈에서 색이 있는 단 하나의 버튼(브랜드 파랑 단색) */
 function CaptureButton({ busy, onPress }: { busy: boolean; onPress: () => void }) {
   return (
     <PressableScale onPress={onPress} feedback={false} pressedScale={0.97} accessibilityLabel={L('대화 캡처 올리기', 'Upload a chat screenshot')} accessibilityState={{ busy }} style={styles.capture}>
@@ -410,7 +410,7 @@ const styles = StyleSheet.create({
   // 회색 카드 — 모서리 24, 안쪽 20 (피클 카드 결)
   captureCard: { borderRadius: 24, padding: Spacing.lg + 4, gap: Spacing.lg, marginTop: -Spacing.xs },
   captureTexts: { gap: 2 },
-  // 센딧 파랑 단색 버튼 — 홈의 유일한 색
+  // 브랜드 파랑 단색 버튼 — 홈의 유일한 색
   capture: {
     height: 50,
     borderRadius: 16,

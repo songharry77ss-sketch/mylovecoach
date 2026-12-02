@@ -25,7 +25,7 @@ const EMPTY: string[] = [];
 const CARD_H = 42;
 
 /**
- * 채팅방 위의 작은 띠 「센딧이 기억하는 이야기 N개」 — 누르면 기억 시트를 연다.
+ * 채팅방 위의 작은 띠 「코치가 기억하는 이야기 N개」 — 누르면 기억 시트를 연다.
  * 탭 바·입력창과 같은 유리 알약(가는 테두리 + 아주 옅은 그림자). 기억이 늘면 띠가 통 튀고 「+1」이 떠오른다
  */
 export function MemoryCard({ count, onPress, inline = false }: { count: number; onPress: () => void; /** 이미 여백이 있는 화면 안에 둘 때 (상대 정보 수정) */ inline?: boolean }) {
@@ -51,7 +51,7 @@ export function MemoryCard({ count, onPress, inline = false }: { count: number; 
   return (
     <Animated.View style={[inline ? styles.cardInline : styles.cardWrap, pop]}>
       <PressableScale
-        accessibilityLabel={L(`${APP_NAME}이 기억하는 이야기 ${count}개 보기`, `See what your coach remembers (${count})`)}
+        accessibilityLabel={L(`코치가 기억하는 이야기 ${count}개 보기`, `See what your coach remembers (${count})`)}
         feedback="tap"
         onPress={onPress}
         style={[styles.card, dark ? null : CardShadow]}>
@@ -60,7 +60,7 @@ export function MemoryCard({ count, onPress, inline = false }: { count: number; 
           <Ionicons name="bookmark-outline" size={15} color={theme.textSecondary} />
         </View>
         <AppText variant="smallStrong" style={styles.cardText} numberOfLines={1}>
-          {L(`${APP_NAME}이 기억하는 이야기`, 'Coach remembers')}{' '}
+          {L(`코치가 기억하는 이야기`, 'Coach remembers')}{' '}
           <AppText variant="smallStrong" color="primary">
             {L(`${count}개`, `${count} ${count === 1 ? 'thing' : 'things'}`)}
           </AppText>
@@ -136,7 +136,7 @@ export function MemorySheet({ crushId, partnerName, visible, onClose }: { crushI
           <View style={styles.head}>
             <View style={styles.flex}>
               <AppText variant="title2" accessibilityRole="header">
-                {L(`${APP_NAME}이 기억하는 이야기`, 'What your coach remembers')}
+                {L(`코치가 기억하는 이야기`, 'What your coach remembers')}
               </AppText>
               <AppText variant="small" color="textSecondary">
                 {L(

@@ -11,7 +11,7 @@ import { L } from '@/lib/i18n';
 import { HEAT_MAX, HEAT_MIN } from '@/store/app-store';
 
 /**
- * 누적 호감 온도 구간별 이름·색 — 1.4 개편: 구간마다 색을 바꾸던 것(하늘·파랑·보라)을 센딧 파랑 한 색으로, 영하만 회색.
+ * 누적 호감 온도 구간별 이름·색 — 1.4 개편: 구간마다 색을 바꾸던 것(하늘·파랑·보라)을 브랜드 파랑 한 색으로, 영하만 회색.
  * 홈 목록·연습·채팅방이 같이 쓴다
  */
 export function heatMeta(value: number): { label: string; emoji: string; color: string } {

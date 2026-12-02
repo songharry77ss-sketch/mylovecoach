@@ -37,13 +37,13 @@ const RESEARCH = L(RESEARCH_LINE, RESEARCH_LINE_EN);
 const COVER = {
   fresh: {
     pill: null,
-    title: L(`뭐라고 보낼지,\n${APP_NAME}이 같이 골라 줄게요`, "Not sure what to text?\nLet's figure it out together"),
+    title: L(`뭐라고 보낼지,\n${APP_NAME}가 같이 골라 줄게요`, "Not sure what to text?\nLet's figure it out together"),
     body: L('대화 캡처 한 장이면 답장 3가지와 호감 온도가 바로 나와요. 쓰는 법을 30초만 볼까요?', 'One chat screenshot gets you 3 reply ideas and their interest level, instantly. Take a 30-second tour?'),
   },
   // 영어판은 이름이 바뀐 적이 없어(예전 「나만의 연애코치」 = My Love Coach) 「새 모습」만 알린다
   update: {
-    pill: L('새 이름 · 새 모습', 'All-new look'),
-    title: L(`나만의 연애 코치가\n${APP_NAME}으로 새로워졌어요`, `${APP_NAME_EN}\nhas a fresh new look`),
+    pill: L('새 모습', 'All-new look'),
+    title: L(`${APP_NAME}가\n새로워졌어요`, `${APP_NAME_EN}\nhas a fresh new look`),
     body: L('채팅방과 기록은 그대로예요. 새로워진 사용법을 30초만 보고 갈까요?', 'Your chats and history are all still here. Take a quick 30-second tour?'),
   },
 } as const;
@@ -246,7 +246,7 @@ function CoverPage({ width, mode }: { width: number; mode: 'fresh' | 'update' })
       {/* 카드는 높이를 묶어 덜 압도적으로 — 남는 공간은 카드·소개 줄을 세로 가운데로 모으는 데 쓴다 */}
       <View style={styles.coverBody}>
         <Animated.View entering={FadeInUp.delay(120).duration(420)} style={styles.coverInner}>
-          <Image source={require('../../assets/images/sendit-mark.png')} style={styles.mark} contentFit="contain" accessibilityIgnoresInvertColors />
+          <Image source={require('../../assets/images/brand-mark.png')} style={styles.mark} contentFit="contain" accessibilityIgnoresInvertColors />
           <View style={styles.wordmark} accessible accessibilityRole="header" accessibilityLabel={`${NAME}, ${SUBTITLE}`}>
             <Text style={[styles.wordmarkName, { color: theme.text }]}>{NAME}</Text>
             <Text style={[styles.wordmarkSub, { color: theme.textSecondary }]}>{SUBTITLE}</Text>

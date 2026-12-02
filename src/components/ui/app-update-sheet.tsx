@@ -134,12 +134,12 @@ export function UpdateSheet({ update, onUpdate, onLater }: { update: AppUpdate; 
         <View style={[styles.handle, { backgroundColor: theme.border }]} />
         <SenditLogo size="sm" />
         <AppText variant="title2" accessibilityRole="header">
-          {L(`새로워진 ${APP_NAME}이 나왔어요`, `A new ${APP_NAME_EN} is here`)}
+          {L(`새로워진 ${APP_NAME}가 나왔어요`, `A new ${APP_NAME_EN} is here`)}
         </AppText>
         <AppText variant="small" color="textSecondary">
           {notes.length
             ? L('이번 버전에서 이렇게 좋아졌어요. 채팅방과 기록은 그대로 남아요.', 'Here’s what’s better in this version. Your chats and history stay put.')
-            : L(`더 좋아진 ${APP_NAME}으로 업데이트해 보세요. 채팅방과 기록은 그대로 남아요.`, `Update to the latest ${APP_NAME_EN}. Your chats and history stay put.`)}
+            : L(`더 좋아진 ${APP_NAME}로 업데이트해 보세요. 채팅방과 기록은 그대로 남아요.`, `Update to the latest ${APP_NAME_EN}. Your chats and history stay put.`)}
         </AppText>
         {notes.length ? (
           <View style={styles.notes}>
@@ -171,7 +171,7 @@ export function UpdateSheet({ update, onUpdate, onLater }: { update: AppUpdate; 
   );
 }
 
-const appMark = require('../../../assets/images/sendit-mark.png');
+const appMark = require('../../../assets/images/brand-mark.png');
 /** 업데이트해도 잃는 것이 없다는 약속 — 꼭 해야 하는 업데이트 화면 아래쪽 */
 const PROMISES = L(
   [{ text: '채팅방 그대로' }, { text: '1분이면 끝' }, { text: '이용권도 그대로' }],
@@ -212,7 +212,7 @@ export function RequiredUpdate({ update, onUpdate }: { update: AppUpdate; onUpda
           </AppText>
           <AppText variant="body" color="textSecondary" align="center" style={styles.requiredLead}>
             {L(
-              `새로워진 ${APP_NAME}이 기다리고 있어요.\n지금 버전으로는 더 이상 코칭을 받을 수 없어요.`,
+              `새로워진 ${APP_NAME}가 기다리고 있어요.\n지금 버전으로는 더 이상 코칭을 받을 수 없어요.`,
               `A new ${APP_NAME_EN} is waiting for you.\nThis version can’t get coaching anymore.`,
             )}
           </AppText>

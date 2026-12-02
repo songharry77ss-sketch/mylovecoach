@@ -18,7 +18,7 @@ export function CoachLabel({ secret, note }: { secret?: boolean; note?: string }
           <Ionicons name="eye-off" size={12} color={theme.background} />
         </View>
       ) : (
-        <Image source={require('../../../assets/images/sendit-mark.png')} style={styles.mark} contentFit="contain" accessibilityIgnoresInvertColors />
+        <Image source={require('../../../assets/images/brand-mark.png')} style={styles.mark} contentFit="contain" accessibilityIgnoresInvertColors />
       )}
       <AppText variant="smallStrong">{secret ? L('비밀 상담', 'Private chat') : L(APP_NAME, APP_NAME_EN)}</AppText>
       {note ? (

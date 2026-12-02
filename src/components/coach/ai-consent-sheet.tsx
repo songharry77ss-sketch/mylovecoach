@@ -88,7 +88,7 @@ function consentCopy(route: AiRoute) {
     {
       label: L('보내는 내용', 'What we send'),
       text: L(
-        '대화 캡처 이미지, 입력한 대화·상황 글, 내 프로필·상대 정보(이름·성별·나이·MBTI·메모 등), 최근 코칭 기록, 센딧이 기억하는 이야기(지난 대화에서 정리한 짧은 메모)와 같은 채팅방에서 이전에 요청한 답장 방식·주의사항이에요. 캡처 속 상대방의 이름과 메시지도 함께 가요.',
+        '대화 캡처 이미지, 입력한 대화·상황 글, 내 프로필·상대 정보(이름·성별·나이·MBTI·메모 등), 최근 코칭 기록, 코치가 기억하는 이야기(지난 대화에서 정리한 짧은 메모)와 같은 채팅방에서 이전에 요청한 답장 방식·주의사항이에요. 캡처 속 상대방의 이름과 메시지도 함께 가요.',
         'Chat screenshots, the conversation or situation you type, your profile and their info (name, gender, age, MBTI, notes, etc.), recent coaching history, what your coach remembers (short notes from past chats), and the reply style and cautions you asked for earlier in the same chat. The other person’s name and messages in the screenshot are sent too.',
       ),
     },

@@ -1,10 +1,13 @@
 import { Platform } from 'react-native';
 
 /**
- * 센딧(나만의 연애 코치) 디자인 토큰 — 1.4 「깔끔하게」 개편 (2026-11-19, 11/12 회의 7번 「AI 느낌」).
- * 피클·토스 결: 흰 바탕 + 무채색 회색 면 + 거의 검정 글자, 색은 센딧 파랑 **한 가지를 단색으로** 화면의 한두 곳에만.
+ * 나만의 연애코치 디자인 토큰.
+ * 2026-12-02 사장님 결정: 결제가 나던 1.0 시절(10월) 색으로 되돌린다 — 토스 결 회색 면 + 하늘색(#3DA0F2) 주색 + 분홍 포인트.
+ * 화면 구조·글자 크기·접근성(옅은 글자 4.5:1)은 1.4 「깔끔하게」 개편의 것을 그대로 둔다(「개선된 상태는 좋음」).
+ * 아래는 1.4 때의 설명 (2026-11-19, 11/12 회의 7번 「AI 느낌」):
+ * 피클·토스 결: 흰 바탕 + 무채색 회색 면 + 거의 검정 글자, 색은 브랜드 파랑 **한 가지를 단색으로** 화면의 한두 곳에만.
  * 그라데이션·파란 빛 그림자·떠다니는 3D 그림을 걷었다(「AI 티」의 대부분이 이것이었다 — docs/design/SENDIT_UI.md).
- * 분홍은 쓰지 않는다.
+ * (1.4 때는 분홍을 쓰지 않았다 — 12-02 부터는 1.0 처럼 포인트에 분홍을 쓴다.)
  */
 export const palette = {
   sky50: '#EEF7FF',
@@ -62,19 +65,19 @@ export const palette = {
   espresso700: '#3B2628',
   espresso600: '#5A3E3F',
 
-  // 2026-11 센딧: 앱 아이콘 색
-  sendSky: '#8AD8FF',
-  sendSky50: '#EEF8FF',
-  sendBlue300: '#9DB4FF',
-  sendBlue400: '#5D86FF',
-  sendBlue500: '#3D63F5',
-  sendBlue600: '#2F4FE0',
-  sendBlue700: '#2539B8',
-  sendViolet400: '#9583FF',
-  sendViolet500: '#7559F6',
-  sendViolet600: '#5B42E0',
+  // 앱 아이콘 색 — 이름은 센딧 때(2026-11) 그대로 두고 값만 1.0 「나만의 연애코치」 아이콘 색(하늘색 → 라벤더)으로 되돌렸다 (2026-12-02)
+  sendSky: '#8FCBFF',
+  sendSky50: '#EEF7FF',
+  sendBlue300: '#B5DDFF',
+  sendBlue400: '#5FB4FA',
+  sendBlue500: '#3DA0F2',
+  sendBlue600: '#2A86D6',
+  sendBlue700: '#1F6DB5',
+  sendViolet400: '#A594F9',
+  sendViolet500: '#8B7CF6',
+  sendViolet600: '#7C5CFA',
   sendInk: '#191F28',
-  sendMist: '#F4F6FF',
+  sendMist: '#EEF7FF',
 
   white: '#FFFFFF',
   black: '#000000',
@@ -111,58 +114,57 @@ export interface ThemeColors {
 
 export const Colors: Record<'light' | 'dark', ThemeColors> = {
   light: {
+    // 1.0 「나만의 연애코치」 색 (2026-12-02 복귀) — 토스 회색 면 + 하늘색 주색 + 분홍 포인트
     background: palette.white,
-    // 회색 면은 무채색(피클 #F5F5F5 결) — 예전 #F2F4F6 은 푸른 기가 돌아 차가웠다
-    surface: '#F4F4F6',
+    surface: palette.gray100,
     surfaceElevated: palette.white,
-    surfaceSelected: '#EDF0FE',
-    border: '#E8E8EC',
-    // 글자는 거의 검정, 보조 글자는 무채색 회색(흰 바탕 5.9:1) — 남색 잉크는 「앱 템플릿」 느낌이 났다
-    text: '#141518',
-    textSecondary: '#5E626B',
-    // 옅은 글자도 4.5:1 을 넘게(예전 #8B95A1 은 3.0:1 — 동의 고지문까지 이 색이었다)
-    textTertiary: '#737780',
-    primary: palette.sendBlue500,
-    primarySoft: '#EEF1FE',
+    surfaceSelected: palette.sky50,
+    border: palette.gray200,
+    text: palette.gray900,
+    // 보조·옅은 글자는 1.4 개편처럼 흰 바탕 4.5:1 이상을 지킨다(1.0 의 #8B95A1 은 3.0:1 이었다)
+    textSecondary: palette.gray700,
+    textTertiary: palette.gray600,
+    primary: palette.sky500,
+    primarySoft: palette.sky50,
     primaryText: palette.white,
-    accent: palette.sendViolet500,
-    accentSoft: '#F1EEFF',
+    accent: palette.pink400,
+    accentSoft: palette.pink50,
     danger: palette.red500,
     // 글자로 쓰는 초록은 짙게(흰 바탕 4.6:1)
     success: '#14855A',
     warning: '#C2410C',
-    // 내 말풍선 — 옅은 라벤더 블루 면 + 검정 글자(11/12 회의 9번 「보랏빛」을 바탕 대신 여기서 낸다)
-    bubbleUser: '#E4E6FF',
-    bubbleCoach: '#F4F4F6',
+    // 내 말풍선 — 1.0 처럼 옅은 하늘색 면 + 검정 글자
+    bubbleUser: palette.sky100,
+    bubbleCoach: palette.gray100,
     tabBar: palette.white,
-    // 11/12 회의 9번: 바탕에 아주 옅은 보랏빛 — 카드 화면(마이·설정·결제)에만. 대화·홈은 흰 바탕
-    canvas: '#F6F6FA',
+    // 카드 화면(마이·설정·결제) 바탕 — 토스처럼 옅은 회색 위에 흰 카드
+    canvas: palette.gray100,
     card: palette.white,
-    separator: '#EFEFF3',
+    separator: palette.gray100,
   },
   dark: {
-    background: '#0E0F12',
-    surface: '#1A1B20',
-    surfaceElevated: '#202128',
-    surfaceSelected: '#232A45',
-    border: '#2A2B32',
-    text: '#F3F3F5',
-    textSecondary: '#B1B3BB',
-    textTertiary: '#8D9099',
-    primary: '#7590FF',
-    primarySoft: '#1B2140',
+    background: '#0F1419',
+    surface: '#161C24',
+    surfaceElevated: '#1C232D',
+    surfaceSelected: '#16324A',
+    border: '#242C37',
+    text: '#F5F7FA',
+    textSecondary: '#AEB7C2',
+    textTertiary: '#8C96A2',
+    primary: palette.sky400,
+    primarySoft: '#16324A',
     primaryText: palette.white,
-    accent: '#9C8CFF',
-    accentSoft: '#231E45',
+    accent: palette.pink400,
+    accentSoft: '#3A2230',
     danger: '#FF6B76',
     success: '#4CD69A',
     warning: '#FF9F5A',
-    bubbleUser: '#2A2F5C',
-    bubbleCoach: '#1A1B20',
-    tabBar: '#0E0F12',
-    canvas: '#0B0B0F',
-    card: '#17181D',
-    separator: '#26272E',
+    bubbleUser: '#1E3A52',
+    bubbleCoach: '#1C232D',
+    tabBar: '#0F1419',
+    canvas: '#0B1015',
+    card: '#161C24',
+    separator: '#242C37',
   },
 };
 
@@ -225,7 +227,7 @@ export const Brand = {
   button: [SOLID, SOLID, SOLID] as [string, string, string],
   /** 화면 바탕 — 흰색 한 가지(옅은 라벤더 그라데이션 바탕은 걷었다) */
   wash: ['#FFFFFF', '#FFFFFF', '#FFFFFF'] as [string, string, string],
-  washDark: ['#0E0F12', '#0E0F12', '#0E0F12'] as [string, string, string],
+  washDark: ['#0F1419', '#0F1419', '#0F1419'] as [string, string, string],
   /** 색 면 위 글자 */
   onBrand: '#FFFFFF',
   onBrandDim: 'rgba(255,255,255,0.86)',

@@ -65,7 +65,7 @@ function demoPartnerKo(gender: Gender | null | undefined): DemoPartner {
       title: '준호 선배',
       initial: '준',
       message: '주말에 뭐 해? ㅎㅎ',
-      thinking: `${APP_NAME}이 호칭 「선배」·존댓말 확인 중`,
+      thinking: `코치가 호칭 「선배」·존댓말 확인 중`,
       replies: [
         { text: '저는 아직 계획 없어요! 선배는요? 😊', rate: 81 },
         { text: '선배, 토요일에 그 카페 같이 가요 ☕️', rate: 88 },
@@ -77,7 +77,7 @@ function demoPartnerKo(gender: Gender | null | undefined): DemoPartner {
       title: '지우',
       initial: '지',
       message: '주말에 뭐 해요? ㅎㅎ',
-      thinking: `${APP_NAME}이 말투·존댓말 확인 중`,
+      thinking: `코치가 말투·존댓말 확인 중`,
       replies: [
         { text: '저는 아직 계획 없어요! 지우 씨는요? 😊', rate: 81 },
         { text: '토요일에 그 카페 같이 갈래요? ☕️', rate: 88 },
@@ -88,7 +88,7 @@ function demoPartnerKo(gender: Gender | null | undefined): DemoPartner {
     title: '민지 누나',
     initial: '민',
     message: '주말에 뭐 해? ㅎㅎ',
-    thinking: `${APP_NAME}이 호칭 「누나」·존댓말 확인 중`,
+    thinking: `코치가 호칭 「누나」·존댓말 확인 중`,
     replies: [
       { text: '저는 아직 계획 없어요! 누나는요? 😊', rate: 81 },
       { text: '누나, 토요일에 그 카페 같이 갈래요? ☕️', rate: 88 },

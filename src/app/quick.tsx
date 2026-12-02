@@ -118,7 +118,7 @@ export default function QuickCoach() {
         </PressableScale>
       </ScrollView>
 
-      {/* 이 화면의 주요 행동 하나 — 센딧 파랑 단색 버튼 */}
+      {/* 이 화면의 주요 행동 하나 — 브랜드 파랑 단색 버튼 */}
       <Animated.View entering={FadeInDown.duration(260)} style={styles.actions}>
         <GradientButton
           title={L('방금 찍은 캡처 올리기', 'Upload latest screenshot')}

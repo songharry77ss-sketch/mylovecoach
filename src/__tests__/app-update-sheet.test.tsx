@@ -133,14 +133,14 @@ describe('새 버전 안내 시트', () => {
   it('스토어에 새 버전이 있으면 탭 첫 화면에서 업데이트를 권한다', async () => {
     const tree = await mount();
     expect(asks).toBe(1);
-    expect(texts(tree)).toEqual(expect.arrayContaining(['새로워진 센딧이 나왔어요', '지금 버전 1.0.2', '새 버전 1.0.3', '업데이트하기', '나중에']));
+    expect(texts(tree)).toEqual(expect.arrayContaining(['새로워진 나만의 연애코치가 나왔어요', '지금 버전 1.0.2', '새 버전 1.0.3', '업데이트하기', '나중에']));
   });
 
   it('서버가 새 버전의 새 소식을 알려 주면 무엇이 좋아졌는지 보여 준다', async () => {
     server = { latest: '1.0.3', min: null, notes: ['답장이 더 빨라졌어요.', '캡처가 또렷해졌어요.'] };
     const tree = await mount();
     expect(texts(tree)).toEqual(
-      expect.arrayContaining(['새로워진 센딧이 나왔어요', '이번 버전에서 이렇게 좋아졌어요. 채팅방과 기록은 그대로 남아요.', '답장이 더 빨라졌어요.', '캡처가 또렷해졌어요.', '새 버전 1.0.3']),
+      expect.arrayContaining(['새로워진 나만의 연애코치가 나왔어요', '이번 버전에서 이렇게 좋아졌어요. 채팅방과 기록은 그대로 남아요.', '답장이 더 빨라졌어요.', '캡처가 또렷해졌어요.', '새 버전 1.0.3']),
     );
   });
 
@@ -173,7 +173,7 @@ describe('새 버전 안내 시트', () => {
     // 3일이 지나면 다시 권한다
     jest.setSystemTime(NOW + UPDATE_SNOOZE_MS + 1000);
     resetUpdateCheckForTest();
-    expect(texts(await mount())).toContain('새로워진 센딧이 나왔어요');
+    expect(texts(await mount())).toContain('새로워진 나만의 연애코치가 나왔어요');
   });
 
   it('미뤄 둔 뒤 더 새 버전이 나오면 바로 다시 권한다', async () => {
@@ -229,8 +229,8 @@ describe('새 버전 안내 시트', () => {
     expect(shown).toEqual(expect.arrayContaining(['업데이트가 필요해요', '이번 버전에서 좋아진 점', '답장이 더 빨라졌어요.', '채팅방 그대로', '업데이트하기']));
     expect(shown.join(' ')).toContain('App Store에서 업데이트한 뒤');
     // 새 이름으로 — 옛 이름은 쓰지 않는다
-    expect(shown.join(' ')).toContain('새로워진 센딧이 기다리고 있어요');
-    expect(shown.join(' ')).not.toContain('연애코치');
+    expect(shown.join(' ')).toContain('새로워진 나만의 연애코치가 기다리고 있어요');
+    expect(shown.join(' ')).not.toContain('센딧');
     expect(shown.join(' ')).not.toMatch(/Google Play|나중에/);
   });
 
@@ -244,7 +244,7 @@ describe('새 버전 안내 시트', () => {
       await flush();
     });
     expect(asks).toBe(2);
-    expect(texts(tree)).toContain('새로워진 센딧이 나왔어요');
+    expect(texts(tree)).toContain('새로워진 나만의 연애코치가 나왔어요');
     expect(useAppStore.getState().updateSnooze).toBeNull();
   });
 });

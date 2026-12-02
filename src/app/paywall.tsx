@@ -738,7 +738,7 @@ export default function Paywall() {
               {L('잠깐, 하나만 물어볼게요', 'Quick question before you go')}
             </AppText>
             <AppText variant="small" color="textSecondary">
-              {L('어떤 점이 망설여졌나요? 알려 주시면 더 좋게 고칠게요.', 'What held you back? It helps us make Sendit better.')}
+              {L('어떤 점이 망설여졌나요? 알려 주시면 더 좋게 고칠게요.', 'What held you back? It helps us make My Love Coach better.')}
             </AppText>
             <View style={styles.whyList}>
               {WHY_OPTIONS.map((o) => (

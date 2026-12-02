@@ -68,10 +68,10 @@ export default function EditCrush() {
           router.back();
         }}
       />
-      {/* 센딧이 기억하는 이야기(채팅방 위 카드와 같은 시트)·채팅방 삭제 — 저장 아래 흰 카드 하나로 */}
+      {/* 코치가 기억하는 이야기(채팅방 위 카드와 같은 시트)·채팅방 삭제 — 저장 아래 흰 카드 하나로 */}
       <ListGroup style={styles.more}>
         {showMemory ? (
-          <ListRow title={L(`${APP_NAME}이 기억하는 이야기`, 'What your coach remembers')} value={L(`${memoryCount}개`, `${memoryCount}`)} onPress={() => setMemoryOpen(true)} />
+          <ListRow title={L(`코치가 기억하는 이야기`, 'What your coach remembers')} value={L(`${memoryCount}개`, `${memoryCount}`)} onPress={() => setMemoryOpen(true)} />
         ) : null}
         <ListRow title={L('채팅방 삭제', 'Delete chat')} subtitle={L('대화·캡처까지 모두 지워져요', 'Deletes all messages and screenshots')} destructive onPress={confirmDelete} />
       </ListGroup>

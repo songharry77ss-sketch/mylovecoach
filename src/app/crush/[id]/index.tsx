@@ -93,14 +93,14 @@ export default function CrushChat() {
   // 목록을 올리면 머리말(과 기억 띠) 아래에 가는 선이 생긴다 — 메시지가 그 밑으로 들어가는 느낌
   const { scrolled, onScroll } = useScrolledPast(4);
   const secret = Boolean(crush?.secret);
-  // 센딧이 기억하는 이야기 — 처음 생기면 작게 알려 주고, 카드를 누르면 시트로 본다
+  // 코치가 기억하는 이야기 — 처음 생기면 작게 알려 주고, 카드를 누르면 시트로 본다
   const memoryCount = secret ? 0 : (crush?.memory?.facts.length ?? 0);
   const [memoryOpen, setMemoryOpen] = useState(false);
   const memoryBefore = useRef<number | null>(null);
   useEffect(() => {
     const before = memoryBefore.current;
     memoryBefore.current = memoryCount;
-    if (before === 0 && memoryCount > 0) toast.show(L(`${APP_NAME}이 이 대화를 기억해 뒀어요. 다음 답장부터 이어서 써요`, 'Saved to memory. I’ll build on it in your next replies.'), 'success');
+    if (before === 0 && memoryCount > 0) toast.show(L(`코치가 이 대화를 기억해 뒀어요. 다음 답장부터 이어서 써요`, 'Saved to memory. I’ll build on it in your next replies.'), 'success');
   }, [memoryCount, toast]);
   // AI 답변 신고 시트는 이 화면에 하나만 둔다 — 결과 카드마다 두면 목록이 위쪽 카드를 내렸다 다시 그릴 때 열린 시트가 사라질 수 있다
   const report = useAiReport();
@@ -438,7 +438,7 @@ export default function CrushChat() {
   /** 영어판 화면에 쓸 상대 이름 (이름 없으면 null) */
   const nameEn = unnamedCrush ? null : crush.name;
   // 기억이 있으면 「분석 중」 문구에 「기억하는 이야기를 떠올리는 중」을 넣는다
-  const phrases = memoryCount ? [COACH_PHRASES[0], L(`${APP_NAME}이 기억하는 이야기를 떠올리는 중…`, 'Recalling what I remember…'), ...COACH_PHRASES.slice(2)] : COACH_PHRASES;
+  const phrases = memoryCount ? [COACH_PHRASES[0], L(`코치가 기억하는 이야기를 떠올리는 중…`, 'Recalling what I remember…'), ...COACH_PHRASES.slice(2)] : COACH_PHRASES;
 
   /** 빈 채팅방의 큰 버튼 — 캡처를 고르면 바로 분석을 보낸다 (입력창의 사진 버튼은 첨부만) */
   const captureAndSend = async () => {
@@ -626,7 +626,7 @@ export default function CrushChat() {
               {!secret ? (
                 <Animated.View entering={FadeInDown.delay(140).duration(380)} style={styles.perks}>
                   <Perk icon="thermometer-outline" text={L('호감 온도는 0°에서 시작해 대화마다 오르내려요', 'Interest level starts at 0° and moves with every chat')} />
-                  <Perk icon="sparkles-outline" text={L(`대화가 쌓이면 ${APP_NAME}이 이야기를 기억해서 이어서 답해요`, 'The more you chat, the more your coach remembers')} />
+                  <Perk icon="sparkles-outline" text={L(`대화가 쌓이면 코치가 이야기를 기억해서 이어서 답해요`, 'The more you chat, the more your coach remembers')} />
                 </Animated.View>
               ) : null}
               <Animated.View entering={FadeInDown.delay(210).duration(380)} style={styles.starters}>

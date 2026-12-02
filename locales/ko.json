@@ -1,8 +1,8 @@
 {
   "ios": {
-    "CFBundleDisplayName": "센딧"
+    "CFBundleDisplayName": "연애코치"
   },
   "android": {
-    "app_name": "센딧"
+    "app_name": "나만의 연애코치"
   }
 }

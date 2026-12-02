@@ -141,7 +141,7 @@ describe('/api/daily-report', () => {
     expect(res.statusCode).toBe(200);
     expect(res.body).toEqual({ sent: true, report: true });
     const [sample, report] = telegramTexts();
-    expect(sample).toContain('센딧 서버 알림 시험');
+    expect(sample).toContain('연애코치 서버 알림 시험');
     expect(sample).toContain('실제 가입·결제 아님');
     expect(sample).toContain('🎉 새 회원가입');
     expect(sample).toContain('💳 결제 · 하루 이용권 ₩3,900 · iOS');

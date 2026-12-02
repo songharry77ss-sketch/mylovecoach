@@ -54,7 +54,7 @@ describe('buildGeminiBody', () => {
     expect('text' in body.contents[0].parts[2]).toBe(true);
     expect(body.generationConfig.mediaResolution).toBe('MEDIA_RESOLUTION_MEDIUM');
     expect(body.generationConfig.responseMimeType).toBe('application/json');
-    expect(body.systemInstruction.parts[0].text).toContain('센딧');
+    expect(body.systemInstruction.parts[0].text).toContain('나만의 연애코치');
   });
 
   it('기본은 지금 그대로 (생각 low · 모드별 temperature), 스위치를 주면 바뀐다', () => {
