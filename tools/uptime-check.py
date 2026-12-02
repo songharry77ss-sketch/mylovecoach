@@ -85,10 +85,18 @@ def main():
         why = headers.get('x-vercel-error') if hasattr(headers, 'get') else None
         problems.append(f'웹 {status}' + (f' ({why})' if why else ''))
 
-    status, headers, body, _ = call('/api/version?platform=android', headers={'x-app-token': APP_TOKEN} if APP_TOKEN else {})
-    if status != 200:
-        why = headers.get('x-vercel-error') if hasattr(headers, 'get') else None
-        problems.append(f'버전 API {status}' + (f' ({why})' if why else ''))
+    # 두 플랫폼의 최신·최소(강제 업데이트) 버전을 남긴다 — 12-02 아이폰은 애플 조회 캐시 때문에 새 버전이 늦게 보였다
+    for plat in ('android', 'ios'):
+        status, headers, body, _ = call(f'/api/version?platform={plat}', headers={'x-app-token': APP_TOKEN} if APP_TOKEN else {})
+        if status != 200:
+            why = headers.get('x-vercel-error') if hasattr(headers, 'get') else None
+            problems.append(f'버전 API({plat}) {status}' + (f' ({why})' if why else ''))
+            continue
+        try:
+            v = json.loads(body)
+            print(f'버전 {plat}: 최신 {v.get("latest")} · 최소 {v.get("min")}')
+        except Exception:
+            pass
 
     prev = previous_conclusion()
     # 매시 첫 회차(:03)에는 예전 앱 경로(Gemini)도 확인 — 예약 실행이 몇 분 밀려도 잡히게 15분까지
