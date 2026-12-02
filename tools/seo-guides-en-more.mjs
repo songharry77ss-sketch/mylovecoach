@@ -969,4 +969,183 @@ export const GUIDES_EN_MORE = [
     ],
     q: `I get affectionate texts, but our plans stay vague. How can I ask what they want and decide whether to keep talking?`,
   },
+  {
+    slug: 'christmas-texts-for-your-crush',
+    title: `Christmas and New Year Texts to Send Your Crush`,
+    h1: `Christmas and New Year texts for your crush that don't feel forced`,
+    description: `What to text your crush on Christmas and New Year's Eve: warm, low-pressure messages, easy holiday plan invites, and how to read a short reply calmly.`,
+    intro: [
+      `The holidays hand you a ready-made reason to text someone you like. Everyone is sending greetings, so a message from you doesn't need an excuse. The catch is that the same season makes every reply feel loaded: if they answer with a quick "you too!", it's easy to read it as a verdict on your whole connection.`,
+      `A good holiday text is short, sounds like you, and leaves them free to reply however they want. This guide covers what to send on Christmas, around New Year's Eve, and in the quieter days in between, plus how to invite them to something without turning a greeting into a test.`,
+    ],
+    sections: [
+      {
+        h: `Send something personal, not a forwarded card`,
+        body: [
+          `A copy-pasted greeting tells your crush they're on a list. One small detail that only fits them tells them you were actually thinking about them. Mention something from your recent conversations, a plan they talked about, or a joke you share. You don't need to write a paragraph; one line with a specific detail does more than a long poem.`,
+          {
+            ex: [
+              { tone: `Warm`, text: `merry christmas! hope you finally get to sleep in and eat way too much of your mom's cooking`, why: `It references something they mentioned and wishes them a good day without asking for anything back.` },
+              { tone: `Playful`, text: `merry christmas!! did the ugly sweater make it out of the closet this year or are you still in denial`, why: `A shared joke keeps the tone light and gives them an easy, fun thing to answer.` },
+              { tone: `Simple and sincere`, text: `just wanted to say merry christmas. talking to you has honestly been one of the best parts of this month`, why: `It shows interest clearly but calmly. It doesn't ask them to match the feeling right away.` },
+            ],
+          },
+          `Timing matters less than you think. Late morning or early evening on the day works well because most people have a moment to look at their phone. If they're traveling or with family, a reply may come hours later, and that's normal for the holidays.`,
+        ],
+      },
+      {
+        h: `New Year's Eve: the countdown text and the day after`,
+        body: [
+          `Texting at midnight can feel meaningful, but networks get busy and people are in the middle of celebrating. If you want to be part of their night, a message a little before midnight or a "happy new year" the next morning both work. The morning-after text is often easier to reply to because they're not juggling ten conversations at once.`,
+          {
+            ex: [
+              { tone: `Before midnight`, text: `happy almost new year! whatever you're doing tonight, hope it's fun. glad i got to know you this year`, why: `It's warm and specific about you two, without asking them to stop their night and write back.` },
+              { tone: `Morning after`, text: `happy new year! how was last night? tell me you made it to midnight`, why: `A light question gives them an easy opening to share a story, which can restart the conversation naturally.` },
+            ],
+          },
+        ],
+      },
+      {
+        h: `Turn the greeting into a plan (if you want one)`,
+        body: [
+          `The days between Christmas and New Year are often quiet, which makes them a good time to suggest meeting. Keep the invitation specific and easy to decline: a day, a simple activity, and a way out. If you're unsure how to phrase it, our guide to [asking someone out over text](/en/guide/ask-someone-out-over-text) walks through the basics.`,
+          {
+            ul: [
+              `**Name something real.** "Want to check out the lights at the park on the 28th?" is easier to answer than "we should hang out sometime."`,
+              `**Give them room.** Add "no worries if you're busy with family" so a no doesn't feel like a big deal.`,
+              `**Ask once.** If they say they can't, accept it. You can suggest another time in the new year if the conversation stays warm.`,
+            ],
+          },
+        ],
+      },
+      {
+        h: `How to read a short holiday reply`,
+        body: [
+          `"Merry Christmas to you too!" isn't a rejection. During the holidays, many people answer dozens of messages while busy with family. Look at the conversation over the following week rather than one reply. If they come back with a question or start a new topic later, the door is open. If replies stay short for a long stretch, our guide on [signs they like you over text](/en/guide/signs-they-like-you-over-text) can help you look at the bigger picture.`,
+          `Avoid following up with "did you get my message?" or sending a second greeting because the first one got a brief answer. One kind text is enough. If you're tempted to send more, our [double texting guide](/en/guide/double-texting) can help you decide.`,
+        ],
+      },
+    ],
+    faq: [
+      { q: `Is it weird to text my crush on Christmas if we don't talk much?`, a: `Not at all. The holidays are one of the easiest times to send a friendly message. Keep it short and kind, and don't expect a long conversation from it.` },
+      { q: `Should I send a gift or just a text?`, a: `If you're not close yet, a text is usually more comfortable for both of you. A gift can feel like pressure early on. Save gifts for when you already spend time together.` },
+      { q: `What if they don't reply at all?`, a: `Give it a few days. People travel, lose their phone in the chaos, or reply late. If there's still nothing, let it go without a follow-up and see whether they reach out in the new year.` },
+    ],
+    q: `I want to text my crush for Christmas but we don't talk that often. What can I send that feels natural and not too much?`,
+  },
+  {
+    slug: 'how-to-reply-to-a-compliment',
+    title: `How to Reply to a Compliment Over Text (With Examples)`,
+    h1: `How to reply to a compliment over text without getting awkward`,
+    description: `Got a compliment from your crush and froze? Learn how to reply over text with thanks, warmth, or a playful return, and what to do if it feels like too much.`,
+    intro: [
+      `Someone you like texts "you looked really good today" and suddenly you forget how to type. Many people instinctively brush compliments off ("lol no I looked tired") or bounce them straight back without thinking. Both are understandable, but they can leave the other person unsure whether their message landed well.`,
+      `The good news is that replying to a compliment is simple once you have a pattern: accept it, add a little warmth or humor, and, if you want, keep the conversation going. This guide shows how to do that, with examples for flirty, friendly, and unsure situations.`,
+    ],
+    sections: [
+      {
+        h: `Accept it first`,
+        body: [
+          `A plain "thank you" is never wrong. It tells them the compliment reached you and that you appreciated it. Arguing with a compliment can make the person feel like they said something wrong, even when you're just being modest. If it made you happy, it's fine to say so.`,
+          {
+            ex: [
+              { tone: `Simple`, text: `aw thank you, that honestly made my day`, why: `Short, sincere, and it lets them know the compliment was welcome.` },
+              { tone: `Playful`, text: `oh stop it. no, keep going`, why: `A light joke shows you enjoyed it while keeping things fun rather than intense.` },
+            ],
+          },
+        ],
+      },
+      {
+        h: `Return the warmth, without copying their words`,
+        body: [
+          `If you like them too, a compliment is a natural opening to show it. Avoid an automatic "you too" that sounds like a reflex. Instead, mention something specific you've noticed about them, so it feels like your own thought rather than a trade.`,
+          {
+            ex: [
+              { tone: `Flirty`, text: `thank you! you're one to talk though, that jacket yesterday was a whole moment`, why: `It accepts the compliment and returns one that is clearly about them, which reads as genuine interest.` },
+              { tone: `Sweet`, text: `that's really nice of you to say. i always feel more relaxed after talking to you, if that counts as a compliment back`, why: `It shares a real feeling instead of a matching line about looks, which can feel more personal.` },
+            ],
+          },
+          `Not every compliment needs a compliment back. If you're not interested romantically, a friendly thank you is enough and doesn't promise anything.`,
+        ],
+      },
+      {
+        h: `Keep the conversation going`,
+        body: [
+          `Compliments can stall a chat because neither person knows what comes next. Add a small question or a follow-up so the exchange keeps moving. If you're worried about long pauses, our guide to [keeping a conversation going](/en/guide/keep-conversation-going) has more ideas.`,
+          {
+            ul: [
+              `**Ask about the moment they mentioned.** "Thank you! Wait, when did you see me in that?"`,
+              `**Connect it to a plan.** "Glad you liked the photo. The café in it is really good, have you been?"`,
+              `**Share a little more.** A short story behind what they complimented gives them something to respond to.`,
+            ],
+          },
+        ],
+      },
+      {
+        h: `When a compliment feels like too much`,
+        body: [
+          `Some compliments make you uncomfortable, especially comments about your body from someone you don't know well. You don't owe them warmth. A brief, neutral reply or a clear boundary is a valid response, and you can stop replying if comments continue after you've said something.`,
+          `If you're unsure whether they meant it as flirting, you can keep your reply friendly and see how the conversation develops. Our guide to [mixed signals](/en/guide/mixed-signals) may help if their messages keep feeling hard to read.`,
+        ],
+      },
+    ],
+    faq: [
+      { q: `Is saying "thank you" enough?`, a: `Yes. A simple thank you is polite and complete. Add warmth or a question only if you want to keep the conversation going.` },
+      { q: `Should I always compliment them back?`, a: `No. Return a compliment when you genuinely mean it. An automatic "you too" can sound less sincere than a plain thank you.` },
+      { q: `How do I respond if a compliment makes me uncomfortable?`, a: `Keep your reply short and neutral, or say plainly that you'd prefer they not comment on that. You can end the conversation if they continue.` },
+    ],
+    q: `My crush just said I looked really good today and I don't know what to say back without sounding awkward or too eager.`,
+  },
+  {
+    slug: 'what-are-we-text',
+    title: `How to Ask "What Are We?" Over Text`,
+    h1: `How to ask "what are we?" over text, and handle any answer`,
+    description: `Ready to define the relationship? Learn when to ask "what are we" over text, how to phrase it without pressure, and how to respond to yes, no, or not sure.`,
+    intro: [
+      `You've been talking for weeks, maybe going on dates, and you still don't know what to call it. Asking "what are we?" can feel risky because the answer might not be the one you hope for. So many people wait, read into every message, and hope the other person brings it up first.`,
+      `A clear question is often kinder to both of you than months of guessing. In person is ideal for big conversations, but text can be a fine way to open the topic, especially if that's how you two usually talk. This guide covers timing, wording, and how to handle each kind of answer.`,
+    ],
+    sections: [
+      {
+        h: `Signs it's a good time to ask`,
+        body: [
+          `There's no required number of dates before you can ask. It's usually a good moment when you've spent real time together, you know what you want, and not knowing is starting to affect how you feel. If you're still in the early back-and-forth, our [talking stage guide](/en/guide/talking-stage-texting) may fit better.`,
+          {
+            ul: [
+              `**You know your own answer.** Decide whether you want exclusivity, a relationship, or something else before you ask them.`,
+              `**You have time to talk.** Avoid sending it when either of you is about to go to sleep or start work.`,
+              `**You're asking to understand, not to win.** The goal is an honest answer, even if it's not the one you hoped for.`,
+            ],
+          },
+        ],
+      },
+      {
+        h: `How to phrase it`,
+        body: [
+          `Lead with how you feel, then ask what they want. That way, it doesn't sound like an interrogation, and they know it's safe to be honest. Keep it short; they can always ask follow-up questions.`,
+          {
+            ex: [
+              { tone: `Direct`, text: `i really like where this is going and i'm not seeing anyone else. are we on the same page about being exclusive?`, why: `It shares your position first and asks a specific question they can actually answer.` },
+              { tone: `Gentle`, text: `can i ask something kind of serious? i've been wondering what we are, and i'd love to know how you see it`, why: `It signals that a real conversation is coming and invites their view without assuming the answer.` },
+              { tone: `Lighthearted`, text: `ok i have to ask. am i allowed to call you my girlfriend yet or is that still pending approval`, why: `Humor can ease the tension if that's how you usually talk, while still asking clearly.` },
+              { tone: `Moving it offline`, text: `i want to talk about us at some point. could we grab coffee this weekend and actually talk about it?`, why: `It opens the topic over text but suggests an in-person conversation for the real discussion.` },
+            ],
+          },
+        ],
+      },
+      {
+        h: `Handling yes, no, or "I'm not sure"`,
+        body: [
+          `If they say yes, enjoy it. You don't need to plan the whole relationship in one text; just confirm what you both agreed on. If they say they're not ready or don't want the same thing, thank them for being honest. You can take some time before deciding what you want to do, and you don't have to argue or try to persuade them.`,
+          `"I'm not sure" is a real answer too. You can ask what would help them figure it out, or share what you need and how long you're comfortable waiting. If the uncertainty continues for a long time, it's fine to decide that the arrangement doesn't work for you.`,
+        ],
+      },
+    ],
+    faq: [
+      { q: `Is it bad to ask "what are we" over text?`, a: `No, especially if most of your communication already happens over text. Opening the topic by text and continuing it in person is a good option.` },
+      { q: `How soon is too soon to ask?`, a: `There's no fixed timeline. If you know what you want and not knowing is weighing on you, it's reasonable to ask.` },
+      { q: `What if their answer hurts?`, a: `Thank them for honesty and give yourself space. A clear no lets you move on instead of waiting for something that isn't coming.` },
+    ],
+    q: `We've been on a few dates and text every day but haven't talked about what we are. How do I bring it up over text without scaring them off?`,
+  },
 ];
