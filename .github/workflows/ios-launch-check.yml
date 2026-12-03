@@ -1,0 +1,81 @@
+name: iOS 실행 점검 (튕김 재현)
+
+# 아이폰에서 「들어가면 튕긴다」를 재현하려고 만든 점검 (2026-12-03).
+# 지정한 커밋을 스토어 빌드와 같은 환경 값(서버 주소·로그인 공개 값)으로 시뮬레이터용 Release 로 빌드해서,
+# 러너에 있는 iOS 시뮬레이터마다 ① 처음 설치 → 실행 ② 다시 실행(여러 번) ③ 지우고 다시 설치 → 실행 ④ 주요 화면 열기 를 하고,
+# 앱이 죽었는지(프로세스가 남아 있는지)·충돌 기록(.ips)·앱 로그·화면 캡처를 산출물로 남긴다. 서명·업로드 없음.
+# 실행: gh workflow run ios-launch-check.yml -f ref=<커밋|가지> (예: 1.5.3 = e312878)
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: '점검할 커밋·가지 (비우면 기본 가지)'
+        required: false
+        default: ''
+      runner:
+        description: '러너 이미지'
+        required: false
+        default: 'xcode-27'
+      xcode:
+        description: 'Xcode 버전 계열'
+        required: false
+        default: '27.1'
+
+permissions:
+  contents: read
+
+jobs:
+  launch-check:
+    runs-on: ${{ inputs.runner || 'xcode-27' }}
+    timeout-minutes: 90
+    env:
+      EXPO_PUBLIC_API_URL: ${{ vars.EXPO_PUBLIC_API_URL }}
+      EXPO_PUBLIC_API_TOKEN: ${{ secrets.EXPO_PUBLIC_API_TOKEN }}
+      EXPO_PUBLIC_SUPABASE_URL: ${{ vars.EXPO_PUBLIC_SUPABASE_URL }}
+      EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.EXPO_PUBLIC_SUPABASE_ANON_KEY }}
+      XCODE_PREFER: ${{ inputs.xcode }}
+      BUNDLE_ID: app.mylovecoach.ios
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+          persist-credentials: false
+      # 점검 스크립트는 기본 가지 것을 쓴다 (옛 커밋에는 없으므로)
+      - uses: actions/checkout@v4
+        with:
+          path: _tools
+          sparse-checkout: tools/ios-launch-check.sh
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: bash tools/select-xcode.sh
+      - run: npm ci
+      - name: expo prebuild + pod install
+        run: |
+          npx expo prebuild --platform ios --no-install
+          cd ios && pod install --repo-update
+      - name: 시뮬레이터용 Release 빌드 (서명 없음)
+        run: |
+          mkdir -p out/logs
+          set -o pipefail
+          xcodebuild -workspace ios/app.xcworkspace -scheme app -configuration Release \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build/dd \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build 2>&1 | tee out/logs/build.log | tail -20
+      - name: 시뮬레이터에서 실행·재실행·재설치
+        run: bash _tools/tools/ios-launch-check.sh "$(find build/dd/Build/Products -maxdepth 2 -name '*.app' -path '*iphonesimulator*' | head -1)" out
+      - name: 요약
+        if: always()
+        run: |
+          echo "## iOS 실행 점검 — ${{ inputs.ref || github.ref_name }}" >> "$GITHUB_STEP_SUMMARY"
+          cat out/summary.md >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || echo "(요약 없음)" >> "$GITHUB_STEP_SUMMARY"
+          cat out/summary.md 2>/dev/null || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ios-launch-check-${{ github.run_id }}
+          path: out/
+          retention-days: 7
