@@ -15,9 +15,10 @@ import { useToast } from '@/components/ui/toast';
 import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { L } from '@/lib/i18n';
+import { CONCERNS, LOVE_STATUSES } from '@/lib/profile-quick';
 import { kktiCopy } from '@/lib/kkti-en';
 import { EMOJI_OPTIONS, GENDERS, MBTI_LIST, MY_GOALS, MY_STYLE_TAGS, TONES, VIBE_TAGS } from '@/lib/labels';
-import type { EmojiPref, Gender, Tone } from '@/lib/types';
+import type { EmojiPref, Gender, LoveStatus, Tone } from '@/lib/types';
 import { useAppStore } from '@/store/app-store';
 
 const GOAL_OPTIONS = MY_GOALS.map((g) => ({ key: g, label: g }));
@@ -54,14 +55,21 @@ export default function ProfileSettings() {
   const [vibes, setVibes] = useState<string[]>(user?.vibes ?? []);
   const [goal, setGoal] = useState<string | undefined>(user?.goal);
   const [emoji, setEmoji] = useState<EmojiPref>(user?.emoji ?? 'on');
+  const [loveStatus, setLoveStatus] = useState<LoveStatus | undefined>(user?.loveStatus);
+  const [concern, setConcern] = useState<string | undefined>(user?.concern);
   const [mbtiOpen, setMbtiOpen] = useState(false);
 
   const save = () => {
     const parsedAge = age.trim() ? Number(age) : undefined;
+    const nextAge = parsedAge && Number.isFinite(parsedAge) ? parsedAge : undefined;
     setUser({
       name: name.trim(),
       gender,
-      age: parsedAge && Number.isFinite(parsedAge) ? parsedAge : undefined,
+      age: nextAge,
+      // 나이대 칩으로 고른 뒤 나이를 직접 고쳤으면 그 나이를 쓴다 (나이대 표시는 지운다)
+      ageBand: nextAge === user?.age ? user?.ageBand : undefined,
+      loveStatus,
+      concern,
       mbti,
       style,
       defaultTone: tone,
@@ -84,7 +92,7 @@ export default function ProfileSettings() {
           {L('알려 줄수록 「나다운」 답장이 나와요', 'The more you share, the more the replies sound like you')}
         </AppText>
         <AppText variant="small" color="textSecondary">
-          {L('전부 선택이고, 이 기기에만 저장돼요.', 'Everything is optional and stays on this device.')}
+          {L('전부 선택이에요. 고른 것만 답장을 만들 때 쓰고, 성별·나이대 같은 대략적인 정보는 서비스 개선 통계에도 쓰여요.', 'Everything is optional. We only use what you fill in to write replies, and broad details like gender and age range also go into anonymous usage stats.')}
         </AppText>
       </View>
 
@@ -114,6 +122,12 @@ export default function ProfileSettings() {
         </FormField>
         <FormField label={L('나의 연애 목표', 'My dating goal')} hint={L('코치가 이 방향으로 답장을 만들어요', 'Your coach writes replies with this in mind')}>
           <ChoiceChips options={GOAL_OPTIONS} value={goal} onChange={setGoal} allowEmpty />
+        </FormField>
+        <FormField label={L('지금 연애 상태', 'Where you are right now')}>
+          <ChoiceChips options={LOVE_STATUSES} value={loveStatus} onChange={setLoveStatus} allowEmpty />
+        </FormField>
+        <FormField label={L('요즘 가장 큰 고민', 'Your biggest worry lately')} hint={L('코치가 이 고민을 먼저 생각하고 답장을 만들어요', 'Your coach keeps this in mind when writing replies')}>
+          <ChoiceChips options={CONCERNS} value={concern} onChange={setConcern} allowEmpty />
         </FormField>
       </CardSection>
 

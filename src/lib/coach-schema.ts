@@ -6,13 +6,29 @@
 import { z } from 'zod';
 
 import { retrieveKnowledge } from './knowledge';
-import type { Crush, HistoryTurn, Tone, UserProfile } from './types';
+import type { AgeBandKey, Crush, HistoryTurn, LoveStatus, Tone, UserProfile } from './types';
 
 export const COACH_MODEL = 'claude-opus-5-5';
 
 export const ToneSchema = z.enum(['natural', 'flirty', 'witty', 'cool', 'sincere']);
 export const TemperatureSchema = z.enum(['hot', 'warm', 'neutral', 'cold', 'unknown']);
 export const GenderSchema = z.enum(['female', 'male', 'other']);
+
+/** 나이대 칩(가입 직후 「나를 알려 주세요」)의 대표 나이 — 앱이 age 로 저장하는 값. 나이가 이 값 그대로면 AI 에는 나이대로 알린다 */
+export const AGE_BAND_AGE: Record<AgeBandKey, number> = { teen: 17, early20s: 22, late20s: 27, early30s: 32, late30s: 37, forties: 43 };
+export const AGE_BAND_KO: Record<AgeBandKey, string> = { teen: '10대', early20s: '20대 초반', late20s: '20대 후반', early30s: '30대 초반', late30s: '30대 후반', forties: '40대 이상' };
+export const LOVE_STATUS_KO: Record<LoveStatus, string> = { single: '솔로', talking: '썸 타는 중', dating: '연애 중', breakup: '이별 후' };
+/** 연애팁 고민 id → 프롬프트용 짧은 말 (lib/tips 의 WorryId 와 같은 열쇠) */
+export const CONCERN_KO: Record<string, string> = {
+  'late-reply': '상대 답장이 늦음',
+  some: '썸인지 헷갈림',
+  'first-text': '먼저 말 걸고 싶음',
+  'talk-dies': '대화가 자꾸 끊김',
+  'ask-out': '약속을 잡고 싶음',
+  'after-date': '만난 뒤 애프터가 애매함',
+  fight: '연애 중 다툼',
+  ex: '전 애인에게 다시 연락하고 싶음',
+};
 export const RelationshipSchema = z.enum(['crush', 'talking', 'blind_date', 'friend', 'dating', 'ex']);
 export const EmojiPrefSchema = z.enum(['auto', 'on', 'off']);
 /** 앱 언어 (한국어판 ko · 세계판 en·ja·zh-Hans …) — 서버가 AI 출력 언어를 정할 때 쓴다 */
@@ -187,6 +203,12 @@ export const UserRequestSchema = z.object({
   goal: z.string().max(60).optional(),
   /** KKTI 유형 (예: 선빠폭직 직진 불도저) */
   kkti: z.string().max(40).optional(),
+  /** 나이대 — 나이를 칩으로 골랐을 때만 (1.6.2~). 예전 서버는 모르는 칸이라 버린다 */
+  ageBand: z.enum(['teen', 'early20s', 'late20s', 'early30s', 'late30s', 'forties']).optional(),
+  /** 지금 연애 상태 (1.6.2~) */
+  loveStatus: z.enum(['single', 'talking', 'dating', 'breakup']).optional(),
+  /** 요즘 가장 큰 고민 — 연애팁 고민 id (1.6.2~) */
+  concern: z.string().max(20).optional(),
 });
 
 export const CoachRequestSchema = z.object({
@@ -389,8 +411,11 @@ function profileLines(req: Pick<CoachRequest, 'crush' | 'user'>): string {
   lines.push(`[사용자(나) 프로필]`);
   if (user.name.trim()) lines.push(`- 이름: ${user.name.trim()}`);
   lines.push(`- 성별: ${GENDER_KO[user.gender]}`);
-  if (user.age) lines.push(`- 나이: ${user.age}세`);
+  if (user.ageBand) lines.push(`- 나이대: ${AGE_BAND_KO[user.ageBand]}`);
+  else if (user.age) lines.push(`- 나이: ${user.age}세`);
   if (user.mbti) lines.push(`- MBTI: ${user.mbti}`);
+  if (user.loveStatus) lines.push(`- 지금 연애 상태: ${LOVE_STATUS_KO[user.loveStatus]}`);
+  if (user.concern && CONCERN_KO[user.concern]) lines.push(`- 요즘 가장 큰 고민: ${CONCERN_KO[user.concern]}`);
   if (user.style.length) lines.push(`- 나의 스타일: ${user.style.join(', ')}`);
   if (user.vibes?.length) lines.push(`- 추구미(보이고 싶은 모습): ${user.vibes.join(', ')}`);
   if (user.goal?.trim()) lines.push(`- 나의 연애 목표: ${user.goal.trim()}`);
@@ -618,5 +643,8 @@ export function userToRequest(user: UserProfile, kkti?: string): CoachRequest['u
     ...(user.vibes?.length ? { vibes: user.vibes.slice(0, 5) } : {}),
     ...(user.goal?.trim() ? { goal: user.goal.trim() } : {}),
     ...(kkti ? { kkti } : {}),
+    ...(user.ageBand && AGE_BAND_AGE[user.ageBand] === user.age ? { ageBand: user.ageBand } : {}),
+    ...(user.loveStatus ? { loveStatus: user.loveStatus } : {}),
+    ...(user.concern && CONCERN_KO[user.concern] ? { concern: user.concern } : {}),
   };
 }
