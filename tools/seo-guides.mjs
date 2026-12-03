@@ -3,8 +3,16 @@
  * 사람이 읽고 바로 써먹을 수 있는 답장 예시와 피할 말을 적고, 마지막에 같은 상황을 채워 둔 /start 로 보낸다.
  * 상대를 조종하거나 거절을 무시하라는 조언은 넣지 않는다 (스토어 설명의 「건강한 연애」 약속과 같게).
  * 글을 고치면 tools/seo-pages.mjs 가 빌드 때 /guide/<slug> 와 sitemap.xml 에 반영한다.
+ *
+ * 2026-12-03: 한국어 검색 확장 — 새 글은 seo-guides-ko-more-*.mjs, 기존 글 보강 문단(sections)은 seo-guides-ko-deep.mjs.
+ * 검사: node tools/seo-guides-ko-check.mjs
  */
-export const GUIDES = [
+import { GUIDES_KO_DEEP } from './seo-guides-ko-deep.mjs';
+import { GUIDES_KO_MORE_1 } from './seo-guides-ko-more-1.mjs';
+import { GUIDES_KO_MORE_2 } from './seo-guides-ko-more-2.mjs';
+import { GUIDES_KO_MORE_3 } from './seo-guides-ko-more-3.mjs';
+
+const GUIDES_KO_FIRST = [
   {
     slug: 'read-no-reply',
     keyword: '읽씹 선톡',
@@ -401,4 +409,12 @@ export const GUIDES = [
     ],
     q: '크리스마스에 썸 타는 사람한테 선톡하고 싶은데 뭐라고 보내야 자연스러울까?',
   },
+];
+
+/** 처음 16편(+보강 문단) 뒤에 새 글 */
+export const GUIDES = [
+  ...GUIDES_KO_FIRST.map((g) => (GUIDES_KO_DEEP[g.slug] ? { ...g, sections: GUIDES_KO_DEEP[g.slug], updated: '2026-12-03' } : g)),
+  ...GUIDES_KO_MORE_1,
+  ...GUIDES_KO_MORE_2,
+  ...GUIDES_KO_MORE_3,
 ];
