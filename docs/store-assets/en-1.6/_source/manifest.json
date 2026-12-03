@@ -1,0 +1,104 @@
+{
+  "jobs": [
+    {
+      "html": "C:\\Users\\shsop\\mylovecoach-shots-20261203\\docs\\store-assets\\en-1.6\\_source\\ios-1-hero.html",
+      "png": "C:\\Users\\shsop\\mylovecoach-shots-20261203\\docs\\store-assets\\en-1.6\\ios-6.7-framed\\1-hero.png",
+      "width": 1290,
+      "height": 2796
+    },
+    {
+      "html": "C:\\Users\\shsop\\mylovecoach-shots-20261203\\docs\\store-assets\\en-1.6\\_source\\ios-2-replies.html",
+      "png": "C:\\Users\\shsop\\mylovecoach-shots-20261203\\docs\\store-assets\\en-1.6\\ios-6.7-framed\\2-replies.png",
+      "width": 1290,
+      "height": 2796
+    },
+    {
+      "html": "C:\\Users\\shsop\\mylovecoach-shots-20261203\\docs\\store-assets\\en-1.6\\_source\\ios-3-mind.html",
+      "png": "C:\\Users\\shsop\\mylovecoach-shots-20261203\\docs\\store-assets\\en-1.6\\ios-6.7-framed\\3-mind.png",
+      "width": 1290,
+      "height": 2796
+    },
+    {
+      "html": "C:\\Users\\shsop\\mylovecoach-shots-20261203\\docs\\store-assets\\en-1.6\\_source\\ios-4-memory.html",
+      "png": "C:\\Users\\shsop\\mylovecoach-shots-20261203\\docs\\store-assets\\en-1.6\\ios-6.7-framed\\4-memory.png",
+      "width": 1290,
+      "height": 2796
+    },
+    {
+      "html": "C:\\Users\\shsop\\mylovecoach-shots-20261203\\docs\\store-assets\\en-1.6\\_source\\ios-5-report.html",
+      "png": "C:\\Users\\shsop\\mylovecoach-shots-20261203\\docs\\store-assets\\en-1.6\\ios-6.7-framed\\5-report.png",
+      "width": 1290,
+      "height": 2796
+    },
+    {
+      "html": "C:\\Users\\shsop\\mylovecoach-shots-20261203\\docs\\store-assets\\en-1.6\\_source\\ios-6-explore.html",
+      "png": "C:\\Users\\shsop\\mylovecoach-shots-20261203\\docs\\store-assets\\en-1.6\\ios-6.7-framed\\6-explore.png",
+      "width": 1290,
+      "height": 2796
+    },
+    {
+      "html": "C:\\Users\\shsop\\mylovecoach-shots-20261203\\docs\\store-assets\\en-1.6\\_source\\play-1-hero.html",
+      "png": "C:\\Users\\shsop\\mylovecoach-shots-20261203\\docs\\store-assets\\en-1.6\\play-framed\\1-hero.png",
+      "width": 1242,
+      "height": 2208
+    },
+    {
+      "html": "C:\\Users\\shsop\\mylovecoach-shots-20261203\\docs\\store-assets\\en-1.6\\_source\\play-2-replies.html",
+      "png": "C:\\Users\\shsop\\mylovecoach-shots-20261203\\docs\\store-assets\\en-1.6\\play-framed\\2-replies.png",
+      "width": 1242,
+      "height": 2208
+    },
+    {
+      "html": "C:\\Users\\shsop\\mylovecoach-shots-20261203\\docs\\store-assets\\en-1.6\\_source\\play-3-mind.html",
+      "png": "C:\\Users\\shsop\\mylovecoach-shots-20261203\\docs\\store-assets\\en-1.6\\play-framed\\3-mind.png",
+      "width": 1242,
+      "height": 2208
+    },
+    {
+      "html": "C:\\Users\\shsop\\mylovecoach-shots-20261203\\docs\\store-assets\\en-1.6\\_source\\play-4-memory.html",
+      "png": "C:\\Users\\shsop\\mylovecoach-shots-20261203\\docs\\store-assets\\en-1.6\\play-framed\\4-memory.png",
+      "width": 1242,
+      "height": 2208
+    },
+    {
+      "html": "C:\\Users\\shsop\\mylovecoach-shots-20261203\\docs\\store-assets\\en-1.6\\_source\\play-5-report.html",
+      "png": "C:\\Users\\shsop\\mylovecoach-shots-20261203\\docs\\store-assets\\en-1.6\\play-framed\\5-report.png",
+      "width": 1242,
+      "height": 2208
+    },
+    {
+      "html": "C:\\Users\\shsop\\mylovecoach-shots-20261203\\docs\\store-assets\\en-1.6\\_source\\play-6-explore.html",
+      "png": "C:\\Users\\shsop\\mylovecoach-shots-20261203\\docs\\store-assets\\en-1.6\\play-framed\\6-explore.png",
+      "width": 1242,
+      "height": 2208
+    },
+    {
+      "html": "C:\\Users\\shsop\\mylovecoach-shots-20261203\\docs\\store-assets\\en-1.6\\_source\\feature.html",
+      "png": "C:\\Users\\shsop\\mylovecoach-shots-20261203\\docs\\store-assets\\en-1.6\\feature-graphic-1024x500.png",
+      "width": 1024,
+      "height": 500
+    },
+    {
+      "html": "C:\\Users\\shsop\\mylovecoach-shots-20261203\\docs\\store-assets\\en-1.6\\_source\\ios-board.html",
+      "png": "C:\\Users\\shsop\\mylovecoach-shots-20261203\\docs\\store-assets\\en-1.6\\board.png",
+      "width": 1968,
+      "height": 699,
+      "board": true
+    },
+    {
+      "html": "C:\\Users\\shsop\\mylovecoach-shots-20261203\\docs\\store-assets\\en-1.6\\_source\\play-board.html",
+      "png": "C:\\Users\\shsop\\mylovecoach-shots-20261203\\docs\\store-assets\\en-1.6\\board-play.png",
+      "width": 1968,
+      "height": 582,
+      "board": true
+    }
+  ],
+  "sourceHashes": {
+    "home.png": "dd7c446d26ec15578b4f06452eba81e613fa4410261660fc7471dcb643a0fa5d",
+    "replies.png": "6d1aa655173b546933c10faa219ad3ef9b90f062f0baa096dcd037d80eef3259",
+    "mind.png": "254a2cf881644b6ae32bd02e9d26f87627ec66e77672c03682614b78fd5b9bae",
+    "memory.png": "905a5ae2239a272be1850a3aa83afa4a7d82b48ebde9fff295ce3861a2421337",
+    "report.png": "9903bfc12c50f3421d3f52d03b7452338a7786cc446a273e0e1294b3258db4ab",
+    "explore.png": "4f8f68648a4882e737e28a01a0b2e25e12d2f92767cae3a7aaf0b48dd591f6f6"
+  }
+}
