@@ -1,4 +1,4 @@
-// 「실제 앱 사용 릴스」 — 받은 카톡(훅) → 폰 틀 안의 실제 앱 녹화(진짜 AI 답장 3개) → 고른 답장을 보내면(예상 반응) → 「센딧」 검색.
+// 「실제 앱 사용 릴스」 — 받은 카톡(훅) → 폰 틀 안의 실제 앱 녹화(진짜 AI 답장 3개) → 고른 답장을 보내면(예상 반응) → 「나만의 연애코치」 검색.
 // 레퍼런스: 해외 AI 연애 앱(RIZZ 등)이 「막힌 순간의 해결사」로 앱 화면을 그대로 보여 주는 영상.
 // 정직: 앱 부분은 실제 앱(데모 웹 빌드) 화면과 운영 코치 서버의 실제 결과(coach-call.mjs)다. 받은 카톡·상대 반응은 지어낸 장면이라 「연출」·「예상 반응」을 붙인다.
 //
@@ -73,11 +73,11 @@ function hookScene(it, { shown, pop = 1, hint = 0, cover = false }) {
   const msgs = upTo(it.messages, shown);
   return col(
     { width: W, height: H, backgroundColor: C.canvas, fontFamily: 'Pretendard', padding: `${cover ? 330 : 250}px 50px 0`, overflow: 'hidden' },
-    tag(it.label ?? '센딧 실사용', { size: 32 }),
+    tag(it.label ?? '연애코치 실사용', { size: 32 }),
     headline(it.hook, { size: 92, em: it.hookEm ?? [], style: { marginTop: 24 } }),
     col({ marginTop: 50 }, popLast(chat({ name: it.name, avatar: it.avatar, messages: msgs, width: 980 / CHAT_SCALE, scale: CHAT_SCALE }), pop)),
     hint > 0
-      ? row({ marginTop: 40, gap: 14, opacity: Math.min(1, ease(hint) * 1.4), transform: `translate(0px, ${((1 - ease(hint)) * 30).toFixed(1)}px)` }, text('센딧한테 그대로 물어봤어', { fontSize: 46, fontWeight: 900, color: C.blue, letterSpacing: -1.5 }), emoji('👇', 52))
+      ? row({ marginTop: 40, gap: 14, opacity: Math.min(1, ease(hint) * 1.4), transform: `translate(0px, ${((1 - ease(hint)) * 30).toFixed(1)}px)` }, text('연애코치한테 그대로 물어봤어', { fontSize: 46, fontWeight: 900, color: C.blue, letterSpacing: -1.5 }), emoji('👇', 52))
       : null,
   );
 }
@@ -209,7 +209,7 @@ function appScene(src, cam, step, stepK, steps) {
 function resultScene(it, mine, theirs, rate, { stage, pop = 1, dots = 0 }) {
   const msgs = it.messages.map((m) => ({ ...m }));
   const sentTime = it.sentTime ?? msgs.filter((m) => !m.day).at(-1)?.time;
-  if (stage >= 1) msgs.push({ from: 'me', text: mine, time: sentTime, unread: stage === 1, note: stage === 1 && pop < 1 ? undefined : `센딧 추천 · 성공 확률 ${rate}%` });
+  if (stage >= 1) msgs.push({ from: 'me', text: mine, time: sentTime, unread: stage === 1, note: stage === 1 && pop < 1 ? undefined : `연애코치 추천 · 성공 확률 ${rate}%` });
   if (dots) msgs.push({ from: 'them', typing: true, dots });
   if (stage >= 2) msgs.push({ from: 'them', text: theirs, time: sentTime, note: pop >= 1 ? '예상 반응' : undefined });
   // 화면에 다 안 들어가면 오래된 것부터 밀어낸다
@@ -219,7 +219,7 @@ function resultScene(it, mine, theirs, rate, { stage, pop = 1, dots = 0 }) {
     tag('연출 · 예상 반응', { size: 32, bg: C.violetSoft, color: C.violet }),
     headline(it.result?.title ?? '이렇게 보내면', { size: 92, em: it.result?.em ?? [], style: { marginTop: 24 } }),
     col({ marginTop: 50 }, popLast(chat({ name: it.name, avatar: it.avatar, messages: visible, width: 980 / CHAT_SCALE, scale: CHAT_SCALE }), pop)),
-    stage >= 2 && pop >= 1 ? body('상대 반응은 센딧 AI가 예상한 답장이에요', { size: 32, color: C.faint, style: { marginTop: 28 } }) : null,
+    stage >= 2 && pop >= 1 ? body('상대 반응은 연애코치 AI가 예상한 답장이에요', { size: 32, color: C.faint, style: { marginTop: 28 } }) : null,
   );
 }
 
@@ -228,7 +228,7 @@ function resultScene(it, mine, theirs, rate, { stage, pop = 1, dots = 0 }) {
 let iconUri = null;
 const appIcon = (size) => {
   iconUri ??= `data:image/png;base64,${readFileSync(path.join(ROOT, 'assets', 'images', 'icon.png')).toString('base64')}`;
-  return { type: 'img', props: { src: iconUri, width: size, height: size, style: { width: size, height: size, borderRadius: size * 0.23, boxShadow: '0 18px 50px rgba(61,99,245,0.35)' } } };
+  return { type: 'img', props: { src: iconUri, width: size, height: size, style: { width: size, height: size, borderRadius: size * 0.23, boxShadow: '0 18px 50px rgba(61,160,242,0.35)' } } };
 };
 
 function searchBar() {
@@ -236,7 +236,7 @@ function searchBar() {
     { width: 760, gap: 22, padding: '30px 40px', borderRadius: 999, backgroundColor: '#FFFFFF', boxShadow: '0 12px 40px rgba(25,31,40,0.10)' },
     // 돋보기
     box({ width: 46, height: 46 }, box({ position: 'absolute', left: 0, top: 0, width: 34, height: 34, borderRadius: 17, border: `6px solid ${C.faint}` }), box({ position: 'absolute', left: 28, top: 32, width: 18, height: 7, borderRadius: 4, backgroundColor: C.faint, transform: 'rotate(45deg)' })),
-    text('센딧', { fontSize: 52, fontWeight: 800, color: C.ink, letterSpacing: -1.5 }),
+    text('나만의 연애코치', { fontSize: 52, fontWeight: 800, color: C.ink, letterSpacing: -1.5 }),
     box({ width: 4, height: 54, backgroundColor: C.blue, borderRadius: 2 }),
   );
 }
@@ -248,8 +248,8 @@ function endScene(it, k = 1) {
     col(
       { alignItems: 'center', opacity: Math.min(1, e * 1.4), transform: `translate(0px, ${((1 - e) * 60).toFixed(1)}px)` },
       appIcon(210),
-      text('센딧', { marginTop: 42, fontSize: 150, fontWeight: 900, color: C.ink, letterSpacing: -6, lineHeight: 1.1 }),
-      text('나만의 연애 코치', { marginTop: 6, fontSize: 46, fontWeight: 700, color: C.sub, letterSpacing: -1.2 }),
+      text('나만의 연애코치', { marginTop: 42, fontSize: 112, fontWeight: 900, color: C.ink, letterSpacing: -4.5, lineHeight: 1.1 }),
+      text('AI 연애 상담 · 카톡 답장 추천', { marginTop: 10, fontSize: 44, fontWeight: 700, color: C.sub, letterSpacing: -1.2 }),
       text('앱스토어 · 플레이스토어에서', { marginTop: 90, fontSize: 40, fontWeight: 700, color: C.sub, letterSpacing: -1 }),
       box({ marginTop: 24 }, searchBar()),
       text(it.end?.ask ?? '너라면 뭐라고 보낼래?', { marginTop: 96, fontSize: 52, fontWeight: 900, color: C.blue, letterSpacing: -1.6, textAlign: 'center' }),
@@ -313,7 +313,7 @@ export async function makeAppReel(it, analysis, rec, file, { split, total = 19.5
   const frames = [];
   const add = (tree, dur, pop = false) => frames.push({ tree, dur, pop });
 
-  // 1) 훅 — 첫 장면부터 제목 + 받은 카톡 전부 (넘기기 전에 상황이 다 보이게), 이어서 「센딧한테 물어봤어」
+  // 1) 훅 — 첫 장면부터 제목 + 받은 카톡 전부 (넘기기 전에 상황이 다 보이게), 이어서 「연애코치한테 물어봤어」
   const received = it.messages.filter((m) => !m.day);
   add(hookScene(it, { shown: received.length }), 0.95, true);
   for (const h of [0.3, 0.6, 0.85]) add(hookScene(it, { shown: received.length, hint: h }), 1 / FPS, h === 0.3);
@@ -348,7 +348,7 @@ export async function makeAppReelCover(it, rec, file) {
   const z = 0.92;
   const tree = box(
     { width: W, height: H, backgroundColor: C.canvas, fontFamily: 'Pretendard', overflow: 'hidden' },
-    col({ position: 'absolute', left: 50, top: 330, right: 50 }, tag(it.label ?? '센딧 실사용', { size: 30 }), headline(it.hook, { size: 84, em: it.hookEm ?? [], style: { marginTop: 22 } })),
+    col({ position: 'absolute', left: 50, top: 330, right: 50 }, tag(it.label ?? '연애코치 실사용', { size: 30 }), headline(it.hook, { size: 84, em: it.hookEm ?? [], style: { marginTop: 22 } })),
     phone(src, { z, fy: 0, y: 770 }),
     box({ position: 'absolute', right: 44, top: 700 }, realTag()),
   );

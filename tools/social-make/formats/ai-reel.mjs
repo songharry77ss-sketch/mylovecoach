@@ -6,7 +6,7 @@
 // 사람 장면은 Gemini Omni Flash 로 한 번에 12초를 만들고(omni.mjs), 앞부분(고민)과 뒷부분(보내고 답 받음)을 잘라 쓴다 — 같은 사람·같은 자리라 이어 보인다.
 //
 // 항목 (bank.json): app-reel 항목 + format: 'ai-reel', person: {
-//   hook: '썸남이 먼저\n크리스마스 물어봄'(앞 장면 자막) · sent: '센딧이 골라 준 걸로 보냄' · reply: '답 왔다…'(뒷 장면 자막 둘),
+//   hook: '썸남이 먼저\n크리스마스 물어봄'(앞 장면 자막) · sent: '연애코치가 골라 준 걸로 보냄' · reply: '답 왔다…'(뒷 장면 자막 둘),
 //   who?, place?(영어 — 사람·장소 묘사) | prompt?(통째로), seconds? (6~15, 기본 12), resolution? ('720p' | '1080p'),
 //   cuts?: { a: [시작, 끝], b: [시작, 끝], replyAt } (영상 속 초 — 기본 a 0.2~3.8 · b 4.2~끝 · replyAt 8.2),
 //   image? (저장소 안 그림 경로 — 주인공 기준 그림. 시리즈에서 같은 사람이 나오게 영상 모델에 함께 넘긴다.
@@ -20,7 +20,7 @@
 //   motion? — 정지 그림 대신 쓸 움직이는 토막 (2026-11-26 사장님 「사람이 진짜 사람처럼 움직이게 · 무료로」): { a?, b?, c? } 저장소 안 mp4.
 //     같은 이름의 정지 그림을 무료 Wan 2.2(허깅페이스 ZeroGPU 무료 할당, Apache-2.0 · 워터마크 없음)로 3~5초 움직이게 만든 것. 없는 칸은 정지 그림 그대로.
 //     other 는 { still, motion? }. 토막이 장면보다 조금 짧으면 살짝 느리게(최대 1.3배) 늘리고, 그래도 모자라면 마지막 장면을 잡아 둔다.
-//   badge? — 「AI로 만든 장면」 아래 작은 꼬리표 (예: '센딧 고민 1위 재연' — 앱 집계에 근거한 말만)
+//   badge? — 「AI로 만든 장면」 아래 작은 꼬리표 (예: '실제 설문 재연' · '연애코치 고민 1위 재연' — 설문·앱 집계처럼 근거가 있는 말만)
 // 사람 영상은 <폴더>/person.mp4 로 남겨 두고 다시 만들지 않는다 (만들려면 SOCIAL_AI_VIDEO=on — 돈이 듦). 정지 그림 모드는 돈이 안 들어 매번 새로 만든다.
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
@@ -122,7 +122,7 @@ const aiTag = () =>
     { position: 'absolute', left: 44, top: 168, padding: '10px 22px', borderRadius: 999, backgroundColor: 'rgba(0,0,0,0.55)' },
     text('AI로 만든 장면', { fontSize: 30, fontWeight: 700, color: '#FFFFFF', letterSpacing: -0.5 }),
   );
-/** 「AI로 만든 장면」 아래 꼬리표 (예: 센딧 고민 1위 재연) */
+/** 「AI로 만든 장면」 아래 꼬리표 (예: 실제 설문 재연) */
 const badgeTag = (value) =>
   box(
     { position: 'absolute', left: 44, top: 236, padding: '10px 22px', borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.92)' },

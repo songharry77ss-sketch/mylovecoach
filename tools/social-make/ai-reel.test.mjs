@@ -18,7 +18,7 @@ test('예시 항목은 검사를 통과한다', () => {
 });
 
 test('캡션에 AI 연출이라는 말이 없으면 막는다', () => {
-  const bad = { ...sample, caption: '센딧 써 봤어 #센딧' };
+  const bad = { ...sample, caption: '나만의 연애코치 써 봤어 #나만의연애코치' };
   assert.ok(FORMATS['ai-reel'].check(bad).some((p) => p.includes('AI로 만든')));
 });
 
