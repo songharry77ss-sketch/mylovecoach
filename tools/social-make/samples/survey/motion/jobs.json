@@ -1,14 +1,41 @@
 {
-  "note": "「실제 설문 재연」 움직이는 토막 — python tools/social-make/wan-motion.py tools/social-make/samples/survey/motion/jobs.json 로 남은 것만 만든다 (무료 할당, 하루 3~4개). 훅(a)·반전(other)부터.",
+  "note": "「실제 설문 재연」 움직이는 토막 — python tools/social-make/wan-motion.py tools/social-make/samples/survey/motion/jobs.json 로 남은 것만 만든다 (무료 할당, 하루 3~4개). 훅(a)·반전(other)부터. · 12-03: seoyeon-a·junho-a 만듦, 무료 할당(로그인 없이) 소진 → yuna-a·taeo-other·harin-other·minjae-other 는 12-04 오후 다시.",
   "space": "linoyts/wan2-2-i2v-rCM",
   "seconds": 3.5,
   "style": "realistic natural human motion, subtle breathing, slight handheld vertical phone video, keep the same face and outfit, photorealistic, no text",
   "jobs": [
-    { "name": "seoyeon-a", "image": "tools/social-make/samples/survey/seoyeon-a.jpg", "prompt": "The young woman leaning on a pillow looks at her phone, her eyes widen in surprise, she sits up a little and looks at the camera, warm lamp light" },
-    { "name": "junho-a", "image": "tools/social-make/samples/survey/junho-a.jpg", "prompt": "The young man at a cafe window reads his phone, his shoulders drop and he lets out a long sigh, then looks at the camera with a deflated face, evening light" },
-    { "name": "yuna-a", "image": "tools/social-make/samples/survey/yuna-a.jpg", "prompt": "The young woman by a dark night window grips her phone, checks the screen again, bites her lip anxiously and looks toward the camera, city lights outside" },
-    { "name": "taeo-other", "image": "tools/social-make/samples/survey/taeo-other.jpg", "prompt": "The young man at a desk at night hovers his thumb over his phone, hesitates, pulls back, rubs his face and stares at the phone again, laptop glow", "seconds": 3 },
-    { "name": "harin-other", "image": "tools/social-make/samples/survey/harin-other.jpg", "prompt": "The young woman under a blanket holds her phone close, types quickly, frowns and deletes, bites her lip nervously, cheeks blushing, dim night light", "seconds": 3 },
-    { "name": "minjae-other", "image": "tools/social-make/samples/survey/minjae-other.jpg", "prompt": "The young man in a bright phone repair shop holds a broken phone in both hands, looks down at it then up at the camera, exhausted and anxious", "seconds": 3 }
+    {
+      "name": "seoyeon-a",
+      "image": "tools/social-make/samples/survey/seoyeon-a.jpg",
+      "prompt": "The young woman leaning on a pillow looks at her phone, her eyes widen in surprise, she sits up a little and looks at the camera, warm lamp light"
+    },
+    {
+      "name": "junho-a",
+      "image": "tools/social-make/samples/survey/junho-a.jpg",
+      "prompt": "The young man at a cafe window reads his phone, his shoulders drop and he lets out a long sigh, then looks at the camera with a deflated face, evening light"
+    },
+    {
+      "name": "yuna-a",
+      "image": "tools/social-make/samples/survey/yuna-a.jpg",
+      "prompt": "The young woman by a dark night window grips her phone, checks the screen again, bites her lip anxiously and looks toward the camera, city lights outside"
+    },
+    {
+      "name": "taeo-other",
+      "image": "tools/social-make/samples/survey/taeo-other.jpg",
+      "prompt": "The young man at a desk at night hovers his thumb over his phone, hesitates, pulls back, rubs his face and stares at the phone again, laptop glow",
+      "seconds": 3
+    },
+    {
+      "name": "harin-other",
+      "image": "tools/social-make/samples/survey/harin-other.jpg",
+      "prompt": "The young woman under a blanket holds her phone close, types quickly, frowns and deletes, bites her lip nervously, cheeks blushing, dim night light",
+      "seconds": 3
+    },
+    {
+      "name": "minjae-other",
+      "image": "tools/social-make/samples/survey/minjae-other.jpg",
+      "prompt": "The young man in a bright phone repair shop holds a broken phone in both hands, looks down at it then up at the camera, exhausted and anxious",
+      "seconds": 3
+    }
   ]
 }

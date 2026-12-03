@@ -27,6 +27,7 @@
           "b": "tools/social-make/samples/survey/seoyeon-b.jpg",
           "c": "tools/social-make/samples/survey/seoyeon-c.jpg"
         },
+        "motion": { "a": "tools/social-make/samples/survey/motion/seoyeon-a.mp4" },
         "captionTop": 1150,
         "other": {
           "caption": "근데 그 3주\n그는 사실…\n보낼까 말까 고민",
@@ -64,6 +65,7 @@
           "b": "tools/social-make/samples/survey/junho-b.jpg",
           "c": "tools/social-make/samples/survey/junho-c.jpg"
         },
+        "motion": { "a": "tools/social-make/samples/survey/motion/junho-a.mp4" },
         "captionTop": 1150,
         "other": {
           "caption": "근데 그 ㅇㅇ…\n사실 10번 고쳐 쓰고\n남은 거였음",
