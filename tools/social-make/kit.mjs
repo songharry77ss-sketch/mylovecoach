@@ -1,5 +1,5 @@
 // 게시물 그림 재료 — satori(글·상자 → SVG) + resvg(SVG → 픽셀) + ffmpeg(픽셀 → JPG·MP4).
-// 디자인 결: 토스·센딧 앱처럼 옅은 회색 바탕 + 흰 카드 + 큰 굵은 글씨. 금속·네온·영어 라벨 없음.
+// 디자인 결: 토스·나만의 연애코치 앱처럼 옅은 회색 바탕 + 흰 카드 + 큰 굵은 글씨. 금속·네온·영어 라벨 없음.
 // 카톡 화면은 「알아보게」만 그린다 (노란 내 말풍선·흰 상대 말풍선·안 읽음 1) — 카카오 로고·상표는 쓰지 않고, 장면마다 「연출」 표시를 붙인다.
 import { Buffer } from 'node:buffer';
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -19,10 +19,11 @@ export const C = {
   line: '#E5E8EB',
   canvas: '#F3F5F9',
   card: '#FFFFFF',
-  blue: '#3D63F5',
-  blueSoft: '#EDF1FF',
-  violet: '#7559F6',
-  violetSoft: '#F1EEFF',
+  // 2026-12-03 앱이 「나만의 연애코치」 1.0 색으로 돌아감(src/constants/theme.ts) — 주색 하늘색 sky500, 보조 라벤더(아이콘 끝색 sendViolet500)
+  blue: '#3DA0F2',
+  blueSoft: '#EEF7FF',
+  violet: '#8B7CF6',
+  violetSoft: '#F4F0FF',
   pink: '#FF4D7E',
   pinkSoft: '#FFEEF3',
   mint: '#20B97A',
@@ -103,8 +104,15 @@ export const body = (value, { size = 38, color = C.sub, weight = 600, style = {}
 export const card = (style, ...children) => col({ backgroundColor: C.card, borderRadius: 40, padding: 48, boxShadow: '0 12px 40px rgba(25,31,40,0.08)', ...style }, ...children);
 
 /** 아래 작은 서명 — 광고 티 안 나게 */
+let iconUri = null;
+/** 앱 아이콘 그림 (assets/images/icon.png — 10월 말풍선 ··✦) */
+export function appIcon(size, style = {}) {
+  iconUri ??= `data:image/png;base64,${readFileSync(path.join(ROOT, 'assets', 'images', 'icon.png')).toString('base64')}`;
+  return { type: 'img', props: { src: iconUri, width: size, height: size, style: { width: size, height: size, borderRadius: Math.round(size * 0.23), ...style } } };
+}
+
 export const signature = (style = {}) =>
-  row({ gap: 12, ...style }, box({ width: 34, height: 34, borderRadius: 10, backgroundImage: `linear-gradient(135deg, ${C.blue}, ${C.violet})` }), text('센딧 · 나만의 연애 코치', { fontSize: 26, fontWeight: 700, color: C.faint, letterSpacing: -0.4 }));
+  row({ gap: 12, ...style }, appIcon(34), text('나만의 연애코치', { fontSize: 26, fontWeight: 700, color: C.faint, letterSpacing: -0.4 }));
 
 /** 몇 번째 장인지 */
 export const pager = (i, n, style = {}) => text(`${i} / ${n}`, { fontSize: 26, fontWeight: 700, color: C.faint, ...style });

@@ -11,7 +11,7 @@ import { reelAnchors } from './formats/ai-reel.mjs';
 import { ffmpegPath } from './kit.mjs';
 import { DEFAULT_MODEL, DEFAULT_VOICES, SFX, addSound, defaultSound, elevenFile, elevenRequest, reelAudio, resolveCues, soundProblems } from './sound.mjs';
 
-const caption = '읽씹 3시간… 사람 나오는 장면은 AI로 만든 연출, 목소리는 AI #센딧';
+const caption = '읽씹 3시간… 사람 나오는 장면은 AI로 만든 연출, 목소리는 AI #나만의연애코치';
 
 test('맞게 쓴 sound 는 통과한다', () => {
   const it = { format: 'ai-reel', caption, sound: [{ at: 'start', sfx: 'whoosh' }, { at: 0.4, say: '3시간째 읽씹…', voice: 'f' }, { at: 'reply', fx: 'phone buzzing on a wooden table', seconds: 1.5 }, { at: -2, sfx: 'ding', volume: 0.6 }] };
@@ -33,7 +33,7 @@ test('잘못 쓴 sound 는 막는다', () => {
   assert.match(p([{ at: 1, fx: 'rain', seconds: 20 }]), /0\.5~10/);
   assert.match(p([{ at: 1, sfx: 'ding', volume: 3 }]), /volume/);
   // AI 목소리는 캡션에서 밝힌다
-  assert.match(p([{ at: 1, say: '안녕' }], { anchors: true }, '센딧 써 봤어'), /AI 목소리/);
+  assert.match(p([{ at: 1, say: '안녕' }], { anchors: true }, '나만의 연애코치 써 봤어'), /AI 목소리/);
 });
 
 test('구간 이름·음수 시각을 실제 초로 바꾸고, 없는 구간·영상 밖은 뺀다', () => {
