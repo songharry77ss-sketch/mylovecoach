@@ -4,7 +4,9 @@ name: iOS 실행 점검 (튕김 재현)
 # 지정한 커밋을 스토어 빌드와 같은 환경 값(서버 주소·로그인 공개 값)으로 시뮬레이터용 Release 로 빌드해서,
 # 러너에 있는 iOS 시뮬레이터마다 ① 처음 설치 → 실행 ② 다시 실행(여러 번) ③ 지우고 다시 설치 → 실행 ④ 주요 화면 열기 를 하고,
 # 앱이 죽었는지(프로세스가 남아 있는지)·충돌 기록(.ips)·앱 로그·화면 캡처를 산출물로 남긴다. 서명·업로드 없음.
-# 실행: gh workflow run ios-launch-check.yml -f ref=<커밋|가지> (예: 1.5.3 = e312878)
+# 실행: gh workflow run ios-launch-check.yml -f ref=<가지 이름|커밋 전체 40자> (짧은 커밋 해시는 checkout 이 못 받는다)
+# 첫 결과(12-03): 1.6.1 이 iOS 27.0·27.1·27.2 에서 실행할 때마다 1~6초 만에 튕김 — 장면(UIScene) 생명 주기 미적용.
+# plugins/with-ios-scene-lifecycle.js 로 고침.
 
 on:
   workflow_dispatch:

@@ -91,15 +91,14 @@ while IFS='|' read -r RT DT LABEL; do
   xcrun simctl install "$UDID" "$APP"
   r="$(launch_and_wait "$UDID" "$SAFE-3-reinstall" 30)"; c=$?; record "$LABEL" "지우고 다시 설치 → 실행" "$r" $c
   # 주요 화면 — 홈·마이·연습·팁·결제·가입 (expo-router 주소, 탭 그룹 이름은 주소에 안 들어감)
+  # 주소를 열면 꺼져 있던 앱도 뜬다 — 7초 뒤 앱 프로세스가 있는지로 판단 (이전 단계에서 튕겨 없던 것을 「살아 있음」으로 적지 않게)
   for route in "/" "/my" "/practice" "/tips" "/paywall?reason=quota" "/signup" "/welcome"; do
-    pid="$(pgrep -nx "$PROC" || true)"
     xcrun simctl openurl "$UDID" "mylovecoach://${route#/}" >/dev/null 2>&1
     sleep 7
     name="$(echo "$route" | tr -c 'A-Za-z0-9' '_')"
     xcrun simctl io "$UDID" screenshot "$OUT/shots/$SAFE-4-route$name.png" >/dev/null 2>&1 || true
-    if [ -n "$pid" ] && ! alive "$pid"; then record "$LABEL" "화면 $route" "죽음" 1
-      xcrun simctl launch "$UDID" "$BID" >/dev/null 2>&1; sleep 8
-    else record "$LABEL" "화면 $route" "살아 있음" 0; fi
+    if pgrep -x "$PROC" >/dev/null 2>&1; then record "$LABEL" "화면 $route" "살아 있음" 0
+    else record "$LABEL" "화면 $route" "죽음" 1; fi
   done
 
   xcrun simctl spawn "$UDID" log show --start "$START" --style compact --predicate "process == \"$PROC\"" > "$OUT/logs/app-$SAFE.log" 2>/dev/null || true
