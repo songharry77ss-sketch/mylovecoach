@@ -203,3 +203,20 @@ test('가이드: 언어판끼리 hreflang 으로 묶이고(x-default = 영어), 
     }
   }
 });
+
+test('한국어 가이드: 검사를 통과하고, 보강 문단·날짜가 페이지와 사이트맵에 나온다', async () => {
+  assert.doesNotThrow(() => execFileSync(process.execPath, [fileURLToPath(new URL('./seo-guides-ko-check.mjs', import.meta.url))], { stdio: 'pipe' }), '— node tools/seo-guides-ko-check.mjs 로 확인');
+  const { GUIDES: KO } = await import('./seo-guides.mjs');
+  const files = staticPages();
+  for (const g of KO) {
+    const html = files[`guide/${g.slug}/index.html`];
+    assert.ok(html, g.slug);
+    for (const s of g.sections ?? []) assert.ok(html.includes(`<h2>${s.h.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')}`) || html.includes(s.h.slice(0, 6)), `${g.slug} 보강 소제목 「${s.h}」`);
+    const date = g.updated ?? g.published;
+    if (date) {
+      assert.ok(files['sitemap.xml'].includes(`/guide/${g.slug}</loc><lastmod>${date}</lastmod>`), `${g.slug} lastmod`);
+      assert.ok(html.includes(`"dateModified":"${date}"`), `${g.slug} dateModified`);
+    }
+  }
+  assert.equal(new Set(KO.map((g) => g.slug)).size, KO.length);
+});

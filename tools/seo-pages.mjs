@@ -312,7 +312,7 @@ function guidePage(g) {
     footer: GUIDE_FOOTER,
     jsonLd: [
       crumbs([[BRAND, '/'], ['연애 카톡 가이드', '/guide'], [g.h1, guidePath(g)]]),
-      { '@context': 'https://schema.org', '@type': 'Article', headline: g.h1, description: g.description, inLanguage: 'ko-KR', mainEntityOfPage: `${SITE}${guidePath(g)}`, image: `${SITE}/og.png`, author: ORG, publisher: ORG },
+      { '@context': 'https://schema.org', '@type': 'Article', headline: g.h1, description: g.description, inLanguage: 'ko-KR', mainEntityOfPage: `${SITE}${guidePath(g)}`, image: `${SITE}/og.png`, author: ORG, publisher: ORG, ...(g.published ? { datePublished: g.published } : {}), ...(g.updated || g.published ? { dateModified: g.updated ?? g.published } : {}) },
       { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: g.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
     ],
     main: `<nav><a href="/">${BRAND}</a> › <a href="/guide">연애 카톡 가이드</a></nav>
@@ -320,6 +320,7 @@ function guidePage(g) {
 <p>${e(g.intro)}</p>
 <h2>먼저 이것부터 봐요</h2>
 <ul>${g.read.map((r) => `<li>${e(r)}</li>`).join('')}</ul>
+${(g.sections ?? []).map((s) => `<h2>${e(s.h)}</h2>\n${s.p.map((x) => `<p>${e(x)}</p>`).join('\n')}`).join('\n')}
 <h2>이렇게 보내 보세요</h2>
 ${g.replies.map((r) => `<div class="card"><p><b>${e(r.tone)}</b></p><p>「${e(r.text)}」</p><p><small>${e(r.why)}</small></p></div>`).join('\n')}
 <h2>이런 말은 피해요</h2>
@@ -338,8 +339,8 @@ ${g.faq.map((f) => `<h3>${e(f.q)}</h3><p>${e(f.a)}</p>`).join('\n')}
 function guidesHub() {
   return page({
     path: '/guide',
-    title: `연애 카톡 가이드 · 읽씹·선톡·애프터·고백 상황별 답장 예시 | ${BRAND}`,
-    description: '읽씹, 선톡, 소개팅 애프터, 「뭐해?」 답장, 고백 타이밍까지. 썸·연애 카톡 고민을 상황별로 정리하고 바로 쓸 수 있는 답장 예시를 모았어요.',
+    title: `연애 카톡 가이드 · 읽씹·소개팅·고백·이별 상황별 답장 예시 | ${BRAND}`,
+    description: '읽씹·선톡·소개팅 첫 카톡부터 고백 멘트, 서운함·사과·이별 카톡, 장거리·곰신 연락까지. 썸·연애 카톡 고민을 상황별로 정리하고 바로 쓸 수 있는 답장 예시를 모았어요.',
     image: `${SITE}/og.png`,
     size: [1024, 500],
     siteName: BRAND,
@@ -350,15 +351,18 @@ function guidesHub() {
     ],
     main: `<nav><a href="/">${BRAND}</a> › 연애 카톡 가이드</nav>
 <h1>연애 카톡 가이드 · 상황별 답장 예시</h1>
-<p>썸·소개팅·짝사랑에서 가장 많이 막히는 순간을 골라, 상황을 읽는 법과 바로 보낼 수 있는 답장 예시를 정리했어요.</p>
+<p>썸·소개팅·짝사랑부터 연애 중 서운함·사과·이별까지, 카톡에서 가장 많이 막히는 순간을 골라 상황을 읽는 법과 바로 보낼 수 있는 답장 예시를 정리했어요.</p>
 ${GUIDES.map((g) => `<div class="card"><h2><a href="${guidePath(g)}">${e(g.h1)}</a></h2><p>${e(g.description)}</p></div>`).join('\n')}
 <a class="cta" href="/start?utm_source=seo&utm_medium=guide&utm_campaign=hub">내 상황 적고 답장 받기</a>
 ${storeLinks}`,
   });
 }
 
+// 날짜를 아는 페이지(새로 쓰거나 보강한 한국어 가이드)만 lastmod 를 붙인다 — 모르는 날짜를 지어 넣지 않는다
+const LASTMOD = new Map(GUIDES.filter((g) => g.updated || g.published).map((g) => [guidePath(g), g.updated ?? g.published]));
+
 function sitemap(paths) {
-  const urls = paths.map((p) => `  <url><loc>${SITE}${p}</loc></url>`).join('\n');
+  const urls = paths.map((p) => `  <url><loc>${SITE}${p}</loc>${LASTMOD.has(p) ? `<lastmod>${LASTMOD.get(p)}</lastmod>` : ''}</url>`).join('\n');
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
 }
 
