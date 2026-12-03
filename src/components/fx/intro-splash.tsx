@@ -19,7 +19,7 @@ import { L } from '@/lib/i18n';
  */
 
 /** 네이티브 스플래시 배경 (app.json expo-splash-screen 의 backgroundColor · dark.backgroundColor 와 같아야 한다 — 테스트로 확인) */
-export const SPLASH_BACKGROUND = { light: '#EEF7FF', dark: '#0F1419' } as const;
+export const SPLASH_BACKGROUND = { light: '#F4F6FF', dark: '#0D1018' } as const;
 /** 네이티브 스플래시 로고 폭 (app.json imageWidth) */
 export const SPLASH_LOGO_SIZE = 160;
 
@@ -59,12 +59,12 @@ const LIFT = 44;
 
 /** 시작 화면 문구 — 영어판은 「Not sure what to text? / Ask your coach.」 */
 const COPY = L(SPLASH_COPY, SPLASH_COPY_EN);
-/** 큰 줄 「나만의 연애코치」 — 「연애코치」는 1.0 로고처럼 파랑 → 보라로 (영어판은 「coach.」) */
+/** 큰 줄 「나만의 연애코치」 — 「연애코치」는 앱 색처럼 파랑 → 보라로 (영어판은 「coach.」) */
 const TITLE = COPY.main;
 const TITLE_ACCENT_FROM = L(TITLE.indexOf('연애'), TITLE.indexOf('coach'));
 /** 글자 사이 간격 — 영어처럼 글자가 많으면 줄여서 한국어(6글자)와 같은 시간 안에 다 올라오게 */
 const LETTER_GAP = Math.min(T.letterGap, Math.round((T.letterGap * 6) / Math.max(1, Array.from(TITLE).length)));
-const TITLE_ACCENT = ['#4F8FF6', '#6487F5', '#7D82F6', '#9A7CF8'];
+const TITLE_ACCENT = ['#3D63F5', '#5A5DF6', '#7559F6'];
 
 const logoImage = require('../../../assets/images/splash-icon.png');
 
