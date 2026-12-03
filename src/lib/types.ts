@@ -20,6 +20,12 @@ export type SpeechLevel = 'polite' | 'casual' | 'mixed' | 'unknown';
 /** 답장에 이모지 넣기. auto 면 대화에서 쓰던 만큼 */
 export type EmojiPref = 'auto' | 'on' | 'off';
 
+/** 나이대 — 가입 직후 「나를 알려 주세요」에서 칩으로 고른 값 (knowledge/age 의 AgeBand 와 같은 칸) */
+export type AgeBandKey = 'teen' | 'early20s' | 'late20s' | 'early30s' | 'late30s' | 'forties';
+
+/** 지금 연애 상태 */
+export type LoveStatus = 'single' | 'talking' | 'dating' | 'breakup';
+
 /** KKTI(카톡으로 보는 진짜 연애 MBTI) 검사 결과 */
 export interface KktiSaved {
   /** 유형 코드 (예: 선빠폭직) */
@@ -56,6 +62,12 @@ export interface UserProfile {
   goal?: string;
   /** 답장에 이모지 넣기 (없으면 넣기) */
   emoji?: EmojiPref;
+  /** 나이대 — 나이를 칩(연령대)으로 골랐을 때. 이때 age 는 그 칸의 대표 나이라, AI 에는 나이대로 알린다 */
+  ageBand?: AgeBandKey;
+  /** 지금 연애 상태 (가입 직후 「나를 알려 주세요」·내 프로필) */
+  loveStatus?: LoveStatus;
+  /** 요즘 가장 큰 고민 — 연애팁 고민 id (lib/tips 의 WorryId) */
+  concern?: string;
   createdAt: number;
 }
 

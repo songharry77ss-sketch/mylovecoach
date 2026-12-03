@@ -10,6 +10,7 @@ import { AiConsentHost } from '@/components/coach/ai-consent-sheet';
 import { CelebrationProvider } from '@/components/fx/celebration';
 import { IntroSplash } from '@/components/fx/intro-splash';
 import { AppUpdateHost } from '@/components/ui/app-update-sheet';
+import { ProfileQuickHost } from '@/components/profile/profile-quick-sheet';
 import { SystemBarsReady } from '@/components/ui/system-bars';
 import { ToastProvider } from '@/components/ui/toast';
 import { Colors } from '@/constants/theme';
@@ -301,6 +302,8 @@ export default function RootLayout() {
             <AiConsentHost />
             {/* 스토어에 새 버전이 나와 있으면 업데이트를 권한다 — 인트로가 끝난 뒤에만 */}
             <AppUpdateHost enabled={introDone} />
+            {/* 가입 직후 「나를 알려 주세요」(나이대·성별·연애 상태·고민, 모두 선택) — 회원에게 한 번만, 새 버전 안내 뒤에 */}
+            <ProfileQuickHost enabled={introDone} />
           </ToastProvider>
           {introDone ? null : <IntroSplash ready={hydrated} onShown={hideNativeSplash} onBeat={introBeat} onDone={() => setIntroDone(true)} />}
         </ThemeProvider>
