@@ -1,23 +1,23 @@
 {
-  "at": "2026-12-02T22:16:33.056Z",
-  "scored": 40,
+  "at": "2026-12-04T01:38:29.966Z",
+  "scored": 42,
   "measuring": 3,
   "base": {
     "views": 141,
     "spread": 0
   },
   "kinds": {
-    "reel": 0.64,
+    "reel": 0.59,
     "carousel": -1.51,
     "image": -1.54
   },
   "formats": {
     "chat-reel": {
-      "n": 8,
-      "mean": 0.83,
-      "score": 0.78,
-      "views": 169,
-      "spread": 2.2
+      "n": 9,
+      "mean": 0.72,
+      "score": 0.69,
+      "views": 164,
+      "spread": 2
     },
     "pick-carousel": {
       "n": 3,
@@ -29,7 +29,7 @@
     "pick-reel": {
       "n": 2,
       "mean": 0.29,
-      "score": 0.5,
+      "score": 0.47,
       "views": 182,
       "spread": 0
     },
@@ -50,14 +50,14 @@
     "app-reel": {
       "n": 1,
       "mean": -0.18,
-      "score": 0.43,
+      "score": 0.4,
       "views": 122,
       "spread": 0
     },
     "old-reel": {
       "n": 5,
       "mean": 0.61,
-      "score": 0.62,
+      "score": 0.6,
       "views": 179,
       "spread": 0.8
     },
@@ -78,30 +78,30 @@
     "real-reel": {
       "n": 1,
       "mean": 3.57,
-      "score": 1.37,
+      "score": 1.33,
       "views": 607,
       "spread": 4.1
     },
     "ai-reel": {
-      "n": 7,
-      "mean": 0.5,
-      "score": 0.54,
-      "views": 189,
-      "spread": 0.3
+      "n": 8,
+      "mean": 0.45,
+      "score": 0.48,
+      "views": 184,
+      "spread": 0.2
     }
   },
   "topics": {
     "썸": {
-      "n": 26,
-      "score": -0.56,
-      "views": 113,
-      "spread": 0.9
+      "n": 28,
+      "score": -0.53,
+      "views": 115,
+      "spread": 0.8
     },
     "연락 텀·읽씹": {
-      "n": 6,
-      "score": 0.23,
-      "views": 176,
-      "spread": 0.2
+      "n": 7,
+      "score": 0.21,
+      "views": 171,
+      "spread": 0.1
     },
     "꼴: 받은 카톡": {
       "n": 6,
@@ -128,10 +128,10 @@
       "spread": 0
     },
     "약속·데이트": {
-      "n": 3,
-      "score": 0.48,
-      "views": 138,
-      "spread": 4.4
+      "n": 4,
+      "score": 0.39,
+      "views": 135,
+      "spread": 3.3
     },
     "애착유형": {
       "n": 1,
