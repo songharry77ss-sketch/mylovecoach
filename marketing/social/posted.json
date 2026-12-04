@@ -595,6 +595,25 @@
       "url": "https://www.instagram.com/stories/my.lovecoach/4044030205968893389",
       "mediaId": "18123044758948060",
       "at": "2026-12-03T13:53:37.414Z"
+    },
+    {
+      "id": "a-blind-date-first",
+      "channel": "instagram",
+      "url": "https://www.instagram.com/reel/Dgg3JjilCgj/",
+      "mediaId": "18381733432242017",
+      "at": "2026-12-04T04:37:27.306Z",
+      "audio": {
+        "id": "1449665330089612",
+        "title": "이런게 행복이지 뭐",
+        "artist": "소풍한그릇"
+      }
+    },
+    {
+      "id": "a-blind-date-first-story",
+      "channel": "instagram",
+      "url": "https://www.instagram.com/stories/my.lovecoach/4044475737720539425",
+      "mediaId": "18122813549327545",
+      "at": "2026-12-04T04:38:51.894Z"
     }
   ]
 }
