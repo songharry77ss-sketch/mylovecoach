@@ -48,7 +48,8 @@
         "other": {
           "caption": "근데 그 3주\n그는 사실…\n보낼까 말까 고민",
           "still": "tools/social-make/samples/survey/taeo-other.jpg",
-          "seconds": 4
+          "seconds": 4,
+          "motion": "tools/social-make/samples/survey/motion/taeo-other.mp4"
         }
       },
       "end": {
@@ -171,7 +172,8 @@
         "other": {
           "caption": "근데 그 ㅇㅇ…\n사실 10번 고쳐 쓰고\n남은 거였음",
           "still": "tools/social-make/samples/survey/harin-other.jpg",
-          "seconds": 4
+          "seconds": 4,
+          "motion": "tools/social-make/samples/survey/motion/harin-other.mp4"
         }
       },
       "end": {
@@ -303,6 +305,9 @@
           "caption": "근데 그 이틀\n그는 사실…\n수리점 세 곳 돌았음",
           "still": "tools/social-make/samples/survey/minjae-other.jpg",
           "seconds": 4
+        },
+        "motion": {
+          "a": "tools/social-make/samples/survey/motion/yuna-a.mp4"
         }
       },
       "end": {
