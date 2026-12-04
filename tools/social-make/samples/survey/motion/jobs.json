@@ -1,5 +1,5 @@
 {
-  "note": "「실제 설문 재연」 움직이는 토막 — python tools/social-make/wan-motion.py tools/social-make/samples/survey/motion/jobs.json 로 남은 것만 만든다 (무료 할당, 하루 3~4개). 훅(a)·반전(other)부터. · 12-03: seoyeon-a·junho-a 만듦, 무료 할당(로그인 없이) 소진 → yuna-a·taeo-other·harin-other·minjae-other 는 12-04 오후 다시.",
+  "note": "「실제 설문 재연」 움직이는 토막 — python tools/social-make/wan-motion.py tools/social-make/samples/survey/motion/jobs.json 로 남은 것만 만든다 (무료 할당, 하루 3~4개). 훅(a)·반전(other)부터. · 12-03: seoyeon-a·junho-a 만듦, 무료 할당(로그인 없이) 소진 → yuna-a·taeo-other·harin-other·minjae-other 는 12-04 오후 다시. · 12-04 15시 뒤: taeo-other·yuna-a·harin-other 만듦(얼굴 일관성 확인), minjae-other 는 할당 소진으로 12-05 오후 다시.",
   "space": "linoyts/wan2-2-i2v-rCM",
   "seconds": 3.5,
   "style": "realistic natural human motion, subtle breathing, slight handheld vertical phone video, keep the same face and outfit, photorealistic, no text",
@@ -15,15 +15,15 @@
       "prompt": "The young man at a cafe window reads his phone, his shoulders drop and he lets out a long sigh, then looks at the camera with a deflated face, evening light"
     },
     {
-      "name": "yuna-a",
-      "image": "tools/social-make/samples/survey/yuna-a.jpg",
-      "prompt": "The young woman by a dark night window grips her phone, checks the screen again, bites her lip anxiously and looks toward the camera, city lights outside"
-    },
-    {
       "name": "taeo-other",
       "image": "tools/social-make/samples/survey/taeo-other.jpg",
       "prompt": "The young man at a desk at night hovers his thumb over his phone, hesitates, pulls back, rubs his face and stares at the phone again, laptop glow",
       "seconds": 3
+    },
+    {
+      "name": "yuna-a",
+      "image": "tools/social-make/samples/survey/yuna-a.jpg",
+      "prompt": "The young woman by a dark night window grips her phone, checks the screen again, bites her lip anxiously and looks toward the camera, city lights outside"
     },
     {
       "name": "harin-other",
