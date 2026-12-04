@@ -1,0 +1,68 @@
+{
+  "at": "2026-12-03T06:11:05.368Z",
+  "note": "운영 코치 서버(/api/coach)가 돌려준 실제 결과 — app-reel 녹화에 넣음",
+  "request": {
+    "crush": {
+      "name": "하린",
+      "gender": "female",
+      "relationship": "talking",
+      "style": [],
+      "notes": "",
+      "heat": 0
+    },
+    "user": {
+      "name": "",
+      "gender": "male",
+      "style": []
+    },
+    "tone": "natural",
+    "emoji": "on",
+    "toneChosen": false,
+    "emojiChosen": false,
+    "text": "나: 주말에 뭐 했어?\n하린: 그냥 집에 있었어\n나: 오 뭐 하면서? 넷플 봤어?\n하린: ㅇㅇ",
+    "history": [],
+    "today": "12/3(목)"
+  },
+  "analysis": {
+    "callName": null,
+    "speechLevel": "casual",
+    "summary": "상대방 반응이 단답이라 당황스러우셨겠어요. 지금은 질문을 계속 던지기보다 유머나 가벼운 공감으로 대화 톤을 살려보는 게 좋아요.",
+    "temperature": "cold",
+    "interestScore": 35,
+    "heatDelta": -5,
+    "insights": [
+      "상대방이 'ㅇㅇ' 단답으로 답해 현재 대화 의욕이 낮아 보여요.",
+      "바로 질문을 쏟아붓기보다 가볍게 분위기를 환기할 필요가 있어요."
+    ],
+    "replies": [
+      {
+        "tone": "natural",
+        "text": "ㅋㅋ 넷플 뭐 재밌는 거 봤어? 나도 요즘 볼 거 찾고 있었거든 🍿",
+        "why": "부담 없는 가벼운 질문으로 자연스럽게 대화 이어가기",
+        "expectedReaction": "ㅋㅋ 흑백요리사 봤어! 재밌더라",
+        "successRate": 70
+      },
+      {
+        "tone": "witty",
+        "text": "답장 길이가 거의 AI 수준인데 ㅋㅋ 무슨 작품 봤는지 비밀이야? 🎬",
+        "why": "단답을 장난스럽게 짚으며 분위기 부드럽게 풀기",
+        "expectedReaction": "아 ㅋㅋㅋ 그냥 아무거나 틀어놨어",
+        "successRate": 65
+      },
+      {
+        "tone": "cool",
+        "text": "주말엔 집콕하며 넷플 보는 게 최고긴 하지 😆 맛있는 건 좀 먹었어?",
+        "why": "공감해주면서 주제를 자연스럽게 음식/일상으로 전환",
+        "expectedReaction": "응 맛있는 거 시켜 먹었지 ㅎㅎ",
+        "successRate": 60
+      }
+    ],
+    "nextStep": "넷플릭스 추천이나 가벼운 유머로 대화 물꼬 다시 트기",
+    "warnings": [
+      "단답에 당황해서 계속 질문을 쏟아내면 상대가 부담을 느낄 수 있어요."
+    ],
+    "memory": [
+      "12/3(목) 하린이는 주말에 집에서 넷플릭스를 보며 보냈다고 함."
+    ]
+  }
+}

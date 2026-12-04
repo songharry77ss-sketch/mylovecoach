@@ -1252,14 +1252,14 @@
         "marketing/social/a-ex-hows-it-going/reel.mp4"
       ],
       "cover": "marketing/social/a-ex-hows-it-going/cover.jpg",
-      "caption": "헤어진 지 두 달, 새벽 1시에 \"잘 지내?\"가 왔다면… 다시 잘해 보고 싶은 마음이 있을 때 뭐라고 답할지 센딧한테 물어봤어\n\n앱 화면과 답장 3개는 실제 AI 결과 그대로고, 상대 반응은 AI가 예상한 거야.\n\n너라면 이 카톡에 답장할 것 같아?\n\n#재회 #전남친 #잘지내 #연애고민 #센딧",
+      "caption": "헤어진 지 두 달, 새벽 1시에 \"잘 지내?\"가 왔다면… 다시 잘해 보고 싶은 마음이 있을 때 뭐라고 답할지 나만의 연애코치한테 물어봤어\n\n앱 화면과 답장 3개는 실제 AI 결과 그대로고, 상대 반응은 AI가 예상한 거야.\n\n너라면 이 카톡에 답장할 것 같아?\n\n#재회 #전남친 #잘지내 #연애고민 #나만의연애코치",
       "audio": {
         "trending": true,
         "videoVolume": 25,
         "minSeconds": 19
       },
       "approved": true,
-      "note": "자동 생산 · app-reel",
+      "note": "자동 생산 · app-reel · 12-04 「나만의 연애코치」 이름판 영상·캡션으로 교체(사장님 「바꿔」)",
       "approvedBy": "자동 허락 (SOCIAL_AUTO_APPROVE) 2026-11-28T09:04:28.822Z"
     },
     {
@@ -1348,14 +1348,14 @@
         "marketing/social/a-christmas-plan/reel.mp4"
       ],
       "cover": "marketing/social/a-christmas-plan/cover.jpg",
-      "caption": "썸남이 먼저 \"크리스마스에 뭐 해?\" 물어보면 뭐라고 답해야 자연스럽게 약속까지 갈까\n\n센딧에 그대로 넣어서 답장 3개 받아 봤어. 앱 화면과 답장은 실제 AI 결과 그대로고, 마지막 카톡 장면은 연출이야.\n\n크리스마스 약속은 보통 누가 먼저 잡는 것 같아?\n\n#크리스마스 #썸 #썸남 #카톡답장 #센딧",
+      "caption": "썸남이 먼저 \"크리스마스에 뭐 해?\" 물어보면 뭐라고 답해야 자연스럽게 약속까지 갈까\n\n나만의 연애코치에 그대로 넣어서 답장 3개 받아 봤어. 앱 화면과 답장은 실제 AI 결과 그대로고, 마지막 카톡 장면은 연출이야.\n\n크리스마스 약속은 보통 누가 먼저 잡는 것 같아?\n\n#크리스마스 #썸 #썸남 #카톡답장 #나만의연애코치",
       "audio": {
         "trending": true,
         "videoVolume": 25,
         "minSeconds": 19
       },
       "approved": true,
-      "note": "자동 생산 · app-reel",
+      "note": "자동 생산 · app-reel · 12-04 「나만의 연애코치」 이름판 영상·캡션으로 교체(사장님 「바꿔」)",
       "approvedBy": "자동 허락 (SOCIAL_AUTO_APPROVE) 2026-11-28T09:07:26.621Z"
     },
     {
@@ -1402,6 +1402,111 @@
       "approvedBy": "자동 허락 (SOCIAL_AUTO_APPROVE) 2026-11-28T09:07:29.943Z",
       "after": "q-ex-dawn",
       "note": "자동 생산 · pick-reel 스토리"
+    },
+    {
+      "id": "ai-survey-1",
+      "at": "2026-12-07 21:00",
+      "channel": "instagram",
+      "kind": "reel",
+      "format": "ai-reel",
+      "media": [
+        "marketing/social/ai-survey-1/reel.mp4"
+      ],
+      "cover": "marketing/social/ai-survey-1/cover.jpg",
+      "caption": "[실제 설문 재연] 소개팅 뒤 흐지부지된 그 남자한테 3주 만에 카톡이 왔어. 근데 그 3주 동안 그는 사실 보낼까 말까 고민만 하고 있었다면?\n\n듀오가 지난달 연애 중이 아닌 25~39세 미혼남녀 1,000명에게 물었더니, 남자 42%·여자 30%가 「연말을 앞두고 연애하고 싶은 마음이 커졌다」고 답했대.\n\n나만의 연애코치에 대화를 그대로 넣었더니 답장 3개를 성공 확률이랑 같이 골라 줬어. 앱 화면과 답장은 실제 나만의 연애코치 AI 결과 그대로야.\n※ 인물·대화는 설문을 바탕으로 지어낸 재연이야. 사람 나오는 장면은 AI로 만든 연출이고, 마지막 카톡은 AI가 예상한 답장이야.\n출처: 듀오 2026년 11월 미혼남녀 1,000명 설문(일간스포츠 11/26 보도)\n\n연말에 갑자기 온 연락, 너라면 받아 줄 거야? 👇\n\n#연말 #소개팅 #썸 #카톡답장 #나만의연애코치",
+      "audio": {
+        "trending": true,
+        "videoVolume": 60,
+        "minSeconds": 33
+      },
+      "early": 3,
+      "approved": true,
+      "approvedBy": "사장님 선택 — 채팅 2026-12-04 「12-07·08·09 21시로 넣어」 (영상 확인 뒤)",
+      "note": "실제 설문 재연 1화 · 듀오 설문 근거(캡션에 출처) · 가상 인물(Codex 그림) · 사람 장면 「AI로 만든 장면」 · 앱 화면·답장은 운영 코치 실제 결과 · 약 33초"
+    },
+    {
+      "id": "ai-survey-1-story",
+      "at": "2026-12-07 21:01",
+      "channel": "instagram",
+      "kind": "story",
+      "media": [
+        "marketing/social/ai-survey-1/reel.mp4"
+      ],
+      "approved": true,
+      "approvedBy": "사장님 선택 — 채팅 2026-12-04 「12-07·08·09 21시로 넣어」 (영상 확인 뒤)",
+      "after": "ai-survey-1",
+      "note": "ai-reel 스토리",
+      "caption": ""
+    },
+    {
+      "id": "ai-survey-2",
+      "at": "2026-12-08 21:00",
+      "channel": "instagram",
+      "kind": "reel",
+      "format": "ai-reel",
+      "media": [
+        "marketing/social/ai-survey-2/reel.mp4"
+      ],
+      "cover": "marketing/social/ai-survey-2/cover.jpg",
+      "caption": "[실제 설문 재연] 썸녀한테 주말에 뭐 했냐고 물었는데 답장이 전부 「ㅇㅇ」. 근데 그 ㅇㅇ이 사실 열 번 고쳐 쓰다 남은 거였다면?\n\n듀오가 미혼남녀 433명에게 「가장 싫은 연인의 연락」을 물었더니 1위가 「질문 없이 대답만 하는 연락」(39.7%), 2위가 「ㅇㅇ·ㅇㅋ 같은 자음 단답」(36.7%)이었대. 여자는 자음 단답(44.1%)을 제일 싫어했고.\n\n나만의 연애코치에 대화를 그대로 넣었더니 답장 3개를 성공 확률이랑 같이 골라 줬어. 앱 화면과 답장은 실제 나만의 연애코치 AI 결과 그대로야.\n※ 인물·대화는 설문을 바탕으로 지어낸 재연이야. 사람 나오는 장면은 AI로 만든 연출이고, 마지막 카톡은 AI가 예상한 답장이야.\n출처: 듀오 2020년 미혼남녀 433명 설문(에너지경제신문 2020/2/13 보도)\n\n너는 단답 받으면 어떻게 해? 👇\n\n#썸 #단답 #카톡답장 #연애상담 #나만의연애코치",
+      "audio": {
+        "trending": true,
+        "videoVolume": 60,
+        "minSeconds": 33
+      },
+      "early": 3,
+      "approved": true,
+      "approvedBy": "사장님 선택 — 채팅 2026-12-04 「12-07·08·09 21시로 넣어」 (영상 확인 뒤)",
+      "note": "실제 설문 재연 2화 · 듀오 설문 근거(캡션에 출처) · 가상 인물(Codex 그림) · 사람 장면 「AI로 만든 장면」 · 앱 화면·답장은 운영 코치 실제 결과 · 약 33초"
+    },
+    {
+      "id": "ai-survey-2-story",
+      "at": "2026-12-08 21:01",
+      "channel": "instagram",
+      "kind": "story",
+      "media": [
+        "marketing/social/ai-survey-2/reel.mp4"
+      ],
+      "approved": true,
+      "approvedBy": "사장님 선택 — 채팅 2026-12-04 「12-07·08·09 21시로 넣어」 (영상 확인 뒤)",
+      "after": "ai-survey-2",
+      "note": "ai-reel 스토리",
+      "caption": ""
+    },
+    {
+      "id": "ai-survey-3",
+      "at": "2026-12-09 21:00",
+      "channel": "instagram",
+      "kind": "reel",
+      "format": "ai-reel",
+      "media": [
+        "marketing/social/ai-survey-3/reel.mp4"
+      ],
+      "cover": "marketing/social/ai-survey-3/cover.jpg",
+      "caption": "[실제 설문 재연] 사귄 지 석 달, 남자친구가 이틀째 연락이 없어. 설마 잠수 이별…? 근데 그 이틀 동안 그는 사실 휴대폰 수리점 세 곳을 돌고 있었다면?\n\n듀오가 미혼남녀 426명에게 물었더니 「가장 받기 싫은 이별 통보」 1위가 「무작정 잠수」(42.7%)였대. 그래도 다른 듀오 설문(433명)에선 연락이 안 될 때 「바쁜가 보다」라고 생각한다는 사람이 42.7%로 제일 많았어.\n\n나만의 연애코치에 대화를 그대로 넣었더니 답장 3개를 성공 확률이랑 같이 골라 줬어. 앱 화면과 답장은 실제 나만의 연애코치 AI 결과 그대로야.\n※ 인물·대화는 설문을 바탕으로 지어낸 재연이야. 사람 나오는 장면은 AI로 만든 연출이고, 마지막 카톡은 AI가 예상한 답장이야.\n출처: 듀오 2019년 미혼남녀 426명 설문(세계일보 2019/4/23 보도) · 듀오 2020년 미혼남녀 433명 설문(에너지경제신문 2020/2/13 보도)\n\n연락 끊겼을 때 너는 몇 시간까지 기다려 봤어? 👇\n\n#잠수이별 #연락두절 #연애상담 #카톡답장 #나만의연애코치",
+      "audio": {
+        "trending": true,
+        "videoVolume": 60,
+        "minSeconds": 33
+      },
+      "early": 3,
+      "approved": true,
+      "approvedBy": "사장님 선택 — 채팅 2026-12-04 「12-07·08·09 21시로 넣어」 (영상 확인 뒤)",
+      "note": "실제 설문 재연 3화 · 듀오 설문 근거(캡션에 출처) · 가상 인물(Codex 그림) · 사람 장면 「AI로 만든 장면」 · 앱 화면·답장은 운영 코치 실제 결과 · 약 33초"
+    },
+    {
+      "id": "ai-survey-3-story",
+      "at": "2026-12-09 21:01",
+      "channel": "instagram",
+      "kind": "story",
+      "media": [
+        "marketing/social/ai-survey-3/reel.mp4"
+      ],
+      "approved": true,
+      "approvedBy": "사장님 선택 — 채팅 2026-12-04 「12-07·08·09 21시로 넣어」 (영상 확인 뒤)",
+      "after": "ai-survey-3",
+      "note": "ai-reel 스토리",
+      "caption": ""
     }
   ]
 }
