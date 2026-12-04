@@ -614,6 +614,25 @@
       "url": "https://www.instagram.com/stories/my.lovecoach/4044475737720539425",
       "mediaId": "18122813549327545",
       "at": "2026-12-04T04:38:51.894Z"
+    },
+    {
+      "id": "q-first-snow",
+      "channel": "instagram",
+      "url": "https://www.instagram.com/reel/Dghbzh1FStJ/",
+      "mediaId": "18121936030796485",
+      "at": "2026-12-04T09:57:44.648Z",
+      "audio": {
+        "id": "1115641284390454",
+        "title": "What a Lovely Little Day!",
+        "artist": "EMMA JAZZ"
+      }
+    },
+    {
+      "id": "q-first-snow-story",
+      "channel": "instagram",
+      "url": "https://www.instagram.com/stories/my.lovecoach/4044636547344249422",
+      "mediaId": "18134222473849428",
+      "at": "2026-12-04T09:58:22.729Z"
     }
   ]
 }
