@@ -1,153 +1,153 @@
 {
-  "at": "2026-12-04T01:38:29.966Z",
-  "scored": 42,
-  "measuring": 3,
+  "at": "2026-12-05T08:39:26.100Z",
+  "scored": 43,
+  "measuring": 5,
   "base": {
-    "views": 141,
+    "views": 138,
     "spread": 0
   },
   "kinds": {
-    "reel": 0.59,
-    "carousel": -1.51,
-    "image": -1.54
+    "reel": 0.61,
+    "carousel": -1.54,
+    "image": -1.52
   },
   "formats": {
     "chat-reel": {
       "n": 9,
-      "mean": 0.72,
-      "score": 0.69,
+      "mean": 0.75,
+      "score": 0.71,
       "views": 164,
       "spread": 2
     },
     "pick-carousel": {
       "n": 3,
-      "mean": -2.18,
+      "mean": -2.15,
       "score": -1.84,
       "views": 16,
       "spread": 0
     },
     "pick-reel": {
       "n": 2,
-      "mean": 0.29,
-      "score": 0.47,
+      "mean": 0.32,
+      "score": 0.5,
       "views": 182,
       "spread": 0
     },
     "list-carousel": {
       "n": 2,
-      "mean": -2.4,
-      "score": -1.86,
+      "mean": -2.37,
+      "score": -1.87,
       "views": 11,
       "spread": 0
     },
     "kkti-pair": {
-      "n": 1,
-      "mean": -2.38,
-      "score": -1.73,
-      "views": 11,
+      "n": 2,
+      "mean": -2.26,
+      "score": -1.83,
+      "views": 13,
       "spread": 0
     },
     "app-reel": {
       "n": 1,
-      "mean": -0.18,
-      "score": 0.4,
+      "mean": -0.15,
+      "score": 0.42,
       "views": 122,
       "spread": 0
     },
     "old-reel": {
       "n": 5,
-      "mean": 0.61,
-      "score": 0.6,
+      "mean": 0.63,
+      "score": 0.63,
       "views": 179,
       "spread": 0.8
     },
     "old-carousel": {
       "n": 4,
-      "mean": -1.48,
+      "mean": -1.46,
       "score": -1.49,
       "views": 10,
       "spread": 7.5
     },
     "old-image": {
       "n": 6,
-      "mean": -2.31,
-      "score": -1.54,
+      "mean": -2.28,
+      "score": -1.52,
       "views": 13,
       "spread": 0
     },
     "real-reel": {
       "n": 1,
-      "mean": 3.57,
-      "score": 1.33,
+      "mean": 3.6,
+      "score": 1.36,
       "views": 607,
       "spread": 4.1
     },
     "ai-reel": {
       "n": 8,
-      "mean": 0.45,
-      "score": 0.48,
+      "mean": 0.47,
+      "score": 0.51,
       "views": 184,
       "spread": 0.2
     }
   },
   "topics": {
     "썸": {
-      "n": 28,
-      "score": -0.53,
-      "views": 115,
+      "n": 29,
+      "score": -0.55,
+      "views": 111,
       "spread": 0.8
     },
     "연락 텀·읽씹": {
       "n": 7,
-      "score": 0.21,
+      "score": 0.23,
       "views": 171,
       "spread": 0.1
     },
     "꼴: 받은 카톡": {
       "n": 6,
-      "score": -0.13,
+      "score": -0.11,
       "views": 110,
       "spread": 2.2
     },
     "성향·궁합": {
-      "n": 9,
-      "score": -0.71,
-      "views": 79,
+      "n": 10,
+      "score": -0.8,
+      "views": 72,
       "spread": 0.8
     },
     "시즌": {
       "n": 3,
-      "score": 0.29,
+      "score": 0.3,
       "views": 115,
       "spread": 4.8
     },
     "재회·전 애인": {
       "n": 2,
-      "score": 0.16,
+      "score": 0.17,
       "views": 199,
       "spread": 0
     },
     "약속·데이트": {
       "n": 4,
-      "score": 0.39,
+      "score": 0.4,
       "views": 135,
       "spread": 3.3
     },
     "애착유형": {
       "n": 1,
-      "score": 0.04,
+      "score": 0.05,
       "views": 161,
       "spread": 0
     },
     "꼴: 대비": {
       "n": 3,
-      "score": 0.38,
+      "score": 0.39,
       "views": 176,
       "spread": 1.1
     },
     "커플": {
       "n": 2,
-      "score": 0.42,
+      "score": 0.43,
       "views": 183,
       "spread": 1.7
     }
@@ -162,7 +162,7 @@
       "shares": 7,
       "saved": 0,
       "spread": 4.1,
-      "score": 3.57
+      "score": 3.6
     },
     {
       "id": "r-christmas-ask",
@@ -173,7 +173,7 @@
       "shares": 5,
       "saved": 0,
       "spread": 13.3,
-      "score": 2.85
+      "score": 2.88
     },
     {
       "id": "ig-18126614482676279",
@@ -184,7 +184,7 @@
       "shares": 0,
       "saved": 3,
       "spread": 4.1,
-      "score": 1.75
+      "score": 1.77
     }
   ],
   "worst": [
@@ -197,7 +197,7 @@
       "shares": 0,
       "saved": 0,
       "spread": 0,
-      "score": -3.01
+      "score": -2.98
     },
     {
       "id": "l-interested-signs",
@@ -208,7 +208,7 @@
       "shares": 0,
       "saved": 0,
       "spread": 0,
-      "score": -2.63
+      "score": -2.6
     }
   ],
   "week": [
