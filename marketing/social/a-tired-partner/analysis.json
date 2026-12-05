@@ -1,0 +1,68 @@
+{
+  "at": "2026-12-05T09:12:41.811Z",
+  "note": "운영 코치 서버(/api/coach)가 돌려준 실제 결과 — app-reel 녹화에 넣음",
+  "request": {
+    "crush": {
+      "name": "서진",
+      "gender": "female",
+      "relationship": "dating",
+      "style": [],
+      "notes": "",
+      "heat": 0
+    },
+    "user": {
+      "name": "",
+      "gender": "male",
+      "style": []
+    },
+    "tone": "natural",
+    "emoji": "on",
+    "toneChosen": false,
+    "emojiChosen": false,
+    "text": "나: 오늘 저녁 뭐 먹을까?\n서진: 음 오늘은 그냥 집에 있고 싶어\n서진: 요즘 좀 지쳐서 ㅠ",
+    "history": [],
+    "today": "12/5(토)"
+  },
+  "analysis": {
+    "callName": null,
+    "speechLevel": "casual",
+    "summary": "서진 님이 요즘 많이 지쳐서 휴식이 필요한 상태예요. 서운해하기보다 따뜻하게 공감하고 편히 쉴 수 있게 배려해 주세요.",
+    "temperature": "warm",
+    "interestScore": 75,
+    "heatDelta": 3,
+    "insights": [
+      "상대방이 일상에 지쳐 휴식이 필요한 상황이에요.",
+      "서운함을 표하기보다 먼저 챙겨주는 배려가 관계를 더 깊게 만들어줘요."
+    ],
+    "replies": [
+      {
+        "tone": "natural",
+        "text": "에구 요즘 많이 피곤했나 보다 🥹 그럼 오늘은 집에서 편하게 푹 쉬어!",
+        "why": "상대의 피로에 우선 공감하고 부담을 줄여주는 문장",
+        "expectedReaction": "고마워 ㅠㅠ 덕분에 푹 쉴게!",
+        "successRate": 90
+      },
+      {
+        "tone": "sincere",
+        "text": "많이 힘들었구나 🥹 맛있는 거 배달이라도 보내줄까? 푹 쉬어!",
+        "why": "상대를 다정하게 챙겨주며 마음을 표현하는 문장",
+        "expectedReaction": "마음만으로도 너무 고마워 ㅎㅎ",
+        "successRate": 85
+      },
+      {
+        "tone": "cool",
+        "text": "오늘 많이 고생했어 🥺 저녁 맛있는 거 챙겨 먹고 꿀잠 자!",
+        "why": "부담 없이 가볍고 따뜻하게 응원하는 문장",
+        "expectedReaction": "응응 너도 저녁 든든하게 챙겨 먹어!",
+        "successRate": 80
+      }
+    ],
+    "nextStep": "따뜻하게 공감해 주고 집에서 푹 쉬도록 배려하기",
+    "warnings": [
+      "서운한 티를 내거나 무리하게 밖으로 불러내지 마세요."
+    ],
+    "memory": [
+      "12/5(토) 서진이 요즘 지쳐서 저녁에 나가지 않고 집에서 쉬고 싶어 함."
+    ]
+  }
+}

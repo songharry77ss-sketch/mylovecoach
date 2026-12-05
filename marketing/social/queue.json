@@ -1507,6 +1507,355 @@
       "after": "ai-survey-3",
       "note": "ai-reel 스토리",
       "caption": ""
+    },
+    {
+      "id": "r-xmas-j-vs-p",
+      "at": "2026-12-07 12:30",
+      "channel": "instagram",
+      "kind": "reel",
+      "media": [
+        "marketing/social/r-xmas-j-vs-p/reel.mp4"
+      ],
+      "cover": "marketing/social/r-xmas-j-vs-p/cover.jpg",
+      "caption": "크리스마스 계획 세울 때 J 여친 vs P 남친 🎄\n\n시간표는 J가 짜고, 남는 시간은 P한테 맡기면 둘 다 행복한 날이 되는 것 같아 ㅋㅋ\n\n너는 크리스마스에 계획 짜는 쪽이야, 따라가는 쪽이야?\n\n#크리스마스 #JP #커플카톡 #크리스마스데이트 #연애",
+      "audio": {
+        "trending": true,
+        "videoVolume": 25,
+        "minSeconds": 22
+      },
+      "approved": true,
+      "note": "자동 생산 · chat-reel",
+      "approvedBy": "자동 허락 (SOCIAL_AUTO_APPROVE) 2026-12-05T09:12:05.109Z"
+    },
+    {
+      "id": "r-xmas-j-vs-p-story",
+      "at": "2026-12-07 12:31",
+      "channel": "instagram",
+      "kind": "story",
+      "media": [
+        "marketing/social/r-xmas-j-vs-p/reel.mp4"
+      ],
+      "approved": true,
+      "approvedBy": "자동 허락 (SOCIAL_AUTO_APPROVE) 2026-12-05T09:12:05.109Z",
+      "after": "r-xmas-j-vs-p",
+      "note": "자동 생산 · chat-reel 스토리"
+    },
+    {
+      "id": "kkti-esfp-entj",
+      "at": "2026-12-08 12:30",
+      "channel": "instagram",
+      "kind": "carousel",
+      "media": [
+        "marketing/social/kkti-esfp-entj/01.jpg",
+        "marketing/social/kkti-esfp-entj/02.jpg",
+        "marketing/social/kkti-esfp-entj/03.jpg",
+        "marketing/social/kkti-esfp-entj/04.jpg",
+        "marketing/social/kkti-esfp-entj/05.jpg"
+      ],
+      "caption": "썸 장인 × 무심한 직진러 카톡 궁합 30% 🔥\n\n정반대라서 오히려 불꽃이 튀는 조합이에요.\n\n너희 둘은 무슨 조합이야? 카톡 습관 12문항이면 내 유형이 나오고, 둘 다 하면 궁합까지 나와. 테스트는 프로필 링크에.\n\n#KKTI #카톡궁합 #MBTI궁합 #연애유형 #썸",
+      "approved": true,
+      "note": "자동 생산 · kkti-pair",
+      "approvedBy": "자동 허락 (SOCIAL_AUTO_APPROVE) 2026-12-05T09:12:07.423Z"
+    },
+    {
+      "id": "kkti-esfp-entj-story",
+      "at": "2026-12-08 12:31",
+      "channel": "instagram",
+      "kind": "story",
+      "media": [
+        "marketing/social/kkti-esfp-entj/story.jpg"
+      ],
+      "approved": true,
+      "approvedBy": "자동 허락 (SOCIAL_AUTO_APPROVE) 2026-12-05T09:12:07.423Z",
+      "after": "kkti-esfp-entj",
+      "note": "자동 생산 · kkti-pair 스토리"
+    },
+    {
+      "id": "q-after-dinner-party",
+      "at": "2026-12-09 12:30",
+      "channel": "instagram",
+      "kind": "reel",
+      "media": [
+        "marketing/social/q-after-dinner-party/reel.mp4"
+      ],
+      "cover": "marketing/social/q-after-dinner-party/cover.jpg",
+      "caption": "연말 회식 때문에 하루 종일 연락 없던 애인이 밤 12시에 \"이제 끝났어 미안\"을 보냈다면 몇 번으로 답할래?\n\n고생했다고 먼저 말할지, 기다린 마음을 살짝 보여 줄지 고민되는 순간이야.\n\n너라면 몇 번 보낼 것 같아?\n\n#커플 #회식 #연말 #카톡답장 #밸런스게임",
+      "audio": {
+        "trending": true,
+        "videoVolume": 25,
+        "minSeconds": 9
+      },
+      "approved": true,
+      "note": "자동 생산 · pick-reel",
+      "approvedBy": "자동 허락 (SOCIAL_AUTO_APPROVE) 2026-12-05T09:12:09.608Z"
+    },
+    {
+      "id": "q-after-dinner-party-story",
+      "at": "2026-12-09 12:31",
+      "channel": "instagram",
+      "kind": "story",
+      "media": [
+        "marketing/social/q-after-dinner-party/reel.mp4"
+      ],
+      "approved": true,
+      "approvedBy": "자동 허락 (SOCIAL_AUTO_APPROVE) 2026-12-05T09:12:09.608Z",
+      "after": "q-after-dinner-party",
+      "note": "자동 생산 · pick-reel 스토리"
+    },
+    {
+      "id": "p-blind-date-first",
+      "at": "2026-12-10 12:30",
+      "channel": "instagram",
+      "kind": "carousel",
+      "media": [
+        "marketing/social/p-blind-date-first/01.jpg",
+        "marketing/social/p-blind-date-first/02.jpg",
+        "marketing/social/p-blind-date-first/03.jpg",
+        "marketing/social/p-blind-date-first/04.jpg",
+        "marketing/social/p-blind-date-first/05.jpg",
+        "marketing/social/p-blind-date-first/06.jpg"
+      ],
+      "caption": "소개팅 끝나고 \"오늘 즐거웠어요!\" 왔다면 뭐라고 답할래? 💬\n\n세 가지 답장을 보냈을 때 반응까지 비교해 봤어. 두 번째 만남은 첫 카톡에서 갈려.\n\n너는 소개팅 끝나고 먼저 연락하는 편이야?\n\n#소개팅 #애프터 #카톡답장 #썸 #연애고민",
+      "approved": true,
+      "note": "자동 생산 · pick-carousel",
+      "approvedBy": "자동 허락 (SOCIAL_AUTO_APPROVE) 2026-12-05T09:12:11.241Z"
+    },
+    {
+      "id": "p-blind-date-first-story",
+      "at": "2026-12-10 12:31",
+      "channel": "instagram",
+      "kind": "story",
+      "media": [
+        "marketing/social/p-blind-date-first/story.jpg"
+      ],
+      "approved": true,
+      "approvedBy": "자동 허락 (SOCIAL_AUTO_APPROVE) 2026-12-05T09:12:11.241Z",
+      "after": "p-blind-date-first",
+      "note": "자동 생산 · pick-carousel 스토리"
+    },
+    {
+      "id": "r-yearend-friends",
+      "at": "2026-12-10 21:00",
+      "channel": "instagram",
+      "kind": "reel",
+      "media": [
+        "marketing/social/r-yearend-friends/reel.mp4"
+      ],
+      "cover": "marketing/social/r-yearend-friends/cover.jpg",
+      "caption": "연말이라 모임은 많은데, 하필 우리 약속 날에 송년회가 잡혔다면.\n\n서운하다고 솔직하게 말했더니 1차만 하고 오겠다, 토요일에 하루 종일 같이 있자고 바로 방법을 찾아 주는 사람이었어.\n\n너는 서운한 거 바로 말하는 편이야, 참는 편이야?\n\n#커플 #연말 #송년회 #커플카톡 #연애고민",
+      "audio": {
+        "trending": true,
+        "videoVolume": 25,
+        "minSeconds": 20
+      },
+      "approved": true,
+      "note": "자동 생산 · chat-reel",
+      "approvedBy": "자동 허락 (SOCIAL_AUTO_APPROVE) 2026-12-05T09:12:28.084Z"
+    },
+    {
+      "id": "r-yearend-friends-story",
+      "at": "2026-12-10 21:01",
+      "channel": "instagram",
+      "kind": "story",
+      "media": [
+        "marketing/social/r-yearend-friends/reel.mp4"
+      ],
+      "approved": true,
+      "approvedBy": "자동 허락 (SOCIAL_AUTO_APPROVE) 2026-12-05T09:12:28.084Z",
+      "after": "r-yearend-friends",
+      "note": "자동 생산 · chat-reel 스토리"
+    },
+    {
+      "id": "l-fading-signs",
+      "at": "2026-12-11 12:30",
+      "channel": "instagram",
+      "kind": "carousel",
+      "media": [
+        "marketing/social/l-fading-signs/01.jpg",
+        "marketing/social/l-fading-signs/02.jpg",
+        "marketing/social/l-fading-signs/03.jpg",
+        "marketing/social/l-fading-signs/04.jpg",
+        "marketing/social/l-fading-signs/05.jpg",
+        "marketing/social/l-fading-signs/06.jpg",
+        "marketing/social/l-fading-signs/07.jpg"
+      ],
+      "caption": "썸이 식기 직전에 보이는 카톡 신호 5가지 🫠\n\n하나만 보고 단정하진 말고, 여러 개가 겹치면 한 번 마음을 확인해 보는 게 나아.\n\n너는 이럴 때 먼저 물어보는 편이야?\n\n#썸끝 #썸 #연애심리 #카톡 #연애고민",
+      "approved": true,
+      "note": "자동 생산 · list-carousel",
+      "approvedBy": "자동 허락 (SOCIAL_AUTO_APPROVE) 2026-12-05T09:12:29.186Z"
+    },
+    {
+      "id": "l-fading-signs-story",
+      "at": "2026-12-11 12:31",
+      "channel": "instagram",
+      "kind": "story",
+      "media": [
+        "marketing/social/l-fading-signs/story.jpg"
+      ],
+      "approved": true,
+      "approvedBy": "자동 허락 (SOCIAL_AUTO_APPROVE) 2026-12-05T09:12:29.186Z",
+      "after": "l-fading-signs",
+      "note": "자동 생산 · list-carousel 스토리"
+    },
+    {
+      "id": "q-new-year-eve",
+      "at": "2026-12-11 21:00",
+      "channel": "instagram",
+      "kind": "reel",
+      "media": [
+        "marketing/social/q-new-year-eve/reel.mp4"
+      ],
+      "cover": "marketing/social/q-new-year-eve/cover.jpg",
+      "caption": "썸녀가 \"31일에 뭐 해?\" 물어봤다면 몇 번으로 답할래?\n\n한 해 마지막 날을 묻는 건 꽤 큰 떡밥이야. 번호마다 분위기가 완전 달라져.\n\n너라면 몇 번 보낼래?\n\n#연말 #썸 #썸녀 #카톡답장 #밸런스게임",
+      "audio": {
+        "trending": true,
+        "videoVolume": 25,
+        "minSeconds": 9
+      },
+      "approved": true,
+      "note": "자동 생산 · pick-reel",
+      "approvedBy": "자동 허락 (SOCIAL_AUTO_APPROVE) 2026-12-05T09:12:31.403Z"
+    },
+    {
+      "id": "q-new-year-eve-story",
+      "at": "2026-12-11 21:01",
+      "channel": "instagram",
+      "kind": "story",
+      "media": [
+        "marketing/social/q-new-year-eve/reel.mp4"
+      ],
+      "approved": true,
+      "approvedBy": "자동 허락 (SOCIAL_AUTO_APPROVE) 2026-12-05T09:12:31.403Z",
+      "after": "q-new-year-eve",
+      "note": "자동 생산 · pick-reel 스토리"
+    },
+    {
+      "id": "a-tired-partner",
+      "at": "2026-12-12 12:30",
+      "channel": "instagram",
+      "kind": "reel",
+      "media": [
+        "marketing/social/a-tired-partner/reel.mp4"
+      ],
+      "cover": "marketing/social/a-tired-partner/cover.jpg",
+      "caption": "사귄 지 반년, 애인이 \"요즘 좀 지쳐서\" 하는데 나한테 지친 건지 일이 힘든 건지 몰라서 센딧한테 물어봤어\n\n앱 화면과 답장 3개는 실제 AI 결과 그대로고, 상대 반응은 AI가 예상한 거야.\n\n애인이 지쳤다고 하면 너는 어떻게 말해 줘?\n\n#연애고민 #커플 #카톡답장 #연애코치 #센딧",
+      "audio": {
+        "trending": true,
+        "videoVolume": 25,
+        "minSeconds": 19
+      },
+      "approved": true,
+      "note": "자동 생산 · app-reel",
+      "approvedBy": "자동 허락 (SOCIAL_AUTO_APPROVE) 2026-12-05T09:14:50.804Z"
+    },
+    {
+      "id": "a-tired-partner-story",
+      "at": "2026-12-12 12:31",
+      "channel": "instagram",
+      "kind": "story",
+      "media": [
+        "marketing/social/a-tired-partner/reel.mp4"
+      ],
+      "approved": true,
+      "approvedBy": "자동 허락 (SOCIAL_AUTO_APPROVE) 2026-12-05T09:14:50.804Z",
+      "after": "a-tired-partner",
+      "note": "자동 생산 · app-reel 스토리"
+    },
+    {
+      "id": "r-fast-vs-batch",
+      "at": "2026-12-12 21:00",
+      "channel": "instagram",
+      "kind": "reel",
+      "media": [
+        "marketing/social/r-fast-vs-batch/reel.mp4"
+      ],
+      "cover": "marketing/social/r-fast-vs-batch/cover.jpg",
+      "caption": "같은 \"뭐해?\" 칼답파 vs 몰아답파 💬\n\n3시간 동안 서운했는데 답장 보니까 하나도 안 빼먹었을 때 ㅋㅋ 답장 속도는 마음의 크기가 아니라 습관이야.\n\n너는 몇 시간 만에 답하는 타입이야? 내 카톡 유형(KKTI)은 프로필 링크에서 1분이면 나와.\n\n#칼답 #카톡습관 #KKTI #썸 #연애",
+      "audio": {
+        "trending": true,
+        "videoVolume": 25,
+        "minSeconds": 17
+      },
+      "approved": true,
+      "note": "자동 생산 · chat-reel",
+      "approvedBy": "자동 허락 (SOCIAL_AUTO_APPROVE) 2026-12-05T09:15:02.457Z"
+    },
+    {
+      "id": "r-fast-vs-batch-story",
+      "at": "2026-12-12 21:01",
+      "channel": "instagram",
+      "kind": "story",
+      "media": [
+        "marketing/social/r-fast-vs-batch/reel.mp4"
+      ],
+      "approved": true,
+      "approvedBy": "자동 허락 (SOCIAL_AUTO_APPROVE) 2026-12-05T09:15:02.457Z",
+      "after": "r-fast-vs-batch",
+      "note": "자동 생산 · chat-reel 스토리"
+    },
+    {
+      "id": "q-miss-you-today",
+      "at": "2026-12-13 12:30",
+      "channel": "instagram",
+      "kind": "reel",
+      "media": [
+        "marketing/social/q-miss-you-today/reel.mp4"
+      ],
+      "cover": "marketing/social/q-miss-you-today/cover.jpg",
+      "caption": "썸남이 저녁에 뜬금없이 \"오늘 좀 보고 싶다\" 보냈다면 몇 번으로 답할래?\n\n바로 만나자고 할지, 한 번 튕길지, 마음만 받아 줄지에 따라 분위기가 완전 달라져.\n\n너라면 몇 번 보낼 것 같아?\n\n#썸 #썸남 #보고싶다 #카톡답장 #밸런스게임",
+      "audio": {
+        "trending": true,
+        "videoVolume": 25,
+        "minSeconds": 9
+      },
+      "approved": true,
+      "note": "자동 생산 · pick-reel",
+      "approvedBy": "자동 허락 (SOCIAL_AUTO_APPROVE) 2026-12-05T09:15:04.497Z"
+    },
+    {
+      "id": "q-miss-you-today-story",
+      "at": "2026-12-13 12:31",
+      "channel": "instagram",
+      "kind": "story",
+      "media": [
+        "marketing/social/q-miss-you-today/reel.mp4"
+      ],
+      "approved": true,
+      "approvedBy": "자동 허락 (SOCIAL_AUTO_APPROVE) 2026-12-05T09:15:04.497Z",
+      "after": "q-miss-you-today",
+      "note": "자동 생산 · pick-reel 스토리"
+    },
+    {
+      "id": "a-sorry-after-fight",
+      "at": "2026-12-13 21:00",
+      "channel": "instagram",
+      "kind": "reel",
+      "media": [
+        "marketing/social/a-sorry-after-fight/reel.mp4"
+      ],
+      "cover": "marketing/social/a-sorry-after-fight/cover.jpg",
+      "caption": "사소한 걸로 싸우고 한 시간쯤 지났는데 남친이 먼저 \"아까는 내가 말이 좀 심했어\"를 보냈어. 아직 서운한데 어떻게 답해야 할지 몰라서 연애코치 앱한테 물어봤어\n\n앱 화면과 답장 3개는 실제 AI 결과 그대로고, 상대 반응은 AI가 예상한 거야.\n\n싸우고 나면 너희는 누가 먼저 연락하는 편이야?\n\n#커플 #화해 #커플싸움 #카톡답장 #연애코치",
+      "audio": {
+        "trending": true,
+        "videoVolume": 25,
+        "minSeconds": 19
+      },
+      "approved": true,
+      "note": "자동 생산 · app-reel",
+      "approvedBy": "자동 허락 (SOCIAL_AUTO_APPROVE) 2026-12-05T09:16:55.093Z"
+    },
+    {
+      "id": "a-sorry-after-fight-story",
+      "at": "2026-12-13 21:01",
+      "channel": "instagram",
+      "kind": "story",
+      "media": [
+        "marketing/social/a-sorry-after-fight/reel.mp4"
+      ],
+      "approved": true,
+      "approvedBy": "자동 허락 (SOCIAL_AUTO_APPROVE) 2026-12-05T09:16:55.093Z",
+      "after": "a-sorry-after-fight",
+      "note": "자동 생산 · app-reel 스토리"
     }
   ]
 }

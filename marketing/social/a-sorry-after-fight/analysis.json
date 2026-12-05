@@ -1,0 +1,68 @@
+{
+  "at": "2026-12-05T09:15:16.442Z",
+  "note": "운영 코치 서버(/api/coach)가 돌려준 실제 결과 — app-reel 녹화에 넣음",
+  "request": {
+    "crush": {
+      "name": "도현",
+      "gender": "male",
+      "relationship": "dating",
+      "style": [],
+      "notes": "",
+      "heat": 0
+    },
+    "user": {
+      "name": "",
+      "gender": "female",
+      "style": []
+    },
+    "tone": "natural",
+    "emoji": "on",
+    "toneChosen": false,
+    "emojiChosen": false,
+    "text": "남친이랑 사소한 걸로 싸웠는데 한 시간 뒤에 이렇게 왔어\n도현: 아까는 내가 말이 좀 심했어\n도현: 미안해 화 풀리면 연락 줘",
+    "history": [],
+    "today": "12/5(토)"
+  },
+  "analysis": {
+    "callName": null,
+    "speechLevel": "casual",
+    "summary": "도현이가 1시간 만에 먼저 사과하고 배려하는 태도를 보였어요. 길게 끌지 말고 솔직하게 대화를 이어가 보세요.",
+    "temperature": "warm",
+    "interestScore": 85,
+    "heatDelta": 10,
+    "insights": [
+      "상대가 1시간 만에 먼저 사과하며 자신의 말을 반성했어요.",
+      "기다려 주겠다는 태도를 보여주었으니 길게 끌지 않고 화해하기 좋은 타이밍이에요."
+    ],
+    "replies": [
+      {
+        "tone": "natural",
+        "text": "나도 아까는 좀 예민하게 굴었던 것 같아. 먼저 연락해서 사과해 줘서 고마워 ㅎㅎ",
+        "why": "상대의 사과를 받아주고 내 마음도 밝히며 편안하게 풀어주는 문구",
+        "expectedReaction": "고마워 ㅠㅠ 나도 마음이 진짜 안 좋았어",
+        "successRate": 90
+      },
+      {
+        "tone": "sincere",
+        "text": "먼저 연락해 줘서 고마워 🥹 나도 아까 속상해서 오바했나 봐. 나 화 다 풀렸어!",
+        "why": "진심 어린 고마움을 표하며 서운했던 감정을 깔끔하게 털어내는 문구",
+        "expectedReaction": "화 풀어줘서 진짜 다행이다 미안해",
+        "successRate": 92
+      },
+      {
+        "tone": "witty",
+        "text": "먼저 사과했으니까 이번만 봐준다 🤭 나도 아까 화내서 미안해. 지금 전화할까?",
+        "why": "귀엽게 분위기를 풀어주고 자연스럽게 목소리를 들으며 화해하는 문구",
+        "expectedReaction": "응 응 지금 바로 전화할게!",
+        "successRate": 88
+      }
+    ],
+    "nextStep": "상대의 사과를 받아주며 내 솔직한 마음도 전하고 기분 좋게 화해하기",
+    "warnings": [
+      "사과하는 상대에게 서운함을 계속 집요하게 따지면 다시 냉전이 될 수 있어요."
+    ],
+    "memory": [
+      "12/5(토) 사소한 말다툼 후 도현이 1시간 만에 먼저 사과하며 연락함."
+    ]
+  }
+}
