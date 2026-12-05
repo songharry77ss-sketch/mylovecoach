@@ -304,7 +304,8 @@
         "other": {
           "caption": "근데 그 이틀\n그는 사실…\n수리점 세 곳 돌았음",
           "still": "tools/social-make/samples/survey/minjae-other.jpg",
-          "seconds": 4
+          "seconds": 4,
+          "motion": "tools/social-make/samples/survey/motion/minjae-other.mp4"
         },
         "motion": {
           "a": "tools/social-make/samples/survey/motion/yuna-a.mp4"
