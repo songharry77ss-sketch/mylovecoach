@@ -680,6 +680,25 @@
       "url": "https://www.instagram.com/stories/my.lovecoach/4045838042962966878",
       "mediaId": "17956463334298948",
       "at": "2026-12-06T01:45:08.882Z"
+    },
+    {
+      "id": "a-ex-hows-it-going",
+      "channel": "instagram",
+      "url": "https://www.instagram.com/reel/Dgmo_dfj_WB/",
+      "mediaId": "18119898275325603",
+      "at": "2026-12-06T10:29:13.546Z",
+      "audio": {
+        "id": "1226312576361343",
+        "title": "신나는 발걸음",
+        "artist": "드리밍파파"
+      }
+    },
+    {
+      "id": "a-ex-hows-it-going-story",
+      "channel": "instagram",
+      "url": "https://www.instagram.com/stories/my.lovecoach/4046101932153302458",
+      "mediaId": "18097375163203746",
+      "at": "2026-12-06T10:29:49.614Z"
     }
   ]
 }
