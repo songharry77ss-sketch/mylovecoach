@@ -1,6 +1,6 @@
 {
-  "at": "2026-12-05T08:39:26.100Z",
-  "scored": 43,
+  "at": "2026-12-06T08:25:29.768Z",
+  "scored": 45,
   "measuring": 5,
   "base": {
     "views": 138,
@@ -8,7 +8,7 @@
   },
   "kinds": {
     "reel": 0.61,
-    "carousel": -1.54,
+    "carousel": -1.56,
     "image": -1.52
   },
   "formats": {
@@ -20,30 +20,30 @@
       "spread": 2
     },
     "pick-carousel": {
-      "n": 3,
-      "mean": -2.15,
-      "score": -1.84,
-      "views": 16,
+      "n": 4,
+      "mean": -2.07,
+      "score": -1.85,
+      "views": 18,
       "spread": 0
     },
     "pick-reel": {
-      "n": 2,
-      "mean": 0.32,
-      "score": 0.5,
-      "views": 182,
+      "n": 3,
+      "mean": 0.38,
+      "score": 0.49,
+      "views": 189,
       "spread": 0
     },
     "list-carousel": {
       "n": 2,
       "mean": -2.37,
-      "score": -1.87,
+      "score": -1.88,
       "views": 11,
       "spread": 0
     },
     "kkti-pair": {
       "n": 2,
       "mean": -2.26,
-      "score": -1.83,
+      "score": -1.84,
       "views": 13,
       "spread": 0
     },
@@ -57,14 +57,14 @@
     "old-reel": {
       "n": 5,
       "mean": 0.63,
-      "score": 0.63,
+      "score": 0.62,
       "views": 179,
       "spread": 0.8
     },
     "old-carousel": {
       "n": 4,
       "mean": -1.46,
-      "score": -1.49,
+      "score": -1.5,
       "views": 10,
       "spread": 7.5
     },
@@ -92,9 +92,9 @@
   },
   "topics": {
     "썸": {
-      "n": 29,
-      "score": -0.55,
-      "views": 111,
+      "n": 31,
+      "score": -0.56,
+      "views": 112,
       "spread": 0.8
     },
     "연락 텀·읽씹": {
@@ -104,10 +104,10 @@
       "spread": 0.1
     },
     "꼴: 받은 카톡": {
-      "n": 6,
-      "score": -0.11,
-      "views": 110,
-      "spread": 2.2
+      "n": 7,
+      "score": -0.28,
+      "views": 97,
+      "spread": 1.9
     },
     "성향·궁합": {
       "n": 10,
@@ -116,10 +116,10 @@
       "spread": 0.8
     },
     "시즌": {
-      "n": 3,
-      "score": 0.3,
-      "views": 115,
-      "spread": 4.8
+      "n": 4,
+      "score": 0,
+      "views": 93,
+      "spread": 3.6
     },
     "재회·전 애인": {
       "n": 2,
