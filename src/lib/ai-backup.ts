@@ -161,8 +161,35 @@ export async function callOpenAITask(task: AiTask, apiKey: string, options: { mo
   };
 }
 
-/** 비즈라우터 Chat Completions (OpenAI 방식) — JSON 스키마 출력. 다시 시도는 하지 않는다 */
-export async function callBizRouterTask(task: AiTask, apiKey: string, options: { model?: string; signal?: AbortSignal } = {}): Promise<BackupResult> {
+/**
+ * 비즈라우터 관문이 잠깐 막힐 때(502·503·504·연결 끊김)는 잠깐 쉬고 한 번 더 부른다.
+ * 2026-12-05 18:44 비즈라우터 503 한 번에 세 모델이 모두 막히고, 뒤의 직접 연결(Claude 키 401·Gemini 크레딧 402)도
+ * 죽어 있어 사용자 코칭이 실패했다. 지금 실제로 답하는 곳이 비즈라우터뿐이라 관문의 짧은 끊김은 여기서 넘긴다.
+ */
+const BIZROUTER_RETRY_STATUS = new Set([502, 503, 504]);
+export const BIZROUTER_RETRY_DELAY_MS = 1500;
+
+/** 기다리다가 앱이 끊으면 바로 멈춘다 */
+function wait(ms: number, signal?: AbortSignal): Promise<void> {
+  return new Promise((resolve, reject) => {
+    if (signal?.aborted) {
+      reject(signal.reason);
+      return;
+    }
+    const onAbort = () => {
+      clearTimeout(timer);
+      reject(signal?.reason);
+    };
+    const timer = setTimeout(() => {
+      signal?.removeEventListener('abort', onAbort);
+      resolve();
+    }, ms);
+    signal?.addEventListener('abort', onAbort, { once: true });
+  });
+}
+
+/** 비즈라우터 Chat Completions (OpenAI 방식) — JSON 스키마 출력. 관문 끊김(502·503·504·연결 실패)만 한 번 더 부른다 */
+export async function callBizRouterTask(task: AiTask, apiKey: string, options: { model?: string; signal?: AbortSignal; retryDelayMs?: number } = {}): Promise<BackupResult> {
   const model = options.model || BIZROUTER_DEFAULT_MODEL;
   const content: ({ type: 'text'; text: string } | { type: 'image_url'; image_url: { url: string } })[] = [{ type: 'text', text: task.context }];
   if (task.image) content.push({ type: 'image_url', image_url: { url: `data:${task.image.mediaType};base64,${task.image.base64}` } });
@@ -178,18 +205,24 @@ export async function callBizRouterTask(task: AiTask, apiKey: string, options: {
     ...(model.startsWith('google/') ? { temperature: task.temperature } : {}),
     response_format: { type: 'json_schema', json_schema: { name: `sendit_${task.mode}`, strict: false, schema: jsonSchemaOf(task.schema) } },
   };
-  let res: Response;
-  try {
-    res = await fetch(`${BIZROUTER_API_BASE}/chat/completions`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json', authorization: `Bearer ${apiKey}` },
-      body: JSON.stringify(payload),
-      signal: options.signal,
-    });
-  } catch (e) {
-    if (options.signal?.aborted) throw e;
-    return fail('bizrouter', model, undefined, 'server');
+  let res: Response | null = null;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    if (attempt > 0) await wait(options.retryDelayMs ?? BIZROUTER_RETRY_DELAY_MS, options.signal);
+    try {
+      res = await fetch(`${BIZROUTER_API_BASE}/chat/completions`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', authorization: `Bearer ${apiKey}` },
+        body: JSON.stringify(payload),
+        signal: options.signal,
+      });
+    } catch (e) {
+      if (options.signal?.aborted) throw e;
+      res = null;
+      continue;
+    }
+    if (!BIZROUTER_RETRY_STATUS.has(res.status)) break;
   }
+  if (!res) return fail('bizrouter', model, undefined, 'server');
   const body = (await readJson(res)) as {
     choices?: { finish_reason?: string; message?: { content?: string | null; refusal?: string | null } }[];
     usage?: { prompt_tokens?: number; completion_tokens?: number; total_tokens?: number; prompt_tokens_details?: { cached_tokens?: number } };

@@ -96,6 +96,43 @@ describe('callBizRouterTask', () => {
     expect(await callBizRouterTask(task, 'key')).toMatchObject({ ok: false, code: 'server', status: 402 });
   });
 
+  it('관문이 잠깐 막히면(503) 한 번 더 불러 답을 받는다 (12-05 비즈라우터 503 코칭 실패)', async () => {
+    const fetchMock = jest
+      .fn()
+      .mockResolvedValueOnce({ ok: false, status: 503, json: async () => ({}) })
+      .mockResolvedValueOnce({ ok: true, status: 200, json: async () => ({ choices: [{ finish_reason: 'stop', message: { content: '{"a":"x"}' } }] }) });
+    global.fetch = fetchMock as unknown as typeof fetch;
+    expect(await callBizRouterTask(task, 'key', { retryDelayMs: 0 })).toMatchObject({ ok: true, text: '{"a":"x"}' });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it('연결이 끊겨도 한 번 더, 두 번 다 막히면 서버 문제로 다음 모델에 넘긴다', async () => {
+    const fetchMock = jest
+      .fn()
+      .mockRejectedValueOnce(new TypeError('fetch failed'))
+      .mockResolvedValueOnce({ ok: false, status: 503, json: async () => ({}) });
+    global.fetch = fetchMock as unknown as typeof fetch;
+    expect(await callBizRouterTask(task, 'key', { retryDelayMs: 0 })).toMatchObject({ ok: false, code: 'server', status: 503 });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it('키 문제(401)·크레딧(402)·한도(429)는 다시 부르지 않는다', async () => {
+    for (const status of [401, 402, 429]) {
+      const fetchMock = jest.fn(async () => ({ ok: false, status, json: async () => ({}) }));
+      global.fetch = fetchMock as unknown as typeof fetch;
+      await callBizRouterTask(task, 'key', { retryDelayMs: 0 });
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+    }
+  });
+
+  it('다시 부르기 전 기다리는 동안 앱이 끊으면 바로 멈춘다', async () => {
+    global.fetch = jest.fn(async () => ({ ok: false, status: 503, json: async () => ({}) })) as unknown as typeof fetch;
+    const controller = new AbortController();
+    const pending = callBizRouterTask(task, 'key', { retryDelayMs: 60_000, signal: controller.signal });
+    controller.abort();
+    await expect(pending).rejects.toBeDefined();
+  });
+
   it('잘린 답(length)은 MAX_TOKENS 로 알린다', async () => {
     global.fetch = jest.fn(async () => ({ ok: true, status: 200, json: async () => ({ choices: [{ finish_reason: 'length', message: { content: '{"a":' } }] }) })) as unknown as typeof fetch;
     expect(await callBizRouterTask(task, 'key')).toMatchObject({ ok: true, finishReason: 'MAX_TOKENS' });
