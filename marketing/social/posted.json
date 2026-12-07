@@ -699,6 +699,25 @@
       "url": "https://www.instagram.com/stories/my.lovecoach/4046101932153302458",
       "mediaId": "18097375163203746",
       "at": "2026-12-06T10:29:49.614Z"
+    },
+    {
+      "id": "q-worst-day",
+      "channel": "instagram",
+      "url": "https://www.instagram.com/reel/DgoS9GqiOPz/",
+      "mediaId": "18119607452175419",
+      "at": "2026-12-07T01:55:12.192Z",
+      "audio": {
+        "id": "4364823410272112",
+        "title": "GTA SA Song Theme (Remix)",
+        "artist": "Funtime3Freddy3"
+      }
+    },
+    {
+      "id": "q-worst-day-story",
+      "channel": "instagram",
+      "url": "https://www.instagram.com/stories/my.lovecoach/4046568352090760483",
+      "mediaId": "17929021602445724",
+      "at": "2026-12-07T01:56:33.957Z"
     }
   ]
 }
