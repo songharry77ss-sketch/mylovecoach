@@ -4,7 +4,7 @@
 이틀 가까이 아무도 몰랐다. Vercel 이 멈추면 Vercel 안의 알림(텔레그램 일일 보고 cron)도 같이 멈추므로
 바깥(GitHub Actions)에서 확인한다.
 
-- 매번(10분마다): 웹(200), 앱 버전 API(앱 토큰, 200), 실제 코칭 1번 — 지금 앱과 같은 3사 동의(google,anthropic,openai)로 보내
+- 매번(10분마다 — uptime.yml 이 회차 끝에 다음 회차를 직접 부른다): 웹(200), 앱 버전 API(앱 토큰, 200), 실제 코칭 1번 — 지금 앱과 같은 3사 동의(google,anthropic,openai)로 보내
   Claude → GPT → Gemini 중 누가 답했는지 남긴다 (기기 번호 없이 보내 코칭 기록·통계에 남지 않음, 1회 약 1원)
 - 매시 첫 회차: Google 에만 동의한 예전 앱 경로(Gemini)도 코칭 1번
 - 문제가 있으면 텔레그램으로 알리고(비밀값이 있을 때) 작업을 실패로 끝낸다 → GitHub 실패 메일도 간다
@@ -47,12 +47,15 @@ def previous_conclusion():
     """이 작업의 바로 앞 회차 결과 (success/failure/None)"""
     try:
         out = subprocess.run(
-            ['gh', 'run', 'list', '--workflow', 'uptime.yml', '--limit', '5', '--json', 'conclusion,status,databaseId'],
+            ['gh', 'run', 'list', '--workflow', 'uptime.yml', '--limit', '10', '--json', 'conclusion,status,databaseId'],
             capture_output=True, text=True, check=True,
         ).stdout
         me = os.environ.get('GITHUB_RUN_ID')
         for run in json.loads(out):
             if str(run.get('databaseId')) == me or run.get('status') != 'completed':
+                continue
+            # 사슬(uptime.yml)이 겹칠 때 기다리던 회차는 「취소」로 끝난다 — 성공·실패로 끝난 회차만 본다
+            if run.get('conclusion') not in ('success', 'failure'):
                 continue
             return run.get('conclusion')
     except Exception:
