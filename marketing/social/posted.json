@@ -718,6 +718,25 @@
       "url": "https://www.instagram.com/stories/my.lovecoach/4046568352090760483",
       "mediaId": "17929021602445724",
       "at": "2026-12-07T01:56:33.957Z"
+    },
+    {
+      "id": "r-finals-cheer",
+      "channel": "instagram",
+      "url": "https://www.instagram.com/reel/DgpV-Z6lkxT/",
+      "mediaId": "18099353786505590",
+      "at": "2026-12-07T11:40:50.676Z",
+      "audio": {
+        "id": "2370628820359785",
+        "title": "Love is Blind (feat. Jung Kook of BTS)",
+        "artist": "코드 쿤스트 (CODE KUNST), 정국"
+      }
+    },
+    {
+      "id": "r-finals-cheer-story",
+      "channel": "instagram",
+      "url": "https://www.instagram.com/stories/my.lovecoach/4046862760044504093",
+      "mediaId": "18136575392295981",
+      "at": "2026-12-07T11:41:27.386Z"
     }
   ]
 }
