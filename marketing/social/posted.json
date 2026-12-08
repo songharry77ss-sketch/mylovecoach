@@ -756,6 +756,25 @@
       "url": "https://www.instagram.com/stories/my.lovecoach/4047300746187342330",
       "mediaId": "18155155645481738",
       "at": "2026-12-08T02:11:39.380Z"
+    },
+    {
+      "id": "q-ex-dawn",
+      "channel": "instagram",
+      "url": "https://www.instagram.com/reel/DgsGNI6nN3R/",
+      "mediaId": "17880048936582590",
+      "at": "2026-12-08T13:20:37.880Z",
+      "audio": {
+        "id": "1103689692628147",
+        "title": "Unspecial",
+        "artist": "TAEYEON"
+      }
+    },
+    {
+      "id": "q-ex-dawn-story",
+      "channel": "instagram",
+      "url": "https://www.instagram.com/stories/my.lovecoach/4047637756961690492",
+      "mediaId": "18155455552558906",
+      "at": "2026-12-08T13:21:23.286Z"
     }
   ]
 }
