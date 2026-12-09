@@ -1,14 +1,14 @@
 {
-  "at": "2026-12-08T11:31:50.288Z",
-  "scored": 49,
+  "at": "2026-12-09T12:12:51.778Z",
+  "scored": 51,
   "measuring": 6,
   "base": {
     "views": 132,
     "spread": 0
   },
   "kinds": {
-    "reel": 0.63,
-    "carousel": -1.54,
+    "reel": 0.61,
+    "carousel": -1.58,
     "image": -1.49
   },
   "formats": {
@@ -22,49 +22,49 @@
     "pick-carousel": {
       "n": 4,
       "mean": -2.01,
-      "score": -1.81,
+      "score": -1.82,
       "views": 18,
       "spread": 0
     },
     "pick-reel": {
       "n": 4,
       "mean": 0.33,
-      "score": 0.46,
+      "score": 0.45,
       "views": 175,
       "spread": 0
     },
     "list-carousel": {
-      "n": 2,
-      "mean": -2.31,
-      "score": -1.85,
-      "views": 11,
+      "n": 3,
+      "mean": -2.26,
+      "score": -1.92,
+      "views": 12,
       "spread": 0
     },
     "kkti-pair": {
       "n": 3,
       "mean": -2.12,
-      "score": -1.83,
+      "score": -1.85,
       "views": 15,
       "spread": 0
     },
     "app-reel": {
-      "n": 2,
-      "mean": -0.11,
-      "score": 0.34,
-      "views": 121,
+      "n": 3,
+      "mean": -0.15,
+      "score": 0.23,
+      "views": 117,
       "spread": 0
     },
     "old-reel": {
       "n": 5,
       "mean": 0.69,
-      "score": 0.67,
+      "score": 0.66,
       "views": 179,
       "spread": 0.8
     },
     "old-carousel": {
       "n": 4,
       "mean": -1.4,
-      "score": -1.46,
+      "score": -1.48,
       "views": 10,
       "spread": 7.5
     },
@@ -78,30 +78,30 @@
     "real-reel": {
       "n": 1,
       "mean": 3.65,
-      "score": 1.39,
+      "score": 1.37,
       "views": 607,
       "spread": 4.1
     },
     "ai-reel": {
       "n": 8,
       "mean": 0.53,
-      "score": 0.56,
+      "score": 0.55,
       "views": 184,
       "spread": 0.2
     }
   },
   "topics": {
     "썸": {
-      "n": 34,
-      "score": -0.49,
-      "views": 110,
+      "n": 35,
+      "score": -0.53,
+      "views": 107,
       "spread": 0.8
     },
     "연락 텀·읽씹": {
-      "n": 8,
-      "score": 0.36,
-      "views": 167,
-      "spread": 0.5
+      "n": 9,
+      "score": 0.15,
+      "views": 150,
+      "spread": 0.4
     },
     "꼴: 받은 카톡": {
       "n": 7,
@@ -122,9 +122,9 @@
       "spread": 3.6
     },
     "재회·전 애인": {
-      "n": 2,
-      "score": 0.19,
-      "views": 199,
+      "n": 3,
+      "score": 0.12,
+      "views": 169,
       "spread": 0
     },
     "약속·데이트": {
