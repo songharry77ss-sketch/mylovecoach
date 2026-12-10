@@ -794,6 +794,25 @@
       "url": "https://www.instagram.com/stories/my.lovecoach/4048348585392510977",
       "mediaId": "18025900535726413",
       "at": "2026-12-09T12:53:29.892Z"
+    },
+    {
+      "id": "ai-survey-1",
+      "channel": "instagram",
+      "url": "https://www.instagram.com/reel/DgwAansAWGP/",
+      "mediaId": "18137404270835285",
+      "at": "2026-12-10T01:47:02.886Z",
+      "audio": {
+        "id": "1226312576361343",
+        "title": "신나는 발걸음",
+        "artist": "드리밍파파"
+      }
+    },
+    {
+      "id": "ai-survey-1-story",
+      "channel": "instagram",
+      "url": "https://www.instagram.com/stories/my.lovecoach/4048738213219988486",
+      "mediaId": "18136046803704346",
+      "at": "2026-12-10T01:47:35.750Z"
     }
   ]
 }
