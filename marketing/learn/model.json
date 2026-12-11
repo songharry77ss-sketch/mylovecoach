@@ -1,13 +1,13 @@
 {
-  "at": "2026-12-10T14:57:30.708Z",
-  "scored": 55,
+  "at": "2026-12-11T15:58:39.836Z",
+  "scored": 57,
   "measuring": 4,
   "base": {
     "views": 132,
     "spread": 0
   },
   "kinds": {
-    "reel": 0.55,
+    "reel": 0.48,
     "carousel": -1.58,
     "image": -1.49
   },
@@ -15,7 +15,7 @@
     "chat-reel": {
       "n": 11,
       "mean": 0.76,
-      "score": 0.71,
+      "score": 0.7,
       "views": 157,
       "spread": 1.9
     },
@@ -27,10 +27,10 @@
       "spread": 0
     },
     "pick-reel": {
-      "n": 5,
-      "mean": 0.33,
-      "score": 0.41,
-      "views": 175,
+      "n": 6,
+      "mean": 0.28,
+      "score": 0.34,
+      "views": 168,
       "spread": 0
     },
     "list-carousel": {
@@ -50,16 +50,16 @@
     "app-reel": {
       "n": 4,
       "mean": -0.16,
-      "score": 0.15,
+      "score": 0.12,
       "views": 117,
       "spread": 0
     },
     "old-reel": {
-      "n": 6,
-      "mean": 0.59,
-      "score": 0.57,
-      "views": 173,
-      "spread": 0.7
+      "n": 7,
+      "mean": 0.26,
+      "score": 0.33,
+      "views": 152,
+      "spread": 0.6
     },
     "old-carousel": {
       "n": 4,
@@ -78,29 +78,29 @@
     "real-reel": {
       "n": 1,
       "mean": 3.65,
-      "score": 1.32,
+      "score": 1.27,
       "views": 607,
       "spread": 4.1
     },
     "ai-reel": {
       "n": 8,
       "mean": 0.53,
-      "score": 0.53,
+      "score": 0.51,
       "views": 184,
       "spread": 0.2
     }
   },
   "topics": {
     "썸": {
-      "n": 37,
-      "score": -0.51,
-      "views": 108,
+      "n": 38,
+      "score": -0.54,
+      "views": 106,
       "spread": 0.7
     },
     "연락 텀·읽씹": {
-      "n": 9,
-      "score": 0.15,
-      "views": 150,
+      "n": 10,
+      "score": 0.14,
+      "views": 148,
       "spread": 0.4
     },
     "꼴: 받은 카톡": {
@@ -122,9 +122,9 @@
       "spread": 2.9
     },
     "재회·전 애인": {
-      "n": 3,
-      "score": 0.12,
-      "views": 169,
+      "n": 4,
+      "score": 0.11,
+      "views": 160,
       "spread": 0
     },
     "약속·데이트": {
