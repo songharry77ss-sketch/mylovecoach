@@ -1856,6 +1856,513 @@
       "approvedBy": "자동 허락 (SOCIAL_AUTO_APPROVE) 2026-12-05T09:16:55.093Z",
       "after": "a-sorry-after-fight",
       "note": "자동 생산 · app-reel 스토리"
+    },
+    {
+      "id": "r-ex-yearend",
+      "at": "2026-12-14 12:30",
+      "channel": "instagram",
+      "kind": "reel",
+      "media": [
+        "marketing/social/r-ex-yearend/reel.mp4"
+      ],
+      "cover": "marketing/social/r-ex-yearend/cover.jpg",
+      "caption": "헤어지고 연락 없다가 꼭 연말만 되면 오는 \"잘 지내?\"\n\n밤 12시에 갑자기 밥 먹자는 건 진심일 수도, 연말 분위기일 수도 있어. 다시 시작하고 싶다면 낮에도 같은 말을 하는지 보는 게 먼저야\n\n너라면 이 카톡에 뭐라고 답할 것 같아?\n\n#전남친 #재회 #연말 #잘지내 #연애고민",
+      "audio": {
+        "trending": true,
+        "videoVolume": 25,
+        "minSeconds": 18
+      },
+      "approved": true,
+      "note": "자동 생산 · chat-reel",
+      "approvedBy": "자동 허락 (SOCIAL_AUTO_APPROVE) 2026-12-12T15:40:19.197Z"
+    },
+    {
+      "id": "r-ex-yearend-story",
+      "at": "2026-12-14 12:31",
+      "channel": "instagram",
+      "kind": "story",
+      "media": [
+        "marketing/social/r-ex-yearend/reel.mp4"
+      ],
+      "approved": true,
+      "approvedBy": "자동 허락 (SOCIAL_AUTO_APPROVE) 2026-12-12T15:40:19.197Z",
+      "after": "r-ex-yearend",
+      "note": "자동 생산 · chat-reel 스토리"
+    },
+    {
+      "id": "p-after-ghosting",
+      "at": "2026-12-14 21:00",
+      "channel": "instagram",
+      "kind": "carousel",
+      "media": [
+        "marketing/social/p-after-ghosting/01.jpg",
+        "marketing/social/p-after-ghosting/02.jpg",
+        "marketing/social/p-after-ghosting/03.jpg",
+        "marketing/social/p-after-ghosting/04.jpg",
+        "marketing/social/p-after-ghosting/05.jpg",
+        "marketing/social/p-after-ghosting/06.jpg"
+      ],
+      "caption": "하루 읽씹하던 썸남이 갑자기 \"뭐해?\" 보냈다면? 😶\n\n서운한 건 당연하지만, 첫 답장 톤이 그다음 대화를 정해. 세 가지 답장을 비교해 봤어.\n\n너는 읽씹당하면 티 내는 편이야?\n\n#읽씹 #썸 #카톡답장 #연애고민 #썸남",
+      "approved": true,
+      "note": "자동 생산 · pick-carousel",
+      "approvedBy": "자동 허락 (SOCIAL_AUTO_APPROVE) 2026-12-12T15:40:21.102Z"
+    },
+    {
+      "id": "p-after-ghosting-story",
+      "at": "2026-12-14 21:01",
+      "channel": "instagram",
+      "kind": "story",
+      "media": [
+        "marketing/social/p-after-ghosting/story.jpg"
+      ],
+      "approved": true,
+      "approvedBy": "자동 허락 (SOCIAL_AUTO_APPROVE) 2026-12-12T15:40:21.102Z",
+      "after": "p-after-ghosting",
+      "note": "자동 생산 · pick-carousel 스토리"
+    },
+    {
+      "id": "q-late-couple-reply",
+      "at": "2026-12-15 12:30",
+      "channel": "instagram",
+      "kind": "reel",
+      "media": [
+        "marketing/social/q-late-couple-reply/reel.mp4"
+      ],
+      "cover": "marketing/social/q-late-couple-reply/cover.jpg",
+      "caption": "연락이 끊겼다가 2시간 만에 남친이 \"아 미안 회의가 길어졌어 ㅠㅠ\" 보냈다면 몇 번으로 답할래?\n\n바로 다정하게 받을지, 장난처럼 서운함을 살짝 섞을지, 짧게 끝낼지에 따라 오늘 밤 분위기가 달라져.\n\n너라면 몇 번 보낼 것 같아?\n\n#커플 #남친 #답장 #카톡답장 #밸런스게임",
+      "audio": {
+        "trending": true,
+        "videoVolume": 25,
+        "minSeconds": 9
+      },
+      "approved": true,
+      "note": "자동 생산 · pick-reel",
+      "approvedBy": "자동 허락 (SOCIAL_AUTO_APPROVE) 2026-12-12T15:40:23.333Z"
+    },
+    {
+      "id": "q-late-couple-reply-story",
+      "at": "2026-12-15 12:31",
+      "channel": "instagram",
+      "kind": "story",
+      "media": [
+        "marketing/social/q-late-couple-reply/reel.mp4"
+      ],
+      "approved": true,
+      "approvedBy": "자동 허락 (SOCIAL_AUTO_APPROVE) 2026-12-12T15:40:23.333Z",
+      "after": "q-late-couple-reply",
+      "note": "자동 생산 · pick-reel 스토리"
+    },
+    {
+      "id": "kkti-estj-istj",
+      "at": "2026-12-15 21:00",
+      "channel": "instagram",
+      "kind": "carousel",
+      "media": [
+        "marketing/social/kkti-estj-istj/01.jpg",
+        "marketing/social/kkti-estj-istj/02.jpg",
+        "marketing/social/kkti-estj-istj/03.jpg",
+        "marketing/social/kkti-estj-istj/04.jpg",
+        "marketing/social/kkti-estj-istj/05.jpg"
+      ],
+      "caption": "약속 확정러 × 한결같은 칼답러 카톡 궁합 99% 💍\n\n카톡만 봐도 결이 같아요. 이런 조합 흔치 않아요!\n\n너희 둘은 무슨 조합이야? 카톡 습관 12문항이면 내 유형이 나오고, 둘 다 하면 궁합까지 나와. 테스트는 프로필 링크에.\n\n#KKTI #카톡궁합 #MBTI궁합 #연애유형 #썸",
+      "approved": true,
+      "note": "자동 생산 · kkti-pair",
+      "approvedBy": "자동 허락 (SOCIAL_AUTO_APPROVE) 2026-12-12T15:40:25.918Z"
+    },
+    {
+      "id": "kkti-estj-istj-story",
+      "at": "2026-12-15 21:01",
+      "channel": "instagram",
+      "kind": "story",
+      "media": [
+        "marketing/social/kkti-estj-istj/story.jpg"
+      ],
+      "approved": true,
+      "approvedBy": "자동 허락 (SOCIAL_AUTO_APPROVE) 2026-12-12T15:40:25.918Z",
+      "after": "kkti-estj-istj",
+      "note": "자동 생산 · kkti-pair 스토리"
+    },
+    {
+      "id": "r-date-recap-f-vs-t",
+      "at": "2026-12-16 12:30",
+      "channel": "instagram",
+      "kind": "reel",
+      "media": [
+        "marketing/social/r-date-recap-f-vs-t/reel.mp4"
+      ],
+      "cover": "marketing/social/r-date-recap-f-vs-t/cover.jpg",
+      "caption": "데이트 끝나고 \"뭐가 제일 좋았어?\" 물었을 때 F 여친 vs T 남친\n\n파스타, 디저트 얘기만 하길래 서운할 뻔했는데 마지막 한 줄이 반전 ㅋㅋ\n\n너는 데이트 끝나고 후기 카톡 하는 편이야?\n\n#TF #F여친 #T남친 #커플카톡 #데이트",
+      "audio": {
+        "trending": true,
+        "videoVolume": 25,
+        "minSeconds": 18
+      },
+      "approved": true,
+      "note": "자동 생산 · chat-reel",
+      "approvedBy": "자동 허락 (SOCIAL_AUTO_APPROVE) 2026-12-12T15:40:44.137Z"
+    },
+    {
+      "id": "r-date-recap-f-vs-t-story",
+      "at": "2026-12-16 12:31",
+      "channel": "instagram",
+      "kind": "story",
+      "media": [
+        "marketing/social/r-date-recap-f-vs-t/reel.mp4"
+      ],
+      "approved": true,
+      "approvedBy": "자동 허락 (SOCIAL_AUTO_APPROVE) 2026-12-12T15:40:44.137Z",
+      "after": "r-date-recap-f-vs-t",
+      "note": "자동 생산 · chat-reel 스토리"
+    },
+    {
+      "id": "l-busy-but-into-you",
+      "at": "2026-12-16 21:00",
+      "channel": "instagram",
+      "kind": "carousel",
+      "media": [
+        "marketing/social/l-busy-but-into-you/01.jpg",
+        "marketing/social/l-busy-but-into-you/02.jpg",
+        "marketing/social/l-busy-but-into-you/03.jpg",
+        "marketing/social/l-busy-but-into-you/04.jpg",
+        "marketing/social/l-busy-but-into-you/05.jpg",
+        "marketing/social/l-busy-but-into-you/06.jpg",
+        "marketing/social/l-busy-but-into-you/07.jpg"
+      ],
+      "caption": "바쁜데도 관심 있는 사람의 카톡 특징 5가지 ⏰\n\n시험이나 마감처럼 바쁜 시기엔 연락이 줄어드는 게 자연스러워. 횟수보다 그 짧은 연락 안에 뭐가 담겼는지를 보면 돼.\n\n너는 바쁠 때 연락 어떻게 하는 편이야?\n\n#썸 #연애심리 #카톡 #시험기간 #연애고민",
+      "approved": true,
+      "note": "자동 생산 · list-carousel",
+      "approvedBy": "자동 허락 (SOCIAL_AUTO_APPROVE) 2026-12-12T15:40:45.445Z"
+    },
+    {
+      "id": "l-busy-but-into-you-story",
+      "at": "2026-12-16 21:01",
+      "channel": "instagram",
+      "kind": "story",
+      "media": [
+        "marketing/social/l-busy-but-into-you/story.jpg"
+      ],
+      "approved": true,
+      "approvedBy": "자동 허락 (SOCIAL_AUTO_APPROVE) 2026-12-12T15:40:45.445Z",
+      "after": "l-busy-but-into-you",
+      "note": "자동 생산 · list-carousel 스토리"
+    },
+    {
+      "id": "q-xmas-where-go",
+      "at": "2026-12-17 12:30",
+      "channel": "instagram",
+      "kind": "reel",
+      "media": [
+        "marketing/social/q-xmas-where-go/reel.mp4"
+      ],
+      "cover": "marketing/social/q-xmas-where-go/cover.jpg",
+      "caption": "여친이 \"크리스마스에 어디 갈지 정했어?? 난 아무 데나 좋아\" 보냈다면 몇 번으로 답할래?\n\n\"아무 데나\"가 진짜 아무 데나인지, 같이 정하고 싶은 건지에 따라 답이 달라져.\n\n너라면 몇 번 보낼 것 같아?\n\n#크리스마스데이트 #커플 #여친 #카톡답장 #밸런스게임",
+      "audio": {
+        "trending": true,
+        "videoVolume": 25,
+        "minSeconds": 9
+      },
+      "approved": true,
+      "note": "자동 생산 · pick-reel",
+      "approvedBy": "자동 허락 (SOCIAL_AUTO_APPROVE) 2026-12-12T15:40:48.027Z"
+    },
+    {
+      "id": "q-xmas-where-go-story",
+      "at": "2026-12-17 12:31",
+      "channel": "instagram",
+      "kind": "story",
+      "media": [
+        "marketing/social/q-xmas-where-go/reel.mp4"
+      ],
+      "approved": true,
+      "approvedBy": "자동 허락 (SOCIAL_AUTO_APPROVE) 2026-12-12T15:40:48.027Z",
+      "after": "q-xmas-where-go",
+      "note": "자동 생산 · pick-reel 스토리"
+    },
+    {
+      "id": "a-slow-couple-reply",
+      "at": "2026-12-17 21:00",
+      "channel": "instagram",
+      "kind": "reel",
+      "media": [
+        "marketing/social/a-slow-couple-reply/reel.mp4"
+      ],
+      "cover": "marketing/social/a-slow-couple-reply/cover.jpg",
+      "caption": "여친 답장이 요즘 몇 시간씩 늦게 와. 바쁜 건 알겠는데 서운한 마음을 말해도 될지 몰라서 연애코치 앱한테 물어봤어\n\n앱 화면과 답장 3개는 실제 AI 결과 그대로고, 상대 반응은 AI가 예상한 거야.\n\n너는 애인 답장 늦으면 서운하다고 말하는 편이야?\n\n#커플 #연락문제 #답장 #카톡답장 #연애고민",
+      "audio": {
+        "trending": true,
+        "videoVolume": 25,
+        "minSeconds": 19
+      },
+      "approved": true,
+      "note": "자동 생산 · app-reel",
+      "approvedBy": "자동 허락 (SOCIAL_AUTO_APPROVE) 2026-12-12T15:43:28.721Z"
+    },
+    {
+      "id": "a-slow-couple-reply-story",
+      "at": "2026-12-17 21:01",
+      "channel": "instagram",
+      "kind": "story",
+      "media": [
+        "marketing/social/a-slow-couple-reply/reel.mp4"
+      ],
+      "approved": true,
+      "approvedBy": "자동 허락 (SOCIAL_AUTO_APPROVE) 2026-12-12T15:43:28.721Z",
+      "after": "a-slow-couple-reply",
+      "note": "자동 생산 · app-reel 스토리"
+    },
+    {
+      "id": "r-xmas-gift-years",
+      "at": "2026-12-18 12:30",
+      "channel": "instagram",
+      "kind": "reel",
+      "media": [
+        "marketing/social/r-xmas-gift-years/reel.mp4"
+      ],
+      "cover": "marketing/social/r-xmas-gift-years/cover.jpg",
+      "caption": "크리스마스 선물 카톡, 연애 100일 차 vs 3년 차\n\n처음엔 힌트 하나에도 두근거렸는데, 3년 차엔 장바구니 링크 하나로 끝 ㅋㅋ 근데 갖고 싶은 걸 정확히 받는 것도 사랑이지\n\n너희는 선물 서프라이즈파야, 장바구니파야?\n\n#크리스마스선물 #커플 #장기연애 #커플카톡 #연애",
+      "audio": {
+        "trending": true,
+        "videoVolume": 25,
+        "minSeconds": 18
+      },
+      "approved": true,
+      "note": "자동 생산 · chat-reel",
+      "approvedBy": "자동 허락 (SOCIAL_AUTO_APPROVE) 2026-12-12T15:43:47.442Z"
+    },
+    {
+      "id": "r-xmas-gift-years-story",
+      "at": "2026-12-18 12:31",
+      "channel": "instagram",
+      "kind": "story",
+      "media": [
+        "marketing/social/r-xmas-gift-years/reel.mp4"
+      ],
+      "approved": true,
+      "approvedBy": "자동 허락 (SOCIAL_AUTO_APPROVE) 2026-12-12T15:43:47.442Z",
+      "after": "r-xmas-gift-years",
+      "note": "자동 생산 · chat-reel 스토리"
+    },
+    {
+      "id": "q-next-time-my-treat",
+      "at": "2026-12-18 21:00",
+      "channel": "instagram",
+      "kind": "reel",
+      "media": [
+        "marketing/social/q-next-time-my-treat/reel.mp4"
+      ],
+      "cover": "marketing/social/q-next-time-my-treat/cover.jpg",
+      "caption": "첫 밥 먹고 헤어진 날, 썸녀가 \"오늘 잘 먹었어!! 다음엔 내가 살게 ㅎㅎ\" 보냈다면 몇 번으로 답할래?\n\n\"다음엔\"을 바로 다음 약속으로 이을지, 가볍게 넘길지에 따라 두 번째 만남이 정해져.\n\n너라면 몇 번 보낼 것 같아?\n\n#썸 #썸녀 #두번째데이트 #카톡답장 #밸런스게임",
+      "audio": {
+        "trending": true,
+        "videoVolume": 25,
+        "minSeconds": 9
+      },
+      "approved": true,
+      "note": "자동 생산 · pick-reel",
+      "approvedBy": "자동 허락 (SOCIAL_AUTO_APPROVE) 2026-12-12T15:43:49.833Z"
+    },
+    {
+      "id": "q-next-time-my-treat-story",
+      "at": "2026-12-18 21:01",
+      "channel": "instagram",
+      "kind": "story",
+      "media": [
+        "marketing/social/q-next-time-my-treat/reel.mp4"
+      ],
+      "approved": true,
+      "approvedBy": "자동 허락 (SOCIAL_AUTO_APPROVE) 2026-12-12T15:43:49.833Z",
+      "after": "q-next-time-my-treat",
+      "note": "자동 생산 · pick-reel 스토리"
+    },
+    {
+      "id": "a-xmas-part-time",
+      "at": "2026-12-19 12:30",
+      "channel": "instagram",
+      "kind": "reel",
+      "media": [
+        "marketing/social/a-xmas-part-time/reel.mp4"
+      ],
+      "cover": "marketing/social/a-xmas-part-time/cover.jpg",
+      "caption": "크리스마스 데이트 하기로 했는데 남친이 \"25일에 알바 잡혔어 ㅠㅠ\"라고 보냈어. 서운한데 티 내면 속 좁아 보일까 봐 연애코치 앱한테 물어봤어\n\n앱 화면과 답장 3개는 실제 AI 결과 그대로고, 상대 반응은 AI가 예상한 거야.\n\n너라면 9시에라도 만날 것 같아?\n\n#크리스마스 #커플 #크리스마스데이트 #카톡답장 #연애코치",
+      "audio": {
+        "trending": true,
+        "videoVolume": 25,
+        "minSeconds": 19
+      },
+      "approved": true,
+      "note": "자동 생산 · app-reel",
+      "approvedBy": "자동 허락 (SOCIAL_AUTO_APPROVE) 2026-12-12T15:45:51.810Z"
+    },
+    {
+      "id": "a-xmas-part-time-story",
+      "at": "2026-12-19 12:31",
+      "channel": "instagram",
+      "kind": "story",
+      "media": [
+        "marketing/social/a-xmas-part-time/reel.mp4"
+      ],
+      "approved": true,
+      "approvedBy": "자동 허락 (SOCIAL_AUTO_APPROVE) 2026-12-12T15:45:51.810Z",
+      "after": "a-xmas-part-time",
+      "note": "자동 생산 · app-reel 스토리"
+    },
+    {
+      "id": "r-date-first",
+      "at": "2026-12-19 21:00",
+      "channel": "instagram",
+      "kind": "reel",
+      "media": [
+        "marketing/social/r-date-first/reel.mp4"
+      ],
+      "cover": "marketing/social/r-date-first/cover.jpg",
+      "caption": "\"언제 한번 보자\"가 아니라 \"다음 주 언제 시간 돼?\"로 날짜부터 묻는 썸남.\n\n시간 정하고 예약까지 먼저 챙기는 건, 말로만 하는 약속이랑은 온도가 달라.\n\n너는 약속 잡을 때 먼저 날짜 묻는 편이야?\n\n#썸 #썸남 #데이트약속 #카톡해석 #연애고민",
+      "audio": {
+        "trending": true,
+        "videoVolume": 25,
+        "minSeconds": 20
+      },
+      "approved": true,
+      "note": "자동 생산 · chat-reel",
+      "approvedBy": "자동 허락 (SOCIAL_AUTO_APPROVE) 2026-12-12T15:46:09.397Z"
+    },
+    {
+      "id": "r-date-first-story",
+      "at": "2026-12-19 21:01",
+      "channel": "instagram",
+      "kind": "story",
+      "media": [
+        "marketing/social/r-date-first/reel.mp4"
+      ],
+      "approved": true,
+      "approvedBy": "자동 허락 (SOCIAL_AUTO_APPROVE) 2026-12-12T15:46:09.397Z",
+      "after": "r-date-first",
+      "note": "자동 생산 · chat-reel 스토리"
+    },
+    {
+      "id": "q-so-cold",
+      "at": "2026-12-20 12:30",
+      "channel": "instagram",
+      "kind": "reel",
+      "media": [
+        "marketing/social/q-so-cold/reel.mp4"
+      ],
+      "cover": "marketing/social/q-so-cold/cover.jpg",
+      "caption": "썸녀가 퇴근길에 \"오늘 너무 춥다ㅠㅠ 손 얼 것 같아\" 보냈다면 몇 번으로 답할래?\n\n챙겨 주는 말로 갈지, 장난으로 받을지, 슬쩍 약속을 잡을지에 따라 다음 대화가 달라져.\n\n너라면 몇 번 보낼 것 같아?\n\n#썸 #썸녀 #겨울 #카톡답장 #밸런스게임",
+      "audio": {
+        "trending": true,
+        "videoVolume": 25,
+        "minSeconds": 9
+      },
+      "approved": true,
+      "note": "자동 생산 · pick-reel",
+      "approvedBy": "자동 허락 (SOCIAL_AUTO_APPROVE) 2026-12-12T15:46:11.717Z"
+    },
+    {
+      "id": "q-so-cold-story",
+      "at": "2026-12-20 12:31",
+      "channel": "instagram",
+      "kind": "story",
+      "media": [
+        "marketing/social/q-so-cold/reel.mp4"
+      ],
+      "approved": true,
+      "approvedBy": "자동 허락 (SOCIAL_AUTO_APPROVE) 2026-12-12T15:46:11.717Z",
+      "after": "q-so-cold",
+      "note": "자동 생산 · pick-reel 스토리"
+    },
+    {
+      "id": "a-left-on-read",
+      "at": "2026-12-20 21:00",
+      "channel": "instagram",
+      "kind": "reel",
+      "media": [
+        "marketing/social/a-left-on-read/reel.mp4"
+      ],
+      "cover": "marketing/social/a-left-on-read/cover.jpg",
+      "caption": "3일 읽씹하더니 \"미안 요즘 정신없었어\" 이렇게 오면 뭐라고 답해야 할지 몰라서 센딧한테 물어봤어\n\n받은 카톡 넣으니까 답장 3개를 성공 확률이랑 같이 골라 주더라. 영상 속 앱 화면과 답장은 실제 AI 결과 그대로고, 상대 반응은 AI가 예상한 거야.\n\n너는 이런 연락 오면 바로 답하는 편이야?\n\n#읽씹 #썸 #카톡답장 #연애고민 #센딧",
+      "audio": {
+        "trending": true,
+        "videoVolume": 25,
+        "minSeconds": 19
+      },
+      "approved": true,
+      "note": "자동 생산 · app-reel",
+      "approvedBy": "자동 허락 (SOCIAL_AUTO_APPROVE) 2026-12-12T15:48:07.847Z"
+    },
+    {
+      "id": "a-left-on-read-story",
+      "at": "2026-12-20 21:01",
+      "channel": "instagram",
+      "kind": "story",
+      "media": [
+        "marketing/social/a-left-on-read/reel.mp4"
+      ],
+      "approved": true,
+      "approvedBy": "자동 허락 (SOCIAL_AUTO_APPROVE) 2026-12-12T15:48:07.847Z",
+      "after": "a-left-on-read",
+      "note": "자동 생산 · app-reel 스토리"
+    },
+    {
+      "id": "r-night-before-date",
+      "at": "2026-12-21 12:30",
+      "channel": "instagram",
+      "kind": "reel",
+      "media": [
+        "marketing/social/r-night-before-date/reel.mp4"
+      ],
+      "cover": "marketing/social/r-night-before-date/cover.jpg",
+      "caption": "약속 전날 밤, 썸남이 먼저 \"내일 2시 맞지?\" 하고 확인 톡을 보냈다면\n\n시간·장소 챙기고, 날씨 걱정하고, 가고 싶던 카페까지 미리 찾아 둔 건 내일을 꽤 기대하고 있다는 뜻이야\n\n너는 약속 전날 확인 톡 먼저 보내는 편이야?\n\n#썸 #썸남 #첫데이트 #카톡답장 #연애",
+      "audio": {
+        "trending": true,
+        "videoVolume": 25,
+        "minSeconds": 19
+      },
+      "approved": true,
+      "note": "자동 생산 · chat-reel",
+      "approvedBy": "자동 허락 (SOCIAL_AUTO_APPROVE) 2026-12-12T15:48:25.266Z"
+    },
+    {
+      "id": "r-night-before-date-story",
+      "at": "2026-12-21 12:31",
+      "channel": "instagram",
+      "kind": "story",
+      "media": [
+        "marketing/social/r-night-before-date/reel.mp4"
+      ],
+      "approved": true,
+      "approvedBy": "자동 허락 (SOCIAL_AUTO_APPROVE) 2026-12-12T15:48:25.266Z",
+      "after": "r-night-before-date",
+      "note": "자동 생산 · chat-reel 스토리"
+    },
+    {
+      "id": "kkti-estj-enfp",
+      "at": "2026-12-21 21:00",
+      "channel": "instagram",
+      "kind": "carousel",
+      "media": [
+        "marketing/social/kkti-estj-enfp/01.jpg",
+        "marketing/social/kkti-estj-enfp/02.jpg",
+        "marketing/social/kkti-estj-enfp/03.jpg",
+        "marketing/social/kkti-estj-enfp/04.jpg",
+        "marketing/social/kkti-estj-enfp/05.jpg"
+      ],
+      "caption": "약속 확정러 × 밀당 요정 카톡 궁합 30% 🔥\n\n정반대라서 오히려 불꽃이 튀는 조합이에요.\n\n너희 둘은 무슨 조합이야? 카톡 습관 12문항이면 내 유형이 나오고, 둘 다 하면 궁합까지 나와. 테스트는 프로필 링크에.\n\n#KKTI #카톡궁합 #MBTI궁합 #연애유형 #썸",
+      "approved": true,
+      "note": "자동 생산 · kkti-pair",
+      "approvedBy": "자동 허락 (SOCIAL_AUTO_APPROVE) 2026-12-12T15:48:27.775Z"
+    },
+    {
+      "id": "kkti-estj-enfp-story",
+      "at": "2026-12-21 21:01",
+      "channel": "instagram",
+      "kind": "story",
+      "media": [
+        "marketing/social/kkti-estj-enfp/story.jpg"
+      ],
+      "approved": true,
+      "approvedBy": "자동 허락 (SOCIAL_AUTO_APPROVE) 2026-12-12T15:48:27.775Z",
+      "after": "kkti-estj-enfp",
+      "note": "자동 생산 · kkti-pair 스토리"
     }
   ]
 }

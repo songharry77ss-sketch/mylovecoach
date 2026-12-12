@@ -1,0 +1,66 @@
+{
+  "at": "2026-12-12T15:46:23.547Z",
+  "note": "운영 코치 서버(/api/coach)가 돌려준 실제 결과 — app-reel 녹화에 넣음",
+  "request": {
+    "crush": {
+      "name": "지우",
+      "gender": "female",
+      "relationship": "talking",
+      "style": [],
+      "notes": "",
+      "heat": 0
+    },
+    "user": {
+      "name": "",
+      "gender": "male",
+      "style": []
+    },
+    "tone": "natural",
+    "emoji": "on",
+    "toneChosen": false,
+    "emojiChosen": false,
+    "text": "3일 읽씹하더니 이렇게 왔어\n지우: 헉 미안 ㅠㅠ 요즘 정신이 없었어\n지우: 너는 잘 지냈어?",
+    "history": [],
+    "today": "12/13(일)"
+  },
+  "analysis": {
+    "callName": null,
+    "speechLevel": "casual",
+    "summary": "3일 만의 연락이지만 사과와 함께 먼저 안부를 물어왔네요. 서운해하기보다 쿨하고 다정하게 받아주면서 자연스럽게 대화를 이어가 보세요!",
+    "temperature": "warm",
+    "interestScore": 60,
+    "heatDelta": 3,
+    "insights": [
+      "3일 만에 사과와 함께 안부를 물으며 대화를 이어가려 해요.",
+      "서운함을 내색하기보다 쿨하게 넘어가야 대화가 편해져요."
+    ],
+    "replies": [
+      {
+        "tone": "natural",
+        "text": "괜찮아 많이 바빴구나 🥹 난 잘 지내고 있었지! 지우 요즘 바쁜 건 좀 정리됐어?",
+        "why": "서운함 없이 쿨하게 받아주고 다정하게 질문하기",
+        "expectedReaction": "응응 이제 좀 숨 돌리는 중 ㅠㅠ",
+        "successRate": 85
+      },
+      {
+        "tone": "witty",
+        "text": "ㅋㅋㅋ 오 살아있었구나! 요즘 엄청 바빴나 보네 🤭 맛있는 건 잘 챙겨 먹고 다녔어?",
+        "why": "재치 있게 상황을 넘기며 챙겨주는 분위기 만들기",
+        "expectedReaction": "ㅋㅋㅋ 응 살아있지! 너는 뭐 하고 있었어?",
+        "successRate": 80
+      },
+      {
+        "tone": "cool",
+        "text": "괜찮아 바쁜 일 있었나 했지 ㅎㅎ 난 잘 지내고 있었어! 고생 많았어 👍",
+        "why": "부담 주지 않고 여유롭게 안심시켜 주는 답장",
+        "expectedReaction": "고마워 ㅠㅠ 너는 주말 잘 보내고 있었어?",
+        "successRate": 82
+      }
+    ],
+    "nextStep": "가볍게 안부를 전하며 바쁜 일이 정리되었는지 물어보기",
+    "warnings": [],
+    "memory": [
+      "지우가 3일간 바빠서 연락을 못 했다며 12/13(일) 사과와 함께 안부를 물어옴."
+    ]
+  }
+}

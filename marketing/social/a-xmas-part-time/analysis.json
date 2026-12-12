@@ -1,0 +1,68 @@
+{
+  "at": "2026-12-12T15:44:02.079Z",
+  "note": "운영 코치 서버(/api/coach)가 돌려준 실제 결과 — app-reel 녹화에 넣음",
+  "request": {
+    "crush": {
+      "name": "태오",
+      "gender": "male",
+      "relationship": "dating",
+      "style": [],
+      "notes": "",
+      "heat": 0
+    },
+    "user": {
+      "name": "",
+      "gender": "female",
+      "style": []
+    },
+    "tone": "natural",
+    "emoji": "on",
+    "toneChosen": false,
+    "emojiChosen": false,
+    "text": "남친이랑 크리스마스 데이트 하기로 했는데 이렇게 왔어\n태오: 25일에 알바 잡혔어 ㅠㅠ 거절을 못 했어\n태오: 끝나면 9시인데 그때라도 볼래?",
+    "history": [],
+    "today": "12/13(일)"
+  },
+  "analysis": {
+    "callName": null,
+    "speechLevel": "casual",
+    "summary": "서운할 수 있지만 태오 님도 미안해하며 늦게라도 만나자고 하고 있어요! 아쉬움을 살짝만 내비치며 9시 데이트나 이브 데이트로 기분 좋게 풀어보세요.",
+    "temperature": "warm",
+    "interestScore": 75,
+    "heatDelta": 2,
+    "insights": [
+      "태오 님이 거절 못 해 미안해하며 9시라도 만나자고 먼저 제안했어요.",
+      "서운함을 탓하기보다 아쉬움만 표현하고 다른 일정으로 풀면 감정이 상하지 않아요."
+    ],
+    "replies": [
+      {
+        "tone": "natural",
+        "text": "아쉽긴 한데 끝나고 9시에라도 잠깐 보자! 🥺 늦게라도 얼굴 보면 되지 뭐 ㅎㅎ",
+        "why": "부담 주지 않으면서 서운한 마음을 부드럽게 넘기는 답장",
+        "expectedReaction": "고마워 ㅠㅠ 진짜 미안해 얼른 끝내고 갈게!",
+        "successRate": 90
+      },
+      {
+        "tone": "flirty",
+        "text": "아구 어쩔 수 없지 🥹 그럼 25일 밤에도 보고, 크리스마스 이브 때 맛있는 거 맛있는 거 먹자 ㅎㅎ",
+        "why": "이브 날 보상 데이트를 제안해 특별함을 챙기는 답장",
+        "expectedReaction": "당연하지! 이브 때 진짜 맛있는 거 먹자 ❤️",
+        "successRate": 85
+      },
+      {
+        "tone": "sincere",
+        "text": "크리스마스에 알바라니 속상하겠다 ㅠㅠ 9시에 만나서 맛있는 거 먹고 힐링하자! ❤️",
+        "why": "힘들어할 남친을 다정하게 위로해 주는 답장",
+        "expectedReaction": "응 ㅠㅠ 맛있는 거 먹고 푹 쉬자 진짜 고마워!",
+        "successRate": 88
+      }
+    ],
+    "nextStep": "25일 늦은 밤 데이트를 약속하거나 이브 날 추가 데이트 제안하기",
+    "warnings": [
+      "거절하지 못했다고 남친을 탓하면 크리스마스 기분을 망칠 수 있으니 주의하세요."
+    ],
+    "memory": [
+      "12/13(일) 태오가 크리스마스 당일 알바가 잡혀 9시 이후에 만나자고 제안함."
+    ]
+  }
+}

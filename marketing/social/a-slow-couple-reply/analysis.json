@@ -1,0 +1,68 @@
+{
+  "at": "2026-12-12T15:41:00.781Z",
+  "note": "운영 코치 서버(/api/coach)가 돌려준 실제 결과 — app-reel 녹화에 넣음",
+  "request": {
+    "crush": {
+      "name": "서윤",
+      "gender": "female",
+      "relationship": "dating",
+      "style": [],
+      "notes": "",
+      "heat": 0
+    },
+    "user": {
+      "name": "",
+      "gender": "male",
+      "style": []
+    },
+    "tone": "natural",
+    "emoji": "on",
+    "toneChosen": false,
+    "emojiChosen": false,
+    "text": "여친 답장이 요즘 계속 늦어\n나: 오늘 저녁 뭐 먹었어?\n서윤: 아 미안 이제 봤다 ㅠ\n서윤: 요즘 과제랑 알바 때문에 정신이 없어",
+    "history": [],
+    "today": "12/13(일)"
+  },
+  "analysis": {
+    "callName": null,
+    "speechLevel": "casual",
+    "summary": "마음이 식은 게 아니라 정말 과제와 알바로 정신없는 상황이에요. 서운해하기보다 따뜻하게 이해해주면 더 고마워할 거예요!",
+    "temperature": "warm",
+    "interestScore": 70,
+    "heatDelta": 2,
+    "insights": [
+      "과제와 알바가 겹쳐 실제로 정신없는 상황이에요.",
+      "답장이 늦은 것에 대해 미안함을 표하며 사유를 전달했어요."
+    ],
+    "replies": [
+      {
+        "tone": "natural",
+        "text": "아이구 과제에 알바까지 진짜 고생이 많다 🥹 밥은 제때 챙겨 먹었어?",
+        "why": "바쁜 상황을 배려하며 따뜻하게 챙겨주는 질문",
+        "expectedReaction": "웅 대충 떼웠어 ㅠ 챙겨줘서 고마워",
+        "successRate": 85
+      },
+      {
+        "tone": "sincere",
+        "text": "많이 피곤하겠다 🥺 엄청 바쁘면 연락은 편할 때 천천히 해도 돼!",
+        "why": "부담을 덜어주어 고마움과 안도감을 주는 멘트",
+        "expectedReaction": "고마워 🥺 이것만 마무리하고 연락할게!",
+        "successRate": 80
+      },
+      {
+        "tone": "witty",
+        "text": "울 서윤이 몸이 두 개라도 부족하겠네 😭 토닥토닥 힘내자!",
+        "why": "애정 어린 유머로 지친 기분을 띄워주는 응원",
+        "expectedReaction": "ㅎㅎ ㅠㅠ 진짜 몸 부족해.. 고마워 힘낼게!",
+        "successRate": 80
+      }
+    ],
+    "nextStep": "서운해하기보다 바쁜 서윤이를 위해 따뜻하게 응원해주기",
+    "warnings": [
+      "답장이 늦는다고 서운함을 내비치거나 다그치지 마세요."
+    ],
+    "memory": [
+      "12/13(일) 서윤이가 과제와 알바로 정신이 없어 답장이 늦었다고 미안해함."
+    ]
+  }
+}
