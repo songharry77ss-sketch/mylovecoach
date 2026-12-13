@@ -33,7 +33,7 @@ const CHAT_SCALE = 1.12;
 export const DEFAULT_STEPS = ['채팅방 만들고', '받은 카톡 넣고', 'AI가 답장 3개 추천', '골라서 복사'];
 
 /** AI 글 속 이모지 중 그림이 없는 것은 뺀다 (네모로 깨지지 않게) */
-const safe = (s) => {
+export const safe = (s) => {
   let out = String(s ?? '');
   for (const e of missingEmoji(out)) out = out.split(e).join('');
   return out.replace(/\s{2,}/g, ' ').trim();
@@ -302,8 +302,9 @@ function appFrames(rec, steps, budget) {
 /**
  * file: 한 편 MP4. split: { head, tail } 를 주면 둘로 나눠 저장한다 — 훅+앱 / 보내면?+끝 카드 (ai-reel 이 사이에 사람 장면을 넣음)
  * total: 영상 전체 길이 상한(초) — 앱 구간이 남는 만큼만 쓴다
+ * appSeconds: 훅+앱 길이를 바로 정할 때(초, total 대신) · endOnly: 「이렇게 보내면(예상 반응)」을 빼고 끝 카드만 (drama-reel — 이야기가 반전을 보여 줌)
  */
-export async function makeAppReel(it, analysis, rec, file, { split, total = 19.5 } = {}) {
+export async function makeAppReel(it, analysis, rec, file, { split, total = 19.5, appSeconds, endOnly = false } = {}) {
   const pick = pickIndex(it, analysis);
   const chosen = analysis.replies[pick];
   const mine = safe(chosen.text);
@@ -323,18 +324,20 @@ export async function makeAppReel(it, analysis, rec, file, { split, total = 19.5
   // 3·4) 보내면? · 끝 카드 (먼저 길이를 재서 앱 구간 몫을 정한다)
   const tail = [];
   const addT = (tree, dur, pop = false) => tail.push({ tree, dur, pop });
-  addT(resultScene(it, mine, theirs, rate, { stage: 0 }), 0.3);
-  for (const p of [0.3, 0.65]) addT(resultScene(it, mine, theirs, rate, { stage: 1, pop: p }), 1 / FPS, p === 0.3);
-  addT(resultScene(it, mine, theirs, rate, { stage: 1 }), 0.8);
-  for (const d of [1, 2, 3]) addT(resultScene(it, mine, theirs, rate, { stage: 1.5, dots: d }), 0.15);
-  for (const p of [0.3, 0.65]) addT(resultScene(it, mine, theirs, rate, { stage: 2, pop: p }), 1 / FPS, p === 0.3);
-  addT(resultScene(it, mine, theirs, rate, { stage: 2 }), 1.6);
+  if (!endOnly) {
+    addT(resultScene(it, mine, theirs, rate, { stage: 0 }), 0.3);
+    for (const p of [0.3, 0.65]) addT(resultScene(it, mine, theirs, rate, { stage: 1, pop: p }), 1 / FPS, p === 0.3);
+    addT(resultScene(it, mine, theirs, rate, { stage: 1 }), 0.8);
+    for (const d of [1, 2, 3]) addT(resultScene(it, mine, theirs, rate, { stage: 1.5, dots: d }), 0.15);
+    for (const p of [0.3, 0.65]) addT(resultScene(it, mine, theirs, rate, { stage: 2, pop: p }), 1 / FPS, p === 0.3);
+    addT(resultScene(it, mine, theirs, rate, { stage: 2 }), 1.6);
+  }
   for (const e of [0.25, 0.5, 0.75, 0.9]) addT(endScene(it, e), 1 / FPS, e === 0.25);
   addT(endScene(it, 1), 2.2);
   const tailSec = tail.reduce((a, f) => a + Math.max(1, Math.round(f.dur * FPS)) / FPS, 0);
 
   // 2) 실제 앱 — 전체가 total(기본 19.5초)을 넘지 않게
-  const app = appFrames(rec, steps, Math.min(11.5, total - hookSec - tailSec));
+  const app = appFrames(rec, steps, Math.min(11.5, appSeconds ? appSeconds - hookSec : total - hookSec - tailSec));
   frames.push(...app.frames);
   if (split) return (await saveMp4(frames, W, H, split.head)) + (await saveMp4(tail, W, H, split.tail));
   frames.push(...tail);

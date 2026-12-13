@@ -97,7 +97,8 @@ jobs:
         run: |
           cd "out/$ID"
           ffmpeg -hide_banner -loglevel error -y -i reel.mp4 -vf "fps=1,scale=270:-1,tile=8x4" -frames:v 1 contact.jpg
-          ffmpeg -hide_banner -loglevel error -y -i person.mp4 -vf "fps=2,scale=200:-1,tile=8x3" -frames:v 1 person-contact.jpg
+          # drama-reel 은 사람 영상(person.mp4)이 따로 없다
+          if [ -f person.mp4 ]; then ffmpeg -hide_banner -loglevel error -y -i person.mp4 -vf "fps=2,scale=200:-1,tile=8x3" -frames:v 1 person-contact.jpg; fi
           if [ -f other.mp4 ]; then ffmpeg -hide_banner -loglevel error -y -i other.mp4 -vf "fps=2,scale=200:-1,tile=8x2" -frames:v 1 other-contact.jpg; fi
 
       - uses: actions/upload-artifact@v4

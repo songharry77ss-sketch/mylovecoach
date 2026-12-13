@@ -232,7 +232,8 @@ export function mixInto(video, layers, seconds) {
 export async function addSound(it, made, dir, { env = process.env, fetchImpl = fetch, log = console.log } = {}) {
   const video = made.media?.[0];
   if (!video || it.sound === false) return { cues: 0, voice: false, skipped: 0 };
-  const list = it.sound ?? defaultSound(it.format, made.anchors);
+  // made.cues: 포맷이 장면에 맞춰 정해 준 기본 소리 (drama-reel — 알림 띠링·반전 둥)
+  const list = it.sound ?? made.cues ?? defaultSound(it.format, made.anchors);
   const cues = resolveCues(list, { anchors: made.anchors ?? {}, seconds: made.seconds ?? 0 });
   if (!cues.length) return { cues: 0, voice: false, skipped: 0 };
   const soundDir = path.join(dir, 'sound');
