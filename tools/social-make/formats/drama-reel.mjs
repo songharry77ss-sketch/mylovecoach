@@ -10,7 +10,7 @@
 //     notify?: { name, text, at? (초, 기본 0.35), top? (px, 기본 850) } — 화면에 뜨는 카톡 알림,
 //     reply?: true — 앱이 추천한 실제 답장을 「내가 보낸 말풍선」으로 보여 준다 (앱 장면 뒤에서만),
 //     punch?: true — 흰 번쩍임 + 확 다가가기(반전), flip?: true — 좌우 뒤집기 (같은 인물 그림을 다른 컷처럼), sfx? — 이 장면이 시작될 때 낼 소리 },
-//   { app: true, seconds? (5~11, 기본 8) } — 딱 하나 ]
+//   { app: true, seconds? (5~11, 기본 8 — 실제 앱 녹화 + 추천 답장 크게 보기 2.8초) } — 딱 하나 ]
 import { spawnSync } from 'node:child_process';
 import { rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -19,8 +19,9 @@ import { coachRequestOf, demoUser, realAnalysis, requestMismatch, typedText } fr
 import { box, col, ffmpegPath, png, row, text } from '../kit.mjs';
 import { recordApp } from '../record-app.mjs';
 import { SFX } from '../sound.mjs';
-import { imageAt, motionFilter, overlayTree, probe, stillFilter, videoAt } from './ai-reel.mjs';
+import { imageAt, motionFilter, probe, stillFilter, videoAt } from './ai-reel.mjs';
 import { checkAppReel, makeAppReel, pickIndex, safe } from './app-reel.mjs';
+import { saveMp4 } from '../video.mjs';
 
 const W = 1080;
 const H = 1920;
@@ -42,21 +43,46 @@ const motion = (s, i) => videoAt(s.motion, `scenes[${i}].motion`);
 
 const layer = (...children) => box({ width: W, height: H, fontFamily: 'Pretendard' }, ...children);
 
+/** 자막 글자 크기 — 가장 긴 줄이 화면을 꽉 채우게 (2026-12-13 사장님 「더 가시성 좋게」: 64px 고정 → 78~112px) */
+export const captionSize = (value) => {
+  // 한글 한 칸 · 띄어쓰기/영문·숫자·부호 반 칸으로 어림한다
+  const units = Math.max(...String(value).split('\n').map((l) => [...l].reduce((a, c) => a + (/[ -~]/.test(c) ? 0.52 : 0.96), 0)));
+  return Math.round(Math.max(78, Math.min(112, 900 / units)));
+};
+
+/** 사람 장면 자막 — 크고 두꺼운 글씨, 마지막 줄(핵심)은 노란 상자 */
+export const captionTree = (value, top, badge) => {
+  const size = captionSize(value);
+  const lines = String(value).split('\n');
+  return layer(
+    box(
+      { position: 'absolute', left: 0, right: 0, top: 150, justifyContent: 'center' },
+      text(`AI로 만든 장면 · ${badge}`, { padding: '9px 24px', borderRadius: 999, backgroundColor: 'rgba(0,0,0,0.5)', fontSize: 30, fontWeight: 700, color: '#FFFFFF', letterSpacing: -0.5 }),
+    ),
+    col(
+      { position: 'absolute', left: 0, right: 0, top, alignItems: 'center' },
+      ...lines.map((line, i) =>
+        text(line, { marginTop: i ? 12 : 0, padding: '6px 30px 10px', borderRadius: 20, backgroundColor: i === lines.length - 1 ? '#FFE812' : '#FFFFFF', color: '#111111', fontSize: size, fontWeight: 900, letterSpacing: -size * 0.045, lineHeight: 1.18, boxShadow: '0 10px 30px rgba(0,0,0,0.35)' }),
+      ),
+    ),
+  );
+};
+
 /** 휴대폰에 뜨는 카톡 알림 — 특정 메신저 상표는 쓰지 않는다 */
 export const notifyTree = (n) =>
   layer(
     box(
       { position: 'absolute', left: 0, right: 0, top: n.top ?? NOTIFY_TOP, justifyContent: 'center' },
       row(
-        { width: 940, gap: 28, padding: '30px 36px', borderRadius: 44, backgroundColor: 'rgba(255,255,255,0.96)' },
+        { width: 1000, gap: 28, padding: '34px 38px', borderRadius: 48, backgroundColor: '#FFFFFF', boxShadow: '0 16px 50px rgba(0,0,0,0.4)' },
         box(
-          { width: 92, height: 92, borderRadius: 26, backgroundColor: '#FFE45C', alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
-          box({ width: 52, height: 40, borderRadius: 20, backgroundColor: '#2B2B2B' }),
+          { width: 112, height: 112, borderRadius: 32, backgroundColor: '#FFE45C', alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
+          box({ width: 62, height: 48, borderRadius: 24, backgroundColor: '#2B2B2B' }),
         ),
         col(
           { flexGrow: 1, flexShrink: 1 },
-          row({ justifyContent: 'space-between' }, text(n.name, { fontSize: 36, fontWeight: 800, color: '#191F28', letterSpacing: -1 }), text('지금', { fontSize: 28, fontWeight: 600, color: '#8B95A1' })),
-          text(n.text, { marginTop: 6, fontSize: 46, fontWeight: 800, color: '#191F28', letterSpacing: -1.6, lineHeight: 1.28 }),
+          row({ justifyContent: 'space-between' }, text(n.name, { fontSize: 40, fontWeight: 800, color: '#191F28', letterSpacing: -1 }), text('지금', { fontSize: 32, fontWeight: 600, color: '#8B95A1' })),
+          text(n.text, { marginTop: 6, fontSize: 60, fontWeight: 900, color: '#111111', letterSpacing: -2.6, lineHeight: 1.24 }),
         ),
       ),
     ),
@@ -67,10 +93,51 @@ export const replyTree = (value, top = REPLY_TOP) =>
   layer(
     col(
       { position: 'absolute', right: 60, left: 60, top, alignItems: 'flex-end' },
-      text('연애코치가 골라 준 답장', { padding: '8px 22px', borderRadius: 999, backgroundColor: '#3DA0F2', color: '#FFFFFF', fontSize: 30, fontWeight: 800, letterSpacing: -0.6 }),
-      text(value, { marginTop: 12, maxWidth: 860, padding: '26px 36px', borderRadius: 40, backgroundColor: '#FFE45C', color: '#191F28', fontSize: 46, fontWeight: 800, letterSpacing: -1.6, lineHeight: 1.32 }),
+      text('연애코치가 골라 준 답장', { padding: '10px 26px', borderRadius: 999, backgroundColor: '#1E7BE0', color: '#FFFFFF', fontSize: 38, fontWeight: 800, letterSpacing: -0.6 }),
+      text(value, { marginTop: 14, maxWidth: 960, padding: '30px 40px', borderRadius: 48, backgroundColor: '#FFE45C', color: '#111111', fontSize: 62, fontWeight: 900, letterSpacing: -2.6, lineHeight: 1.28, boxShadow: '0 16px 50px rgba(0,0,0,0.4)' }),
     ),
   );
+
+// ───────────── 추천 답장 크게 보기 ─────────────
+
+/** 앱 화면 안의 글씨는 휴대폰에서 작아서, 방금 앱이 준 답장 3개(실제 결과 그대로)를 화면 가득 크게 다시 보여 준다 */
+export function repliesTree(replies, pick, { shown = 3, picked = 0 } = {}) {
+  return col(
+    { width: W, height: H, backgroundColor: '#EAF4FF', fontFamily: 'Pretendard', padding: '470px 50px 0' },
+    text('나만의 연애코치', { fontSize: 46, fontWeight: 800, color: '#1E7BE0', letterSpacing: -1.6 }),
+    text('이렇게 답장해 봐', { marginTop: 4, fontSize: 104, fontWeight: 900, color: '#111111', letterSpacing: -4.6, lineHeight: 1.2 }),
+    col(
+      { marginTop: 40 },
+      ...replies.slice(0, 3).map((r, i) => {
+        const on = picked > 0 && i === pick;
+        return box(
+          { marginTop: i ? 26 : 0, width: 980, opacity: i < shown ? (picked > 0 && !on ? 0.38 : 1) : 0 },
+          row(
+            { width: 980, gap: 28, padding: '34px 36px', borderRadius: 44, backgroundColor: on ? '#FFE812' : '#FFFFFF', border: `5px solid ${on ? '#111111' : '#FFFFFF'}` },
+            box({ width: 78, height: 78, borderRadius: 39, flexShrink: 0, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? '#111111' : '#1E7BE0' }, text(String(i + 1), { fontSize: 44, fontWeight: 900, color: '#FFFFFF' })),
+            text(safe(r.text), { flexShrink: 1, fontSize: 58, fontWeight: 800, color: '#111111', letterSpacing: -2.2, lineHeight: 1.28 }),
+          ),
+        );
+      }),
+    ),
+    text('앱이 실제로 추천한 답장이에요', { marginTop: 44, fontSize: 34, fontWeight: 700, color: '#4E5968', letterSpacing: -0.8 }),
+  );
+}
+
+const repliesFrames = (replies, pick) => [
+  { tree: repliesTree(replies, pick, { shown: 1 }), dur: 0.3, pop: true },
+  { tree: repliesTree(replies, pick, { shown: 2 }), dur: 0.3, pop: true },
+  { tree: repliesTree(replies, pick, { shown: 3 }), dur: 1.1, pop: true },
+  { tree: repliesTree(replies, pick, { shown: 3, picked: 1 }), dur: 1.1, pop: true },
+];
+const REPLIES_SECONDS = 2.8;
+
+/** 앱을 화면 가득 크게 — 폰 틀이 화면 폭을 거의 채운다 (답장은 바로 뒤 큰 카드로 읽힌다) */
+const APP_CAMS = {
+  full: { z: 1.34, fy: 0.5, y: 1060 },
+  composer: { z: 1.62, fy: 0.88, y: 1330 },
+  replies: { z: 1.6, fy: 0.42, y: 1030 },
+};
 
 // ───────────── ffmpeg ─────────────
 
@@ -86,7 +153,7 @@ export async function sceneClip(it, s, i, dir, replyText) {
   const out = path.join(dir, `_scene-${i}.mp4`);
   const over = path.join(dir, `_scene-${i}.png`);
   const pop = path.join(dir, `_scene-${i}-pop.png`);
-  writeFileSync(over, await png(overlayTree(s.caption, s.captionTop ?? CAPTION_TOP, it.badge ?? DEFAULT_BADGE), W, H));
+  writeFileSync(over, await png(captionTree(s.caption, s.captionTop ?? CAPTION_TOP, it.badge ?? DEFAULT_BADGE), W, H));
   const popTree = s.notify ? notifyTree(s.notify) : s.reply ? replyTree(replyText) : null;
   if (popTree) writeFileSync(pop, await png(popTree, W, H));
   const at = s.notify?.at ?? NOTIFY_AT;
@@ -212,10 +279,13 @@ export async function makeDramaReelItem(it, dir) {
   const head = path.join(dir, '_part-app.mp4');
   const tail = path.join(dir, '_part-end.mp4');
   const appScene = it.scenes.find((s) => s.app);
-  await makeAppReel(it, real.analysis, rec, null, { split: { head, tail }, appSeconds: appScene.seconds ?? APP_SECONDS, endOnly: true });
+  await makeAppReel(it, real.analysis, rec, null, { split: { head, tail }, appSeconds: (appScene.seconds ?? APP_SECONDS) - REPLIES_SECONDS, endOnly: true, hook: false, cams: APP_CAMS });
+  const cards = path.join(dir, '_part-replies.mp4');
+  await saveMp4(repliesFrames(real.analysis.replies, pick), W, H, cards);
+  joinClips([head, cards].map((f) => ({ file: f, seconds: probe(f).seconds, audio: true })), path.join(dir, '_part-app2.mp4'));
 
   const clips = [];
-  for (const [i, s] of it.scenes.entries()) clips.push(s.app ? { file: head, seconds: probe(head).seconds, audio: true, temp: [head] } : await sceneClip(it, s, i, dir, replyText));
+  for (const [i, s] of it.scenes.entries()) clips.push(s.app ? { file: path.join(dir, '_part-app2.mp4'), seconds: probe(path.join(dir, '_part-app2.mp4')).seconds, audio: true, temp: [head, cards, path.join(dir, '_part-app2.mp4')] } : await sceneClip(it, s, i, dir, replyText));
   const endSeconds = probe(tail).seconds;
   const file = path.join(dir, 'reel.mp4');
   const seconds = joinClips([...clips, { file: tail, seconds: endSeconds, audio: true }], file);

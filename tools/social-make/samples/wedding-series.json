@@ -1,5 +1,5 @@
 {
-  "note": "드라마 릴스 「형수님」 — 지어낸 이야기 + AI 가상 인물 + 실제 앱. 신부·전남친 그림은 무료 Z-Image-Turbo(Apache-2.0), 신랑은 예전에 만든 가상 인물(samples/late-reply) — 실제 인물 사진은 쓰지 않았다.",
+  "note": "드라마 릴스 「형수님」 — 지어낸 이야기 + AI 가상 인물 + 실제 앱. 인물 그림은 ChatGPT 로 만든 가상 인물이고, 움직임은 LivePortrait(MIT) 로 이 PC 에서 넣었다(얼굴 위치는 손으로 지정 — 비상업용 InsightFace 는 안 씀). 실제 인물 사진은 쓰지 않았다.",
   "items": [
     {
       "id": "drama-wedding-1",
@@ -41,19 +41,21 @@
       "scenes": [
         {
           "still": "tools/social-make/samples/wedding/bride-a.jpg",
-          "seconds": 3,
+          "motion": "tools/social-make/samples/wedding/motion/bride-a.mp4",
+          "seconds": 3.2,
           "caption": "결혼식 전날 밤\n전남친한테 온 카톡",
           "captionTop": 1180,
           "notify": {
             "name": "시우 (전남친)",
             "text": "내일 식장에서 봬요, 형수님",
-            "at": 0.3,
+            "at": 0.35,
             "top": 900
           }
         },
         {
           "still": "tools/social-make/samples/wedding/brother.jpg",
-          "seconds": 2.4,
+          "motion": "tools/social-make/samples/wedding/motion/brother.mp4",
+          "seconds": 2.7,
           "caption": "남편 될 사람의\n친동생이었다",
           "captionTop": 1180,
           "punch": true
@@ -64,13 +66,15 @@
         },
         {
           "still": "tools/social-make/samples/wedding/bride-b.jpg",
-          "seconds": 2.8,
+          "motion": "tools/social-make/samples/wedding/motion/bride-b.mp4",
+          "seconds": 2.9,
           "caption": "그대로 보냈더니",
           "captionTop": 1230,
           "reply": true
         },
         {
-          "still": "tools/social-make/samples/late-reply/doyun-ep3-other.jpg",
+          "still": "tools/social-make/samples/wedding/groom.jpg",
+          "motion": "tools/social-make/samples/wedding/motion/groom.mp4",
           "seconds": 3.2,
           "caption": "남편이 시킨\n테스트였다",
           "captionTop": 1230,
@@ -79,16 +83,15 @@
             "name": "시우 (친동생)",
             "text": "형, 형수님 합격이야ㅋㅋ",
             "at": 0.5,
-            "top": 960
-          },
-          "motion": "tools/social-make/samples/late-reply/motion/doyun-ep3-other.mp4"
+            "top": 950
+          }
         },
         {
-          "still": "tools/social-make/samples/wedding/bride-a.jpg",
-          "seconds": 2.2,
+          "still": "tools/social-make/samples/wedding/bride-c.jpg",
+          "motion": "tools/social-make/samples/wedding/motion/bride-c.mp4",
+          "seconds": 2.8,
           "caption": "이 결혼\n해? 말아?",
           "captionTop": 1180,
-          "flip": true,
           "punch": true,
           "sfx": "heart"
         }

@@ -32,3 +32,10 @@ test('기본 소리 — 알림에 띠링, 반전에 둥, 보낸 답장에 톡', 
   const clips = [{ seconds: 3, pop: 0.3 }, { seconds: 2, pop: null }, { seconds: 8 }, { seconds: 3, pop: 0.35 }];
   assert.deepEqual(dramaCues(scenes, clips), [{ at: 0.3, sfx: 'ding' }, { at: 3, sfx: 'sting' }, { at: 13.35, sfx: 'pop' }]);
 });
+
+test('자막은 긴 줄에 맞춰 커지고(78~112px), 화면 밖으로 나가지 않는다', async () => {
+  const { captionSize } = await import('./formats/drama-reel.mjs');
+  assert.equal(captionSize('짧게'), 112);
+  assert.ok(captionSize('결혼식 전날 밤\n전남친한테 온 카톡') >= 90);
+  assert.equal(captionSize('아주아주아주아주 긴 자막을 한 줄로 써 버린 경우'), 78);
+});

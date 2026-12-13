@@ -134,11 +134,11 @@ export function timeline(marks, budget = 11) {
   };
 }
 
-function cameraAt(tl, o) {
+function cameraAt(tl, o, cams = CAM) {
   const p = tl.pieceAt(o);
   const i = tl.pieces.indexOf(p);
-  const to = CAM[p.cam];
-  const from = CAM[tl.pieces[i - 1]?.cam ?? p.cam];
+  const to = cams[p.cam];
+  const from = cams[tl.pieces[i - 1]?.cam ?? p.cam];
   if (from === to) return to;
   const k = easeInOut(clamp01((o - p.o0) / (p.slow ? p.o1 - p.o0 : 0.45)));
   const mix = (a, b) => a + (b - a) * k;
@@ -272,7 +272,7 @@ const frameAt = (frames, r) => {
 };
 
 /** 녹화 결과 → 앱 구간 프레임 목록 (+ 누를 때 톡 소리) */
-function appFrames(rec, steps, budget) {
+function appFrames(rec, steps, budget, cams) {
   const tl = timeline(rec.marks, budget);
   const n = Math.round(tl.total * FPS);
   const tapAt = new Set(rec.taps.map((t) => Math.round(tl.outAt(t) * FPS)));
@@ -294,7 +294,7 @@ function appFrames(rec, steps, budget) {
       uri = `data:image/jpeg;base64,${rec.frames[idx].jpg.toString('base64')}`;
     }
     const stepK = i === 0 ? 1 : ease(clamp01((o - stepStart) / 0.22));
-    out.push({ tree: appScene(uri, cameraAt(tl, o), p.step, stepK, steps), dur: 1 / FPS, pop: tapAt.has(i) });
+    out.push({ tree: appScene(uri, cameraAt(tl, o, cams), p.step, stepK, steps), dur: 1 / FPS, pop: tapAt.has(i) });
   }
   return { frames: out, tl };
 }
@@ -302,9 +302,9 @@ function appFrames(rec, steps, budget) {
 /**
  * file: 한 편 MP4. split: { head, tail } 를 주면 둘로 나눠 저장한다 — 훅+앱 / 보내면?+끝 카드 (ai-reel 이 사이에 사람 장면을 넣음)
  * total: 영상 전체 길이 상한(초) — 앱 구간이 남는 만큼만 쓴다
- * appSeconds: 훅+앱 길이를 바로 정할 때(초, total 대신) · endOnly: 「이렇게 보내면(예상 반응)」을 빼고 끝 카드만 (drama-reel — 이야기가 반전을 보여 줌)
+ * appSeconds: 훅+앱 길이를 바로 정할 때(초, total 대신) · hook: false 면 첫 카톡 화면 없이 바로 앱 · cams: 카메라(확대)를 바꿀 때 · endOnly: 「이렇게 보내면(예상 반응)」을 빼고 끝 카드만 (drama-reel — 이야기가 반전을 보여 줌)
  */
-export async function makeAppReel(it, analysis, rec, file, { split, total = 19.5, appSeconds, endOnly = false } = {}) {
+export async function makeAppReel(it, analysis, rec, file, { split, total = 19.5, appSeconds, endOnly = false, hook = true, cams } = {}) {
   const pick = pickIndex(it, analysis);
   const chosen = analysis.replies[pick];
   const mine = safe(chosen.text);
@@ -316,9 +316,11 @@ export async function makeAppReel(it, analysis, rec, file, { split, total = 19.5
 
   // 1) 훅 — 첫 장면부터 제목 + 받은 카톡 전부 (넘기기 전에 상황이 다 보이게), 이어서 「연애코치한테 물어봤어」
   const received = it.messages.filter((m) => !m.day);
-  add(hookScene(it, { shown: received.length }), 0.95, true);
-  for (const h of [0.3, 0.6, 0.85]) add(hookScene(it, { shown: received.length, hint: h }), 1 / FPS, h === 0.3);
-  add(hookScene(it, { shown: received.length, hint: 1 }), 0.75);
+  if (hook) {
+    add(hookScene(it, { shown: received.length }), 0.95, true);
+    for (const h of [0.3, 0.6, 0.85]) add(hookScene(it, { shown: received.length, hint: h }), 1 / FPS, h === 0.3);
+    add(hookScene(it, { shown: received.length, hint: 1 }), 0.75);
+  }
   const hookSec = frames.reduce((a, f) => a + Math.max(1, Math.round(f.dur * FPS)) / FPS, 0);
 
   // 3·4) 보내면? · 끝 카드 (먼저 길이를 재서 앱 구간 몫을 정한다)
@@ -337,7 +339,7 @@ export async function makeAppReel(it, analysis, rec, file, { split, total = 19.5
   const tailSec = tail.reduce((a, f) => a + Math.max(1, Math.round(f.dur * FPS)) / FPS, 0);
 
   // 2) 실제 앱 — 전체가 total(기본 19.5초)을 넘지 않게
-  const app = appFrames(rec, steps, Math.min(11.5, appSeconds ? appSeconds - hookSec : total - hookSec - tailSec));
+  const app = appFrames(rec, steps, Math.min(11.5, appSeconds ? appSeconds - hookSec : total - hookSec - tailSec), cams);
   frames.push(...app.frames);
   if (split) return (await saveMp4(frames, W, H, split.head)) + (await saveMp4(tail, W, H, split.tail));
   frames.push(...tail);
