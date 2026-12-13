@@ -26,6 +26,20 @@ describe('aiOrder + 비즈라우터', () => {
     ]);
   });
 
+  it('AI_PROVIDER_ORDER 를 적으면 새 동의는 Claude 직접 → 비즈라우터, 예전 동의는 그대로 비즈라우터 먼저', () => {
+    const both = { ...env, ANTHROPIC_API_KEY: 'a', BIZROUTER_FIRST: '1', AI_PROVIDER_ORDER: 'anthropic,bizrouter,openai,gemini' };
+    expect(routes(aiOrder(['anthropic', 'openai', 'google'], both))).toEqual([
+      'anthropic',
+      'bizrouter:anthropic/claude-haiku-5.5',
+      'bizrouter:openai/gpt-6-luna',
+      'bizrouter:google/gemini-3.5-flash',
+      'gemini',
+    ]);
+    expect(routes(aiOrder(['google', 'anthropic', 'openai'], both))[0]).toBe('bizrouter:google/gemini-3.5-flash');
+    // 값을 안 적으면 지금처럼 비즈라우터가 맨 앞
+    expect(routes(aiOrder(['anthropic', 'openai', 'google'], { ...both, AI_PROVIDER_ORDER: undefined }))[0]).toBe('bizrouter:anthropic/claude-haiku-5.5');
+  });
+
   it('예전 동의(google 먼저)는 비즈라우터도 Gemini 먼저, BIZROUTER_FIRST=1 이면 맨 앞', () => {
     expect(routes(aiOrder(['google', 'anthropic', 'openai'], { ...env, BIZROUTER_FIRST: '1' }))).toEqual([
       'bizrouter:google/gemini-3.5-flash',

@@ -278,6 +278,8 @@ const AI_NAMES: readonly AiProviderName[] = ['anthropic', 'openai', 'gemini', 'b
  * 동의 목록 맨 앞이 google 이면(예전 동의) Gemini 먼저, 아니면(새 동의) Claude 먼저.
  * Google 에만 동의한 예전 앱이면 Gemini(와 Google 모델을 부르는 비즈라우터)만 남는다.
  * 비즈라우터는 맨 뒤 예비다. BIZROUTER_FIRST=1 이면 맨 앞으로 (직접 연결이 막혔을 때 헛걸음을 줄인다).
+ * 단, 새 동의에 AI_PROVIDER_ORDER 를 적어 두면 그 순서가 먼저다 — 예전 동의만 BIZROUTER_FIRST 를 따른다
+ * (2026-12-13: 구독에 딸린 Claude API 크레딧을 먼저 쓰고 비즈라우터는 예비로 — anthropic,bizrouter,openai,gemini).
  */
 export function aiOrder(consent: readonly string[], env: Record<string, string | undefined> = process.env): { provider: AiProviderName; key: string; model?: string }[] {
   const consented = new Set(consent);
@@ -286,8 +288,9 @@ export function aiOrder(consent: readonly string[], env: Record<string, string |
     .map((p) => p.trim().toLowerCase())
     .filter((p): p is AiProviderName => (AI_NAMES as readonly string[]).includes(p));
   const claudeFirst = consent.length > 0 && consent[0] !== 'google';
-  let order: AiProviderName[] = [...(!claudeFirst ? LEGACY_AI_ORDER : wanted.length ? [...new Set(wanted)] : DEFAULT_AI_ORDER)];
-  if (env.BIZROUTER_FIRST === '1') order = ['bizrouter', ...order.filter((p) => p !== 'bizrouter')];
+  const custom = claudeFirst && wanted.length > 0;
+  let order: AiProviderName[] = [...(!claudeFirst ? LEGACY_AI_ORDER : custom ? [...new Set(wanted)] : DEFAULT_AI_ORDER)];
+  if (env.BIZROUTER_FIRST === '1' && !custom) order = ['bizrouter', ...order.filter((p) => p !== 'bizrouter')];
   const keyOf: Record<AiProviderName, string | undefined> = { anthropic: env.ANTHROPIC_API_KEY, openai: env.OPENAI_API_KEY, gemini: env.GEMINI_API_KEY, bizrouter: env.BIZROUTER_API_KEY };
   // 비즈라우터 모델들은 직접 연결과 같은 회사 순서로 줄 세운다 (새 동의: Claude → GPT → Gemini, 예전 동의: Gemini 먼저)
   const companyRank = order.filter((p): p is Exclude<AiProviderName, 'bizrouter'> => p !== 'bizrouter').map((p) => COMPANY_OF[p]);
