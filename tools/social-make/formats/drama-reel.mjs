@@ -77,11 +77,12 @@ export const captionTree = (value, top = CAPTION_TOP) => {
 };
 
 /** 장면 내내 깔리는 것 — 위쪽 작은 안내 글(AI·지어낸 이야기), 자막이 잘 읽히게 아래를 살짝 어둡게 */
-export const frameTree = (label, shade = 0.5) =>
+export const frameTree = (label, shade = 0.5, { low = false } = {}) =>
   layer(
     box({ position: 'absolute', left: 0, top: 1020, width: W, height: 900, backgroundImage: `linear-gradient(to bottom, rgba(0,0,0,0) 0%, rgba(0,0,0,${shade}) 40%, rgba(0,0,0,${shade}) 100%)` }),
-    box({ position: 'absolute', left: 0, top: 0, width: W, height: 300, backgroundImage: 'linear-gradient(to bottom, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0) 100%)' }),
-    box({ position: 'absolute', left: 0, right: 0, top: 150, justifyContent: 'center' }, text(label, { fontSize: 30, fontWeight: 600, color: 'rgba(255,255,255,0.88)', letterSpacing: -0.4, textShadow: '0 1px 6px rgba(0,0,0,0.9)' })),
+    // 흰 앱 화면 위에서는 작은 글씨가 앱 글자와 겹친다 — 자막 아래 어두운 곳(low)에 놓는다
+    !low && box({ position: 'absolute', left: 0, top: 0, width: W, height: 300, backgroundImage: 'linear-gradient(to bottom, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0) 100%)' }),
+    box({ position: 'absolute', left: 0, right: 0, top: low ? 1546 : 150, justifyContent: 'center' }, text(label, { fontSize: 30, fontWeight: 600, color: 'rgba(255,255,255,0.88)', letterSpacing: -0.4, textShadow: '0 1px 6px rgba(0,0,0,0.9)' })),
   );
 
 /** 휴대폰에 뜨는 카톡 알림 — 특정 메신저 상표는 쓰지 않는다 */
@@ -309,7 +310,7 @@ async function dress(it, s, i, dir, raw, { audio = false, popTree = null, popAt 
     writeFileSync(f, await png(tree, W, H));
     files.push(f);
   };
-  await draw(frameTree(labelOf(s, it.badge), s.app ? 0.88 : s.chat && !subs.length ? 0 : 0.5));
+  await draw(frameTree(labelOf(s, it.badge), s.app ? 0.88 : s.chat && !subs.length ? 0 : 0.5, { low: s.app }));
   for (const sub of subs) await draw(captionTree(sub.text, s.captionTop ?? CAPTION_TOP));
   if (popTree) await draw(popTree);
   const n = Math.round(s.seconds * FPS);
