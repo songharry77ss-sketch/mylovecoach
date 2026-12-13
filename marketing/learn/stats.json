@@ -3122,17 +3122,6 @@
      "watchMs": 2875
     },
     {
-     "at": "2026-12-01T16:54:12.784Z",
-     "ageH": 226,
-     "views": 163,
-     "reach": 143,
-     "saved": 0,
-     "shares": 0,
-     "likes": 0,
-     "comments": 0,
-     "watchMs": 2875
-    },
-    {
      "at": "2026-12-02T22:16:33.056Z",
      "ageH": 255,
      "views": 163,
@@ -3234,6 +3223,17 @@
     {
      "at": "2026-12-12T15:14:41.318Z",
      "ageH": 488,
+     "views": 163,
+     "reach": 143,
+     "saved": 0,
+     "shares": 0,
+     "likes": 0,
+     "comments": 0,
+     "watchMs": 2875
+    },
+    {
+     "at": "2026-12-13T14:01:00.364Z",
+     "ageH": 511,
      "views": 163,
      "reach": 143,
      "saved": 0,
@@ -3420,18 +3420,6 @@
      "profileVisits": 0
     },
     {
-     "at": "2026-12-01T16:54:12.784Z",
-     "ageH": 206,
-     "views": 13,
-     "reach": 6,
-     "saved": 0,
-     "shares": 0,
-     "likes": 0,
-     "comments": 0,
-     "follows": 0,
-     "profileVisits": 0
-    },
-    {
      "at": "2026-12-02T22:16:33.056Z",
      "ageH": 235,
      "views": 13,
@@ -3550,6 +3538,18 @@
      "comments": 0,
      "follows": 0,
      "profileVisits": 0
+    },
+    {
+     "at": "2026-12-13T14:01:00.364Z",
+     "ageH": 491,
+     "views": 13,
+     "reach": 6,
+     "saved": 0,
+     "shares": 0,
+     "likes": 0,
+     "comments": 0,
+     "follows": 0,
+     "profileVisits": 0
     }
    ],
    "meta": {
@@ -3572,18 +3572,6 @@
      "ageH": 70,
      "views": 6,
      "reach": 3,
-     "saved": 0,
-     "shares": 0,
-     "likes": 0,
-     "comments": 0,
-     "follows": 0,
-     "profileVisits": 0
-    },
-    {
-     "at": "2026-12-01T16:54:12.784Z",
-     "ageH": 221,
-     "views": 8,
-     "reach": 5,
      "saved": 0,
      "shares": 0,
      "likes": 0,
@@ -3710,6 +3698,18 @@
      "comments": 0,
      "follows": 0,
      "profileVisits": 0
+    },
+    {
+     "at": "2026-12-13T14:01:00.364Z",
+     "ageH": 506,
+     "views": 8,
+     "reach": 5,
+     "saved": 0,
+     "shares": 0,
+     "likes": 0,
+     "comments": 0,
+     "follows": 0,
+     "profileVisits": 0
     }
    ],
    "meta": {
@@ -3730,17 +3730,6 @@
     {
      "at": "2026-11-26T09:04:19.912Z",
      "ageH": 68,
-     "views": 132,
-     "reach": 113,
-     "saved": 0,
-     "shares": 5,
-     "likes": 1,
-     "comments": 0,
-     "watchMs": 4179
-    },
-    {
-     "at": "2026-12-01T16:54:12.784Z",
-     "ageH": 196,
      "views": 132,
      "reach": 113,
      "saved": 0,
@@ -3858,6 +3847,17 @@
      "likes": 1,
      "comments": 0,
      "watchMs": 4265
+    },
+    {
+     "at": "2026-12-13T14:01:00.364Z",
+     "ageH": 481,
+     "views": 135,
+     "reach": 115,
+     "saved": 0,
+     "shares": 5,
+     "likes": 1,
+     "comments": 0,
+     "watchMs": 4265
     }
    ],
    "meta": {
@@ -3881,17 +3881,6 @@
     {
      "at": "2026-11-27T09:20:16.811Z",
      "ageH": 70,
-     "views": 138,
-     "reach": 123,
-     "saved": 0,
-     "shares": 0,
-     "likes": 0,
-     "comments": 0,
-     "watchMs": 2305
-    },
-    {
-     "at": "2026-12-01T16:54:12.784Z",
-     "ageH": 174,
      "views": 138,
      "reach": 123,
      "saved": 0,
@@ -4009,6 +3998,17 @@
      "likes": 0,
      "comments": 0,
      "watchMs": 2382
+    },
+    {
+     "at": "2026-12-13T14:01:00.364Z",
+     "ageH": 459,
+     "views": 142,
+     "reach": 124,
+     "saved": 0,
+     "shares": 0,
+     "likes": 0,
+     "comments": 0,
+     "watchMs": 2382
     }
    ],
    "meta": {
@@ -4037,17 +4037,6 @@
      "likes": 1,
      "comments": 0,
      "watchMs": 2966
-    },
-    {
-     "at": "2026-12-01T16:54:12.784Z",
-     "ageH": 131,
-     "views": 176,
-     "reach": 138,
-     "saved": 0,
-     "shares": 0,
-     "likes": 1,
-     "comments": 0,
-     "watchMs": 2950
     },
     {
      "at": "2026-12-02T22:16:33.056Z",
@@ -4158,6 +4147,17 @@
      "likes": 1,
      "comments": 0,
      "watchMs": 2992
+    },
+    {
+     "at": "2026-12-13T14:01:00.364Z",
+     "ageH": 416,
+     "views": 180,
+     "reach": 141,
+     "saved": 0,
+     "shares": 0,
+     "likes": 1,
+     "comments": 0,
+     "watchMs": 2992
     }
    ],
    "meta": {
@@ -4176,17 +4176,6 @@
     {
      "at": "2026-11-28T08:36:39.723Z",
      "ageH": 67,
-     "views": 161,
-     "reach": 143,
-     "saved": 0,
-     "shares": 0,
-     "likes": 0,
-     "comments": 0,
-     "watchMs": 2514
-    },
-    {
-     "at": "2026-12-01T16:54:12.784Z",
-     "ageH": 148,
      "views": 161,
      "reach": 143,
      "saved": 0,
@@ -4304,6 +4293,17 @@
      "likes": 0,
      "comments": 0,
      "watchMs": 2514
+    },
+    {
+     "at": "2026-12-13T14:01:00.364Z",
+     "ageH": 433,
+     "views": 161,
+     "reach": 144,
+     "saved": 0,
+     "shares": 0,
+     "likes": 0,
+     "comments": 0,
+     "watchMs": 2514
     }
    ],
    "meta": {
@@ -4327,18 +4327,6 @@
      "ageH": 78,
      "views": 19,
      "reach": 4,
-     "saved": 0,
-     "shares": 0,
-     "likes": 0,
-     "comments": 0,
-     "follows": 0,
-     "profileVisits": 0
-    },
-    {
-     "at": "2026-12-01T16:54:12.784Z",
-     "ageH": 110,
-     "views": 21,
-     "reach": 5,
      "saved": 0,
      "shares": 0,
      "likes": 0,
@@ -4465,6 +4453,18 @@
      "comments": 0,
      "follows": 0,
      "profileVisits": 0
+    },
+    {
+     "at": "2026-12-13T14:01:00.364Z",
+     "ageH": 395,
+     "views": 40,
+     "reach": 11,
+     "saved": 0,
+     "shares": 0,
+     "likes": 0,
+     "comments": 0,
+     "follows": 0,
+     "profileVisits": 0
     }
    ],
    "meta": {
@@ -4492,17 +4492,6 @@
      "likes": 0,
      "comments": 0,
      "watchMs": 3943
-    },
-    {
-     "at": "2026-12-01T16:54:12.784Z",
-     "ageH": 124,
-     "views": 146,
-     "reach": 124,
-     "saved": 0,
-     "shares": 0,
-     "likes": 0,
-     "comments": 0,
-     "watchMs": 3930
     },
     {
      "at": "2026-12-02T22:16:33.056Z",
@@ -4613,6 +4602,17 @@
      "likes": 0,
      "comments": 0,
      "watchMs": 3919
+    },
+    {
+     "at": "2026-12-13T14:01:00.364Z",
+     "ageH": 409,
+     "views": 146,
+     "reach": 125,
+     "saved": 0,
+     "shares": 0,
+     "likes": 0,
+     "comments": 0,
+     "watchMs": 3919
     }
    ],
    "meta": {
@@ -4642,17 +4642,6 @@
      "likes": 0,
      "comments": 0,
      "watchMs": 2969
-    },
-    {
-     "at": "2026-12-01T16:54:12.784Z",
-     "ageH": 127,
-     "views": 123,
-     "reach": 110,
-     "saved": 0,
-     "shares": 0,
-     "likes": 0,
-     "comments": 0,
-     "watchMs": 2947
     },
     {
      "at": "2026-12-02T22:16:33.056Z",
@@ -4763,6 +4752,17 @@
      "likes": 0,
      "comments": 0,
      "watchMs": 2946
+    },
+    {
+     "at": "2026-12-13T14:01:00.364Z",
+     "ageH": 412,
+     "views": 123,
+     "reach": 110,
+     "saved": 0,
+     "shares": 0,
+     "likes": 0,
+     "comments": 0,
+     "watchMs": 2946
     }
    ],
    "meta": {
@@ -4781,17 +4781,6 @@
   },
   "r-sick-t-vs-f": {
    "snaps": [
-    {
-     "at": "2026-11-30T09:18:40.865Z",
-     "ageH": 53,
-     "views": 167,
-     "reach": 144,
-     "saved": 1,
-     "shares": 1,
-     "likes": 0,
-     "comments": 0,
-     "watchMs": 3780
-    },
     {
      "at": "2026-12-01T16:54:12.784Z",
      "ageH": 85,
@@ -4912,6 +4901,17 @@
      "likes": 0,
      "comments": 0,
      "watchMs": 3741
+    },
+    {
+     "at": "2026-12-13T14:01:00.364Z",
+     "ageH": 370,
+     "views": 170,
+     "reach": 145,
+     "saved": 1,
+     "shares": 1,
+     "likes": 0,
+     "comments": 0,
+     "watchMs": 3741
     }
    ],
    "meta": {
@@ -4941,17 +4941,6 @@
      "likes": 0,
      "comments": 0,
      "watchMs": 5056
-    },
-    {
-     "at": "2026-12-01T16:54:12.784Z",
-     "ageH": 100,
-     "views": 199,
-     "reach": 161,
-     "saved": 0,
-     "shares": 0,
-     "likes": 0,
-     "comments": 0,
-     "watchMs": 5075
     },
     {
      "at": "2026-12-02T22:16:33.056Z",
@@ -5055,6 +5044,17 @@
     {
      "at": "2026-12-12T15:14:41.318Z",
      "ageH": 363,
+     "views": 201,
+     "reach": 163,
+     "saved": 0,
+     "shares": 0,
+     "likes": 0,
+     "comments": 0,
+     "watchMs": 5102
+    },
+    {
+     "at": "2026-12-13T14:01:00.364Z",
+     "ageH": 385,
      "views": 201,
      "reach": 163,
      "saved": 0,
@@ -5200,6 +5200,17 @@
      "likes": 0,
      "comments": 0,
      "watchMs": 3390
+    },
+    {
+     "at": "2026-12-13T14:01:00.364Z",
+     "ageH": 348,
+     "views": 157,
+     "reach": 136,
+     "saved": 0,
+     "shares": 0,
+     "likes": 0,
+     "comments": 0,
+     "watchMs": 3390
     }
    ],
    "meta": {
@@ -5338,6 +5349,17 @@
      "likes": 1,
      "comments": 0,
      "watchMs": 3496
+    },
+    {
+     "at": "2026-12-13T14:01:00.364Z",
+     "ageH": 362,
+     "views": 146,
+     "reach": 129,
+     "saved": 0,
+     "shares": 0,
+     "likes": 1,
+     "comments": 0,
+     "watchMs": 3496
     }
    ],
    "meta": {
@@ -5356,30 +5378,6 @@
   },
   "p-xmas-family": {
    "snaps": [
-    {
-     "at": "2026-11-30T09:18:40.865Z",
-     "ageH": 7,
-     "views": 8,
-     "reach": 3,
-     "saved": 0,
-     "shares": 0,
-     "likes": 0,
-     "comments": 0,
-     "follows": 0,
-     "profileVisits": 0
-    },
-    {
-     "at": "2026-12-01T16:54:12.784Z",
-     "ageH": 39,
-     "views": 14,
-     "reach": 5,
-     "saved": 0,
-     "shares": 0,
-     "likes": 0,
-     "comments": 0,
-     "follows": 0,
-     "profileVisits": 0
-    },
     {
      "at": "2026-12-02T22:16:33.056Z",
      "ageH": 68,
@@ -5499,6 +5497,18 @@
      "comments": 0,
      "follows": 0,
      "profileVisits": 0
+    },
+    {
+     "at": "2026-12-13T14:01:00.364Z",
+     "ageH": 324,
+     "views": 33,
+     "reach": 12,
+     "saved": 0,
+     "shares": 0,
+     "likes": 0,
+     "comments": 0,
+     "follows": 0,
+     "profileVisits": 0
     }
    ],
    "meta": {
@@ -5518,28 +5528,6 @@
   },
   "ai-late-reply-2": {
    "snaps": [
-    {
-     "at": "2026-11-30T09:18:40.865Z",
-     "ageH": 23,
-     "views": 147,
-     "reach": 119,
-     "saved": 0,
-     "shares": 0,
-     "likes": 1,
-     "comments": 0,
-     "watchMs": 4254
-    },
-    {
-     "at": "2026-12-01T16:54:12.784Z",
-     "ageH": 54,
-     "views": 148,
-     "reach": 120,
-     "saved": 0,
-     "shares": 0,
-     "likes": 1,
-     "comments": 0,
-     "watchMs": 4242
-    },
     {
      "at": "2026-12-02T22:16:33.056Z",
      "ageH": 84,
@@ -5642,6 +5630,17 @@
     {
      "at": "2026-12-12T15:14:41.318Z",
      "ageH": 317,
+     "views": 153,
+     "reach": 122,
+     "saved": 0,
+     "shares": 0,
+     "likes": 1,
+     "comments": 0,
+     "watchMs": 4283
+    },
+    {
+     "at": "2026-12-13T14:01:00.364Z",
+     "ageH": 339,
      "views": 153,
      "reach": 122,
      "saved": 0,
@@ -5787,6 +5786,17 @@
      "likes": 0,
      "comments": 0,
      "watchMs": 2379
+    },
+    {
+     "at": "2026-12-13T14:01:00.364Z",
+     "ageH": 300,
+     "views": 128,
+     "reach": 112,
+     "saved": 0,
+     "shares": 0,
+     "likes": 0,
+     "comments": 0,
+     "watchMs": 2379
     }
    ],
    "meta": {
@@ -5918,6 +5928,17 @@
     {
      "at": "2026-12-12T15:14:41.318Z",
      "ageH": 292,
+     "views": 147,
+     "reach": 125,
+     "saved": 0,
+     "shares": 0,
+     "likes": 2,
+     "comments": 0,
+     "watchMs": 6032
+    },
+    {
+     "at": "2026-12-13T14:01:00.364Z",
+     "ageH": 314,
      "views": 147,
      "reach": 125,
      "saved": 0,
@@ -6062,6 +6083,18 @@
      "comments": 0,
      "follows": 0,
      "profileVisits": 1
+    },
+    {
+     "at": "2026-12-13T14:01:00.364Z",
+     "ageH": 269,
+     "views": 24,
+     "reach": 7,
+     "saved": 0,
+     "shares": 0,
+     "likes": 0,
+     "comments": 0,
+     "follows": 0,
+     "profileVisits": 1
     }
    ],
    "meta": {
@@ -6170,6 +6203,17 @@
     {
      "at": "2026-12-12T15:14:41.318Z",
      "ageH": 217,
+     "views": 208,
+     "reach": 186,
+     "saved": 0,
+     "shares": 0,
+     "likes": 0,
+     "comments": 0,
+     "watchMs": 2077
+    },
+    {
+     "at": "2026-12-13T14:01:00.364Z",
+     "ageH": 240,
      "views": 208,
      "reach": 186,
      "saved": 0,
@@ -6301,6 +6345,18 @@
      "comments": 0,
      "follows": 0,
      "profileVisits": 0
+    },
+    {
+     "at": "2026-12-13T14:01:00.364Z",
+     "ageH": 251,
+     "views": 41,
+     "reach": 14,
+     "saved": 0,
+     "shares": 0,
+     "likes": 0,
+     "comments": 0,
+     "follows": 0,
+     "profileVisits": 0
     }
    ],
    "meta": {
@@ -6415,6 +6471,18 @@
      "comments": 0,
      "follows": 0,
      "profileVisits": 0
+    },
+    {
+     "at": "2026-12-13T14:01:00.364Z",
+     "ageH": 204,
+     "views": 21,
+     "reach": 10,
+     "saved": 0,
+     "shares": 0,
+     "likes": 0,
+     "comments": 0,
+     "follows": 0,
+     "profileVisits": 0
     }
    ],
    "meta": {
@@ -6512,6 +6580,17 @@
     {
      "at": "2026-12-12T15:14:41.318Z",
      "ageH": 197,
+     "views": 134,
+     "reach": 115,
+     "saved": 0,
+     "shares": 0,
+     "likes": 1,
+     "comments": 0,
+     "watchMs": 2984
+    },
+    {
+     "at": "2026-12-13T14:01:00.364Z",
+     "ageH": 220,
      "views": 134,
      "reach": 115,
      "saved": 0,
@@ -6623,6 +6702,17 @@
      "likes": 0,
      "comments": 0,
      "watchMs": 1995
+    },
+    {
+     "at": "2026-12-13T14:01:00.364Z",
+     "ageH": 225,
+     "views": 120,
+     "reach": 115,
+     "saved": 0,
+     "shares": 0,
+     "likes": 0,
+     "comments": 0,
+     "watchMs": 1995
     }
    ],
    "meta": {
@@ -6715,6 +6805,18 @@
     {
      "at": "2026-12-12T15:14:41.318Z",
      "ageH": 157,
+     "views": 22,
+     "reach": 8,
+     "saved": 0,
+     "shares": 0,
+     "likes": 0,
+     "comments": 0,
+     "follows": 0,
+     "profileVisits": 1
+    },
+    {
+     "at": "2026-12-13T14:01:00.364Z",
+     "ageH": 180,
      "views": 22,
      "reach": 8,
      "saved": 0,
@@ -6817,6 +6919,17 @@
      "likes": 0,
      "comments": 0,
      "watchMs": 3569
+    },
+    {
+     "at": "2026-12-13T14:01:00.364Z",
+     "ageH": 195,
+     "views": 135,
+     "reach": 108,
+     "saved": 0,
+     "shares": 1,
+     "likes": 0,
+     "comments": 0,
+     "watchMs": 3569
     }
    ],
    "meta": {
@@ -6893,6 +7006,17 @@
     {
      "at": "2026-12-12T15:14:41.318Z",
      "ageH": 133,
+     "views": 179,
+     "reach": 156,
+     "saved": 0,
+     "shares": 0,
+     "likes": 0,
+     "comments": 0,
+     "watchMs": 2116
+    },
+    {
+     "at": "2026-12-13T14:01:00.364Z",
+     "ageH": 156,
      "views": 179,
      "reach": 156,
      "saved": 0,
@@ -6982,6 +7106,17 @@
      "likes": 0,
      "comments": 0,
      "watchMs": 1797
+    },
+    {
+     "at": "2026-12-13T14:01:00.364Z",
+     "ageH": 172,
+     "views": 111,
+     "reach": 104,
+     "saved": 0,
+     "shares": 0,
+     "likes": 0,
+     "comments": 0,
+     "watchMs": 1797
     }
    ],
    "meta": {
@@ -7053,6 +7188,17 @@
      "likes": 2,
      "comments": 0,
      "watchMs": 3108
+    },
+    {
+     "at": "2026-12-13T14:01:00.364Z",
+     "ageH": 131,
+     "views": 141,
+     "reach": 113,
+     "saved": 0,
+     "shares": 0,
+     "likes": 2,
+     "comments": 0,
+     "watchMs": 3108
     }
    ],
    "meta": {
@@ -7115,6 +7261,17 @@
     {
      "at": "2026-12-12T15:14:41.318Z",
      "ageH": 109,
+     "views": 118,
+     "reach": 107,
+     "saved": 0,
+     "shares": 0,
+     "likes": 0,
+     "comments": 0,
+     "watchMs": 3069
+    },
+    {
+     "at": "2026-12-13T14:01:00.364Z",
+     "ageH": 132,
      "views": 118,
      "reach": 107,
      "saved": 0,
@@ -7194,6 +7351,17 @@
      "likes": 0,
      "comments": 0,
      "watchMs": 2174
+    },
+    {
+     "at": "2026-12-13T14:01:00.364Z",
+     "ageH": 146,
+     "views": 118,
+     "reach": 108,
+     "saved": 0,
+     "shares": 0,
+     "likes": 0,
+     "comments": 0,
+     "watchMs": 2367
     }
    ],
    "meta": {
@@ -7249,6 +7417,17 @@
      "ageH": 97,
      "views": 27,
      "reach": 13,
+     "saved": 0,
+     "shares": 0,
+     "likes": 1,
+     "comments": 0,
+     "watchMs": 7824
+    },
+    {
+     "at": "2026-12-13T14:01:00.364Z",
+     "ageH": 120,
+     "views": 27,
+     "reach": 14,
      "saved": 0,
      "shares": 0,
      "likes": 1,
@@ -7314,6 +7493,17 @@
      "likes": 0,
      "comments": 0,
      "watchMs": 2065
+    },
+    {
+     "at": "2026-12-13T14:01:00.364Z",
+     "ageH": 121,
+     "views": 136,
+     "reach": 123,
+     "saved": 0,
+     "shares": 0,
+     "likes": 0,
+     "comments": 0,
+     "watchMs": 2065
     }
    ],
    "meta": {
@@ -7357,6 +7547,17 @@
     {
      "at": "2026-12-12T15:14:41.318Z",
      "ageH": 61,
+     "views": 127,
+     "reach": 108,
+     "saved": 0,
+     "shares": 0,
+     "likes": 0,
+     "comments": 0,
+     "watchMs": 3956
+    },
+    {
+     "at": "2026-12-13T14:01:00.364Z",
+     "ageH": 84,
      "views": 127,
      "reach": 108,
      "saved": 0,
@@ -7415,6 +7616,17 @@
      "likes": 0,
      "comments": 0,
      "watchMs": 3054
+    },
+    {
+     "at": "2026-12-13T14:01:00.364Z",
+     "ageH": 97,
+     "views": 123,
+     "reach": 108,
+     "saved": 0,
+     "shares": 0,
+     "likes": 0,
+     "comments": 0,
+     "watchMs": 3054
     }
    ],
    "meta": {
@@ -7456,6 +7668,17 @@
      "likes": 1,
      "comments": 0,
      "watchMs": 6109
+    },
+    {
+     "at": "2026-12-13T14:01:00.364Z",
+     "ageH": 52,
+     "views": 139,
+     "reach": 115,
+     "saved": 0,
+     "shares": 0,
+     "likes": 1,
+     "comments": 0,
+     "watchMs": 6084
     }
    ],
    "meta": {
@@ -7497,6 +7720,18 @@
      "comments": 0,
      "follows": 0,
      "profileVisits": 0
+    },
+    {
+     "at": "2026-12-13T14:01:00.364Z",
+     "ageH": 57,
+     "views": 18,
+     "reach": 7,
+     "saved": 0,
+     "shares": 0,
+     "likes": 0,
+     "comments": 0,
+     "follows": 0,
+     "profileVisits": 0
     }
    ],
    "meta": {
@@ -7524,6 +7759,17 @@
      "likes": 0,
      "comments": 0,
      "watchMs": 3207
+    },
+    {
+     "at": "2026-12-13T14:01:00.364Z",
+     "ageH": 34,
+     "views": 161,
+     "reach": 128,
+     "saved": 0,
+     "shares": 0,
+     "likes": 0,
+     "comments": 0,
+     "watchMs": 3207
     }
    ],
    "meta": {
@@ -7539,7 +7785,61 @@
     ],
     "hourKst": 13
    }
+  },
+  "p-blind-date-first": {
+   "snaps": [
+    {
+     "at": "2026-12-13T14:01:00.364Z",
+     "ageH": 5,
+     "views": 24,
+     "reach": 5,
+     "saved": 0,
+     "shares": 0,
+     "likes": 0,
+     "comments": 0,
+     "follows": 0,
+     "profileVisits": 0
+    }
+   ],
+   "meta": {
+    "mediaId": "18346051231274143",
+    "url": "https://www.instagram.com/p/Dg4eIcrjDYv/",
+    "postedAt": "2026-12-13T08:40:11+0000",
+    "kind": "carousel",
+    "format": "pick-carousel",
+    "hook": "소개팅 끝나고\n온 첫 카톡",
+    "topics": [
+     "약속·데이트",
+     "썸"
+    ],
+    "hourKst": 17
+   }
+  },
+  "ai-survey-3": {
+   "snaps": [
+    {
+     "at": "2026-12-13T14:01:00.364Z",
+     "ageH": 11,
+     "views": 113,
+     "reach": 109,
+     "saved": 1,
+     "shares": 0,
+     "likes": 0,
+     "comments": 0,
+     "watchMs": 3414
+    }
+   ],
+   "meta": {
+    "mediaId": "18146477185720510",
+    "url": "https://www.instagram.com/reel/Dg35XWoSf8a/",
+    "postedAt": "2026-12-13T03:19:14+0000",
+    "kind": "reel",
+    "format": "ai-reel",
+    "hook": "[실제 설문 재연] 사귄 지 석 달, 남자친구가 이틀째 연락이 없어. 설",
+    "topics": [],
+    "hourKst": 12
+   }
   }
  },
- "updatedAt": "2026-12-12T15:14:41.318Z"
+ "updatedAt": "2026-12-13T14:01:00.364Z"
 }
