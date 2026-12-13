@@ -1,5 +1,5 @@
 {
-  "note": "드라마 릴스 「형수님」 — 지어낸 이야기 + AI 가상 인물 + 실제 앱. 인물 그림은 ChatGPT 로 만든 가상 인물이고, 움직임은 LivePortrait(MIT) 로 이 PC 에서 넣었다(얼굴 위치는 손으로 지정 — 비상업용 InsightFace 는 안 씀). 실제 인물 사진은 쓰지 않았다.",
+  "note": "드라마 릴스 「형수님」 — 지어낸 이야기 + AI 가상 인물 + 실제 앱. 인물 그림은 ChatGPT 로 만든 가상 인물이고, 움직임은 LivePortrait(MIT) 로 이 PC 에서 넣었다(얼굴 위치는 손으로 지정 — 비상업용 InsightFace 는 안 씀). 실제 인물 사진은 쓰지 않았다. analysis 는 2026-12-13 운영 코치 서버가 이 질문에 실제로 준 결과를 그대로 고정한 것(이야기가 그 답장에 맞춰져 있어서).",
   "items": [
     {
       "id": "drama-wedding-1",
@@ -40,66 +40,307 @@
       ],
       "scenes": [
         {
+          "still": "tools/social-make/samples/wedding/bride-d.jpg",
+          "motion": "tools/social-make/samples/wedding/motion/bride-d.mp4",
+          "seconds": 2.5,
+          "caption": "내일이\n내 결혼식인데",
+          "sounds": [
+            {
+              "at": 1.5,
+              "sfx": "buzz",
+              "volume": 0.9
+            }
+          ]
+        },
+        {
+          "chat": {
+            "name": "시우 (받지 마)",
+            "face": "tools/social-make/samples/wedding/face-siwoo.jpg",
+            "clock": "11:40",
+            "before": [
+              {
+                "day": "2023년 12월 9일 토요일"
+              },
+              {
+                "from": "me",
+                "text": "우리 그만하자",
+                "time": "오후 9:12"
+              },
+              {
+                "from": "them",
+                "text": "응. 잘 지내",
+                "time": "오후 9:13"
+              },
+              {
+                "day": "오늘"
+              }
+            ],
+            "events": [
+              {
+                "at": 0.7,
+                "from": "them",
+                "text": "형이 형수님이라고 사진 보여 줬을 때",
+                "time": "오후 11:40"
+              },
+              {
+                "at": 1.9,
+                "from": "them",
+                "text": "숨 멎는 줄 알았다",
+                "time": "오후 11:40"
+              },
+              {
+                "at": 2.9,
+                "from": "them",
+                "text": "내일 식장에서 봬요, 형수님",
+                "time": "오후 11:40"
+              }
+            ]
+          },
+          "seconds": 4.3,
+          "sounds": [
+            {
+              "at": 2.9,
+              "sfx": "drone",
+              "volume": 0.8
+            }
+          ]
+        },
+        {
           "still": "tools/social-make/samples/wedding/bride-a.jpg",
           "motion": "tools/social-make/samples/wedding/motion/bride-a.mp4",
-          "seconds": 3.2,
-          "caption": "결혼식 전날 밤\n전남친한테 온 카톡",
-          "captionTop": 1180,
-          "notify": {
-            "name": "시우 (전남친)",
-            "text": "내일 식장에서 봬요, 형수님",
-            "at": 0.35,
-            "top": 900
-          }
+          "seconds": 1.9,
+          "caption": "…*형수님*?",
+          "sfx": "heart",
+          "cover": true
+        },
+        {
+          "still": "tools/social-make/samples/wedding/couple.jpg",
+          "motion": "tools/social-make/samples/wedding/motion/couple.mp4",
+          "seconds": 2.5,
+          "caption": "3년 전에 헤어진\n*내 전남친*이",
+          "look": "memory",
+          "sfx": "whoosh",
+          "in": "white"
         },
         {
           "still": "tools/social-make/samples/wedding/brother.jpg",
           "motion": "tools/social-make/samples/wedding/motion/brother.mp4",
-          "seconds": 2.7,
-          "caption": "남편 될 사람의\n친동생이었다",
-          "captionTop": 1180,
+          "seconds": 2.5,
+          "caption": "남편 될 사람의\n*친동생*이었다",
           "punch": true
         },
         {
+          "still": "tools/social-make/samples/wedding/bride-b.jpg",
+          "motion": "tools/social-make/samples/wedding/motion/bride-b-worry.mp4",
+          "seconds": 1.9,
+          "caption": "손이 떨려서\n한 글자도 못 치겠다",
+          "sfx": "heart"
+        },
+        {
           "app": true,
-          "seconds": 8.5
+          "seconds": 6.4,
+          "subs": [
+            {
+              "at": 0.15,
+              "text": "연애코치한테\n그대로 털어놨다"
+            },
+            {
+              "at": 3.3,
+              "text": "티 내지 말고\n*덤덤하게* 보내래"
+            }
+          ]
+        },
+        {
+          "chat": {
+            "name": "시우 (받지 마)",
+            "face": "tools/social-make/samples/wedding/face-siwoo.jpg",
+            "clock": "11:43",
+            "keyboard": true,
+            "before": [
+              {
+                "from": "them",
+                "text": "숨 멎는 줄 알았다",
+                "time": "오후 11:40"
+              },
+              {
+                "from": "them",
+                "text": "내일 식장에서 봬요, 형수님",
+                "time": "오후 11:40"
+              }
+            ],
+            "events": [
+              {
+                "at": 1.2,
+                "from": "me",
+                "text": "@reply",
+                "type": 0.95,
+                "time": "오후 11:43"
+              },
+              {
+                "at": 1.8,
+                "read": true
+              },
+              {
+                "at": 2.1,
+                "typing": true
+              },
+              {
+                "at": 3.0,
+                "from": "them",
+                "text": "형 합격ㅋㅋ",
+                "time": "오후 11:43"
+              },
+              {
+                "at": 3.8,
+                "from": "them",
+                "text": "형수님 하나도 안 흔들려",
+                "time": "오후 11:43"
+              },
+              {
+                "at": 5.2,
+                "deleted": true
+              }
+            ]
+          },
+          "seconds": 6.3
+        },
+        {
+          "still": "tools/social-make/samples/wedding/bride-e.jpg",
+          "motion": "tools/social-make/samples/wedding/motion/bride-e.mp4",
+          "seconds": 2.1,
+          "caption": "나한테 보낼 게\n아니었다",
+          "sfx": "heart"
+        },
+        {
+          "still": "tools/social-make/samples/wedding/brothers.jpg",
+          "motion": "tools/social-make/samples/wedding/motion/brothers.mp4",
+          "seconds": 2.8,
+          "caption": "둘이 짜고\n*날 시험한 거였다*",
+          "sfx": "sting"
         },
         {
           "still": "tools/social-make/samples/wedding/bride-b.jpg",
           "motion": "tools/social-make/samples/wedding/motion/bride-b.mp4",
-          "seconds": 2.9,
-          "caption": "그대로 보냈더니",
-          "captionTop": 1230,
-          "reply": true
+          "seconds": 2.0,
+          "from": 0.75,
+          "caption": "그래서 나도\n하나 보냈다"
         },
         {
-          "still": "tools/social-make/samples/wedding/groom.jpg",
-          "motion": "tools/social-make/samples/wedding/motion/groom.mp4",
-          "seconds": 3.2,
-          "caption": "남편이 시킨\n테스트였다",
-          "captionTop": 1230,
-          "punch": true,
-          "notify": {
-            "name": "시우 (친동생)",
-            "text": "형, 형수님 합격이야ㅋㅋ",
-            "at": 0.5,
-            "top": 950
-          }
-        },
-        {
-          "still": "tools/social-make/samples/wedding/bride-c.jpg",
-          "motion": "tools/social-make/samples/wedding/motion/bride-c.mp4",
-          "seconds": 2.8,
-          "caption": "이 결혼\n해? 말아?",
-          "captionTop": 1180,
-          "punch": true,
-          "sfx": "heart"
+          "chat": {
+            "name": "우리 신랑 ❤️",
+            "face": "tools/social-make/samples/wedding/face-groom.jpg",
+            "clock": "11:47",
+            "keyboard": true,
+            "before": [
+              {
+                "from": "them",
+                "text": "내일 떨린다ㅎㅎ 잘 자",
+                "time": "오후 10:02"
+              },
+              {
+                "from": "me",
+                "text": "응 오빠도ㅎㅎ",
+                "time": "오후 10:03"
+              }
+            ],
+            "events": [
+              {
+                "at": 0.75,
+                "from": "me",
+                "text": "나도 테스트 하나 할게",
+                "type": 0.6,
+                "time": "오후 11:47"
+              },
+              {
+                "at": 1.9,
+                "from": "me",
+                "text": "내일 식장에 나 없을 거야",
+                "type": 0.8,
+                "time": "오후 11:47"
+              },
+              {
+                "at": 2.5,
+                "read": true
+              },
+              {
+                "at": 2.9,
+                "call": "우리 신랑 ❤️"
+              }
+            ]
+          },
+          "seconds": 4.5,
+          "out": "black"
         }
       ],
       "end": {
-        "ask": "이 결혼, 한다 vs 안 한다?"
+        "ask": "이 결혼\n한다 vs 안 한다?"
       },
-      "caption": "결혼식 전날 밤, 전남친이 나를 「형수님」이라고 불렀다 😇\n\n뭐라고 답해야 할지 손이 떨려서 연애코치한테 그대로 물어봤는데… 끝까지 보면 더 어이없음.\n\n이 결혼, 한다 vs 안 한다? 댓글로 👇\n\n※ 이야기는 지어냈고, 사람 나오는 장면은 AI로 만든 연출이에요. 앱 화면과 추천 답장은 실제 결과예요.\n\n#연애코치 #나만의연애코치 #막장드라마 #전남친 #연애상담"
+      "caption": "결혼식 전날 밤, 3년 전에 헤어진 전남친한테 카톡이 왔다.\n「내일 식장에서 봬요, 형수님」\n\n손 떨려서 연애코치한테 그대로 털어놨는데… 그다음에 온 카톡이 진짜였음.\n\n이 결혼, 한다 vs 안 한다? 댓글로 👇\n\n※ 이야기는 지어냈고, 사람 나오는 장면은 AI로 만든 연출이에요. 앱 화면과 추천 답장은 실제 결과예요.\n\n#연애코치 #나만의연애코치 #막장드라마 #전남친 #연애상담",
+      "analysis": {
+        "callName": null,
+        "speechLevel": "unknown",
+        "summary": "상대방이 '형수님'이라 부르며 확실히 선을 긋고 있어요. 감정을 내색하지 않고 덤덤하고 담백하게 답하는 것이 가장 좋습니다.",
+        "temperature": "cold",
+        "interestScore": 20,
+        "heatDelta": -5,
+        "insights": [
+          "상대방은 '형수님'이라는 호칭으로 명확하게 거리와 선을 두고 있어요.",
+          "결혼식을 앞둔 만큼 감정을 드러내기보다 덤덤하게 받아치는 것이 안전해요."
+        ],
+        "replies": [
+          {
+            "tone": "natural",
+            "text": "그래 내일 보자, 조심해서 와 😊",
+            "why": "부담 없이 의례적인 인사로 깔끔하게 받아쳐요",
+            "expectedReaction": "네 내일 뵙겠습니다",
+            "successRate": 85
+          },
+          {
+            "tone": "cool",
+            "text": "응 내일 식장에서 봐 👍",
+            "why": "쿨하고 담백하게 선을 지키며 마무리해요",
+            "expectedReaction": "네 내일 봬요",
+            "successRate": 80
+          },
+          {
+            "tone": "sincere",
+            "text": "와줘서 고마워, 내일 보자 ☺️",
+            "why": "기본적인 예의를 차리면서도 거리를 유지해요",
+            "expectedReaction": "네 행사 잘 치르세요",
+            "successRate": 85
+          }
+        ],
+        "nextStep": "결혼식이 끝날 때까지 덤덤하고 의례적인 태도를 유지해 보세요.",
+        "warnings": [
+          "과거 감정을 언급하거나 흔들리는 모습을 보이면 관계가 매우 곤란해질 수 있어요."
+        ],
+        "memory": [
+          "12/13(일) 전남친이자 예비 남편의 친동생인 시우에게 식장에서 보자는 연락을 받음."
+        ]
+      },
+      "analysisRequest": {
+        "crush": {
+          "name": "시우",
+          "gender": "male",
+          "relationship": "ex",
+          "style": [],
+          "notes": "",
+          "heat": 0
+        },
+        "user": {
+          "name": "",
+          "gender": "female",
+          "style": []
+        },
+        "tone": "natural",
+        "emoji": "on",
+        "toneChosen": false,
+        "emojiChosen": false,
+        "text": "시우: 내일 식장에서 봬요, 형수님\n내일 결혼식인데 남편 될 사람 친동생이 내 전남친이야. 뭐라고 답해?",
+        "history": [],
+        "today": "12/13(일)"
+      },
+      "analysisAt": "2026-12-13T10:33:24.398Z"
     }
   ]
 }

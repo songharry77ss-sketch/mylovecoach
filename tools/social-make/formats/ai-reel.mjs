@@ -140,12 +140,12 @@ function ff(args) {
   if (r.status !== 0) throw new Error(`ffmpeg 실패: ${String(r.stderr).slice(-600)}`);
 }
 
-/** 길이(초)와 소리 유무 — ffmpeg -i 의 안내 글에서 읽는다 (ffprobe 가 없는 곳도 있어서) */
+/** 길이(초)·초당 장수와 소리 유무 — ffmpeg -i 의 안내 글에서 읽는다 (ffprobe 가 없는 곳도 있어서) */
 export function probe(file) {
   const r = spawnSync(ffmpegPath(), ['-hide_banner', '-i', file], { encoding: 'utf8' });
   const s = String(r.stderr);
   const m = s.match(/Duration: (\d+):(\d+):([\d.]+)/);
-  return { seconds: m ? Number(m[1]) * 3600 + Number(m[2]) * 60 + Number(m[3]) : 0, audio: /Stream #.*Audio:/.test(s) };
+  return { seconds: m ? Number(m[1]) * 3600 + Number(m[2]) * 60 + Number(m[3]) : 0, fps: Number(s.match(/Stream #.*Video:.*?([\d.]+) fps/)?.[1] ?? 0), audio: /Stream #.*Audio:/.test(s) };
 }
 
 /** 자르기 구간 — 영상 길이에 맞춰 안전하게 */
@@ -246,16 +246,16 @@ async function aiClip(dir, name, { prompt, seconds, resolution, image }) {
 
 /**
  * 정지 그림 한 장 → 움직이는 토막의 ffmpeg 필터 (천천히 다가가기 + 손에 든 듯 살짝 흔들림).
- * punch: 처음 0.25초에 흰 번쩍임 + 확 다가가기 (반전 장면). 출력 [label] 은 1080×1920·30fps
+ * punch: 처음 0.25초에 흰 번쩍임 + 확 다가가기 (반전 장면, flash: false 면 번쩍임 없이). 출력 [label] 은 1080×1920·30fps
  */
-export function stillFilter(input, seconds, label, { punch = false } = {}) {
+export function stillFilter(input, seconds, label, { punch = false, flash = punch } = {}) {
   const n = Math.round(seconds * 30);
   const zoom = punch ? `if(lt(on,8),1+0.16*on/8,1.16+0.06*(on-8)/${n})` : `1+0.09*on/${n}`;
   return [
     `[${input}:v]scale=2240:3982:force_original_aspect_ratio=increase,crop=2240:3982`,
     `zoompan=z='${zoom}':x='(iw-iw/zoom)/2':y='(ih-ih/zoom)*0.42':d=1:s=1124x1998:fps=30`,
     `crop=1080:1920:x='22+12*sin(2*PI*t*0.61)':y='39+14*sin(2*PI*t*0.47)'`,
-    ...(punch ? ['fade=t=in:st=0:d=0.25:color=white'] : []),
+    ...(flash ? ['fade=t=in:st=0:d=0.25:color=white'] : []),
     `trim=end_frame=${n},setpts=PTS-STARTPTS,setsar=1,format=yuv420p[${label}]`,
   ].join(',');
 }
@@ -265,16 +265,17 @@ export function stillFilter(input, seconds, label, { punch = false } = {}) {
  * 장면보다 짧으면 최대 1.3배까지 느리게 늘리고, 그래도 모자라면 마지막 장면을 잡아 둔다. 아주 천천히 다가가고(반전은 punch),
  * 16→30fps 는 움직임 보간(mci)으로 — 그냥 늘리면 뚝뚝 끊겨 보인다
  */
-export function motionFilter(input, seconds, clipSeconds, label, { punch = false } = {}) {
+export function motionFilter(input, seconds, clipSeconds, label, { punch = false, flash = punch, clipFps = 0 } = {}) {
   const n = Math.round(seconds * 30);
   const k = Math.min(1.3, Math.max(1, seconds / Math.max(0.5, clipSeconds)));
   const zoom = punch ? `if(lt(on,8),1+0.14*on/8,1.14+0.04*(on-8)/${n})` : `1+0.05*on/${n}`;
   return [
     `[${input}:v]setpts=${k.toFixed(4)}*(PTS-STARTPTS)`,
-    'minterpolate=fps=30:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1',
+    // 이미 30fps 인 토막을 늘리지 않고 쓸 때는 보간이 필요 없다 (보간은 1080p 에서 아주 느리다)
+    k === 1 && clipFps >= 29 ? 'fps=30' : 'minterpolate=fps=30:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1',
     'scale=1080:1920:force_original_aspect_ratio=increase:flags=lanczos,crop=1080:1920,unsharp=5:5:0.6',
     `zoompan=z='${zoom}':x='(iw-iw/zoom)/2':y='(ih-ih/zoom)*0.42':d=1:s=1080x1920:fps=30`,
-    ...(punch ? ['fade=t=in:st=0:d=0.25:color=white'] : []),
+    ...(flash ? ['fade=t=in:st=0:d=0.25:color=white'] : []),
     'tpad=stop_mode=clone:stop_duration=3',
     `trim=end_frame=${n},setpts=PTS-STARTPTS,setsar=1,format=yuv420p[${label}]`,
   ].join(',');

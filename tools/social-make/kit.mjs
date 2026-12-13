@@ -126,9 +126,10 @@ const avatarBg = (name) => AVATAR_BG[[...String(name)].reduce((a, c) => a + c.co
  * 대화 화면 한 덩어리.
  * messages: [{ from: 'them' | 'me', text, time?, unread? (내 말풍선 옆 1), hl? (강조 테두리 색), note? (말풍선 아래 작은 해설) }]
  *          또는 { day: '11월 13일 목요일' } (날짜 줄), { typing: true, from } (입력 중 …)
- * name: 상대 이름, avatar: 상대 프로필 이모지
+ *          deleted: true 면 흐린 글씨 (지운 메시지 자리)
+ * name: 상대 이름, avatar: 상대 프로필 이모지, avatarSrc: 이모지 대신 쓸 얼굴 그림(data URI — 가상 인물만)
  */
-export function chat({ name = '썸', avatar = '🙂', messages = [], width = 960, scale = 1, title = true, badge = '연출', style = {} } = {}) {
+export function chat({ name = '썸', avatar = '🙂', avatarSrc = null, messages = [], width = 960, scale = 1, title = true, badge = '연출', style = {} } = {}) {
   const px = (n) => Math.round(n * scale);
   const out = [];
   let prevFrom = null;
@@ -151,18 +152,18 @@ export function chat({ name = '썸', avatar = '🙂', messages = [], width = 960
     };
     const bubble = m.typing
       ? box({ ...bubbleStyle, gap: px(10), padding: `${px(24)}px ${px(30)}px` }, ...[0, 1, 2].map((i) => box({ width: px(14), height: px(14), borderRadius: px(7), backgroundColor: '#A9B2BC', opacity: m.dots ? (m.dots === i + 1 ? 1 : 0.4) : 0.7 })))
-      : box(bubbleStyle, text(m.text, { fontSize: px(34), fontWeight: 500, color: C.ink, lineHeight: 1.42, letterSpacing: -0.5 }));
+      : box(bubbleStyle, text(m.text, { fontSize: px(34), fontWeight: 500, color: m.deleted ? C.faint : C.ink, lineHeight: 1.42, letterSpacing: -0.5 }));
     const meta = col(
-      { alignItems: mine ? 'flex-end' : 'flex-start', justifyContent: 'flex-end', gap: px(2), padding: `0 ${px(8)}px ${px(4)}px` },
+      { flexShrink: 0, alignItems: mine ? 'flex-end' : 'flex-start', justifyContent: 'flex-end', gap: px(2), padding: `0 ${px(8)}px ${px(4)}px` },
       m.unread ? text('1', { fontSize: px(22), fontWeight: 800, color: C.unread }) : null,
-      m.time ? text(m.time, { fontSize: px(20), fontWeight: 500, color: '#5F6B78' }) : null,
+      m.time ? text(m.time, { fontSize: px(20), fontWeight: 500, color: '#5F6B78', whiteSpace: 'nowrap' }) : null,
     );
     const line = mine ? row({ justifyContent: 'flex-end', alignItems: 'flex-end' }, meta, bubble) : row({ alignItems: 'flex-end' }, bubble, meta);
     const block = mine
       ? col({ alignItems: 'flex-end', marginTop: px(first ? 18 : 8) }, line)
       : row(
           { alignItems: 'flex-start', marginTop: px(first ? 18 : 8) },
-          first ? box({ width: px(76), height: px(76), borderRadius: px(28), backgroundColor: avatarBg(name), alignItems: 'center', justifyContent: 'center', marginRight: px(16) }, emoji(avatar, px(50))) : box({ width: px(92) }),
+          first ? box({ width: px(76), height: px(76), borderRadius: px(28), backgroundColor: avatarBg(name), alignItems: 'center', justifyContent: 'center', marginRight: px(16) }, avatarSrc ? { type: 'img', props: { src: avatarSrc, width: px(76), height: px(76), style: { width: px(76), height: px(76), borderRadius: px(28) } } } : emoji(avatar, px(50))) : box({ width: px(92) }),
           col({}, first ? text(name, { fontSize: px(24), fontWeight: 600, color: '#3C4650', marginBottom: px(8) }) : null, line),
         );
     out.push(block);
