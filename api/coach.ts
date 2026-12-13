@@ -23,7 +23,7 @@ import type { VercelRequest, VercelResponse } from '@vercel/node';
 
 import { APP_NAME, APP_SUBTITLE } from '../src/constants/brand';
 import { buildTask, parseAiRequest, type AiMode, type AiTask } from '../src/lib/ai-tasks';
-import { IMAGE_TOO_LARGE_MESSAGE, MAX_IMAGE_BASE64_LENGTH, isImageTooLarge, salvageTruncatedCoach } from '../src/lib/coach-schema';
+import { IMAGE_TOO_LARGE_MESSAGE, MAX_IMAGE_BASE64_LENGTH, RETRY_NOTE, isImageTooLarge, salvageTruncatedCoach, weakAnswer } from '../src/lib/coach-schema';
 import { aiOrder, callAnthropicTask, callBizRouterTask, callOpenAITask, consentList, shouldFallBack, type AiProviderName, type BackupUsage } from '../src/lib/ai-backup';
 import { callGeminiTask, type GeminiUsage } from '../src/lib/gemini';
 import { escapeHtml, notifyTelegram, telegramReady } from './_telegram';
@@ -51,6 +51,9 @@ const UPSTREAM_ERROR_MESSAGE = 'AI 서버와 통신하지 못했어요. 잠시 �
  * 그 전에 기다림을 멈추고 「늦어요」 안내를 돌려준다. vercel.json 의 maxDuration(120초)보다 짧아야 함수가 끊기기 전에 응답할 수 있다
  */
 export const SERVER_DEADLINE_MS = 85_000;
+
+/** 답장이 빠진 코칭을 다시 부르는 건 여기까지 걸렸을 때만 — 보통 10초 안팎이라 이보다 늦었으면 받은 답을 그대로 돌려준다 */
+export const REASK_BEFORE_MS = 40_000;
 
 /**
  * 무단 대량 호출 억제용 간이 제한 (IP 당 10분에 60회).
@@ -175,6 +178,8 @@ export interface UsageLine {
   provider?: string;
   /** 부른 순서와 결과 (예: anthropic:claude-haiku-5-5:402 · openai:gpt-6-luna:ok) */
   tries?: string[];
+  /** 형식은 맞지만 모자란 코칭(요약이 빔·답장 빠짐·한글 섞임)을 다시 부른 결과 (예: no_replies:fixed · no_replies:same) */
+  reask?: string;
 }
 
 /** 본문의 mode — 아는 값만 (모르는 글자를 로그에 그대로 남기지 않는다) */
@@ -358,7 +363,7 @@ async function handle(req: VercelRequest, res: VercelResponse, send: (status: nu
     return;
   }
   line.image = parsed.mode === 'coach' && Boolean(parsed.req.image);
-  const task: AiTask = buildTask(parsed);
+  const firstTask: AiTask = buildTask(parsed);
   // 코칭만 (코칭 내용 저장에 동의한 앱에 한해) 기록한다. 보고서·속마음·연습 내용은 저장하지 않는다
   const log = (result: { analysis?: Record<string, unknown>; provider?: string; error?: string }) =>
     parsed.mode === 'coach' ? logCoach(req, parsed.req, result, startedAt) : Promise.resolve();
@@ -371,7 +376,7 @@ async function handle(req: VercelRequest, res: VercelResponse, send: (status: nu
   const failed: Extract<Attempt, { ok: false }>[] = [];
   try {
     /** 한 회사에 한 번 맡긴다 — 결과 모양을 하나로 맞춘다 */
-    const ask = async (next: { provider: AiProviderName; key: string; model?: string }): Promise<Attempt> => {
+    const ask = async (next: { provider: AiProviderName; key: string; model?: string }, task: AiTask = firstTask): Promise<Attempt> => {
       if (next.provider === 'gemini') {
         const r = await callGeminiTask(task, next.key, {
           ...aiFlagsFor(parsed.mode),
@@ -414,8 +419,34 @@ async function handle(req: VercelRequest, res: VercelResponse, send: (status: nu
         raw = salvageTruncatedCoach(text);
         if (raw !== undefined) line.salvaged = 'memory';
       }
-      const json = raw === undefined ? null : task.schema.safeParse(raw);
-      return json?.success ? task.normalize(json.data) : null;
+      const json = raw === undefined ? null : firstTask.schema.safeParse(raw);
+      return json?.success ? firstTask.normalize(json.data) : null;
+    };
+    /**
+     * 형식은 맞지만 요약이 비었거나 답장이 빠졌거나 세계판에 한글이 섞인 코칭은 같은 AI 에 한 번만 다시 부탁한다 (방금 답한 AI 라 살아 있다).
+     * 다시 불러도 나아지지 않거나 실패·시한 초과면 처음 답을 그대로 쓴다 — 다시 부르느라 멀쩡한 답을 잃지 않게
+     */
+    const improve = async (next: { provider: AiProviderName; key: string; model?: string }, first: { output: unknown; usage: unknown }): Promise<{ output: unknown; usage: unknown }> => {
+      if (parsed.mode !== 'coach') return first;
+      const weak = weakAnswer(parsed.req, first.output as Parameters<typeof weakAnswer>[1]);
+      if (!weak || Date.now() - startedAt > REASK_BEFORE_MS) return first;
+      line.reask = `${weak}:same`;
+      try {
+        const again = await ask(next, { ...firstTask, task: `${firstTask.task}\n${RETRY_NOTE[weak]}` });
+        (line.tries ??= []).push(`${again.provider}:${again.model ?? '?'}:${again.ok ? 'ok' : (again.status ?? again.code)}`);
+        const output = again.ok ? check(again.text, again.finishReason) : null;
+        if (!again.ok || output === null) return first;
+        const still = weakAnswer(parsed.req, output as Parameters<typeof weakAnswer>[1]);
+        // 처음이 아예 빈 답이었으면, 두 번째가 조금 모자라도 내용이 있는 쪽이 낫다
+        if (still && !(weak === 'blank' && still !== 'blank')) return first;
+        Object.assign(line, usageFields(again.usage), { finishReason: again.finishReason });
+        line.reask = `${weak}:${still ?? 'fixed'}`;
+        return { output, usage: again.usage };
+      } catch (e) {
+        // 앱이 끊고 나갔으면 바깥에서 정리한다. 서버 시한이면 처음 답을 돌려준다
+        if (watch.reason() === 'client') throw e;
+        return first;
+      }
     };
 
     let failure: Extract<Attempt, { ok: false }> | null = null;
@@ -437,8 +468,9 @@ async function handle(req: VercelRequest, res: VercelResponse, send: (status: nu
         line.provider = provider;
         // 앞 회사가 실패하고 이 회사가 대신 답했으면 알린다
         alerts.push(alertAiFailures(failed, provider));
-        await log({ analysis: output as Record<string, unknown>, provider });
-        reply(output, tried.usage);
+        const best = await improve(next, { output, usage: tried.usage });
+        await log({ analysis: best.output as Record<string, unknown>, provider });
+        reply(best.output, best.usage);
         return;
       }
       failure = tried;
