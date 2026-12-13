@@ -1,6 +1,6 @@
 name: 서비스 감시
 
-# 센딧 운영 서버(웹·API·AI 코칭)가 멈추면 알린다 — tools/uptime-check.py
+# 나만의 연애코치 운영 서버(웹·API·AI 코칭)가 멈추면 알린다 — tools/uptime-check.py
 # 11-20 Vercel 지출 예산 100% 로 서버가 이틀 가까이 멈췄는데 아무도 몰랐던 일 뒤에 추가.
 # 알림: 텔레그램(TELEGRAM_BOT_TOKEN·TELEGRAM_CHAT_ID 시크릿이 있을 때) + 작업 실패 메일.
 #
@@ -15,6 +15,15 @@ on:
     # 정각·10분 단위는 GitHub 예약 실행이 몰려 밀리거나 빠진다(11-23 첫 등록 뒤 2시간 넘게 한 번도 안 돎) — 붐비지 않는 분에
     - cron: '3,13,23,33,43,53 * * * *'
   workflow_dispatch:
+    inputs:
+      chained:
+        description: '사슬이 부른 회차인지 (사람이 돌릴 때는 그대로 두기 — 모든 경로를 다 확인)'
+        type: boolean
+        default: false
+      sample:
+        description: '0 보다 크면 감시 대신, 대화를 붙여 넣은 요청을 이만큼 보내 답장이 빠지는 비율을 잰다 (최대 60, 1번에 약 1원)'
+        type: number
+        default: 0
 
 permissions:
   contents: read
@@ -22,7 +31,8 @@ permissions:
   actions: write
 
 concurrency:
-  group: uptime
+  # 비율 재기는 감시 사슬을 막거나 취소시키지 않게 따로
+  group: ${{ inputs.sample > 0 && 'uptime-sample' || 'uptime' }}
   cancel-in-progress: false
 
 jobs:
@@ -41,14 +51,16 @@ jobs:
           APP_TOKEN: ${{ secrets.EXPO_PUBLIC_API_TOKEN }}
           TG_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TG_CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
+          CHAINED: ${{ inputs.chained }}
+          SAMPLE: ${{ inputs.sample }}
         run: python3 tools/uptime-check.py
       # 문제가 있어도(앞 단계 실패) 다음 회차는 부른다 — 멈춰 있는 동안 10분마다 계속 알리고 풀리면 「복구」를 알리게.
       # 사람이 취소한 회차와 기본 가지가 아닌 곳에서 돌린 회차는 사슬을 잇지 않는다.
       - name: 9분 쉬고 다음 회차 부르기
-        if: ${{ !cancelled() && github.ref_name == github.event.repository.default_branch }}
+        if: ${{ !cancelled() && !(inputs.sample > 0) && github.ref_name == github.event.repository.default_branch }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           sleep 540
-          gh workflow run uptime.yml --ref "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY"
+          gh workflow run uptime.yml --ref "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" -f chained=true
           echo "다음 회차를 불렀습니다"
