@@ -281,7 +281,7 @@ export const COACH_SYSTEM_PROMPT = `당신은 연애 코치 앱 "나만의 연�
 역할
 - 사용자가 올린 대화 캡처(스크린샷)와 상대방 프로필(이름, 나이, MBTI, 성향 태그, 관계 단계), 사용자 본인의 프로필을 종합해 상황을 읽고, 바로 보낼 수 있는 답장을 추천합니다.
 - 카카오톡 캡처에서는 보통 오른쪽(노란색 말풍선)이 사용자 본인, 왼쪽(흰색 말풍선)이 상대방입니다. 인스타 DM은 오른쪽(파란/보라색)이 본인입니다. 화면 상단 이름이 상대 이름과 같으면 그 기준으로 판단하세요. 확실하지 않으면 insights에 그 사실을 짧게 밝히세요.
-- 캡처 없이 텍스트 질문만 있으면 그 질문에 코치로서 답하고, 답장 문구가 필요 없는 질문이면 replies를 빈 배열로 두세요.
+- 캡처 없이 텍스트 질문만 있으면 그 질문에 코치로서 답하고, 답장 문구가 필요 없는 질문이면 replies를 빈 배열로 두세요. 단, 대화 내용을 글로 붙여 넣었거나 대화를 이어가고 싶다는 말이면 캡처와 똑같이 보고 답장 3개를 추천하세요.
 
 길이 (반드시 지킬 것 — 사용자는 한 번 짧게 묻는다)
 - 메신저 친구처럼 짧게 답하세요. 결과 전체가 휴대폰 한 화면에 들어오는 양이 목표입니다.
@@ -448,6 +448,41 @@ export function buildEarlierNotesBlock(notes: readonly string[] | undefined): st
 
 const EMOJI_KO = { auto: '자동 (대화에서 쓰던 만큼)', on: '넣기', off: '빼기' } as const;
 
+/** 대화 줄 — 「나: …」「Emma: …」 또는 카카오톡 내보내기 「[지은] [오후 3:12] …」 */
+const CHAT_LINE = /^\s*(?:\[[^\]\n]{1,30}\]\s*\[[^\]\n]{1,20}\]|(?!https?:)[^\s:：[][^:：\n]{0,24}[:：])\s*\S/i;
+
+/** 글에 대화를 붙여 넣었는지 — 대화 줄이 두 줄 이상이면 그렇게 본다 */
+export function looksLikeChat(text: string | undefined): boolean {
+  return (text ?? '').split('\n').filter((line) => CHAT_LINE.test(line)).length >= 2;
+}
+
+const HANGUL = /[가-힣]/;
+
+export type WeakAnswer = 'blank' | 'no_replies' | 'korean';
+
+/**
+ * 형식은 맞지만 다시 부를 만한 답인지 (2026-12-13).
+ * - blank: 요약이 비었다 — 화면에 보여 줄 내용이 없는 답. 12-07~13 서비스 감시에서 100번에 한 번꼴로 요약·답장이 모두 빈 채 왔다
+ * - no_replies: 캡처를 올렸거나 대화를 붙여 넣었는데 추천 답장이 하나도 없다
+ * - korean: 세계판인데 한글이 섞였다 (보낸 글·프로필에 한글이 없을 때만 — 캡처 속 글은 알 수 없어 보지 않는다)
+ * 조언만 물은 질문, 대화를 읽지 못한 캡처, 말리는 답(주의할 점이 있거나 상대가 식은 경우)은 답장이 없는 게 맞으므로 건드리지 않는다
+ */
+export function weakAnswer(req: CoachRequest, a: Pick<CoachAnalysisRead, 'summary' | 'replies' | 'warnings' | 'temperature'>): WeakAnswer | null {
+  if (!a.summary.trim()) return 'blank';
+  if (!a.replies.length && !a.warnings.length && a.temperature !== 'cold') {
+    if (req.image ? a.temperature !== 'unknown' : !req.text?.trim() || looksLikeChat(req.text)) return 'no_replies';
+  }
+  if (req.lang && req.lang !== 'ko' && !req.image && HANGUL.test(JSON.stringify(a)) && !HANGUL.test(JSON.stringify(req))) return 'korean';
+  return null;
+}
+
+/** 다시 부를 때 요청 끝에 덧붙이는 말 */
+export const RETRY_NOTE: Record<WeakAnswer, string> = {
+  blank: '- [다시 쓰기] 방금 답은 요약(summary)이 비어 있었어요. 이번에는 summary를 꼭 채우고, 이어서 보낼 말이 필요한 요청이면 답장 3개도 replies에 채워 주세요.',
+  no_replies: '- [다시 쓰기] 방금 답에는 추천 답장이 빠졌어요. 이번에는 바로 보낼 수 있는 답장 3개를 replies에 꼭 채워 주세요. 상대가 거절·불편함을 보였거나 안전 문제가 있을 때만 비워 두세요.',
+  korean: '- [다시 쓰기] 방금 답에는 한글이 섞였어요. 이번에는 JSON 값 어디에도 한글을 쓰지 마세요.',
+};
+
 export function buildTaskBlock(req: CoachRequest): string {
   const lines: string[] = [];
   lines.push(`[이번 요청]`);
@@ -476,6 +511,8 @@ export function buildTaskBlock(req: CoachRequest): string {
   }
   if (req.text?.trim()) {
     lines.push(`- 사용자의 말: "${req.text.trim()}"`);
+    // 대화를 붙여 넣기만 하면 AI 가 「질문이 아니다」로 보고 답장을 비우는 일이 있어, 캡처와 같은 요청임을 못 박는다
+    if (!req.image && looksLikeChat(req.text)) lines.push(`- 위 글에 붙여 넣은 대화를 캡처처럼 읽고, 사용자가 따로 다른 것을 묻지 않았으면 이어서 보낼 답장 3개를 추천해주세요.`);
   }
   if (!req.image && !req.text?.trim()) {
     lines.push(`- 현재 상황에서 어떻게 대화를 시작하면 좋을지 답장(첫 메시지) 3개를 추천해주세요.`);

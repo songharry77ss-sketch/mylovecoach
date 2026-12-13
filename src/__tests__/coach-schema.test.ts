@@ -7,7 +7,9 @@ import {
   buildUserText,
   coachOutputJsonSchema,
   crushToRequest,
+  looksLikeChat,
   normalizeAnalysis,
+  weakAnswer,
 } from '@/lib/coach-schema';
 import type { Crush } from '@/lib/types';
 
@@ -178,5 +180,34 @@ describe('짧은 답 (11/12 회의 13번 「사용자는 한 번 말하는데 �
     });
     expect(n.insights).toEqual(['하나', '둘']);
     expect(n.warnings).toEqual(['주의1']);
+  });
+});
+
+describe('붙여 넣은 대화 알아보기·다시 부를 답 고르기 (2026-12-13)', () => {
+  it('대화 줄이 두 줄 이상이면 붙여 넣은 대화로 본다', () => {
+    expect(looksLikeChat("Me: are you free?\nEmma: haha maybe 👀")).toBe(true);
+    expect(looksLikeChat('나 : 뭐해\n지은: 그냥 있어')).toBe(true);
+    expect(looksLikeChat('[지은] [오후 3:12] 뭐해?\n[나] [오후 3:15] 집이야')).toBe(true);
+    expect(looksLikeChat('그 사람한테 고백하면 받아 줄까?')).toBe(false);
+    expect(looksLikeChat('상황: 어제 싸웠어\n어떻게 풀까?')).toBe(false);
+    expect(looksLikeChat('https://a.com/1\nhttps://a.com/2')).toBe(false);
+    expect(looksLikeChat(undefined)).toBe(false);
+  });
+
+  it('붙여 넣은 대화에는 캡처처럼 답장 3개를 달라고 적고, 질문에는 적지 않는다', () => {
+    const chat = buildUserText(CoachRequestSchema.parse({ ...baseRequest, text: '나: 뭐해\n민지: 그냥 있어 ㅋㅋ' }));
+    expect(chat).toContain('붙여 넣은 대화를 캡처처럼 읽고');
+    expect(buildUserText(CoachRequestSchema.parse(baseRequest))).not.toContain('붙여 넣은 대화를 캡처처럼 읽고');
+  });
+
+  it('캡처는 대화를 읽었는데 답장이 없을 때만 다시 부른다', () => {
+    const req = CoachRequestSchema.parse({ ...baseRequest, text: undefined, image: { base64: 'abc', mediaType: 'image/png' } });
+    const empty = { summary: '분위기가 좋아요', replies: [], warnings: [] as string[] };
+    expect(weakAnswer(req, { ...empty, temperature: 'warm' })).toBe('no_replies');
+    expect(weakAnswer(req, { ...empty, temperature: 'unknown' })).toBeNull();
+    // 요약까지 빈 답은 어떤 요청이든 다시 부른다
+    expect(weakAnswer(req, { ...empty, summary: ' ', temperature: 'unknown' })).toBe('blank');
+    expect(weakAnswer(req, { ...empty, temperature: 'cold' })).toBeNull();
+    expect(weakAnswer(req, { ...empty, warnings: ['미성년자로 보여요'], temperature: 'neutral' })).toBeNull();
   });
 });

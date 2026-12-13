@@ -736,3 +736,76 @@ describe('AI 순서 — 새 동의(anthropic,openai,google)는 Claude → GPT �
     expect(fetchSpy.mock.calls.filter((c) => String(c[0]).includes('api.telegram.org'))).toHaveLength(1);
   });
 });
+
+describe('답장이 빠진 코칭은 한 번 다시 부른다 (2026-12-13)', () => {
+  const CHAT = { ...BODY, text: 'Me: are you free this friday?\nEmma: haha maybe 👀\nEmma: depends who\'s asking', lang: 'en', crush: { ...BODY.crush, name: 'Emma' }, user: { ...BODY.user, name: '' } };
+  const EN = { ...ANALYSIS, summary: 'She is teasing you', replies: [{ ...ANALYSIS.replies[0], text: 'just me asking 😏' }] };
+  const EN_EMPTY = { ...EN, replies: [] };
+  const replies = (res: { body: unknown }) => (res.body as { analysis: { replies: unknown[]; summary: string } }).analysis.replies;
+
+  it('붙여 넣은 대화인데 답장이 없으면 다시 불러 채운다 — 두 번째 요청에 다시 쓰기 안내가 붙는다', async () => {
+    succeed(EN_EMPTY);
+    succeed(EN);
+    const res = await post({}, CHAT);
+    expect(res.statusCode).toBe(200);
+    expect(replies(res)).toHaveLength(1);
+    expect(gemini).toHaveBeenCalledTimes(2);
+    expect((gemini.mock.calls[0][0] as { task: string }).task).not.toContain('[다시 쓰기]');
+    expect((gemini.mock.calls[1][0] as { task: string }).task).toContain('[다시 쓰기]');
+    expect(logLines(logSpy)[0]).toEqual(expect.objectContaining({ status: 200, reask: 'no_replies:fixed', tries: ['gemini:gemini-3.5-flash:ok', 'gemini:gemini-3.5-flash:ok'] }));
+  });
+
+  it('요약까지 빈 답은 조언 질문이어도 다시 부른다 (12-13 감시에서 잡은 모양)', async () => {
+    succeed({ ...ANALYSIS, summary: '', replies: [], nextStep: '금요일 시간을 정해 보세요' });
+    succeed({ ...ANALYSIS, replies: [] });
+    const res = await post({}, { ...BODY, text: '그 사람한테 고백하면 받아 줄까?' });
+    expect((res.body as { analysis: { summary: string } }).analysis.summary).toBe('좋은 분위기예요');
+    expect(gemini).toHaveBeenCalledTimes(2);
+    expect(logLines(logSpy)[0]).toEqual(expect.objectContaining({ reask: 'blank:fixed' }));
+  });
+
+  it('다시 불러도 비었거나 실패하면 처음 답을 그대로 준다 (오류로 바꾸지 않는다)', async () => {
+    succeed({ ...EN_EMPTY, summary: 'first' });
+    succeed({ ...EN_EMPTY, summary: 'second' });
+    const same = await post({}, CHAT);
+    expect((same.body as { analysis: { summary: string } }).analysis.summary).toBe('first');
+    expect(gemini).toHaveBeenCalledTimes(2);
+    gemini.mockClear();
+    succeed({ ...EN_EMPTY, summary: 'first' }); // 두 번째는 기본 흉내(실패)
+    const failed = await post({}, CHAT);
+    expect(failed.statusCode).toBe(200);
+    expect((failed.body as { analysis: { summary: string } }).analysis.summary).toBe('first');
+    gemini.mockClear();
+    succeed({ ...EN_EMPTY, summary: 'first' });
+    gemini.mockImplementationOnce(async () => {
+      throw new Error('network');
+    });
+    const thrown = await post({}, CHAT);
+    expect(thrown.statusCode).toBe(200);
+    expect((thrown.body as { analysis: { summary: string } }).analysis.summary).toBe('first');
+  });
+
+  it('조언만 물은 질문·말리는 답·답장이 있는 답은 다시 부르지 않는다', async () => {
+    succeed({ ...ANALYSIS, temperature: 'unknown', replies: [] });
+    await post({}, { ...BODY, text: '그 사람한테 고백하면 받아 줄까?' });
+    expect(gemini).toHaveBeenCalledTimes(1);
+    succeed({ ...EN_EMPTY, warnings: ['She asked you to stop. Respect that.'] });
+    await post({}, CHAT);
+    expect(gemini).toHaveBeenCalledTimes(2);
+    succeed(EN);
+    await post({}, CHAT);
+    expect(gemini).toHaveBeenCalledTimes(3);
+  });
+
+  it('세계판 답에 한글이 섞이면 다시 부른다 — 보낸 글에 한글이 있으면 그대로 둔다', async () => {
+    succeed({ ...EN, nextStep: '가볍게 물어보세요' });
+    succeed(EN);
+    const res = await post({}, CHAT);
+    expect(JSON.stringify((res.body as { analysis: unknown }).analysis)).not.toMatch(/[가-힣]/);
+    expect(gemini).toHaveBeenCalledTimes(2);
+    gemini.mockClear();
+    succeed({ ...EN, replies: [{ ...EN.replies[0], text: '나도 좋아!' }] });
+    await post({}, { ...CHAT, text: '나: 금요일 시간 돼?\n지은: 글쎄 ㅋㅋ' });
+    expect(gemini).toHaveBeenCalledTimes(1);
+  });
+});
