@@ -24,6 +24,7 @@ export const FORMAT_NAMES = {
   'pick-reel': '「몇 번?」 릴스',
   'app-reel': '실제 앱 사용 릴스',
   'ai-reel': 'AI 인물 + 실제 앱 릴스',
+  'drama-reel': '드라마 릴스 (가상 인물 + 실제 앱)',
   'real-reel': '사장님 실사 릴스',
   'pick-carousel': '답장 고르기 캐러셀',
   'list-carousel': '체크리스트 캐러셀',

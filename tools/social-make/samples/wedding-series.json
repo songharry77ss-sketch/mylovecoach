@@ -1,0 +1,102 @@
+{
+  "note": "드라마 릴스 「형수님」 — 지어낸 이야기 + AI 가상 인물 + 실제 앱. 신부·전남친 그림은 무료 Z-Image-Turbo(Apache-2.0), 신랑은 예전에 만든 가상 인물(samples/late-reply) — 실제 인물 사진은 쓰지 않았다.",
+  "items": [
+    {
+      "id": "drama-wedding-1",
+      "format": "drama-reel",
+      "label": "연애코치에게 물어봄",
+      "hook": "\"내일 봬요\n형수님\"",
+      "hookEm": [
+        "형수님"
+      ],
+      "name": "시우",
+      "avatar": "🦊",
+      "gender": "male",
+      "myGender": "female",
+      "relationship": "ex",
+      "messages": [
+        {
+          "from": "them",
+          "text": "형이 형수님이라고 사진 보여 줬을 때",
+          "time": "오후 11:40"
+        },
+        {
+          "from": "them",
+          "text": "숨 멎는 줄 알았다",
+          "time": "오후 11:40"
+        },
+        {
+          "from": "them",
+          "text": "내일 식장에서 봬요, 형수님",
+          "time": "오후 11:41"
+        }
+      ],
+      "typed": "시우: 내일 식장에서 봬요, 형수님\n내일 결혼식인데 남편 될 사람 친동생이 내 전남친이야. 뭐라고 답해?",
+      "steps": [
+        "급하게 채팅방 만들고",
+        "상황 그대로 넣고",
+        "AI가 답장 3개 추천",
+        "골라서 복사"
+      ],
+      "scenes": [
+        {
+          "still": "tools/social-make/samples/wedding/bride-a.jpg",
+          "seconds": 3,
+          "caption": "결혼식 전날 밤\n전남친한테 온 카톡",
+          "captionTop": 1180,
+          "notify": {
+            "name": "시우 (전남친)",
+            "text": "내일 식장에서 봬요, 형수님",
+            "at": 0.3,
+            "top": 900
+          }
+        },
+        {
+          "still": "tools/social-make/samples/wedding/brother.jpg",
+          "seconds": 2.4,
+          "caption": "남편 될 사람의\n친동생이었다",
+          "captionTop": 1180,
+          "punch": true
+        },
+        {
+          "app": true,
+          "seconds": 8.5
+        },
+        {
+          "still": "tools/social-make/samples/wedding/bride-b.jpg",
+          "seconds": 2.8,
+          "caption": "그대로 보냈더니",
+          "captionTop": 1230,
+          "reply": true
+        },
+        {
+          "still": "tools/social-make/samples/late-reply/doyun-ep3-other.jpg",
+          "seconds": 3.2,
+          "caption": "남편이 시킨\n테스트였다",
+          "captionTop": 1230,
+          "punch": true,
+          "notify": {
+            "name": "시우 (친동생)",
+            "text": "형, 형수님 합격이야ㅋㅋ",
+            "at": 0.5,
+            "top": 960
+          },
+          "motion": "tools/social-make/samples/late-reply/motion/doyun-ep3-other.mp4"
+        },
+        {
+          "still": "tools/social-make/samples/wedding/bride-a.jpg",
+          "seconds": 2.2,
+          "caption": "이 결혼\n해? 말아?",
+          "captionTop": 1180,
+          "flip": true,
+          "punch": true,
+          "sfx": "heart"
+        }
+      ],
+      "end": {
+        "ask": "이 결혼, 한다 vs 안 한다?"
+      },
+      "caption": "결혼식 전날 밤, 전남친이 나를 「형수님」이라고 불렀다 😇\n\n뭐라고 답해야 할지 손이 떨려서 연애코치한테 그대로 물어봤는데… 끝까지 보면 더 어이없음.\n\n이 결혼, 한다 vs 안 한다? 댓글로 👇\n\n※ 이야기는 지어냈고, 사람 나오는 장면은 AI로 만든 연출이에요. 앱 화면과 추천 답장은 실제 결과예요.\n\n#연애코치 #나만의연애코치 #막장드라마 #전남친 #연애상담"
+    }
+  ]
+}

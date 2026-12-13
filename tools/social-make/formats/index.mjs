@@ -6,6 +6,7 @@ import { checkAiReel, makeAiReelItem } from './ai-reel.mjs';
 import { checkAppReel, makeAppReelItem } from './app-reel.mjs';
 import { makeListCarousel, makePickCarousel } from './carousels.mjs';
 import { makeChatReel, makeChatReelCover } from './chat-reel.mjs';
+import { checkDramaReel, makeDramaReelItem } from './drama-reel.mjs';
 import { makeKktiPair } from './kkti-pair.mjs';
 import { makePickReel, makePickReelCover } from './pick-reel.mjs';
 
@@ -61,6 +62,14 @@ export const FORMATS = {
     kind: 'reel',
     check: (it) => checkAiReel(it, msgProblems),
     make: makeAiReelItem,
+    close: closeApp,
+  },
+
+  // 드라마 — 가상 인물의 짧은 막장 이야기 한가운데 실제 앱 (drama-reel.mjs). 장면 순서를 항목이 정하고, 돈이 드는 영상 모델은 부르지 않는다
+  'drama-reel': {
+    kind: 'reel',
+    check: (it) => checkDramaReel(it, msgProblems),
+    make: makeDramaReelItem,
     close: closeApp,
   },
 

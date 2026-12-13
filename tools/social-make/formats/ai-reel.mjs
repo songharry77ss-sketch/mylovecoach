@@ -58,7 +58,7 @@ export function personPrompt(it) {
 const IMAGE_MIME = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp' };
 
 /** 기준 그림 — 저장소 기준 경로(실행 위치)에서 읽는다. 없으면 null */
-function imageAt(rel, label, root = process.cwd()) {
+export function imageAt(rel, label, root = process.cwd()) {
   if (!str(rel)) return null;
   const file = path.resolve(root, rel);
   const mime = IMAGE_MIME[path.extname(file).toLowerCase()];
@@ -87,7 +87,7 @@ export function personStills(it, root = process.cwd()) {
 export const otherStill = (it, root = process.cwd()) => imageAt(it.person?.other?.still, 'person.other.still', root);
 
 /** 움직이는 토막(mp4) — 저장소 기준 경로. 없으면 null */
-function videoAt(rel, label, root = process.cwd()) {
+export function videoAt(rel, label, root = process.cwd()) {
   if (!str(rel)) return null;
   const file = path.resolve(root, rel);
   if (path.extname(file).toLowerCase() !== '.mp4') throw new Error(`${label} 는 mp4 (${rel})`);
