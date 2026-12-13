@@ -48,7 +48,7 @@ export function pickIndex(it, analysis) {
 
 // ───────────── 장면: 훅 ─────────────
 
-function popLast(chatTree, p) {
+export function popLast(chatTree, p) {
   if (p >= 1) return chatTree;
   const listNode = chatTree.props.children.at(-1);
   const last = listNode.props.children.at(-1);
@@ -162,7 +162,7 @@ function phoneShadow() {
   return shadowUri;
 }
 
-function phone(src, cam) {
+export function phone(src, cam) {
   const z = cam.z;
   const sw = SCREEN_W * z;
   const sh = SCREEN_H * z;
@@ -272,7 +272,7 @@ const frameAt = (frames, r) => {
 };
 
 /** 녹화 결과 → 앱 구간 프레임 목록 (+ 누를 때 톡 소리) */
-function appFrames(rec, steps, budget, cams) {
+function appFrames(rec, steps, budget, cams, scene = appScene) {
   const tl = timeline(rec.marks, budget);
   const n = Math.round(tl.total * FPS);
   const tapAt = new Set(rec.taps.map((t) => Math.round(tl.outAt(t) * FPS)));
@@ -294,7 +294,7 @@ function appFrames(rec, steps, budget, cams) {
       uri = `data:image/jpeg;base64,${rec.frames[idx].jpg.toString('base64')}`;
     }
     const stepK = i === 0 ? 1 : ease(clamp01((o - stepStart) / 0.22));
-    out.push({ tree: appScene(uri, cameraAt(tl, o, cams), p.step, stepK, steps), dur: 1 / FPS, pop: tapAt.has(i) });
+    out.push({ tree: scene(uri, cameraAt(tl, o, cams), p.step, stepK, steps), dur: 1 / FPS, pop: tapAt.has(i) });
   }
   return { frames: out, tl };
 }
@@ -302,9 +302,10 @@ function appFrames(rec, steps, budget, cams) {
 /**
  * file: 한 편 MP4. split: { head, tail } 를 주면 둘로 나눠 저장한다 — 훅+앱 / 보내면?+끝 카드 (ai-reel 이 사이에 사람 장면을 넣음)
  * total: 영상 전체 길이 상한(초) — 앱 구간이 남는 만큼만 쓴다
- * appSeconds: 훅+앱 길이를 바로 정할 때(초, total 대신) · hook: false 면 첫 카톡 화면 없이 바로 앱 · cams: 카메라(확대)를 바꿀 때 · endOnly: 「이렇게 보내면(예상 반응)」을 빼고 끝 카드만 (drama-reel — 이야기가 반전을 보여 줌)
+ * appSeconds: 훅+앱 길이를 바로 정할 때(초, total 대신) · hook: false 면 첫 카톡 화면 없이 바로 앱 · cams: 카메라(확대)를 바꿀 때 · endOnly: 「이렇게 보내면(예상 반응)」을 빼고 끝 카드만
+ * scene: 앱 화면을 놓는 그림을 바꿀 때 (src, 카메라, 단계, 단계 진행, 단계 이름들) → 장면 · appOnly: 끝 카드도 빼고 앱만 file 에 (drama-reel — 이야기 장면과 끝을 따로 만든다)
  */
-export async function makeAppReel(it, analysis, rec, file, { split, total = 19.5, appSeconds, endOnly = false, hook = true, cams } = {}) {
+export async function makeAppReel(it, analysis, rec, file, { split, total = 19.5, appSeconds, endOnly = false, appOnly = false, hook = true, cams, scene } = {}) {
   const pick = pickIndex(it, analysis);
   const chosen = analysis.replies[pick];
   const mine = safe(chosen.text);
@@ -326,7 +327,7 @@ export async function makeAppReel(it, analysis, rec, file, { split, total = 19.5
   // 3·4) 보내면? · 끝 카드 (먼저 길이를 재서 앱 구간 몫을 정한다)
   const tail = [];
   const addT = (tree, dur, pop = false) => tail.push({ tree, dur, pop });
-  if (!endOnly) {
+  if (!endOnly && !appOnly) {
     addT(resultScene(it, mine, theirs, rate, { stage: 0 }), 0.3);
     for (const p of [0.3, 0.65]) addT(resultScene(it, mine, theirs, rate, { stage: 1, pop: p }), 1 / FPS, p === 0.3);
     addT(resultScene(it, mine, theirs, rate, { stage: 1 }), 0.8);
@@ -334,12 +335,14 @@ export async function makeAppReel(it, analysis, rec, file, { split, total = 19.5
     for (const p of [0.3, 0.65]) addT(resultScene(it, mine, theirs, rate, { stage: 2, pop: p }), 1 / FPS, p === 0.3);
     addT(resultScene(it, mine, theirs, rate, { stage: 2 }), 1.6);
   }
-  for (const e of [0.25, 0.5, 0.75, 0.9]) addT(endScene(it, e), 1 / FPS, e === 0.25);
-  addT(endScene(it, 1), 2.2);
+  if (!appOnly) {
+    for (const e of [0.25, 0.5, 0.75, 0.9]) addT(endScene(it, e), 1 / FPS, e === 0.25);
+    addT(endScene(it, 1), 2.2);
+  }
   const tailSec = tail.reduce((a, f) => a + Math.max(1, Math.round(f.dur * FPS)) / FPS, 0);
 
   // 2) 실제 앱 — 전체가 total(기본 19.5초)을 넘지 않게
-  const app = appFrames(rec, steps, Math.min(11.5, appSeconds ? appSeconds - hookSec : total - hookSec - tailSec), cams);
+  const app = appFrames(rec, steps, Math.min(11.5, appSeconds ? appSeconds - hookSec : total - hookSec - tailSec), cams, scene);
   frames.push(...app.frames);
   if (split) return (await saveMp4(frames, W, H, split.head)) + (await saveMp4(tail, W, H, split.tail));
   frames.push(...tail);

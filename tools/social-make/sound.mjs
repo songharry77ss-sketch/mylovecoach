@@ -43,6 +43,10 @@ export const SFX = {
   typing: { src: "aevalsrc='0.5*(random(0)*2-1)*exp(-90*mod(t,0.13))*lt(mod(t,0.13),0.04)':s=44100:d=1.2", chain: 'highpass=f=1500' },
   // 긴장이 차오르는 「위이잉」
   rise: { src: "aevalsrc='0.22*sin(2*PI*(180+260*t)*t)*min(1,t/1.2)':s=44100:d=1.5", chain: 'afade=t=out:st=1.3:d=0.2' },
+  // 바닥에 깔리는 낮은 긴장음 「우웅」 — 가락이 없어 인스타 음원과 부딪히지 않는다
+  drone: { src: "aevalsrc='(0.30*sin(2*PI*55*t)+0.16*sin(2*PI*82.5*t+0.5)+0.10*sin(2*PI*110.6*t))*(0.75+0.25*sin(2*PI*0.45*t))':s=44100:d=6", chain: 'lowpass=f=400,afade=t=in:d=1.2,afade=t=out:st=4.2:d=1.8' },
+  // 전화가 온다 — 긴 진동이 두 번
+  call: { src: "aevalsrc='0.38*sin(2*PI*165*t)*(0.6+0.4*sin(2*PI*26*t))*lt(mod(t,1.1),0.75)':s=44100:d=1.9" },
 };
 
 /** ai-reel 기본 소리 — 시작에 휙, 반전(상대) 장면에 둥, 답장이 올 때 띠링 */
