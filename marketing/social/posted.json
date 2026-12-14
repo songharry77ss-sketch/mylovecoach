@@ -898,6 +898,25 @@
       "url": "https://www.instagram.com/stories/my.lovecoach/4051120486230012343",
       "mediaId": "18100866080129513",
       "at": "2026-12-13T08:40:25.992Z"
+    },
+    {
+      "id": "r-yearend-friends",
+      "channel": "instagram",
+      "url": "https://www.instagram.com/reel/Dg6Oekwh756/",
+      "mediaId": "17979703407190611",
+      "at": "2026-12-14T01:02:21.255Z",
+      "audio": {
+        "id": "496312237581598",
+        "title": "Lion Heart",
+        "artist": "Girls' Generation"
+      }
+    },
+    {
+      "id": "r-yearend-friends-story",
+      "channel": "instagram",
+      "url": "https://www.instagram.com/stories/my.lovecoach/4051615152984631134",
+      "mediaId": "18126734704822547",
+      "at": "2026-12-14T01:03:34.972Z"
     }
   ]
 }
