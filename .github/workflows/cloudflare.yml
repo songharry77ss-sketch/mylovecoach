@@ -1,0 +1,106 @@
+name: Cloudflare Deploy (lovecoach.craving.win)
+
+# 2026-12-15 Vercel → Cloudflare Workers 이전 (docs/CLOUDFLARE.md). 수동 실행: GitHub Actions 화면의 Run workflow
+# 필요한 시크릿: CLOUDFLARE_API_TOKEN (Cloudflare 「Edit Cloudflare Workers」 토큰), VERCEL_TOKEN(비밀 옮기기·중계 전환에만)
+#  - secrets: Vercel 운영 환경변수 + GitHub 시크릿을 Worker 비밀로 옮긴다 (값은 로그에 나오지 않는다)
+#  - switch_vercel: mylovecoach.vercel.app 을 Cloudflare 로 넘기는 중계로 바꾸고(Vercel 함수·크론 끔), Cloudflare 크론을 켠다
+#    이미 깔린 앱은 계속 vercel.app 을 부르므로 중계는 앱 업데이트가 퍼질 때까지 둔다
+
+on:
+  workflow_dispatch:
+    inputs:
+      secrets:
+        description: 'Vercel 환경변수를 Worker 비밀로 옮기기'
+        type: boolean
+        default: true
+      switch_vercel:
+        description: 'Vercel 을 Cloudflare 중계로 바꾸고 크론 넘기기'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: 27dc5237b006e1e7fd851d04191e4fcf
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      # 예비 AI (선택 — 없으면 그 회사는 건너뜀). Gemini 가 막혔을 때 세 회사에 동의한 앱의 요청만 Claude → GPT 로 (src/lib/ai-backup.ts)
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      # 비즈라우터(국내 AI 중계, 2026-11-27) — 키 하나로 Gemini·Claude·GPT. 모델·순서는 저장소 변수(선택): BIZROUTER_MODELS(쉼표, 기본 Claude Haiku 5.5 → GPT-6 Luna → Gemini 3.5 Flash), BIZROUTER_FIRST=1 이면 맨 앞
+      BIZROUTER_API_KEY: ${{ secrets.BIZROUTER_API_KEY }}
+      BIZROUTER_MODELS: ${{ vars.BIZROUTER_MODELS }}
+      BIZROUTER_FIRST: ${{ vars.BIZROUTER_FIRST }}
+      # 새 동의(Claude 먼저) 앱의 AI 순서 (저장소 변수, 선택) — 적으면 BIZROUTER_FIRST 보다 먼저. 예: anthropic,bizrouter,openai,gemini
+      AI_PROVIDER_ORDER: ${{ vars.AI_PROVIDER_ORDER }}
+      # 꼭 업데이트해야 쓸 수 있는 최소 앱 버전 (저장소 변수, 선택) — api/version.ts 가 스토어 최신 버전보다 높으면 최신으로 낮춘다.
+      # 그래서 심사 중인 버전을 미리 적어 두면, 그 버전이 공개되는 순간부터 그 버전으로 업데이트를 요구한다
+      IOS_MIN_VERSION: ${{ vars.IOS_MIN_VERSION }}
+      # 운영자 텔레그램 알림(회원가입·결제·AI 실패·아침 리포트) — 서비스 감시(uptime.yml)와 같은 값을 서버에도 (11-27: 서버 쪽만 예전 값이라 가입·결제 알림이 안 오던 것 대비)
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      ANDROID_MIN_VERSION: ${{ vars.ANDROID_MIN_VERSION }}
+      COACH_APP_TOKEN: ${{ secrets.EXPO_PUBLIC_API_TOKEN }}
+      # 웹 회원가입용 공개 값 (저장소 변수)
+      EXPO_PUBLIC_SUPABASE_URL: ${{ vars.EXPO_PUBLIC_SUPABASE_URL }}
+      EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.EXPO_PUBLIC_SUPABASE_ANON_KEY }}
+      # 팀 범위 토큰이면 필수: 저장소 변수 VERCEL_SCOPE 에 팀 슬러그 (없으면 "User not found" 오류)
+      VERCEL_SCOPE: ${{ vars.VERCEL_SCOPE }}
+      # 검색 등록 확인 태그 값 (공개값 — 저장소 변수). tools/seo-pages.mjs 가 빌드 때 <meta> 로 넣는다
+      GOOGLE_SITE_VERIFICATION: ${{ vars.GOOGLE_SITE_VERIFICATION }}
+      NAVER_SITE_VERIFICATION: ${{ vars.NAVER_SITE_VERIFICATION }}
+      AI_PROVIDER: gemini
+      # 웹 번들에 들어가는 공개 값 (vercel.yml 과 같은 출처)
+      EXPO_PUBLIC_API_TOKEN: ${{ secrets.EXPO_PUBLIC_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: 시크릿 확인
+        run: |
+          [ -n "$CLOUDFLARE_API_TOKEN" ] || { echo "::error::CLOUDFLARE_API_TOKEN 시크릿이 없습니다 (Cloudflare → My Profile → API Tokens → Edit Cloudflare Workers 템플릿)"; exit 1; }
+      - run: npm ci
+      - name: 웹 빌드 + 카드 자료
+        run: npm run cf:build
+      - name: Worker 배포
+        run: npx wrangler deploy
+      - name: 비밀 옮기기 (Vercel → Worker)
+        if: inputs.secrets || inputs.switch_vercel
+        run: |
+          extra=()
+          if [ "${{ inputs.switch_vercel }}" = "true" ]; then extra=(--set CF_CRONS=on); fi
+          node tools/cf-secrets.mjs --project mylovecoach --worker lovecoach "${extra[@]}"
+      - name: 동작 확인 (lovecoach.craving.win)
+        run: |
+          url=https://lovecoach.craving.win
+          sleep 5
+          for p in / /privacy.html /kkti "/api/version?platform=ios"; do
+            code=$(curl -sS -o /dev/null -w "%{http_code}" "$url$p"); echo "$p → $code"
+            [ "$code" = 200 ] || { echo "::error::$p 가 $code"; exit 1; }
+          done
+          code=$(curl -sS -o /dev/null -w "%{http_code}" -X POST "$url/api/coach" -H 'content-type: application/json' -d '{}'); echo "coach(토큰 없음) → $code"
+          code=$(curl -sS -o /dev/null -w "%{http_code} %{content_type}" "$url/api/kkti-card?s=og"); echo "카드 → $code"
+          case "$code" in 200\ image/png*) ;; *) echo "::error::카드 그림 실패 ($code)"; exit 1 ;; esac
+      - name: Vercel 을 중계로 (함수·크론 끔)
+        if: inputs.switch_vercel
+        run: |
+          set -e
+          [ -n "$VERCEL_TOKEN" ] || { echo "::error::VERCEL_TOKEN 이 없습니다"; exit 1; }
+          dir=$(mktemp -d)
+          # 모든 주소를 Cloudflare 로 넘긴다. 크론을 적지 않으므로 Vercel 크론도 같이 꺼진다 (Cloudflare 크론은 위에서 CF_CRONS=on)
+          printf '%s' '{"rewrites":[{"source":"/(.*)","destination":"https://lovecoach.craving.win/$1"}]}' > "$dir/vercel.json"
+          cd "$dir"
+          npx --yes vercel@latest link --yes --project mylovecoach --token "$VERCEL_TOKEN" ${VERCEL_SCOPE:+--scope "$VERCEL_SCOPE"} >/dev/null
+          npx --yes vercel@latest deploy --prod --yes --token "$VERCEL_TOKEN" ${VERCEL_SCOPE:+--scope "$VERCEL_SCOPE"} | tail -1
+          sleep 10
+          for p in / "/api/version?platform=android"; do
+            code=$(curl -sS -o /dev/null -w "%{http_code}" "https://mylovecoach.vercel.app$p"); echo "vercel.app$p → $code"
+          done
