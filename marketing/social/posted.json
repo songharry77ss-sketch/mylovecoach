@@ -931,6 +931,25 @@
       "url": "https://www.instagram.com/stories/my.lovecoach/4052578950177527442",
       "mediaId": "18135517417692402",
       "at": "2026-12-15T08:58:06.384Z"
+    },
+    {
+      "id": "q-new-year-eve",
+      "channel": "instagram",
+      "url": "https://www.instagram.com/reel/Dg-DvgqK_Si/",
+      "mediaId": "18150169144589472",
+      "at": "2026-12-15T12:45:33.411Z",
+      "audio": {
+        "id": "1307348543705122",
+        "title": "Must Have Love (Inst.)",
+        "artist": "브라운아이드걸스, SG 워너비"
+      }
+    },
+    {
+      "id": "q-new-year-eve-story",
+      "channel": "instagram",
+      "url": "https://www.instagram.com/stories/my.lovecoach/4052693534661438836",
+      "mediaId": "18007474827043016",
+      "at": "2026-12-15T12:46:09.523Z"
     }
   ]
 }
