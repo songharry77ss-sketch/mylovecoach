@@ -1,6 +1,6 @@
 {
-  "at": "2026-12-14T15:05:03.287Z",
-  "scored": 61,
+  "at": "2026-12-15T19:56:57.307Z",
+  "scored": 63,
   "measuring": 4,
   "base": {
     "views": 127,
@@ -15,7 +15,7 @@
     "chat-reel": {
       "n": 12,
       "mean": 0.73,
-      "score": 0.68,
+      "score": 0.69,
       "views": 154,
       "spread": 1.7
     },
@@ -27,10 +27,10 @@
       "spread": 0
     },
     "pick-reel": {
-      "n": 6,
-      "mean": 0.33,
-      "score": 0.38,
-      "views": 168,
+      "n": 7,
+      "mean": 0.32,
+      "score": 0.37,
+      "views": 167,
       "spread": 0
     },
     "list-carousel": {
@@ -83,11 +83,11 @@
       "spread": 4.1
     },
     "ai-reel": {
-      "n": 10,
-      "mean": 0.47,
-      "score": 0.48,
-      "views": 174,
-      "spread": 0.2
+      "n": 11,
+      "mean": 0.5,
+      "score": 0.5,
+      "views": 168,
+      "spread": 0.3
     }
   },
   "topics": {
@@ -116,10 +116,10 @@
       "spread": 0.6
     },
     "시즌": {
-      "n": 7,
-      "score": 0.02,
-      "views": 105,
-      "spread": 2.1
+      "n": 8,
+      "score": 0.05,
+      "views": 112,
+      "spread": 1.8
     },
     "재회·전 애인": {
       "n": 4,
@@ -146,10 +146,10 @@
       "spread": 0.9
     },
     "커플": {
-      "n": 4,
-      "score": 0.39,
-      "views": 166,
-      "spread": 0.9
+      "n": 5,
+      "score": 0.38,
+      "views": 165,
+      "spread": 0.7
     }
   },
   "best": [
