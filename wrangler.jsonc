@@ -1,0 +1,34 @@
+// 나만의 연애코치 — Cloudflare Workers 설정 (2026-12-15 Vercel → Cloudflare 이전)
+// 빌드: npm run cf:build (웹 export + 카드 자료 복사) → 배포: npx wrangler deploy
+// 주소 규칙의 원본은 vercel.json — Worker 가 그 파일을 읽어 그대로 따른다 (cloudflare/routes.ts)
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "lovecoach",
+  "main": "cloudflare/worker.ts",
+  "compatibility_date": "2026-12-01",
+  // 2026-11-17 부터 기본: 손님이 연결을 끊으면 request.signal 이 울린다 → api/coach.ts 가 AI 호출을 멈춰 비용을 막는다
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    // 모든 요청을 Worker 가 먼저 받아 vercel.json 순서(파일 → rewrites)대로 고른다
+    "run_worker_first": true,
+    "html_handling": "none",
+    "not_found_handling": "none"
+  },
+  // Vercel 판에서 쓰던 네이티브 모듈 자리를 WebAssembly 판으로 (Node·Vercel·jest 쪽 코드는 그대로)
+  "alias": {
+    "satori": "./cloudflare/satori.ts",
+    "@resvg/resvg-js": "./cloudflare/resvg.ts"
+  },
+  "rules": [
+    { "type": "CompiledWasm", "globs": ["**/*.wasm"], "fallthrough": true },
+    { "type": "Text", "globs": ["**/*.md"], "fallthrough": true }
+  ],
+  "routes": [{ "pattern": "lovecoach.craving.win", "custom_domain": true }],
+  "triggers": { "crons": ["5 0 * * *"] },
+  // 대시보드에서 넣은 변수를 배포가 지우지 않게
+  "keep_vars": true,
+  "limits": { "cpu_ms": 30000 },
+  "observability": { "enabled": true }
+}

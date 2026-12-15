@@ -14,6 +14,8 @@ import path from 'node:path';
 import { Resvg } from '@resvg/resvg-js';
 import satori from 'satori';
 
+import { cfRuntime } from './_runtime';
+
 import {
   KKTI_FIT_LABEL,
   codeLetters,
@@ -161,8 +163,11 @@ function assetDir(): string {
   return candidates.find((dir) => existsSync(dir)) ?? candidates[0];
 }
 
-let fonts: { name: string; data: Buffer; weight: 500 | 700; style: 'normal' }[] | null = null;
+let fonts: { name: string; data: Buffer | ArrayBuffer; weight: 500 | 700; style: 'normal' }[] | null = null;
 function loadFonts() {
+  // Cloudflare Workers: 파일을 못 읽어 Worker 가 번들에 실어 둔 글꼴을 쓴다 (api/_runtime.ts)
+  const cf = cfRuntime();
+  if (cf) return cf.fonts;
   fonts ??= ([
     ['Pretendard-Medium.otf', 500],
     ['Pretendard-Bold.otf', 700],
@@ -173,6 +178,9 @@ function loadFonts() {
 let emojiSvg: Record<string, string> | null = null;
 /** 이모지 → Twemoji SVG. 받아 둔 게 없으면 null (그 자리는 비어 보인다) */
 export function emojiImage(emoji: string): string | null {
+  // Cloudflare 에서는 prepareCard() 가 채운 것을 그때그때 본다 (준비 전의 빈 값을 붙잡아 두지 않게)
+  const cf = cfRuntime();
+  if (cf) emojiSvg = cf.emoji;
   emojiSvg ??= JSON.parse(readFileSync(path.join(assetDir(), 'emoji.json'), 'utf8')) as Record<string, string>;
   const svg = emojiSvg[emoji];
   return svg ? `data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}` : null;
@@ -506,6 +514,8 @@ export function cardTree(shape: KktiCardShape, a: KktiResult | null, w: KktiResu
 
 /** 뼈대를 PNG 로 (게시용 그림을 만드는 scripts/make-channel-assets.ts 도 이걸 쓴다) */
 export async function renderTree(tree: Node, width: number, height: number): Promise<Buffer> {
+  // Cloudflare Workers: satori·resvg 는 WebAssembly 판이라 처음 한 번 준비해야 한다 (cloudflare/satori.ts·resvg.ts)
+  await cfRuntime()?.prepareCard();
   const svg = await satori(tree as unknown as Parameters<typeof satori>[0], {
     width,
     height,
@@ -516,7 +526,9 @@ export async function renderTree(tree: Node, width: number, height: number): Pro
   return Buffer.from(new Resvg(svg, { fitTo: { mode: 'width', value: width } }).render().asPng());
 }
 
-export function renderCard(shape: KktiCardShape, a: KktiResult | null, w: KktiResult | null = null, lang: CardLang = 'ko'): Promise<Buffer> {
+export async function renderCard(shape: KktiCardShape, a: KktiResult | null, w: KktiResult | null = null, lang: CardLang = 'ko'): Promise<Buffer> {
   const { width, height } = CARD_SIZE[shape];
+  // Cloudflare: 카드 나무를 만들 때 이모지 그림을 넣으므로 자료 준비가 그보다 먼저여야 한다
+  await cfRuntime()?.prepareCard();
   return renderTree(cardTree(shape, a, w, lang), width, height);
 }

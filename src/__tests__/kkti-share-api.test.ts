@@ -144,8 +144,8 @@ describe('GET /k/코드', () => {
   });
 
   it('미리보기 주소에는 우리 주소만 쓴다 (배포별 주소·로컬은 그대로, 그 밖은 운영 주소로)', () => {
-    for (const host of ['mylovecoach.vercel.app', 'MyLoveCoach.vercel.app', 'mylovecoach-abc123-harrys-projects.vercel.app', 'localhost:8123']) expect(allowedHost(host)).toBe(true);
-    for (const host of ['', 'evil.com', 'mylovecoach.vercel.app.evil.com', 'xmylovecoach-a.vercel.app', 'evil.com/"><script>', 'localhost.evil.com']) expect(allowedHost(host)).toBe(false);
+    for (const host of ['mylovecoach.vercel.app', 'MyLoveCoach.vercel.app', 'mylovecoach-abc123-harrys-projects.vercel.app', 'localhost:8123', 'lovecoach.craving.win']) expect(allowedHost(host)).toBe(true);
+    for (const host of ['', 'evil.com', 'mylovecoach.vercel.app.evil.com', 'xmylovecoach-a.vercel.app', 'evil.com/"><script>', 'localhost.evil.com', 'lovecoach.craving.win.evil.com']) expect(allowedHost(host)).toBe(false);
 
     const preview = share({ c: me.encoded }, { host: 'mylovecoach-abc123.vercel.app' });
     expect(meta(String(preview.body), 'og:image')).toBe(`https://mylovecoach-abc123.vercel.app/api/kkti-card?a=${me.encoded}`);

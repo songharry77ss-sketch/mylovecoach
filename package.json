@@ -45,13 +45,15 @@
     "zustand": "^5.0.15"
   },
   "devDependencies": {
+    "@resvg/resvg-wasm": "^2.6.2",
     "@types/jest": "^30.0.0",
     "@types/react": "~19.2.2",
     "@vercel/node": "^13.0.1",
     "eslint-config-expo": "^10.0.0",
     "jest": "^29.7.0",
     "jest-expo": "^57.0.5",
-    "typescript": "~6.0.3"
+    "typescript": "~6.0.3",
+    "wrangler": "^4.173.1"
   },
   "scripts": {
     "start": "expo start",
@@ -63,7 +65,9 @@
     "test": "jest",
     "doctor": "npx expo-doctor",
     "export:web": "expo export --platform web",
-    "build:web": "expo export --platform web && node tools/copy-site.mjs"
+    "build:web": "expo export --platform web && node tools/copy-site.mjs",
+    "cf:build": "npm run build:web && node tools/cf-assets.mjs",
+    "cf:deploy": "npm run cf:build && wrangler deploy"
   },
   "private": true
 }

@@ -22,6 +22,7 @@ import type { VercelRequest, VercelResponse } from '@vercel/node';
 
 import { cleanNotes, whatsNewFor } from '../src/lib/release-notes';
 import { compareVersions } from '../src/lib/version';
+import { cfRuntime } from './_runtime';
 
 export const config = { maxDuration: 10 };
 
@@ -149,6 +150,8 @@ async function storeLatest(platform: StorePlatform, now: number): Promise<string
 
 /** 최신 버전의 새 소식 — 문서를 못 읽거나 그 버전 제목이 없으면 [] */
 function notesFor(version: string): string[] {
+  // Cloudflare Workers: 파일을 못 읽어 Worker 가 번들에 실어 둔 문서를 쓴다 (api/_runtime.ts)
+  if (listing === undefined && cfRuntime()) listing = cfRuntime()?.storeListing ?? null;
   if (listing === undefined) {
     listing = null;
     for (const file of [path.join(__dirname, '..', 'docs', 'STORE_LISTING.md'), path.join(process.cwd(), 'docs', 'STORE_LISTING.md')]) {

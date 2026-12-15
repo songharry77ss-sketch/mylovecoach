@@ -78,6 +78,13 @@ npx tsc --noEmit && npx eslint src --max-warnings=0 && npx jest
 - `tools/` — 스토어 자동화 스크립트. 워크플로가 이걸 불러 쓴다
 - `docs/TESTER_GUIDE.md` — 테스터에게 보낼 안내문과 설치 링크, `docs/MARKETING.md` — 틱톡·X·스레드 마케팅 실행안
 
+## Cloudflare 이전 (2026-12-15~)
+
+웹·API 를 Cloudflare Workers(`lovecoach.craving.win`)로도 돌린다 — 자세한 것은 `docs/CLOUDFLARE.md`. 핵심만:
+- 주소 규칙은 계속 `vercel.json` 하나만 고친다(Worker 가 그 파일을 읽는다). `api/*.ts` 도 그대로 — 어댑터가 돌린다.
+- `api/` 에 새 서버 함수를 만들면 `cloudflare/worker.ts` 의 `API` 목록에도 넣는다.
+- 파일 시스템을 읽는 서버 코드는 Workers 에서 안 된다 — `api/_runtime.ts`(cfRuntime) 처럼 Worker 가 실어 주는 길을 같이 둔다.
+
 ## 알아둘 함정
 
 - 기본 브랜치는 `main` 이 아니라 **`claude/jolly-pascal-tr47bw`**.

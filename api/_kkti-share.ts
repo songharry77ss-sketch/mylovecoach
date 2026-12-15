@@ -24,13 +24,21 @@ import { KKTI_SITE, cardUrl, kktiFromCode, kktiMatch, parseShareCode, type KktiR
 import { KKTI_COLORS_EN, KKTI_MATCH_TIERS_EN, KKTI_TYPES_EN, kktiCardLang, kktiEnglishCode, kktiShareLang, withKktiLang, type KktiShareLang } from '../src/lib/kkti-en-text';
 
 const DEFAULT_HOST = 'mylovecoach.vercel.app';
+/** Cloudflare Workers 주소 (2026-12-15 Vercel → Cloudflare 이전, wrangler.jsonc 의 routes) */
+const CLOUDFLARE_HOST = 'lovecoach.craving.win';
 /**
- * 미리보기 주소(og:url·og:image)에 써도 되는 호스트 — 운영 주소, KKTI 전용 주소(EXPO_PUBLIC_KKTI_SITE),
+ * 미리보기 주소(og:url·og:image)에 써도 되는 호스트 — 운영 주소, Cloudflare 주소, KKTI 전용 주소(EXPO_PUBLIC_KKTI_SITE),
  * 이 프로젝트의 배포별 주소, 로컬 확인. 그 밖의 값은 운영 주소로 바꿔 쓴다 (남의 주소가 찍힌 페이지가 CDN 에 남지 않게)
  */
 export function allowedHost(host: string): boolean {
   const h = host.toLowerCase();
-  return h === DEFAULT_HOST || h === new URL(KKTI_SITE).host || /^mylovecoach-[a-z0-9-]{1,80}\.vercel\.app$/.test(h) || /^localhost(:\d{1,5})?$/.test(h);
+  return (
+    h === DEFAULT_HOST ||
+    h === CLOUDFLARE_HOST ||
+    h === new URL(KKTI_SITE).host ||
+    /^mylovecoach-[a-z0-9-]{1,80}\.vercel\.app$/.test(h) ||
+    /^localhost(:\d{1,5})?$/.test(h)
+  );
 }
 const UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign'] as const;
 const UTM_VALUE = /^[A-Za-z0-9_.-]{1,80}$/;
