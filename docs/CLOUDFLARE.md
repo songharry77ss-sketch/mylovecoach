@@ -27,8 +27,11 @@ npx wrangler dev --local      # 로컬 확인 (Vercel 과 같은 주소 규칙)
 npx wrangler deploy           # 배포 (cf:deploy = 둘 다)
 ```
 
-Cloudflare 대시보드의 Git 연결(Workers Builds)로 배포할 때: 빌드 명령 `npm run cf:build`, 배포 명령 `npx wrangler deploy`,
-배포 브랜치는 기본 브랜치 `claude/jolly-pascal-tr47bw`.
+운영 배포는 GitHub Actions `cloudflare.yml`(수동 실행)로 한다 — 웹 번들에 들어갈 `EXPO_PUBLIC_*` 값과 서버 비밀이 GitHub 시크릿에 있기 때문.
+Cloudflare 대시보드의 Worker `lovecoach` 는 Git 연결(Workers Builds)이 되어 있지만 「Disable builds」를 켜 두었다(2026-12-15) —
+그 빌드에는 `EXPO_PUBLIC_*` 가 없어 웹 로그인·AI 가 빠진 판이 올라가기 때문.
+- `secrets`: Vercel 운영 환경변수 + GitHub 시크릿 → Worker 비밀 (`tools/cf-secrets.mjs`, 값은 로그에 안 나옴)
+- `switch_vercel`: `mylovecoach.vercel.app` 을 Cloudflare 로 넘기는 중계로 바꾸고(Vercel 함수·크론 끔) `CF_CRONS=on`
 
 ## 옮기는 순서
 
