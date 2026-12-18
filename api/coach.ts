@@ -11,7 +11,7 @@
  * 받는 곳은 앱의 AI 분석 동의 시트(src/components/coach/ai-consent-sheet.tsx)와 개인정보 처리방침 2번이 안내합니다 — 바꾸려면 셋을 같이 고칠 것.
  * 환경변수:
  *   ANTHROPIC_API_KEY · OPENAI_API_KEY · GEMINI_API_KEY · BIZROUTER_API_KEY (키가 없는 회사는 건너뜀 — 하나도 없으면 500), AI_PROVIDER_ORDER (선택)
- *   BIZROUTER_MODELS (쉼표, 기본 anthropic/claude-haiku-5.5,openai/gpt-6-luna,google/gemini-3.5-flash — 동의한 회사만) · BIZROUTER_FIRST=1 (비즈라우터 먼저)
+ *   BIZROUTER_BACKUP_API_KEY (선택 — 비즈라우터 키가 한도·크레딧에 걸리면 이 키로) · BIZROUTER_MODELS (쉼표, 기본 anthropic/claude-haiku-5.5,openai/gpt-6-luna,google/gemini-3.5-flash — 동의한 회사만) · BIZROUTER_FIRST=1 (비즈라우터 먼저)
  *   ANTHROPIC_MODEL (기본 claude-haiku-5-5) · OPENAI_MODEL (기본 gpt-6-luna) · ANTHROPIC_EFFORT · GEMINI_MODEL (선택)
  *   TELEGRAM_BOT_TOKEN · TELEGRAM_CHAT_ID (선택 — AI 실패 알림)
  *   COACH_APP_TOKEN (선택, 앱 토큰 검사)
@@ -195,8 +195,10 @@ type Attempt =
 
 const AI_NAME: Record<AiProviderName, string> = { anthropic: 'Claude', openai: 'GPT', gemini: 'Gemini', bizrouter: '비즈라우터' };
 /** 실패 원인 한국어 — 402 는 선불 크레딧 소진 (11-26 Gemini 장애) */
-function failureReason(f: { code: string; status?: number }): string {
+function failureReason(f: { provider?: AiProviderName; code: string; status?: number }): string {
   if (f.status === 402) return '크레딧 소진(402) — 충전 필요';
+  // 비즈라우터는 키별 사용 한도에 걸리면 403 「API key credit limit exceeded」 (12-18) — 콘솔 API Keys 에서 그 키 한도를 올린다
+  if (f.provider === 'bizrouter' && f.status === 403) return '키 사용 한도 초과 또는 권한 오류(403) — 비즈라우터 콘솔 API Keys 에서 한도 확인';
   if (f.code === 'auth') return `키 오류(${f.status ?? '?'}) — API 키 확인`;
   if (f.code === 'rate_limit') return '요청 한도 초과(429)';
   return f.status ? `서버 오류(${f.status})` : '연결 실패';
@@ -402,7 +404,7 @@ async function handle(req: VercelRequest, res: VercelResponse, send: (status: nu
           ? await callAnthropicTask(task, next.key, { model: process.env.ANTHROPIC_MODEL, effort: process.env.ANTHROPIC_EFFORT, signal: watch.signal })
           : next.provider === 'openai'
             ? await callOpenAITask(task, next.key, { model: process.env.OPENAI_MODEL, signal: watch.signal })
-            : await callBizRouterTask(task, next.key, { model: next.model, signal: watch.signal });
+            : await callBizRouterTask(task, next.key, { model: next.model, signal: watch.signal, backupKey: process.env.BIZROUTER_BACKUP_API_KEY });
       return r.ok ? { ok: true, provider: r.provider, model: r.model, text: r.text, finishReason: r.finishReason, usage: r.usage } : { ok: false, provider: r.provider, model: r.model, code: r.code, status: r.status, message: r.message };
     };
     /** 받은 JSON 글 → 검사한 결과 (형식이 틀리면 null) */

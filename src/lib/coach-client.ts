@@ -1,3 +1,5 @@
+import { AppState } from 'react-native';
+
 import { ensureAiConsent, relayConsentHeader, type AiRoute } from '@/lib/ai-consent';
 import type { CrushReport, MindReading, PracticeReply } from '@/lib/ai-schemas';
 import {
@@ -10,7 +12,7 @@ import {
   type PracticeRequestInput,
   type ReportRequestInput,
 } from '@/lib/ai-tasks';
-import { BASIC_LOG_VERSION, contentLoggingEnabled, currentSessionId } from '@/lib/analytics';
+import { BASIC_LOG_VERSION, contentLoggingEnabled, currentSessionId, track } from '@/lib/analytics';
 import { requestUpdatePrompt } from '@/lib/app-update';
 import {
   COACH_MODEL,
@@ -67,6 +69,49 @@ function withTimeout(signal?: AbortSignal): AbortSignal {
   signal?.addEventListener('abort', () => controller.abort());
   controller.signal.addEventListener('abort', () => clearTimeout(timer));
   return controller.signal;
+}
+
+/**
+ * 연결이 끊겨 서버 요청이 실패하면 알아서 다시 보내는 횟수 (2026-12-18).
+ * 12-04~18 「네트워크 연결을 확인해주세요」 10건이 모두 답을 기다리는 15초쯤 사이에 끊겼다가(카톡 등 다른 앱으로 넘어갔다 오거나
+ * 화면이 꺼지면 휴대폰이 연결을 끊는다) 사용자가 직접 다시 눌러 바로 성공했다 — 그 「다시 누르기」를 앱이 대신 한다.
+ */
+export const NETWORK_RETRIES = 2;
+/** 다시 보내기 전에 잠깐 쉬는 시간 (첫 번째·두 번째) */
+export const NETWORK_RETRY_DELAYS_MS = [700, 2500] as const;
+/** 앱이 뒤로 가 있으면 다시 앞으로 나올 때까지 이만큼까지 기다렸다가 보낸다 (그 뒤엔 그냥 보낸다) */
+const FOREGROUND_WAIT_MS = 10 * 60_000;
+
+/** 앱이 화면 앞에 나와 있을 때까지 기다린다 (이미 앞이면 바로). 취소되면 바로 끝낸다 */
+function untilForeground(signal?: AbortSignal): Promise<void> {
+  if (AppState.currentState === 'active' || signal?.aborted) return Promise.resolve();
+  return new Promise((resolve) => {
+    const done = () => {
+      clearTimeout(timer);
+      sub.remove();
+      signal?.removeEventListener('abort', done);
+      resolve();
+    };
+    const sub = AppState.addEventListener('change', (next) => {
+      if (next === 'active') done();
+    });
+    const timer = setTimeout(done, FOREGROUND_WAIT_MS);
+    signal?.addEventListener('abort', done);
+  });
+}
+
+/** 잠깐 쉰다. 취소되면 바로 끝낸다 */
+function pause(ms: number, signal?: AbortSignal): Promise<void> {
+  if (signal?.aborted) return Promise.resolve();
+  return new Promise((resolve) => {
+    const done = () => {
+      clearTimeout(timer);
+      signal?.removeEventListener('abort', done);
+      resolve();
+    };
+    const timer = setTimeout(done, ms);
+    signal?.addEventListener('abort', done);
+  });
 }
 
 export type DirectProvider = 'anthropic' | 'gemini';
@@ -210,24 +255,44 @@ export async function requestAi<M extends keyof ModeIO>(mode: M, input: ModeIO[M
 
 async function postToServer(feature: AiFeature, body: unknown, extraHeaders: Record<string, string>, signal?: AbortSignal): Promise<unknown> {
   await requireConsent(feature, RELAY_ROUTE);
-  let res: Response;
-  try {
-    res = await fetch(`${APP_CONFIG.apiUrl}/api/coach`, {
-      method: 'POST',
-      headers: {
-        'content-type': 'application/json',
-        ...(APP_CONFIG.apiToken ? { 'x-app-token': APP_CONFIG.apiToken } : {}),
-        // 사용자가 보내도 된다고 동의한 AI 회사들 — 서버는 여기 없는 회사로는 보내지 않는다
-        'x-ai-consent': relayConsentHeader,
-        // 앱 언어 — 서버가 본문을 읽기 전에 끝나는 오류(인증·호출 제한)도 이 언어로 안내하게
-        ...(AI_LANG !== 'ko' ? { 'x-app-lang': AI_LANG } : {}),
-        ...extraHeaders,
-      },
-      body: JSON.stringify(body),
-      signal: withTimeout(signal),
+  const payload = JSON.stringify(body);
+  let res: Response | undefined;
+  for (let attempt = 0; !res; attempt++) {
+    const timeout = withTimeout(signal);
+    // 이번 요청 중에 앱을 떠났는지 — 아이폰은 뒤에 있는 동안 타이머도 멈췄다가 돌아오는 순간 한꺼번에 울려 「90초 초과」처럼 보인다
+    let away = AppState.currentState !== 'active';
+    const watch = AppState.addEventListener('change', (next) => {
+      if (next !== 'active') away = true;
     });
-  } catch {
-    throw new CoachError(L('네트워크 연결을 확인해주세요.', T(EN_ERROR.network)), 'network');
+    try {
+      res = await fetch(`${APP_CONFIG.apiUrl}/api/coach`, {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          ...(APP_CONFIG.apiToken ? { 'x-app-token': APP_CONFIG.apiToken } : {}),
+          // 사용자가 보내도 된다고 동의한 AI 회사들 — 서버는 여기 없는 회사로는 보내지 않는다
+          'x-ai-consent': relayConsentHeader,
+          // 앱 언어 — 서버가 본문을 읽기 전에 끝나는 오류(인증·호출 제한)도 이 언어로 안내하게
+          ...(AI_LANG !== 'ko' ? { 'x-app-lang': AI_LANG } : {}),
+          ...extraHeaders,
+        },
+        body: payload,
+        signal: timeout,
+      });
+    } catch {
+      // 사용자가 취소했거나, 앱을 떠나지 않은 채 90초를 다 기다렸거나(서버가 너무 느림), 이미 여러 번 다시 보냈으면 그대로 알린다
+      if (signal?.aborted || (timeout.aborted && !away) || attempt >= NETWORK_RETRIES) {
+        throw new CoachError(L('네트워크 연결을 확인해주세요.', T(EN_ERROR.network)), 'network');
+      }
+      // 연결이 잠깐 끊긴 것 — 앱이 다시 앞에 나오면(다른 앱에 갔다 왔으면 돌아온 뒤) 같은 요청을 알아서 다시 보낸다.
+      // 「분석 중」은 그대로 떠 있고, 횟수는 성공했을 때만 차감되므로 두 번 깎이지 않는다
+      track('ai_net_retry', { feature, attempt: attempt + 1, away });
+      await untilForeground(signal);
+      await pause(NETWORK_RETRY_DELAYS_MS[attempt] ?? 2500, signal);
+      if (signal?.aborted) throw new CoachError(L('네트워크 연결을 확인해주세요.', T(EN_ERROR.network)), 'network');
+    } finally {
+      watch.remove();
+    }
   }
   const json = await safeJson(res);
   if (!res.ok) {
