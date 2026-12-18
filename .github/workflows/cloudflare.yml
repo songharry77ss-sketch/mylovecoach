@@ -35,6 +35,8 @@ jobs:
       OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
       # 비즈라우터(국내 AI 중계, 2026-11-27) — 키 하나로 Gemini·Claude·GPT. 모델·순서는 저장소 변수(선택): BIZROUTER_MODELS(쉼표, 기본 Claude Haiku 5.5 → GPT-6 Luna → Gemini 3.5 Flash), BIZROUTER_FIRST=1 이면 맨 앞
       BIZROUTER_API_KEY: ${{ secrets.BIZROUTER_API_KEY }}
+      # 비즈라우터 예비 키 (선택, 2026-12-18) — 위 키가 키별 사용 한도·크레딧에 걸리면(403·402) 같은 요청을 이 키로. 콘솔 API Keys 에서 하나 더 만들어 넣는다
+      BIZROUTER_BACKUP_API_KEY: ${{ secrets.BIZROUTER_BACKUP_API_KEY }}
       BIZROUTER_MODELS: ${{ vars.BIZROUTER_MODELS }}
       BIZROUTER_FIRST: ${{ vars.BIZROUTER_FIRST }}
       # 새 동의(Claude 먼저) 앱의 AI 순서 (저장소 변수, 선택) — 적으면 BIZROUTER_FIRST 보다 먼저. 예: anthropic,bizrouter,openai,gemini

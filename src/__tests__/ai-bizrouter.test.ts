@@ -1,7 +1,7 @@
 /**
  * 비즈라우터(국내 AI 중계)를 붙인 AI 순서 — 동의한 회사의 모델만, 키가 있을 때만 (src/lib/ai-backup.ts)
  */
-import { aiOrder, bizrouterCompany, callBizRouterTask } from '../lib/ai-backup';
+import { aiOrder, bizrouterCompany, callBizRouterTask, resetBizRouterKeyRest } from '../lib/ai-backup';
 import type { AiTask } from '../lib/ai-tasks';
 import { z } from 'zod';
 
@@ -150,5 +150,55 @@ describe('callBizRouterTask', () => {
   it('잘린 답(length)은 MAX_TOKENS 로 알린다', async () => {
     global.fetch = jest.fn(async () => ({ ok: true, status: 200, json: async () => ({ choices: [{ finish_reason: 'length', message: { content: '{"a":' } }] }) })) as unknown as typeof fetch;
     expect(await callBizRouterTask(task, 'key')).toMatchObject({ ok: true, finishReason: 'MAX_TOKENS' });
+  });
+});
+
+describe('비즈라우터 예비 키 (12-18 키별 사용 한도 초과로 코칭 정지)', () => {
+  const task = { mode: 'coach', system: 's', context: 'c', task: 't', schema: z.object({ a: z.number() }), normalize: (v: unknown) => v, temperature: 0.7, maxOutputTokens: 100 } as unknown as AiTask;
+  const realFetch = global.fetch;
+  afterEach(() => {
+    global.fetch = realFetch;
+  });
+  const limit = { ok: false, status: 403, json: async () => ({ error: { message: 'API key credit limit exceeded' } }) };
+  const ok = { ok: true, status: 200, json: async () => ({ choices: [{ finish_reason: 'stop', message: { content: '{"a":1}' } }] }) };
+  const keyOf = (call: unknown[]) => ((call[1] as { headers: Record<string, string> }).headers.authorization ?? '').replace('Bearer ', '');
+  beforeEach(() => resetBizRouterKeyRest());
+
+  it('운영 키가 한도에 걸리면 같은 요청을 예비 키로 보내 답을 받는다', async () => {
+    const fetchMock = jest.fn().mockResolvedValueOnce(limit).mockResolvedValueOnce(ok);
+    global.fetch = fetchMock as unknown as typeof fetch;
+    expect(await callBizRouterTask(task, 'main', { backupKey: 'spare' })).toMatchObject({ ok: true, text: '{"a":1}' });
+    expect(fetchMock.mock.calls.map(keyOf)).toEqual(['main', 'spare']);
+  });
+
+  it('한도에 걸린 키는 10분 동안 예비 키부터 부른다 (거절도 5초씩 걸려서)', async () => {
+    const fetchMock = jest.fn().mockResolvedValueOnce(limit).mockResolvedValue(ok);
+    global.fetch = fetchMock as unknown as typeof fetch;
+    await callBizRouterTask(task, 'main', { backupKey: 'spare' });
+    await callBizRouterTask(task, 'main', { backupKey: 'spare' });
+    expect(fetchMock.mock.calls.map(keyOf)).toEqual(['main', 'spare', 'spare']);
+  });
+
+  it('예비 키가 없으면 지금처럼 403 을 키 문제로 돌려준다 (다음 모델·회사로)', async () => {
+    global.fetch = jest.fn().mockResolvedValue(limit) as unknown as typeof fetch;
+    expect(await callBizRouterTask(task, 'main')).toMatchObject({ ok: false, code: 'auth', status: 403 });
+  });
+
+  it('예비 키가 없으면 한도에 걸렸던 키라도 다시 부른다 — 한도를 올리면 바로 되살아나게', async () => {
+    const fetchMock = jest.fn().mockResolvedValueOnce(limit).mockResolvedValueOnce(ok);
+    global.fetch = fetchMock as unknown as typeof fetch;
+    await callBizRouterTask(task, 'main');
+    expect(await callBizRouterTask(task, 'main')).toMatchObject({ ok: true });
+  });
+
+  it('관문 끊김(502·503)·거절·형식 오류는 예비 키로 넘기지 않는다', async () => {
+    const fetchMock = jest.fn().mockResolvedValue({ ok: false, status: 503, json: async () => ({}) });
+    global.fetch = fetchMock as unknown as typeof fetch;
+    expect(await callBizRouterTask(task, 'main', { backupKey: 'spare', retryDelayMs: 0 })).toMatchObject({ ok: false, status: 503 });
+    expect(fetchMock.mock.calls.map(keyOf)).toEqual(['main', 'main']);
+  });
+
+  it('운영 키가 없고 예비 키만 있으면 예비 키로 순서에 든다', () => {
+    expect(aiOrder(['anthropic', 'openai', 'google'], { BIZROUTER_BACKUP_API_KEY: 'spare' }).map((o) => o.key)).toEqual(['spare', 'spare', 'spare']);
   });
 });

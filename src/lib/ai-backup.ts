@@ -188,8 +188,59 @@ function wait(ms: number, signal?: AbortSignal): Promise<void> {
   });
 }
 
-/** 비즈라우터 Chat Completions (OpenAI 방식) — JSON 스키마 출력. 관문 끊김(502·503·504·연결 실패)만 한 번 더 부른다 */
-export async function callBizRouterTask(task: AiTask, apiKey: string, options: { model?: string; signal?: AbortSignal; retryDelayMs?: number } = {}): Promise<BackupResult> {
+/**
+ * 키별 사용 한도·크레딧에 걸린 비즈라우터 키는 잠시 건너뛴다 (2026-12-18).
+ * 12-18 14:50 쯤 운영 키가 「API key credit limit exceeded」(403)에 걸려 코칭이 멈췄다 — 비즈라우터 한도는 키마다 따로라
+ * 같은 계정의 다른 키는 멀쩡했다. 그래서 예비 키(BIZROUTER_BACKUP_API_KEY)를 두고, 막힌 키는 이 서버에서 10분 동안 먼저 부르지 않는다
+ * (거절도 5초쯤 걸려 세 모델이 차례로 기다리면 15초를 버린다). 예비 키가 없으면 막힌 키라도 그대로 부른다 — 한도를 올리면 바로 되살아나게.
+ */
+export const BIZROUTER_KEY_REST_MS = 10 * 60_000;
+const restingKeys = new Map<string, number>();
+/** 키 문제로 거절하는 상태 — 이때만 예비 키로 다시 보낸다 */
+const KEY_TROUBLE_STATUS = new Set([401, 402, 403]);
+/** 한도·크레딧 때문에 거절됐는지 (권한 없는 모델 같은 다른 403 은 키를 쉬게 하지 않는다) */
+const isCreditTrouble = (status: number, message: string) => status === 402 || /credit|limit|quota|balance|insufficient|잔액|한도|크레딧/i.test(message);
+
+/** 테스트용 — 쉬게 한 키 기록을 지운다 */
+export function resetBizRouterKeyRest(): void {
+  restingKeys.clear();
+}
+
+/**
+ * 비즈라우터 Chat Completions (OpenAI 방식) — JSON 스키마 출력. 관문 끊김(502·503·504·연결 실패)만 한 번 더 부른다.
+ * 키가 한도·크레딧·인증 문제로 거절되면(401·402·403) 예비 키(options.backupKey)로 같은 요청을 한 번 더 보낸다
+ */
+export async function callBizRouterTask(
+  task: AiTask,
+  apiKey: string,
+  options: { model?: string; signal?: AbortSignal; retryDelayMs?: number; backupKey?: string } = {},
+): Promise<BackupResult> {
+  const keys = [...new Set([apiKey, options.backupKey].filter((k): k is string => Boolean(k?.trim())))];
+  const now = Date.now();
+  const awake = keys.filter((k) => (restingKeys.get(k) ?? 0) <= now);
+  // 모두 쉬는 중이면 그래도 차례로 부른다 (한도를 올렸으면 바로 되살아나게)
+  const order = awake.length ? [...awake, ...keys.filter((k) => !awake.includes(k))] : keys;
+  let last: BackupResult | null = null;
+  for (const [i, key] of order.entries()) {
+    const { result, upstreamMessage } = await callBizRouterOnce(task, key, options);
+    if (result.ok) {
+      restingKeys.delete(key);
+      return result;
+    }
+    last = result;
+    const status = result.status ?? 0;
+    if (!KEY_TROUBLE_STATUS.has(status)) return result;
+    if (isCreditTrouble(status, upstreamMessage)) restingKeys.set(key, Date.now() + BIZROUTER_KEY_REST_MS);
+    if (i === order.length - 1) break;
+  }
+  return last ?? fail('bizrouter', options.model || BIZROUTER_DEFAULT_MODEL, undefined, 'server');
+}
+
+async function callBizRouterOnce(
+  task: AiTask,
+  apiKey: string,
+  options: { model?: string; signal?: AbortSignal; retryDelayMs?: number },
+): Promise<{ result: BackupResult; upstreamMessage: string }> {
   const model = options.model || BIZROUTER_DEFAULT_MODEL;
   const content: ({ type: 'text'; text: string } | { type: 'image_url'; image_url: { url: string } })[] = [{ type: 'text', text: task.context }];
   if (task.image) content.push({ type: 'image_url', image_url: { url: `data:${task.image.mediaType};base64,${task.image.base64}` } });
@@ -222,24 +273,29 @@ export async function callBizRouterTask(task: AiTask, apiKey: string, options: {
     }
     if (!BIZROUTER_RETRY_STATUS.has(res.status)) break;
   }
-  if (!res) return fail('bizrouter', model, undefined, 'server');
+  if (!res) return { result: fail('bizrouter', model, undefined, 'server'), upstreamMessage: '' };
   const body = (await readJson(res)) as {
     choices?: { finish_reason?: string; message?: { content?: string | null; refusal?: string | null } }[];
     usage?: { prompt_tokens?: number; completion_tokens?: number; total_tokens?: number; prompt_tokens_details?: { cached_tokens?: number } };
+    error?: { message?: string } | string;
   } | null;
-  if (!res.ok) return fail('bizrouter', model, res.status, codeOfStatus(res.status));
+  const upstreamMessage = typeof body?.error === 'string' ? body.error : (body?.error?.message ?? '');
+  if (!res.ok) return { result: fail('bizrouter', model, res.status, codeOfStatus(res.status)), upstreamMessage };
   const choice = body?.choices?.[0];
-  if (choice?.message?.refusal || choice?.finish_reason === 'content_filter') return fail('bizrouter', model, res.status, 'refused');
+  if (choice?.message?.refusal || choice?.finish_reason === 'content_filter') return { result: fail('bizrouter', model, res.status, 'refused'), upstreamMessage };
   const text = choice?.message?.content ?? '';
-  if (!text) return fail('bizrouter', model, res.status, 'parse');
+  if (!text) return { result: fail('bizrouter', model, res.status, 'parse'), upstreamMessage };
   const u = body?.usage;
   return {
-    ok: true,
-    provider: 'bizrouter',
-    model,
-    text,
-    finishReason: choice?.finish_reason === 'length' ? 'MAX_TOKENS' : choice?.finish_reason,
-    usage: u ? { input: u.prompt_tokens, output: u.completion_tokens, cached: u.prompt_tokens_details?.cached_tokens, total: u.total_tokens } : undefined,
+    result: {
+      ok: true,
+      provider: 'bizrouter',
+      model,
+      text,
+      finishReason: choice?.finish_reason === 'length' ? 'MAX_TOKENS' : choice?.finish_reason,
+      usage: u ? { input: u.prompt_tokens, output: u.completion_tokens, cached: u.prompt_tokens_details?.cached_tokens, total: u.total_tokens } : undefined,
+    },
+    upstreamMessage,
   };
 }
 
@@ -291,7 +347,7 @@ export function aiOrder(consent: readonly string[], env: Record<string, string |
   const custom = claudeFirst && wanted.length > 0;
   let order: AiProviderName[] = [...(!claudeFirst ? LEGACY_AI_ORDER : custom ? [...new Set(wanted)] : DEFAULT_AI_ORDER)];
   if (env.BIZROUTER_FIRST === '1' && !custom) order = ['bizrouter', ...order.filter((p) => p !== 'bizrouter')];
-  const keyOf: Record<AiProviderName, string | undefined> = { anthropic: env.ANTHROPIC_API_KEY, openai: env.OPENAI_API_KEY, gemini: env.GEMINI_API_KEY, bizrouter: env.BIZROUTER_API_KEY };
+  const keyOf: Record<AiProviderName, string | undefined> = { anthropic: env.ANTHROPIC_API_KEY, openai: env.OPENAI_API_KEY, gemini: env.GEMINI_API_KEY, bizrouter: env.BIZROUTER_API_KEY || env.BIZROUTER_BACKUP_API_KEY };
   // 비즈라우터 모델들은 직접 연결과 같은 회사 순서로 줄 세운다 (새 동의: Claude → GPT → Gemini, 예전 동의: Gemini 먼저)
   const companyRank = order.filter((p): p is Exclude<AiProviderName, 'bizrouter'> => p !== 'bizrouter').map((p) => COMPANY_OF[p]);
   const rank = (company: string) => {
