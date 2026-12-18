@@ -1,0 +1,55 @@
+name: AI 속도 재기
+
+# 비즈라우터 모델별 코칭 속도·답 품질 비교 — scripts/bench-bizrouter.ts (2026-12-18)
+# 지어낸 예시만 보낸다. 실제 AI 를 불러 한 번에 1,000원 안쪽이 든다 — 사람이 필요할 때만 돌린다.
+# 결과는 실행 요약(Summary)과 산출물(ai-speed)에 남는다.
+
+on:
+  workflow_dispatch:
+    inputs:
+      models:
+        description: '쉼표로 구분한 모델 (비우면 기본 후보). 뒤에 @low 를 붙이면 생각 줄이기'
+        type: string
+        default: ''
+      repeat:
+        description: '예시마다 몇 번'
+        type: number
+        default: 2
+  push:
+    branches: ['chore/ai-speed-*']
+    paths: ['scripts/bench-bizrouter.ts', '.github/workflows/ai-speed.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ai-speed
+  cancel-in-progress: false
+
+jobs:
+  bench:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: 모델별로 재기
+        env:
+          BIZROUTER_API_KEY: ${{ secrets.BIZROUTER_API_KEY }}
+          BENCH_MODELS: ${{ inputs.models }}
+          BENCH_REPEAT: ${{ inputs.repeat || 2 }}
+          BENCH_OUT: ai-speed.md
+        run: npx --yes tsx scripts/bench-bizrouter.ts
+      - name: 요약에 붙이기
+        if: always()
+        run: test -f ai-speed.md && cat ai-speed.md >> "$GITHUB_STEP_SUMMARY" || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ai-speed
+          path: ai-speed.md
+          if-no-files-found: ignore
