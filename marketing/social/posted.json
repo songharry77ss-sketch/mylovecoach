@@ -1026,6 +1026,25 @@
       "url": "https://www.instagram.com/stories/my.lovecoach/4054065528963481672",
       "mediaId": "18109226285358994",
       "at": "2026-12-17T10:12:03.055Z"
+    },
+    {
+      "id": "r-ex-yearend",
+      "channel": "instagram",
+      "url": "https://www.instagram.com/reel/DhErPhsOjt4/",
+      "mediaId": "18122370826806101",
+      "at": "2026-12-18T02:26:08.804Z",
+      "audio": {
+        "id": "1162230486265554",
+        "title": "Vintage December",
+        "artist": "Peaceful Reveries"
+      }
+    },
+    {
+      "id": "r-ex-yearend-story",
+      "channel": "instagram",
+      "url": "https://www.instagram.com/stories/my.lovecoach/4054556098587391513",
+      "mediaId": "18163178206513522",
+      "at": "2026-12-18T02:26:46.122Z"
     }
   ]
 }
