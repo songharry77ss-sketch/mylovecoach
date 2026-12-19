@@ -13,12 +13,12 @@
       "distribution": "internal",
       "android": { "buildType": "apk" },
       "ios": { "simulator": false },
-      "env": { "EXPO_PUBLIC_API_URL": "https://mylovecoach.vercel.app" }
+      "env": { "EXPO_PUBLIC_API_URL": "https://lovecoach.craving.win" }
     },
     "production": {
       "autoIncrement": true,
       "android": { "buildType": "app-bundle" },
-      "env": { "EXPO_PUBLIC_API_URL": "https://mylovecoach.vercel.app" }
+      "env": { "EXPO_PUBLIC_API_URL": "https://lovecoach.craving.win" }
     }
   },
   "submit": {
