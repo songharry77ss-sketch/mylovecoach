@@ -103,6 +103,18 @@ jobs:
             echo "coach(AI 답장) → $code"
             [ "$code" = 200 ] || { echo "::error::AI 코칭이 $code — Worker 비밀값(BIZROUTER_API_KEY 등)을 확인하세요"; head -c 300 /tmp/coach.json; echo; exit 1; }
           fi
+          # 예비 AI 키(비즈라우터가 막힐 때 쓰는 직접 연결)가 살아 있는지 — 모델 목록은 크레딧이 없어도 200 이라 아주 짧은 답을 받아 본다(1번에 1원 미만).
+          # 실패해도 비즈라우터로 돌아가니 경고만
+          if [ -n "$ANTHROPIC_API_KEY" ]; then
+            code=$(curl -sS -o /dev/null -w "%{http_code}" https://api.anthropic.com/v1/messages -H "x-api-key: $ANTHROPIC_API_KEY" -H 'anthropic-version: 2023-06-01' -H 'content-type: application/json' \
+              -d '{"model":"claude-haiku-5-5","max_tokens":1,"messages":[{"role":"user","content":"hi"}]}')
+            echo "예비 AI Claude 키 → $code"; [ "$code" = 200 ] || echo "::warning::예비 AI Claude 키 확인 실패 ($code) — 401 은 키 틀림, 400 은 크레딧 부족일 수 있음"
+          fi
+          if [ -n "$OPENAI_API_KEY" ]; then
+            code=$(curl -sS -o /dev/null -w "%{http_code}" https://api.openai.com/v1/responses -H "Authorization: Bearer $OPENAI_API_KEY" -H 'content-type: application/json' \
+              -d '{"model":"gpt-6-luna","input":"hi","max_output_tokens":16}')
+            echo "예비 AI GPT 키 → $code"; [ "$code" = 200 ] || echo "::warning::예비 AI GPT 키 확인 실패 ($code) — 401 은 키 틀림, 429 는 크레딧·한도"
+          fi
           code=$(curl -sS -o /dev/null -w "%{http_code} %{content_type}" "$url/api/kkti-card?s=og"); echo "카드 → $code"
           case "$code" in 200\ image/png*) ;; *) echo "::error::카드 그림 실패 ($code)"; exit 1 ;; esac
       - name: Vercel 을 중계로 (함수·크론 끔)
