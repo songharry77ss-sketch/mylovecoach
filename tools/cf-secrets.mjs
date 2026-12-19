@@ -5,7 +5,10 @@
 // 2) 빈 값은 같은 이름의 실행 환경변수(= GitHub 시크릿·변수, cloudflare.yml 의 env)로 채운다.
 // 3) wrangler secret bulk 로 Worker 에 넣는다. 그래도 빈 값은 이름만 알려 주고 넣지 않는다(있던 값을 지우지 않게).
 //
-// node tools/cf-secrets.mjs --project mylovecoach --worker lovecoach [--set CF_CRONS=on]
+// 4) --prefer-env 로 준 이름은 Vercel 값이 있어도 GitHub 쪽 값을 먼저 쓴다. vercel.yml 이 배포 때마다 GitHub 값으로 Vercel 을 덮으므로
+//    GitHub 값이 기준이다(2026-12-19: Vercel 에서 받은 앱 토큰으로는 401 이 났다).
+//
+// node tools/cf-secrets.mjs --project mylovecoach --worker lovecoach [--set CF_CRONS=on] [--prefer-env COACH_APP_TOKEN,EXPO_PUBLIC_API_TOKEN]
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -51,6 +54,13 @@ try {
       filled.push(name);
     }
   }
+  const preferred = [];
+  for (const name of (arg('prefer-env') ?? '').split(',').map((n) => n.trim()).filter(Boolean)) {
+    if (process.env[name]) {
+      values[name] = process.env[name];
+      preferred.push(name);
+    }
+  }
   // 덧붙일 값 (--set NAME=value) — 공개해도 되는 스위치만 (예: CF_CRONS=on)
   for (let i = 0; i < args.length; i += 1) {
     if (args[i] !== '--set') continue;
@@ -65,6 +75,7 @@ try {
 
   console.log(`Worker ${worker} 에 비밀 ${Object.keys(values).length}개를 넣었어요: ${Object.keys(values).sort().join(', ')}`);
   if (filled.length) console.log(`Vercel 에서 비어 와 GitHub 시크릿으로 채운 것: ${filled.sort().join(', ')}`);
+  if (preferred.length) console.log(`GitHub 시크릿 값을 먼저 쓴 것: ${preferred.sort().join(', ')}`);
   if (empty.length) console.log(`::warning::값이 없어 넣지 않은 것(직접 넣어야 함): ${empty.sort().join(', ')}`);
 } finally {
   rmSync(work, { recursive: true, force: true });
