@@ -1,7 +1,7 @@
 /**
  * 비즈라우터(국내 AI 중계)를 붙인 AI 순서 — 동의한 회사의 모델만, 키가 있을 때만 (src/lib/ai-backup.ts)
  */
-import { aiOrder, bizrouterCompany, callBizRouterTask, resetBizRouterKeyRest } from '../lib/ai-backup';
+import { aiOrder, bizrouterCompany, callBizRouterTask, resetBizRouterKeyRest, splitBizRouterModel } from '../lib/ai-backup';
 import type { AiTask } from '../lib/ai-tasks';
 import { z } from 'zod';
 
@@ -16,11 +16,11 @@ describe('aiOrder + 비즈라우터', () => {
     expect(routes(aiOrder(['google'], env))).toEqual(['gemini', 'bizrouter:google/gemini-3.5-flash']);
   });
 
-  it('새 동의(Claude 먼저)는 비즈라우터도 Haiku 5.5 → Luna → Gemini, 맨 뒤 예비', () => {
+  it('새 동의(Claude 먼저)는 비즈라우터도 Haiku 5.5(생각 줄이기) → Luna → Gemini, 맨 뒤 예비', () => {
     expect(routes(aiOrder(['anthropic', 'openai', 'google'], { ...env, ANTHROPIC_API_KEY: 'a' }))).toEqual([
       'anthropic',
       'gemini',
-      'bizrouter:anthropic/claude-haiku-5.5',
+      'bizrouter:anthropic/claude-haiku-5.5@low',
       'bizrouter:openai/gpt-6-luna',
       'bizrouter:google/gemini-3.5-flash',
     ]);
@@ -30,20 +30,20 @@ describe('aiOrder + 비즈라우터', () => {
     const both = { ...env, ANTHROPIC_API_KEY: 'a', BIZROUTER_FIRST: '1', AI_PROVIDER_ORDER: 'anthropic,bizrouter,openai,gemini' };
     expect(routes(aiOrder(['anthropic', 'openai', 'google'], both))).toEqual([
       'anthropic',
-      'bizrouter:anthropic/claude-haiku-5.5',
+      'bizrouter:anthropic/claude-haiku-5.5@low',
       'bizrouter:openai/gpt-6-luna',
       'bizrouter:google/gemini-3.5-flash',
       'gemini',
     ]);
     expect(routes(aiOrder(['google', 'anthropic', 'openai'], both))[0]).toBe('bizrouter:google/gemini-3.5-flash');
     // 값을 안 적으면 지금처럼 비즈라우터가 맨 앞
-    expect(routes(aiOrder(['anthropic', 'openai', 'google'], { ...both, AI_PROVIDER_ORDER: undefined }))[0]).toBe('bizrouter:anthropic/claude-haiku-5.5');
+    expect(routes(aiOrder(['anthropic', 'openai', 'google'], { ...both, AI_PROVIDER_ORDER: undefined }))[0]).toBe('bizrouter:anthropic/claude-haiku-5.5@low');
   });
 
   it('예전 동의(google 먼저)는 비즈라우터도 Gemini 먼저, BIZROUTER_FIRST=1 이면 맨 앞', () => {
     expect(routes(aiOrder(['google', 'anthropic', 'openai'], { ...env, BIZROUTER_FIRST: '1' }))).toEqual([
       'bizrouter:google/gemini-3.5-flash',
-      'bizrouter:anthropic/claude-haiku-5.5',
+      'bizrouter:anthropic/claude-haiku-5.5@low',
       'bizrouter:openai/gpt-6-luna',
       'gemini',
     ]);
@@ -103,6 +103,25 @@ describe('callBizRouterTask', () => {
     await callBizRouterTask(task, 'key', { model: 'anthropic/claude-haiku-5.5' });
     const [, init] = fetchMock.mock.calls[0] as unknown as [string, { body: string }];
     expect(JSON.parse(init.body).temperature).toBeUndefined();
+    expect(JSON.parse(init.body).reasoning_effort).toBeUndefined();
+  });
+
+  it('모델 뒤 @low 는 떼어서 reasoning_effort 로 보내고, 결과 기록에는 꼬리까지 남긴다 (12-19 속도 개선)', async () => {
+    const fetchMock = jest.fn(async () => ({ ok: true, status: 200, json: async () => ({ choices: [{ finish_reason: 'stop', message: { content: '{}' } }] }) }));
+    global.fetch = fetchMock as unknown as typeof fetch;
+    const result = await callBizRouterTask(task, 'key', { model: 'anthropic/claude-haiku-5.5@low' });
+    const [, init] = fetchMock.mock.calls[0] as unknown as [string, { body: string }];
+    const sent = JSON.parse(init.body);
+    expect(sent.model).toBe('anthropic/claude-haiku-5.5');
+    expect(sent.reasoning_effort).toBe('low');
+    expect(result).toMatchObject({ ok: true, model: 'anthropic/claude-haiku-5.5@low' });
+  });
+
+  it('splitBizRouterModel 은 꼬리가 없거나 비면 effort 를 넣지 않는다', () => {
+    expect(splitBizRouterModel('openai/gpt-6-luna')).toEqual({ model: 'openai/gpt-6-luna' });
+    expect(splitBizRouterModel('openai/gpt-6-luna@')).toEqual({ model: 'openai/gpt-6-luna' });
+    expect(splitBizRouterModel('anthropic/claude-haiku-5.5@low')).toEqual({ model: 'anthropic/claude-haiku-5.5', effort: 'low' });
+    expect(bizrouterCompany('anthropic/claude-haiku-5.5@low')).toBe('anthropic');
   });
 
   it('크레딧 소진(402)은 서버 문제로 — 다음 회사로 넘긴다', async () => {
