@@ -1,7 +1,8 @@
 // Vercel 의 운영 환경변수를 Cloudflare Worker 비밀로 옮긴다 (2026-12-15 Vercel → Cloudflare 이전, docs/CLOUDFLARE.md).
 // GitHub Actions(cloudflare.yml)에서만 돈다 — 값은 화면·로그에 내지 않고 이름만 적는다.
 //
-// 1) vercel env pull 로 운영 값을 받는다. Vercel 의 「Sensitive」 값은 비어서 온다.
+// 1) vercel env pull 로 운영 값을 받는다. Vercel 의 「Sensitive」 값은 비어서 오거나, 새 CLI(69.x)에서는 글자 「[SENSITIVE]」로 온다.
+//    2026-12-19 이전 실행이 그 글자를 그대로 Worker 에 넣어 비즈라우터·텔레그램 등 10개가 망가졌다 — 둘 다 빈 값으로 본다.
 // 2) 빈 값은 같은 이름의 실행 환경변수(= GitHub 시크릿·변수, cloudflare.yml 의 env)로 채운다.
 // 3) wrangler secret bulk 로 Worker 에 넣는다. 그래도 빈 값은 이름만 알려 주고 넣지 않는다(있던 값을 지우지 않게).
 //
@@ -47,6 +48,10 @@ try {
   // Vercel 이 스스로 넣는 값은 옮기지 않는다
   for (const name of Object.keys(values)) if (/^(VERCEL|TURBO|NX)_/.test(name)) delete values[name];
 
+  // Sensitive 자리표시(「[SENSITIVE]」 등)는 값이 아니다 — 빈 값으로 바꿔, 아래에서 GitHub 값으로 채우거나 넣지 않는다
+  const PLACEHOLDER = /^\[(SENSITIVE|REDACTED|HIDDEN)\]$/i;
+  for (const [name, value] of Object.entries(values)) if (PLACEHOLDER.test(value.trim())) values[name] = '';
+
   const filled = [];
   for (const [name, value] of Object.entries(values)) {
     if (value === '' && process.env[name]) {
@@ -68,7 +73,7 @@ try {
     values[name] = rest.join('=');
   }
 
-  const empty = Object.keys(values).filter((name) => values[name] === '');
+  const empty = Object.keys(values).filter((name) => values[name] === '' || PLACEHOLDER.test(values[name].trim()));
   for (const name of empty) delete values[name];
   writeFileSync(jsonFile, JSON.stringify(values), { mode: 0o600 });
   execFileSync('npx', ['wrangler', 'secret', 'bulk', jsonFile, '--name', worker], { stdio: ['ignore', 'ignore', 'inherit'] });
