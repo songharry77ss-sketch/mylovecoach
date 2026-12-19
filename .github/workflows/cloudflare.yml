@@ -79,7 +79,7 @@ jobs:
         run: |
           extra=()
           if [ "${{ inputs.switch_vercel }}" = "true" ]; then extra=(--set CF_CRONS=on); fi
-          node tools/cf-secrets.mjs --project mylovecoach --worker lovecoach --prefer-env COACH_APP_TOKEN,EXPO_PUBLIC_API_TOKEN "${extra[@]}"
+          node tools/cf-secrets.mjs --project mylovecoach --worker lovecoach --prefer-env COACH_APP_TOKEN,EXPO_PUBLIC_API_TOKEN,BIZROUTER_API_KEY,BIZROUTER_BACKUP_API_KEY,ANTHROPIC_API_KEY,OPENAI_API_KEY,GEMINI_API_KEY "${extra[@]}"
       - name: 동작 확인 (lovecoach.craving.win)
         run: |
           url=https://lovecoach.craving.win
@@ -95,6 +95,14 @@ jobs:
             [ "$code" = 200 ] || [ "$code" = 503 ] || { echo "::error::/api/version?platform=$platform 가 $code"; exit 1; }
           done
           code=$(curl -sS -o /dev/null -w "%{http_code}" -X POST "$url/api/coach" -H 'content-type: application/json' -d '{}'); echo "coach(토큰 없음) → $code"
+          # 실제 AI 답장 — 12-19 이전 때 비밀값이 「[SENSITIVE]」로 들어가 AI 만 500 인데도 여기가 통과했다
+          if [ -n "$COACH_APP_TOKEN" ]; then
+            body='{"crush":{"name":"민지","gender":"female","relationship":"talking","style":[],"notes":""},"user":{"name":"지훈","gender":"male","style":[]},"tone":"natural","text":"첫 메시지 뭐라고 보낼까?","history":[]}'
+            code=$(curl -sS -o /tmp/coach.json -w "%{http_code}" --max-time 90 -X POST "$url/api/coach" -H 'content-type: application/json' \
+              -H 'x-ai-consent: anthropic,openai,google' -H "x-app-token: $COACH_APP_TOKEN" -d "$body")
+            echo "coach(AI 답장) → $code"
+            [ "$code" = 200 ] || { echo "::error::AI 코칭이 $code — Worker 비밀값(BIZROUTER_API_KEY 등)을 확인하세요"; head -c 300 /tmp/coach.json; echo; exit 1; }
+          fi
           code=$(curl -sS -o /dev/null -w "%{http_code} %{content_type}" "$url/api/kkti-card?s=og"); echo "카드 → $code"
           case "$code" in 200\ image/png*) ;; *) echo "::error::카드 그림 실패 ($code)"; exit 1 ;; esac
       - name: Vercel 을 중계로 (함수·크론 끔)
