@@ -84,9 +84,14 @@ jobs:
         run: |
           url=https://lovecoach.craving.win
           sleep 5
-          for p in / /privacy.html /kkti "/api/version?platform=ios"; do
+          for p in / /privacy.html /kkti; do
             code=$(curl -sS -o /dev/null -w "%{http_code}" "$url$p"); echo "$p → $code"
             [ "$code" = 200 ] || { echo "::error::$p 가 $code"; exit 1; }
+          done
+          # 버전 안내는 앱 토큰(x-app-token)이 있어야 답한다 — vercel.yml 처럼 200 또는 503(스토어 조회 실패)이면 통과
+          for platform in ios android; do
+            code=$(curl -sS -o /dev/null -w "%{http_code}" ${COACH_APP_TOKEN:+-H "x-app-token: $COACH_APP_TOKEN"} "$url/api/version?platform=$platform"); echo "api/version ($platform) → $code"
+            [ "$code" = 200 ] || [ "$code" = 503 ] || { echo "::error::/api/version?platform=$platform 가 $code"; exit 1; }
           done
           code=$(curl -sS -o /dev/null -w "%{http_code}" -X POST "$url/api/coach" -H 'content-type: application/json' -d '{}'); echo "coach(토큰 없음) → $code"
           code=$(curl -sS -o /dev/null -w "%{http_code} %{content_type}" "$url/api/kkti-card?s=og"); echo "카드 → $code"
@@ -104,5 +109,5 @@ jobs:
           npx --yes vercel@latest deploy --prod --yes --token "$VERCEL_TOKEN" ${VERCEL_SCOPE:+--scope "$VERCEL_SCOPE"} | tail -1
           sleep 10
           for p in / "/api/version?platform=android"; do
-            code=$(curl -sS -o /dev/null -w "%{http_code}" "https://mylovecoach.vercel.app$p"); echo "vercel.app$p → $code"
+            code=$(curl -sS -o /dev/null -w "%{http_code}" ${COACH_APP_TOKEN:+-H "x-app-token: $COACH_APP_TOKEN"} "https://mylovecoach.vercel.app$p"); echo "vercel.app$p → $code"
           done
