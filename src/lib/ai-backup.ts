@@ -38,9 +38,19 @@ export const OPENAI_DEFAULT_MODEL = 'gpt-6-luna';
  * 키 하나로 여러 모델을 차례로 부른다 (BIZROUTER_MODELS, 쉼표). 기본은 가장 싼 축(2026-11-27 비즈라우터 가격표, 100만 토큰당 입력/출력):
  * Claude Haiku 5.5(143원/715원) → GPT-6 Luna(143원/715원) → Gemini 3.5 Flash(2,144원/12,861원).
  * 회사마다 그 회사에 동의한 앱만, 앱이 동의한 순서대로 쓴다 (aiOrder).
+ * 모델 뒤 `@low` 같은 꼬리는 reasoning_effort(생각 줄이기)로 보낸다. 2026-12-19 측정(ai-speed 50462456522, 예시 3개×3번):
+ * Claude Haiku 5.5 중앙 18.9초(9번 중 1번 빈 답) → @low 6.8초(9/9 성공). 직접 Anthropic 연결도 effort 기본이 low 다.
  */
 export const BIZROUTER_DEFAULT_MODEL = 'google/gemini-3.5-flash';
-export const BIZROUTER_DEFAULT_MODELS: readonly string[] = ['anthropic/claude-haiku-5.5', 'openai/gpt-6-luna', BIZROUTER_DEFAULT_MODEL];
+export const BIZROUTER_DEFAULT_MODELS: readonly string[] = ['anthropic/claude-haiku-5.5@low', 'openai/gpt-6-luna', BIZROUTER_DEFAULT_MODEL];
+
+/** 'anthropic/claude-haiku-5.5@low' → { model: 'anthropic/claude-haiku-5.5', effort: 'low' } */
+export function splitBizRouterModel(spec: string): { model: string; effort?: string } {
+  const at = spec.indexOf('@');
+  if (at < 0) return { model: spec };
+  const effort = spec.slice(at + 1).trim();
+  return { model: spec.slice(0, at).trim(), ...(effort ? { effort } : {}) };
+}
 export const BIZROUTER_API_BASE = 'https://api.bizrouter.ai/v1';
 
 /**
@@ -241,19 +251,22 @@ async function callBizRouterOnce(
   apiKey: string,
   options: { model?: string; signal?: AbortSignal; retryDelayMs?: number },
 ): Promise<{ result: BackupResult; upstreamMessage: string }> {
+  // 기록·로그에는 꼬리까지 붙은 이름(model)을, 비즈라우터에는 꼬리를 뗀 이름(apiModel)과 reasoning_effort 를 보낸다
   const model = options.model || BIZROUTER_DEFAULT_MODEL;
+  const { model: apiModel, effort } = splitBizRouterModel(model);
   const content: ({ type: 'text'; text: string } | { type: 'image_url'; image_url: { url: string } })[] = [{ type: 'text', text: task.context }];
   if (task.image) content.push({ type: 'image_url', image_url: { url: `data:${task.image.mediaType};base64,${task.image.base64}` } });
   content.push({ type: 'text', text: task.task });
   const payload = {
-    model,
+    model: apiModel,
+    ...(effort ? { reasoning_effort: effort } : {}),
     messages: [
       { role: 'system', content: task.system },
       { role: 'user', content },
     ],
     max_tokens: 16000,
     // 기능별 온도(코칭·보고서·속마음·연습)는 직접 Gemini 와 같게 — Claude·GPT 는 직접 연결 때처럼 모델 기본값 (추론 모델은 temperature 를 거절함)
-    ...(model.startsWith('google/') ? { temperature: task.temperature } : {}),
+    ...(apiModel.startsWith('google/') ? { temperature: task.temperature } : {}),
     response_format: { type: 'json_schema', json_schema: { name: `sendit_${task.mode}`, strict: false, schema: jsonSchemaOf(task.schema) } },
   };
   let res: Response | null = null;
