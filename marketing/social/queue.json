@@ -2363,6 +2363,323 @@
       "approvedBy": "자동 허락 (SOCIAL_AUTO_APPROVE) 2026-12-12T15:48:27.775Z",
       "after": "kkti-estj-enfp",
       "note": "자동 생산 · kkti-pair 스토리"
+    },
+    {
+      "id": "r-cold-years",
+      "at": "2026-12-22 12:30",
+      "channel": "instagram",
+      "kind": "reel",
+      "media": [
+        "marketing/social/r-cold-years/reel.mp4"
+      ],
+      "cover": "marketing/social/r-cold-years/cover.jpg",
+      "caption": "\"오늘 춥다\" 카톡, 연애 1개월 차 vs 2년 차\n\n처음엔 핫팩 들고 데리러 온다더니 2년 차엔 \"내복 입어\" ㅋㅋ 그래도 저녁 국밥으로 챙기는 게 찐 사랑 아닐까\n\n너희는 지금 어느 쪽에 가까워?\n\n#커플카톡 #장기연애 #겨울데이트 #커플 #연애",
+      "audio": {
+        "trending": true,
+        "videoVolume": 25,
+        "minSeconds": 18
+      },
+      "approved": true,
+      "note": "자동 생산 · chat-reel",
+      "approvedBy": "자동 허락 (SOCIAL_AUTO_APPROVE) 2026-12-19T06:25:08.463Z"
+    },
+    {
+      "id": "r-cold-years-story",
+      "at": "2026-12-22 12:31",
+      "channel": "instagram",
+      "kind": "story",
+      "media": [
+        "marketing/social/r-cold-years/reel.mp4"
+      ],
+      "approved": true,
+      "approvedBy": "자동 허락 (SOCIAL_AUTO_APPROVE) 2026-12-19T06:25:08.463Z",
+      "after": "r-cold-years",
+      "note": "자동 생산 · chat-reel 스토리"
+    },
+    {
+      "id": "p-100-days",
+      "at": "2026-12-22 21:00",
+      "channel": "instagram",
+      "kind": "carousel",
+      "media": [
+        "marketing/social/p-100-days/01.jpg",
+        "marketing/social/p-100-days/02.jpg",
+        "marketing/social/p-100-days/03.jpg",
+        "marketing/social/p-100-days/04.jpg",
+        "marketing/social/p-100-days/05.jpg",
+        "marketing/social/p-100-days/06.jpg"
+      ],
+      "caption": "애인한테 \"내일 우리 100일인 거 알지? ㅎㅎ\"가 왔다면 뭐라고 답할래?\n\n세 가지 답장을 보냈을 때 상대 반응까지 비교해 봤어. 사실 이 질문은 기억력 테스트라기보다 같이 설레고 싶다는 신호야\n\n너는 100일 같은 기념일 챙기는 편이야, 별로 신경 안 쓰는 편이야?\n\n#100일 #커플 #기념일 #커플카톡 #연애",
+      "approved": true,
+      "note": "자동 생산 · pick-carousel",
+      "approvedBy": "자동 허락 (SOCIAL_AUTO_APPROVE) 2026-12-19T06:25:11.121Z"
+    },
+    {
+      "id": "p-100-days-story",
+      "at": "2026-12-22 21:01",
+      "channel": "instagram",
+      "kind": "story",
+      "media": [
+        "marketing/social/p-100-days/story.jpg"
+      ],
+      "approved": true,
+      "approvedBy": "자동 허락 (SOCIAL_AUTO_APPROVE) 2026-12-19T06:25:11.121Z",
+      "after": "p-100-days",
+      "note": "자동 생산 · pick-carousel 스토리"
+    },
+    {
+      "id": "r-ex-pick-up-stuff",
+      "at": "2026-12-23 12:30",
+      "channel": "instagram",
+      "kind": "reel",
+      "media": [
+        "marketing/social/r-ex-pick-up-stuff/reel.mp4"
+      ],
+      "cover": "marketing/social/r-ex-pick-up-stuff/cover.jpg",
+      "caption": "헤어지고 한 달 뒤 전 애인한테 \"후드티 가지러 갈게\"가 왔다면\n\n택배로 보내 준다는데 굳이 직접 오겠다고 하고, 밥까지 먹자고 하면 짐보다 할 말이 더 중요한 거야\n\n너라면 이 밥 약속 나갈 것 같아?\n\n#재회 #전애인 #헤어진연인 #연애고민 #연애",
+      "audio": {
+        "trending": true,
+        "videoVolume": 25,
+        "minSeconds": 18
+      },
+      "approved": true,
+      "note": "자동 생산 · chat-reel",
+      "approvedBy": "자동 허락 (SOCIAL_AUTO_APPROVE) 2026-12-19T06:25:36.324Z"
+    },
+    {
+      "id": "r-ex-pick-up-stuff-story",
+      "at": "2026-12-23 12:31",
+      "channel": "instagram",
+      "kind": "story",
+      "media": [
+        "marketing/social/r-ex-pick-up-stuff/reel.mp4"
+      ],
+      "approved": true,
+      "approvedBy": "자동 허락 (SOCIAL_AUTO_APPROVE) 2026-12-19T06:25:36.324Z",
+      "after": "r-ex-pick-up-stuff",
+      "note": "자동 생산 · chat-reel 스토리"
+    },
+    {
+      "id": "kkti-estp-istp",
+      "at": "2026-12-23 21:00",
+      "channel": "instagram",
+      "kind": "carousel",
+      "media": [
+        "marketing/social/kkti-estp-istp/01.jpg",
+        "marketing/social/kkti-estp-istp/02.jpg",
+        "marketing/social/kkti-estp-istp/03.jpg",
+        "marketing/social/kkti-estp-istp/04.jpg",
+        "marketing/social/kkti-estp-istp/05.jpg"
+      ],
+      "caption": "선톡 츤데레 × 포커페이스 고양이 카톡 궁합 99% 💍\n\n카톡만 봐도 결이 같아요. 이런 조합 흔치 않아요!\n\n너희 둘은 무슨 조합이야? 카톡 습관 12문항이면 내 유형이 나오고, 둘 다 하면 궁합까지 나와. 테스트는 프로필 링크에.\n\n#KKTI #카톡궁합 #MBTI궁합 #연애유형 #썸",
+      "approved": true,
+      "note": "자동 생산 · kkti-pair",
+      "approvedBy": "자동 허락 (SOCIAL_AUTO_APPROVE) 2026-12-19T06:25:40.173Z"
+    },
+    {
+      "id": "kkti-estp-istp-story",
+      "at": "2026-12-23 21:01",
+      "channel": "instagram",
+      "kind": "story",
+      "media": [
+        "marketing/social/kkti-estp-istp/story.jpg"
+      ],
+      "approved": true,
+      "approvedBy": "자동 허락 (SOCIAL_AUTO_APPROVE) 2026-12-19T06:25:40.173Z",
+      "after": "kkti-estp-istp",
+      "note": "자동 생산 · kkti-pair 스토리"
+    },
+    {
+      "id": "q-couple-busy-week",
+      "at": "2026-12-24 12:30",
+      "channel": "instagram",
+      "kind": "reel",
+      "media": [
+        "marketing/social/q-couple-busy-week/reel.mp4"
+      ],
+      "cover": "marketing/social/q-couple-busy-week/cover.jpg",
+      "caption": "애인이 아침에 \"이번 주 진짜 바빠서 연락 잘 못 할 듯ㅠ\"을 보냈다면 몇 번으로 답할래?\n\n괜찮다고 할지, 최소한의 연락은 부탁할지, 사람마다 편한 거리가 달라서 정답이 없어\n\n너라면 몇 번 보낼 것 같아?\n\n#커플카톡 #연락문제 #바쁜애인 #커플 #밸런스게임",
+      "audio": {
+        "trending": true,
+        "videoVolume": 25,
+        "minSeconds": 9
+      },
+      "approved": true,
+      "note": "자동 생산 · pick-reel",
+      "approvedBy": "자동 허락 (SOCIAL_AUTO_APPROVE) 2026-12-19T06:25:43.756Z"
+    },
+    {
+      "id": "q-couple-busy-week-story",
+      "at": "2026-12-24 12:31",
+      "channel": "instagram",
+      "kind": "story",
+      "media": [
+        "marketing/social/q-couple-busy-week/reel.mp4"
+      ],
+      "approved": true,
+      "approvedBy": "자동 허락 (SOCIAL_AUTO_APPROVE) 2026-12-19T06:25:43.756Z",
+      "after": "q-couple-busy-week",
+      "note": "자동 생산 · pick-reel 스토리"
+    },
+    {
+      "id": "r-plan-e-vs-i",
+      "at": "2026-12-24 21:00",
+      "channel": "instagram",
+      "kind": "reel",
+      "media": [
+        "marketing/social/r-plan-e-vs-i/reel.mp4"
+      ],
+      "cover": "marketing/social/r-plan-e-vs-i/cover.jpg",
+      "caption": "주말 약속 잡을 때 E 남친 vs I 여친 카톡\n\n친구 6명에 노래방까지 신난 E, 그 대신 일요일은 둘이 쉬자고 바로 예약하는 I ㅋㅋ 하루씩 나눠 맞추면 둘 다 행복하지\n\n너희 커플은 주말 약속 어떻게 나눠?\n\n#EI #커플카톡 #주말데이트 #커플 #연애",
+      "audio": {
+        "trending": true,
+        "videoVolume": 25,
+        "minSeconds": 18
+      },
+      "approved": true,
+      "note": "자동 생산 · chat-reel",
+      "approvedBy": "자동 허락 (SOCIAL_AUTO_APPROVE) 2026-12-19T06:26:09.808Z"
+    },
+    {
+      "id": "r-plan-e-vs-i-story",
+      "at": "2026-12-24 21:01",
+      "channel": "instagram",
+      "kind": "story",
+      "media": [
+        "marketing/social/r-plan-e-vs-i/reel.mp4"
+      ],
+      "approved": true,
+      "approvedBy": "자동 허락 (SOCIAL_AUTO_APPROVE) 2026-12-19T06:26:09.808Z",
+      "after": "r-plan-e-vs-i",
+      "note": "자동 생산 · chat-reel 스토리"
+    },
+    {
+      "id": "q-ex-story-reply",
+      "at": "2026-12-25 12:30",
+      "channel": "instagram",
+      "kind": "reel",
+      "media": [
+        "marketing/social/q-ex-story-reply/reel.mp4"
+      ],
+      "cover": "marketing/social/q-ex-story-reply/cover.jpg",
+      "caption": "헤어진 전 애인이 우리가 자주 가던 가게 스토리에 \"ㅋㅋ 거기 아직도 가네\" 답장을 보냈다면 몇 번?\n\n가볍게 받아칠지, 모른 척할지, 속마음을 떠볼지 이건 진짜 지금 마음이 그대로 나와\n\n너라면 몇 번이야?\n\n#재회 #전애인 #스토리답장 #연애고민 #밸런스게임",
+      "audio": {
+        "trending": true,
+        "videoVolume": 25,
+        "minSeconds": 9
+      },
+      "approved": true,
+      "note": "자동 생산 · pick-reel",
+      "approvedBy": "자동 허락 (SOCIAL_AUTO_APPROVE) 2026-12-19T06:26:13.185Z"
+    },
+    {
+      "id": "q-ex-story-reply-story",
+      "at": "2026-12-25 12:31",
+      "channel": "instagram",
+      "kind": "story",
+      "media": [
+        "marketing/social/q-ex-story-reply/reel.mp4"
+      ],
+      "approved": true,
+      "approvedBy": "자동 허락 (SOCIAL_AUTO_APPROVE) 2026-12-19T06:26:13.185Z",
+      "after": "q-ex-story-reply",
+      "note": "자동 생산 · pick-reel 스토리"
+    },
+    {
+      "id": "r-meeting-long",
+      "at": "2026-12-25 21:00",
+      "channel": "instagram",
+      "kind": "reel",
+      "media": [
+        "marketing/social/r-meeting-long/reel.mp4"
+      ],
+      "cover": "marketing/social/r-meeting-long/cover.jpg",
+      "caption": "애인한테 2시간째 답이 없으면 별생각이 다 들지\n\n근데 돌아와서 이유 말하고, 다음엔 미리 말하겠다고 하고, 내 질문에 다시 답하면 그건 관심이 없는 게 아니라 진짜 바빴던 거야\n\n너는 애인 답장 몇 시간까지 괜찮아?\n\n#커플카톡 #연락문제 #애인답장 #커플 #연애",
+      "audio": {
+        "trending": true,
+        "videoVolume": 25,
+        "minSeconds": 18
+      },
+      "approved": true,
+      "note": "자동 생산 · chat-reel",
+      "approvedBy": "자동 허락 (SOCIAL_AUTO_APPROVE) 2026-12-19T06:26:43.733Z"
+    },
+    {
+      "id": "r-meeting-long-story",
+      "at": "2026-12-25 21:01",
+      "channel": "instagram",
+      "kind": "story",
+      "media": [
+        "marketing/social/r-meeting-long/reel.mp4"
+      ],
+      "approved": true,
+      "approvedBy": "자동 허락 (SOCIAL_AUTO_APPROVE) 2026-12-19T06:26:43.733Z",
+      "after": "r-meeting-long",
+      "note": "자동 생산 · chat-reel 스토리"
+    },
+    {
+      "id": "q-reschedule-date",
+      "at": "2026-12-26 12:30",
+      "channel": "instagram",
+      "kind": "reel",
+      "media": [
+        "marketing/social/q-reschedule-date/reel.mp4"
+      ],
+      "cover": "marketing/social/q-reschedule-date/cover.jpg",
+      "caption": "약속 하루 전, 애인이 \"내일 말고 일요일에 보면 안 될까?\"를 보냈다면 몇 번?\n\n이유를 먼저 물을지, 서운한 걸 솔직하게 말할지, 장난으로 넘길지에 따라 분위기가 꽤 달라져\n\n너라면 몇 번 보낼 것 같아?\n\n#커플카톡 #데이트 #약속 #커플 #밸런스게임",
+      "audio": {
+        "trending": true,
+        "videoVolume": 25,
+        "minSeconds": 9
+      },
+      "approved": true,
+      "note": "자동 생산 · pick-reel",
+      "approvedBy": "자동 허락 (SOCIAL_AUTO_APPROVE) 2026-12-19T06:26:47.334Z"
+    },
+    {
+      "id": "q-reschedule-date-story",
+      "at": "2026-12-26 12:31",
+      "channel": "instagram",
+      "kind": "story",
+      "media": [
+        "marketing/social/q-reschedule-date/reel.mp4"
+      ],
+      "approved": true,
+      "approvedBy": "자동 허락 (SOCIAL_AUTO_APPROVE) 2026-12-19T06:26:47.334Z",
+      "after": "q-reschedule-date",
+      "note": "자동 생산 · pick-reel 스토리"
+    },
+    {
+      "id": "r-late-30min",
+      "at": "2026-12-26 21:00",
+      "channel": "instagram",
+      "kind": "reel",
+      "media": [
+        "marketing/social/r-late-30min/reel.mp4"
+      ],
+      "cover": "marketing/social/r-late-30min/cover.jpg",
+      "caption": "약속 30분 전에 애인한테 \"나 좀 늦을 듯\"이 왔다면\n\n늦는 것보다 어떻게 늦는지가 중요해. 미리 말하고, 이유 말하고, 기다리는 나까지 챙기면 서운할 틈이 없지\n\n너는 약속에 늦는 애인, 몇 분까지 괜찮아?\n\n#커플카톡 #데이트 #지각 #커플 #연애",
+      "audio": {
+        "trending": true,
+        "videoVolume": 25,
+        "minSeconds": 18
+      },
+      "approved": true,
+      "note": "자동 생산 · chat-reel",
+      "approvedBy": "자동 허락 (SOCIAL_AUTO_APPROVE) 2026-12-19T06:27:16.332Z"
+    },
+    {
+      "id": "r-late-30min-story",
+      "at": "2026-12-26 21:01",
+      "channel": "instagram",
+      "kind": "story",
+      "media": [
+        "marketing/social/r-late-30min/reel.mp4"
+      ],
+      "approved": true,
+      "approvedBy": "자동 허락 (SOCIAL_AUTO_APPROVE) 2026-12-19T06:27:16.332Z",
+      "after": "r-late-30min",
+      "note": "자동 생산 · chat-reel 스토리"
     }
   ]
 }
