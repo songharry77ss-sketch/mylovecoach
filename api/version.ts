@@ -7,7 +7,8 @@
  *  - notes  : 최신 버전의 「이번 버전의 새로운 기능」(docs/STORE_LISTING.md, 스토어에 올린 문구와 같음). 없으면 빠진다.
  *             새 소식을 보여 주는 시트가 든 앱부터 쓴다 (예전 앱은 모르는 값이라 무시한다)
  * 최신 버전은 출시할 때마다 손으로 바꾸지 않아도 된다:
- *  - iOS     : App Store 공개 조회(iTunes lookup)
+ *  - iOS     : App Store 공개 조회(iTunes lookup). 애플은 Cloudflare Workers 에서 오는 조회를 403 으로 막는다(2026-12-21 확인) —
+ *              운영에서는 uptime.yml 이 10분마다 tools/ios-version-sync.py 로 읽어 IOS_LATEST_VERSION 을 고쳐 준다
  *  - 안드로이드: Play 스토어 공개 앱 페이지에 적힌 버전 (Play 는 공개 조회 API 가 없다)
  *  출시 직후에는 스토어에 퍼지는 중이라 「업데이트」를 눌러도 새 버전이 안 보일 수 있어, 출시(안드로이드는 업데이트 날짜) 6시간 뒤부터 알린다.
  * 환경변수(모두 선택): IOS_LATEST_VERSION(공개 조회 대신 이 값),

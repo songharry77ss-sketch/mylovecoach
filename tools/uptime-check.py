@@ -148,6 +148,8 @@ def main():
     problems = []
     # 서버는 답했는데 답 내용만 모자란 문제 — 알림에 「서버는 살아 있음」이라고 적는다
     soft = []
+    # 「새 버전 안내」만 못 하는 문제 — 앱을 쓰는 데는 지장이 없다
+    version_only = []
 
     status, headers, body, _ = call('/')
     if status != 200:
@@ -160,6 +162,7 @@ def main():
         if status != 200:
             why = headers.get('x-vercel-error') if hasattr(headers, 'get') else None
             problems.append(f'버전 API({plat}) {status}' + (f' ({why})' if why else ''))
+            version_only.append(problems[-1])
             continue
         try:
             v = json.loads(body)
@@ -281,8 +284,10 @@ def main():
         again = ' (계속 멈춰 있음)' if prev == 'failure' else ''
         if len(soft) == len(problems):
             hint = '\n\n서버와 AI 는 살아 있어요. 답 내용만 모자란 문제라 결제·크레딧은 볼 필요 없어요'
+        elif len(version_only) == len(problems):
+            hint = '\n\n웹과 AI 코칭은 정상이에요. 앱의 「새 버전이 나왔어요」 안내만 멈춘 문제라 결제·크레딧은 볼 필요 없어요'
         else:
-            hint = '\n\nDEPLOYMENT_PAUSED 면 Vercel 지출 예산 확인 → 프로젝트 정지 풀기\n크레딧 소진이면 AI 회사(비즈라우터·Anthropic·OpenAI·Google AI Studio) 충전'
+            hint = '\n\n서버가 안 열리면 Cloudflare 대시보드의 Worker lovecoach 확인\n크레딧 소진이면 AI 회사(비즈라우터·Anthropic·OpenAI·Google AI Studio) 충전'
         telegram(f'🚨 나만의 연애코치 서비스 이상{again} ({now} KST)\n' + '\n'.join('- ' + p for p in problems) + hint)
         sys.exit(1)
     print('정상')
