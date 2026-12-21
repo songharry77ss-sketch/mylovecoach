@@ -12,8 +12,8 @@
 - **Short description (Play, 80)**: Rizz app & AI dating coach: 3 flirty replies from one chat screenshot
 - **Keywords (iOS, 100)**: crush,pickup,lines,generator,wingman,texting,message,what,say,back,screenshot,situationship,ghosted
 - **Promotional text (iOS, 170)**: Stuck on what to text back? Upload a chat screenshot and get 3 ready-to-send replies, their interest level and what they really mean. Built with psychology researchers.
-- **Privacy policy URL**: https://mylovecoach.vercel.app/en/privacy.html
-- **Support URL**: https://mylovecoach.vercel.app/en/support.html
+- **Privacy policy URL**: https://lovecoach.craving.win/en/privacy.html
+- **Support URL**: https://lovecoach.craving.win/en/support.html
 - **Category**: Lifestyle (secondary: Social Networking)
 
 ## Full description
@@ -71,8 +71,8 @@ Get free coaching to start, then choose what you need:
 • Weekly plan — unlimited coaching, renews weekly, cancel anytime
 • 1-year pass — unlimited coaching for one year (no auto-renewal)
 The weekly plan renews automatically unless cancelled at least 24 hours before the end of the current period. Payment is charged to your store account at confirmation of purchase. Manage or cancel in your account settings. Prices are shown in the app in your local currency.
-Terms of Use: https://mylovecoach.vercel.app/en/terms.html
-Privacy Policy: https://mylovecoach.vercel.app/en/privacy.html
+Terms of Use: https://lovecoach.craving.win/en/terms.html
+Privacy Policy: https://lovecoach.craving.win/en/privacy.html
 
 We're all about healthy relationships. My Love Coach suggests respectful messages and never helps you ignore a "no" or manipulate someone.
 

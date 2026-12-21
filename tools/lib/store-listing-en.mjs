@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 export const repo = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 /** 문서에는 기본 주소로 적혀 있다 — 실제 배포 주소로 바꿔 넣는다 (asc-listing.mjs 와 같음) */
-export const DOC_SITE = 'https://mylovecoach.vercel.app';
+export const DOC_SITE = 'https://lovecoach.craving.win';
 /** 세계 출시에서 빼는 지역 — 중국 본토(생성형 AI 앱은 당국 허가 필요). App Store 지역 코드 / Play 지역 코드 */
 export const EXCLUDED_ASC = ['CHN'];
 export const EXCLUDED_PLAY = ['CN'];
