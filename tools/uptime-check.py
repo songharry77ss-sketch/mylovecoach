@@ -30,6 +30,9 @@ BASE = os.environ.get('API_URL') or 'https://lovecoach.craving.win'
 # 1.6.3 까지의 앱이 부르는 옛 주소 — 새 주소로 넘기는 중계만 남아 있다. 새 주소를 쓰는 앱이 다 퍼질 때까지 본다.
 # 12-19 이전 뒤 감시가 새 주소만 봐서, 12-20 18:21 Vercel 무료 한도 초과로 여기가 402 가 됐는데 25시간 동안 몰랐다
 OLD_BASE = 'https://mylovecoach.vercel.app'
+# 저장소 변수 OLD_URL_DOWN_KNOWN=1 — 옛 주소가 막힌 것을 알고 두는 동안(2026-12-21 Vercel 결제 없이 새 주소를 쓰는 1.6.4 를 제출함, 해제 예정 2027-01-19).
+# 옛 주소만 문제면 하루 한 번(오전 10시대 첫 회차)만 알리고 성공으로 끝낸다. 다른 문제가 있으면 전처럼 바로 알린다. 풀리면 변수를 지운다
+OLD_URL_DOWN_KNOWN = os.environ.get('OLD_URL_DOWN_KNOWN') == '1'
 APP_TOKEN = os.environ.get('APP_TOKEN', '')
 UA = 'sendit-uptime'
 
@@ -292,6 +295,12 @@ def main():
                     print(f'  - {str(r.get("text") or "")[:120]}')
 
     now = time.strftime('%m-%d %H:%M', time.gmtime(time.time() + 9 * 3600))
+    if OLD_URL_DOWN_KNOWN and old_url and len(problems) == 1:
+        print('알고 있는 문제(옛 주소)만 있음:', problems[0])
+        kst = time.gmtime(time.time() + 9 * 3600)
+        if kst.tm_hour == 10 and kst.tm_min < 11:
+            telegram(f'ℹ️ 나만의 연애코치: 옛 주소가 아직 막혀 있어요 ({now} KST, 하루 한 번 알림)\n- 1.6.3 이하 앱은 업데이트해야 쓸 수 있어요. 새 서버와 1.6.4 는 정상이에요')
+        return
     if problems:
         print('문제:', ' / '.join(problems))
         # 멈춰 있는 동안 회차마다(10분마다) 계속 알린다
