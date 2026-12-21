@@ -67,6 +67,7 @@ jobs:
           TG_CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
           CHAINED: ${{ inputs.chained }}
           SAMPLE: ${{ inputs.sample }}
+          OLD_URL_DOWN_KNOWN: ${{ vars.OLD_URL_DOWN_KNOWN }}
         run: python3 tools/uptime-check.py
       # 문제가 있어도(앞 단계 실패) 다음 회차는 부른다 — 멈춰 있는 동안 10분마다 계속 알리고 풀리면 「복구」를 알리게.
       # 사람이 취소한 회차와 기본 가지가 아닌 곳에서 돌린 회차는 사슬을 잇지 않는다.
