@@ -26,17 +26,20 @@ import time
 import urllib.error
 import urllib.request
 
-BASE = os.environ.get('API_URL') or 'https://mylovecoach.vercel.app'
+BASE = os.environ.get('API_URL') or 'https://lovecoach.craving.win'
+# 1.6.3 까지의 앱이 부르는 옛 주소 — 새 주소로 넘기는 중계만 남아 있다. 새 주소를 쓰는 앱이 다 퍼질 때까지 본다.
+# 12-19 이전 뒤 감시가 새 주소만 봐서, 12-20 18:21 Vercel 무료 한도 초과로 여기가 402 가 됐는데 25시간 동안 몰랐다
+OLD_BASE = 'https://mylovecoach.vercel.app'
 APP_TOKEN = os.environ.get('APP_TOKEN', '')
 UA = 'sendit-uptime'
 
 
-def call(path, method='GET', body=None, headers=None, timeout=60):
+def call(path, method='GET', body=None, headers=None, timeout=60, base=None):
     data = json.dumps(body).encode() if body is not None else None
     h = {'user-agent': UA, **(headers or {})}
     if data is not None:
         h['content-type'] = 'application/json'
-    req = urllib.request.Request(BASE + path, data=data, method=method, headers=h)
+    req = urllib.request.Request((base or BASE) + path, data=data, method=method, headers=h)
     started = time.time()
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:
@@ -155,6 +158,17 @@ def main():
     if status != 200:
         why = headers.get('x-vercel-error') if hasattr(headers, 'get') else None
         problems.append(f'웹 {status}' + (f' ({why})' if why else ''))
+
+    # 이미 깔린 앱이 쓰는 옛 주소가 새 서버까지 닿는지
+    old_url = False
+    if BASE != OLD_BASE:
+        status, headers, _, _ = call('/api/version?platform=android', headers={'x-app-token': APP_TOKEN} if APP_TOKEN else {}, base=OLD_BASE)
+        if status != 200:
+            why = headers.get('x-vercel-error') if hasattr(headers, 'get') else None
+            problems.append(f'옛 주소({OLD_BASE.split("//")[1]}) {status}' + (f' ({why})' if why else '') + ' — 이미 깔린 앱이 서버에 못 닿아요')
+            old_url = True
+        else:
+            print('옛 주소 중계 정상')
 
     # 두 플랫폼의 최신·최소(강제 업데이트) 버전을 남긴다 — 12-02 아이폰은 애플 조회 캐시 때문에 새 버전이 늦게 보였다
     for plat in ('android', 'ios'):
@@ -287,7 +301,8 @@ def main():
         elif len(version_only) == len(problems):
             hint = '\n\n웹과 AI 코칭은 정상이에요. 앱의 「새 버전이 나왔어요」 안내만 멈춘 문제라 결제·크레딧은 볼 필요 없어요'
         else:
-            hint = '\n\n서버가 안 열리면 Cloudflare 대시보드의 Worker lovecoach 확인\n크레딧 소진이면 AI 회사(비즈라우터·Anthropic·OpenAI·Google AI Studio) 충전'
+            hint = '\n\n옛 주소가 402 면 Vercel 요금제·한도 확인 (vercel.com → Settings → Billing)' if old_url else ''
+            hint += '\n\n서버가 안 열리면 Cloudflare 대시보드의 Worker lovecoach 확인\n크레딧 소진이면 AI 회사(비즈라우터·Anthropic·OpenAI·Google AI Studio) 충전'
         telegram(f'🚨 나만의 연애코치 서비스 이상{again} ({now} KST)\n' + '\n'.join('- ' + p for p in problems) + hint)
         sys.exit(1)
     print('정상')
