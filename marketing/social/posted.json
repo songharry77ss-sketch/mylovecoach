@@ -1144,6 +1144,25 @@
       "url": "https://www.instagram.com/stories/my.lovecoach/4056724351276795793",
       "mediaId": "18000890406115851",
       "at": "2026-12-21T02:14:38.355Z"
+    },
+    {
+      "id": "a-slow-couple-reply",
+      "channel": "instagram",
+      "url": "https://www.instagram.com/reel/DhNHUAAxx_M/",
+      "mediaId": "18122027621038973",
+      "at": "2026-12-21T09:05:16.109Z",
+      "audio": {
+        "id": "1504185981592554",
+        "title": "The End Of The World (From “Avengers: Doomsday”)",
+        "artist": "SIENNA SPIRO"
+      }
+    },
+    {
+      "id": "a-slow-couple-reply-story",
+      "channel": "instagram",
+      "url": "https://www.instagram.com/stories/my.lovecoach/4056931667863347803",
+      "mediaId": "17921923542262356",
+      "at": "2026-12-21T09:06:33.427Z"
     }
   ]
 }
