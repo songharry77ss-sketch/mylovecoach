@@ -11,7 +11,7 @@ const enDoc = (url: string) => (isEn ? url.replace(/\/([a-z-]+\.html)$/, '/en/$1
 
 /**
  * 코치 API 주소.
- * - 네이티브 앱: EXPO_PUBLIC_API_URL (Vercel 배포 주소)
+ * - 네이티브 앱: EXPO_PUBLIC_API_URL (Cloudflare 운영 주소 lovecoach.craving.win — 1.6.4 부터. 1.6.3 까지는 mylovecoach.vercel.app 중계)
  * - 웹: 같은 도메인에서 서비스되므로 비어 있으면 상대 경로(/api/coach) 사용
  */
 function resolveApiUrl(): string {
@@ -34,6 +34,6 @@ export const APP_CONFIG = {
    */
   googleWebClientId: process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID ?? '134476362186-jf8fu8rjro34fj0afghm6l38h4hfsd9p.apps.googleusercontent.com',
   supportEmail: process.env.EXPO_PUBLIC_SUPPORT_EMAIL ?? 'contact@craving.win',
-  privacyUrl: enDoc(process.env.EXPO_PUBLIC_PRIVACY_URL ?? 'https://mylovecoach.vercel.app/privacy.html'),
-  termsUrl: enDoc(process.env.EXPO_PUBLIC_TERMS_URL ?? 'https://mylovecoach.vercel.app/terms.html'),
+  privacyUrl: enDoc(process.env.EXPO_PUBLIC_PRIVACY_URL ?? 'https://lovecoach.craving.win/privacy.html'),
+  termsUrl: enDoc(process.env.EXPO_PUBLIC_TERMS_URL ?? 'https://lovecoach.craving.win/terms.html'),
 };
