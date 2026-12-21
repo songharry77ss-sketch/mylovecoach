@@ -1,4 +1,4 @@
-// PC 에서 실행: node tools/asc-listing.mjs [--submit] [--build <번호>] [--wait <분>] [--retry <분>] [--secrets <폴더>] [--site https://mylovecoach.vercel.app]
+// PC 에서 실행: node tools/asc-listing.mjs [--submit] [--build <번호>] [--wait <분>] [--retry <분>] [--secrets <폴더>] [--site https://lovecoach.craving.win]
 // App Store Connect 에 앱 레코드(번들 ID app.mylovecoach.ios)가 만들어진 뒤, 등록 정보를 API 로 한 번에 채운다.
 //   이름·부제·개인정보 URL·카테고리 / 설명·키워드·지원 URL / 6.7" 스크린샷 / 연령 등급 / 심사 연락처·메모 / 무료 가격 / 한국 출시
 //   --submit : --build 로 지정한 빌드만 같은 앱 버전에 연결·재확인한 뒤 심사에 제출
@@ -20,7 +20,7 @@ const VERSION = JSON.parse(readFileSync(join(repo, 'app.json'), 'utf8')).expo.ve
 const args = process.argv.slice(2);
 const argOf = (n) => (args.includes(n) ? args[args.indexOf(n) + 1] : undefined);
 const root = secretsRoot(args);
-const SITE = (argOf('--site') ?? (existsSync(join(root, 'mylovecoach-api-url.txt')) ? readFileSync(join(root, 'mylovecoach-api-url.txt'), 'utf8').trim() : 'https://mylovecoach.vercel.app')).replace(/\/+$/, '');
+const SITE = (argOf('--site') ?? (existsSync(join(root, 'mylovecoach-api-url.txt')) ? readFileSync(join(root, 'mylovecoach-api-url.txt'), 'utf8').trim() : 'https://lovecoach.craving.win')).replace(/\/+$/, '');
 const { api, getAll, uploadAsset, findApp } = createAscClient(root);
 
 // ---- 등록 문구: docs/STORE_LISTING.md 에서 읽는다 (문서가 원본)
@@ -46,7 +46,7 @@ const LISTING = {
   // 홍보 문구는 심사 없이 공개 버전에도 바로 바꿀 수 있다 — 지금 공개된 버전만 고칠 때는 tools/asc-promo.mjs
   promotionalText: field('홍보 문구') ?? '',
   // 문서에는 기본 주소로 적혀 있으므로 실제 배포 주소로 바꿔 넣는다
-  description: stripEmoji(section('전체 설명').replaceAll('https://mylovecoach.vercel.app', SITE)),
+  description: stripEmoji(section('전체 설명').replaceAll('https://lovecoach.craving.win', SITE)),
   reviewNotes: section('심사 메모').replace(/^- /gm, '• '),
 };
 

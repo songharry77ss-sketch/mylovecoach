@@ -21,7 +21,7 @@ const repo = join(dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
 const argOf = (n) => (args.includes(n) ? args[args.indexOf(n) + 1] : undefined);
 const root = argOf('--secrets') ?? process.env.MYLOVECOACH_SECRETS ?? join(homedir(), 'wolha-secrets');
-const SITE = (argOf('--site') ?? (existsSync(join(root, 'mylovecoach-api-url.txt')) ? readFileSync(join(root, 'mylovecoach-api-url.txt'), 'utf8').trim() : 'https://mylovecoach.vercel.app')).replace(/\/+$/, '');
+const SITE = (argOf('--site') ?? (existsSync(join(root, 'mylovecoach-api-url.txt')) ? readFileSync(join(root, 'mylovecoach-api-url.txt'), 'utf8').trim() : 'https://lovecoach.craving.win')).replace(/\/+$/, '');
 const doListing = args.includes('--listing') || !args.includes('--products');
 const doProducts = args.includes('--products') || !args.includes('--listing');
 const textOnly = args.includes('--text-only');
@@ -76,7 +76,7 @@ const step = async (label, fn) => {
 async function listing() {
   const edit = await call('POST', `${BASE}/edits`, {});
   const E = `${BASE}/edits/${edit.id}`;
-  const description = section('전체 설명').replaceAll('https://mylovecoach.vercel.app', SITE);
+  const description = section('전체 설명').replaceAll('https://lovecoach.craving.win', SITE);
   if (dryRun) {
     try {
       const cur = await call('GET', `${E}/listings/${LANG}`);

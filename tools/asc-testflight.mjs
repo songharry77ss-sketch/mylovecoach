@@ -67,7 +67,7 @@ async function main() {
     const attrs = {
       description: '대화 캡처를 올리면 상대에게 맞는 답장 3개와 호감 온도를 알려주는 AI 연애 코치입니다. 캡처를 올리거나 상황을 글로 적어 코칭을 받아보고, 답장이 자연스러운지 알려주세요.',
       feedbackEmail: FEEDBACK_EMAIL,
-      privacyPolicyUrl: 'https://mylovecoach.vercel.app/privacy.html',
+      privacyPolicyUrl: 'https://lovecoach.craving.win/privacy.html',
     };
     const ko = locs.find((l) => l.attributes.locale === 'ko');
     if (ko) await api('PATCH', `/v1/betaAppLocalizations/${ko.id}`, { data: { type: 'betaAppLocalizations', id: ko.id, attributes: attrs } });
