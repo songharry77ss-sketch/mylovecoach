@@ -93,6 +93,7 @@ jobs:
           for platform in ios android; do
             code=$(curl -sS -o /dev/null -w "%{http_code}" ${COACH_APP_TOKEN:+-H "x-app-token: $COACH_APP_TOKEN"} "$url/api/version?platform=$platform"); echo "api/version ($platform) → $code"
             [ "$code" = 200 ] || [ "$code" = 503 ] || { echo "::error::/api/version?platform=$platform 가 $code"; exit 1; }
+            [ "$code" = 200 ] || echo "::warning::/api/version?platform=$platform 가 503 — 서버가 최신 버전을 몰라요 (ios 는 uptime.yml 의 ios-version-sync.py 가 채움)"
           done
           code=$(curl -sS -o /dev/null -w "%{http_code}" -X POST "$url/api/coach" -H 'content-type: application/json' -d '{}'); echo "coach(토큰 없음) → $code"
           # 실제 AI 답장 — 12-19 이전 때 비밀값이 「[SENSITIVE]」로 들어가 AI 만 500 인데도 여기가 통과했다

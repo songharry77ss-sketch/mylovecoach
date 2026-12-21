@@ -33,6 +33,10 @@ Cloudflare 대시보드의 Worker `lovecoach` 는 Git 연결(Workers Builds)이 
 - `secrets`: Vercel 운영 환경변수 + GitHub 시크릿 → Worker 비밀 (`tools/cf-secrets.mjs`, 값은 로그에 안 나옴)
 - `switch_vercel`: `mylovecoach.vercel.app` 을 Cloudflare 로 넘기는 중계로 바꾸고(Vercel 함수·크론 끔) `CF_CRONS=on`
 
+애플은 Workers 에서 오는 앱스토어 공개 조회(`itunes.apple.com/lookup`·`apps.apple.com`)를 403 으로 막는다(2026-12-21 확인.
+결제 확인 `api.storekit.itunes.apple.com`·애플 로그인은 정상). 그래서 아이폰 최신 버전은 `uptime.yml` 이 10분마다
+`tools/ios-version-sync.py` 로 읽어, 바뀐 때에만 Worker 비밀값 `IOS_LATEST_VERSION` 을 고친다.
+
 ## 옮기는 순서
 
 1. Worker `lovecoach` 를 만들고 `lovecoach.craving.win` 에 연결(위 Git 연결 또는 `wrangler deploy`).

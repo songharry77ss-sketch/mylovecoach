@@ -42,8 +42,22 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          sparse-checkout: tools/uptime-check.py
+          sparse-checkout: |
+            tools/uptime-check.py
+            tools/ios-version-sync.py
           sparse-checkout-cone-mode: false
+      # 애플이 Cloudflare 에서 오는 앱스토어 조회를 403 으로 막아, 조회가 되는 여기서 읽어 서버에 알려 준다 (버전이 바뀐 때에만 씀).
+      # 실패해도 감시는 그대로 돈다 — 서버가 버전을 모르면 아래 확인이 「버전 API(ios) 503」으로 알린다
+      - name: 아이폰 최신 버전을 서버에 알리기
+        if: ${{ !(inputs.sample > 0) && github.ref_name == github.event.repository.default_branch }}
+        continue-on-error: true
+        timeout-minutes: 3
+        env:
+          API_URL: ${{ vars.EXPO_PUBLIC_API_URL }}
+          APP_TOKEN: ${{ secrets.EXPO_PUBLIC_API_TOKEN }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: 27dc5237b006e1e7fd851d04191e4fcf
+        run: python3 tools/ios-version-sync.py
       - name: 웹 · API · AI 코칭 확인
         env:
           GH_TOKEN: ${{ github.token }}
