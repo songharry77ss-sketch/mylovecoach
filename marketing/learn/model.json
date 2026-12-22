@@ -1,6 +1,6 @@
 {
-  "at": "2026-12-21T06:41:47.889Z",
-  "scored": 73,
+  "at": "2026-12-22T07:13:32.005Z",
+  "scored": 75,
   "measuring": 5,
   "base": {
     "views": 127,
@@ -8,49 +8,49 @@
   },
   "kinds": {
     "reel": 0.45,
-    "carousel": -1.6,
+    "carousel": -1.62,
     "image": -1.45
   },
   "formats": {
     "chat-reel": {
       "n": 15,
       "mean": 0.61,
-      "score": 0.59,
+      "score": 0.58,
       "views": 151,
       "spread": 1.4
     },
     "pick-carousel": {
       "n": 6,
       "mean": -1.84,
-      "score": -1.76,
+      "score": -1.77,
       "views": 22,
       "spread": 0
     },
     "pick-reel": {
-      "n": 9,
-      "mean": 0.25,
-      "score": 0.3,
-      "views": 158,
+      "n": 10,
+      "mean": 0.24,
+      "score": 0.29,
+      "views": 157,
       "spread": 0
     },
     "list-carousel": {
       "n": 4,
       "mean": -2.22,
-      "score": -1.95,
+      "score": -1.96,
       "views": 12,
       "spread": 0
     },
     "kkti-pair": {
-      "n": 4,
-      "mean": -2.05,
-      "score": -1.85,
+      "n": 5,
+      "mean": -2.04,
+      "score": -1.88,
       "views": 16,
       "spread": 0
     },
     "app-reel": {
       "n": 6,
       "mean": 0.1,
-      "score": 0.22,
+      "score": 0.21,
       "views": 125,
       "spread": 0.2
     },
@@ -64,7 +64,7 @@
     "old-carousel": {
       "n": 4,
       "mean": -1.35,
-      "score": -1.46,
+      "score": -1.47,
       "views": 10,
       "spread": 7.5
     },
@@ -92,14 +92,14 @@
   },
   "topics": {
     "썸": {
-      "n": 47,
-      "score": -0.55,
-      "views": 102,
-      "spread": 0.6
+      "n": 48,
+      "score": -0.58,
+      "views": 100,
+      "spread": 0.5
     },
     "연락 텀·읽씹": {
-      "n": 13,
-      "score": 0.06,
+      "n": 14,
+      "score": 0.07,
       "views": 139,
       "spread": 0.3
     },
@@ -110,10 +110,10 @@
       "spread": 1.9
     },
     "성향·궁합": {
-      "n": 13,
-      "score": -0.81,
-      "views": 71,
-      "spread": 0.6
+      "n": 14,
+      "score": -0.88,
+      "views": 67,
+      "spread": 0.5
     },
     "시즌": {
       "n": 11,
@@ -146,10 +146,10 @@
       "spread": 0.7
     },
     "커플": {
-      "n": 8,
-      "score": 0.37,
-      "views": 154,
-      "spread": 0.6
+      "n": 9,
+      "score": 0.35,
+      "views": 153,
+      "spread": 0.5
     }
   },
   "best": [
