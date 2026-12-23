@@ -19,7 +19,7 @@ import { FEED_TIMES, kstDay } from '../lib/social.mjs';
 import { bankProblems } from './bank.mjs';
 import { FORMATS, closeFormats } from './formats/index.mjs';
 import { makeFeedStory } from './formats/story.mjs';
-import { WEEK, freeSlots, nextDay, pickForDays } from './plan.mjs';
+import { WEEK, freeSlots, nextDay, pickForDays, pollOf } from './plan.mjs';
 import { addSound, reelAudio } from './sound.mjs';
 
 const args = process.argv.slice(2);
@@ -57,6 +57,7 @@ async function build(it, dir, relTo) {
   // 스토리: 릴스는 영상 그대로, 캐러셀은 첫 장 + 질문 그림
   let story = made.media[0];
   if (fmt.kind === 'carousel') story = await makeFeedStory(made.media[0], path.join(dir, 'story.jpg'), { ask: it.storyAsk ?? STORY_ASK[it.format] ?? it.ask });
+  const poll = pollOf(it);
   return {
     id: it.id,
     channel: 'instagram',
@@ -65,6 +66,11 @@ async function build(it, dir, relTo) {
     ...(made.cover ? { cover: rel(made.cover) } : {}),
     caption: it.caption.trim(),
     ...(fmt.kind === 'reel' ? { audio: reelAudio(it, made, sound) } : {}),
+    // 날짜 창을 큐에도 — 게시가 밀려도 때 지난 시즌 글이 나가지 않게
+    ...(it.from ? { from: it.from } : {}),
+    ...(it.until ? { until: it.until } : {}),
+    ...(poll ? { poll } : {}),
+    ...(['ai-reel', 'drama-reel'].includes(it.format) ? { ai: true } : {}),
     approved: false,
     note: `자동 생산 · ${it.format}${it.ref ? ` · 참고 ${it.ref}` : ''}`,
     ...(story ? { story: rel(story) } : {}),
@@ -121,9 +127,12 @@ if (has('--fill')) {
   const stats = existsSync(statsPath) ? readJson(statsPath) : { posts: {} };
   const formats = [...new Set(items.filter((it) => !used.has(it.id)).map((it) => it.format))];
   const model = learnModel(stats, { formats, slots: 7 * times.length });
+  // 성적이 바닥인 포맷은 쉰다 (learn.mjs REST_SCORE) — 다른 포맷이 바닥나도 대신 채우지 않고 칸을 비워 둔다
+  const pool = items.filter((it) => !model.resting.includes(it.format));
+  if (model.resting.length) console.log(`성적이 낮아 쉬는 포맷: ${model.resting.join(', ')}`);
   const pattern = model.scored >= 3 ? model.week : WEEK;
   const recentTopics = feed.slice(-2).reverse().flatMap((e) => topicsOf(itemOf(e.id) ?? {}, e.caption));
-  const picks = pickForDays(items, used, slots.map((x) => x.day), pattern, { lastFormat, recentTopics, topicsOf, rank: (pool, recent) => rankItems(pool, model, recent) });
+  const picks = pickForDays(pool, used, slots.map((x) => x.day), pattern, { lastFormat, recentTopics, topicsOf, rank: (list, recent) => rankItems(list, model, recent) });
   if (!picks.length) {
     console.log('창고에 새 항목이 없어요 — 콘텐츠를 더 넣어 주세요.');
     process.exit(0);
@@ -138,8 +147,8 @@ if (has('--fill')) {
   const added = [];
   const failed = [];
   try {
-    for (const { item: it } of picks) {
-      // 하나가 실패해도(예: 코치 서버 응답 없음) 나머지는 만든다 — 실패한 날은 다음 항목이 당겨 채운다
+    for (const [i, { item: it }] of picks.entries()) {
+      // 하나가 실패해도(예: 코치 서버 응답 없음) 나머지는 만든다 — 실패한 칸은 비워 둔다(당겨 채우면 새해 글 같은 것이 제날짜보다 앞으로 간다)
       let entry;
       try {
         entry = await build(it, path.join(root, 'marketing', 'social', it.id), root);
@@ -148,12 +157,12 @@ if (has('--fill')) {
         failed.push({ id: it.id, format: it.format, error: String(e.message).slice(0, 300) });
         continue;
       }
-      const { day: d, time } = slots[added.filter((x) => x.kind !== 'story').length];
+      const { day: d, time } = slots[i];
       const ok = approve ? { approved: true, approvedBy: `자동 허락 (SOCIAL_AUTO_APPROVE) ${new Date().toISOString()}` } : {};
       const { story, ...post } = entry;
       added.push({ ...post, ...ok, at: `${d} ${time}` });
       // 사장님 규칙: 피드마다 스토리도 — 피드가 올라간 뒤(after)에만 나간다
-      if (story) added.push({ id: `${it.id}-story`, at: `${d} ${plusMinute(time)}`, channel: 'instagram', kind: 'story', media: [story], approved: false, ...ok, after: it.id, note: `자동 생산 · ${it.format} 스토리` });
+      if (story) added.push({ id: `${it.id}-story`, at: `${d} ${plusMinute(time)}`, channel: 'instagram', kind: 'story', media: [story], ...(post.ai ? { ai: true } : {}), approved: false, ...ok, after: it.id, note: `자동 생산 · ${it.format} 스토리` });
     }
   } finally {
     await closeFormats(); // 웹 빌드·서버·브라우저(app-reel)는 한 번만 띄우고 여기서 닫는다
@@ -161,7 +170,7 @@ if (has('--fill')) {
   // id·at 을 앞으로 (사람이 읽기 좋게)
   queue.entries = [...entries, ...added.map(({ id, at, ...rest }) => ({ id, at, ...rest }))];
   writeFileSync(queuePath, `${JSON.stringify(queue, null, 2)}\n`);
-  const left = items.filter((it) => !used.has(it.id) && !picks.some((p) => p.item === it)).length;
+  const left = pool.filter((it) => !used.has(it.id) && !picks.some((p) => p.item === it)).length;
   const summary = argOf('--summary');
   if (summary) {
     const feedOnly = added.filter((e) => e.kind !== 'story');

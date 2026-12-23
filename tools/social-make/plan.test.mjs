@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { kst } from '../lib/social.mjs';
-import { WEEK, daysFromTo, firstFreeDay, freeSlots, howMany, nextDay, pickByPattern, pickNext } from './plan.mjs';
+import { WEEK, daysFromTo, firstFreeDay, freeSlots, howMany, nextDay, pickByPattern, pickForDays, pickNext, pollOf } from './plan.mjs';
 
 const it = (id, format) => ({ id, format });
 
@@ -65,4 +65,18 @@ test('빈 게시 칸 — 하루 둘(12:30·21:00), 이미 21:00 이 찬 날은 �
   assert.equal(freeSlots(entries, { from: '2026-11-18', to: '2026-11-30', times, max: 4 }).length, 4);
   // 하루 하나 시절 시각(20:00)이 있는 날은 하나만 더
   assert.deepEqual(freeSlots([{ id: 'x', at: '2026-11-21 20:00', kind: 'reel' }], { from: '2026-11-21', to: '2026-11-21', times }), [{ day: '2026-11-21', time: '12:30' }]);
+});
+
+test('곧 끝나는 시즌 글은 포맷 순서보다 먼저, 먼저 끝나는 것부터', () => {
+  const bank = [it('c1', 'chat-reel'), it('c2', 'chat-reel'), { ...it('ny', 'pick-reel'), from: '2026-12-31', until: '2027-01-02' }, { ...it('eve', 'pick-reel'), until: '2026-12-31' }, { ...it('spring', 'pick-reel'), until: '2027-03-01' }];
+  const days = ['2026-12-27', '2026-12-28', '2026-12-31', '2026-12-31'];
+  assert.deepEqual(pickForDays(bank, new Set(), days, ['chat-reel']).map((p) => p.item.id), ['c1', 'eve', 'ny', 'c2']);
+});
+
+test('캡션 투표 보기 — 고르기 릴스는 보기 그대로, 다른 포맷은 poll 이 있을 때만, 한도를 넘으면 없이', () => {
+  const options = ['응 너도 잘 지내', '갑자기 왜? '];
+  assert.deepEqual(pollOf({ format: 'pick-reel', options }), ['응 너도 잘 지내', '갑자기 왜?']);
+  assert.deepEqual(pollOf({ format: 'chat-reel', poll: ['한다', '안 한다'] }), ['한다', '안 한다']);
+  assert.equal(pollOf({ format: 'pick-carousel', options: [{ text: '가' }, { text: '나' }] }), null);
+  assert.equal(pollOf({ format: 'pick-reel', options: ['가'.repeat(26), '나'] }), null);
 });

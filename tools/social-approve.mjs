@@ -2,7 +2,7 @@
 // 사람이 「게시 허락」 실행(social-approve.yml) — Actions 에서 누르거나, 미리 보기 이슈에 「허락」 댓글 — 으로 쓴다.
 //   --ids        고른 항목을 approved: true 로
 //   --drop       아직 안 올린 항목을 큐에서 뺀다 (queue.dropped 에 남겨 자동 생산이 다시 고르지 않게)
-//   --reschedule 날짜가 지난 피드는 오늘·내일부터 하루 하나씩으로 다시 잡는다
+//   --reschedule 예정 시각이 지난 피드는 가장 가까운 빈 칸으로 다시 잡는다 (앞날 일정은 그대로)
 // 허락은 사람만 한다: 이 스크립트는 그 실행 안에서만 돌린다.
 import { appendFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';

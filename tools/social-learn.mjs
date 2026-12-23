@@ -3,7 +3,7 @@
 //   node tools/social-learn.mjs --root <social-queue 폴더> [--limit 40] [--offline]
 //
 // <root>/marketing/learn/
-//   stats.json  게시물마다 날짜별 조회·도달·공유·저장·댓글 (스냅숏)
+//   stats.json  게시물마다 날짜별 조회·도달·공유·저장·댓글 (스냅숏) · 계정 하루치(account)
 //   model.json  포맷·주제별 점수와 다음 주 구성 — 자동 생산(make.mjs)이 이걸 보고 고른다
 //   report.md   사람이 읽는 학습 보고 (미리 보기 이슈에도 붙는다)
 // --offline: API 를 부르지 않고 쌓인 stats.json 으로 다시 배우기만 한다
@@ -12,7 +12,8 @@ import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } fr
 import path from 'node:path';
 
 import { addSnapshot, learnModel, reportMarkdown, topicsOf } from './lib/learn.mjs';
-import { igInsights, igMe, igRecent } from './lib/meta-publish.mjs';
+import { igAccountDay, igInsights, igMe, igRecent } from './lib/meta-publish.mjs';
+import { kstDay } from './lib/social.mjs';
 
 const args = process.argv.slice(2);
 const argOf = (f) => (args.includes(f) ? args[args.indexOf(f) + 1] : undefined);
@@ -57,10 +58,14 @@ if (!offline) {
     if (now - new Date(m.at) > 30 * 86_400_000 && stats.posts?.[describe(m).id]) continue;
     const s = await igInsights(m.id, token, m.type);
     const { id, meta } = describe(m);
-    addSnapshot(stats, id, meta, { views: s.views, reach: s.reach, saved: s.saved, shares: s.shares, likes: m.likes, comments: m.comments, follows: s.follows, profileVisits: s.profile_visits, watchMs: s.ig_reels_avg_watch_time }, now);
+    addSnapshot(stats, id, meta, { views: s.views, reach: s.reach, saved: s.saved, shares: s.shares, likes: m.likes, comments: m.comments, follows: s.follows, profileVisits: s.profile_visits, watchMs: s.ig_reels_avg_watch_time, skipRate: s.reels_skip_rate }, now);
     n++;
   }
   console.log(`@${me.username} 게시물 ${n}개 성과를 쌓았어요`);
+  // 계정 하루치 — 릴스는 프로필 방문·링크 누름을 안 줘서, 어느 날 글이 사람을 데려왔는지는 이것으로 본다
+  const day = { day: kstDay(now), ...(await igAccountDay(me.id, token)) };
+  stats.account = [...(stats.account ?? []).filter((d) => d.day !== day.day), day].slice(-120);
+  console.log(`계정 지난 24시간: ${JSON.stringify(day)}`);
 }
 
 // 주제 규칙이 바뀌어도 예전 기록까지 같은 규칙으로 다시 본다

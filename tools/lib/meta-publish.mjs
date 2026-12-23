@@ -4,7 +4,7 @@
 // 흐름은 둘 다 같다: 공개 주소의 그림·영상으로 「컨테이너」를 만들고 → 처리 완료를 기다려 → 게시(publish).
 // 토큰은 POST 본문에만 싣고 주소·기록에 남기지 않는다. 오류 문구에도 넣지 않는다.
 // 참고: 월하(wolha-tools/src/lib/marketing/publish/meta.ts)에서 겪은 함정 — 메타 5xx 는 몇 초 뒤 재시도, 영상은 처리에 1분 안팎.
-import { igApiFor } from './social.mjs';
+import { igApiFor, pollAttachment } from './social.mjs';
 
 const IG_HOSTS = { instagram: 'https://graph.instagram.com/v23.0', facebook: 'https://graph.facebook.com/v23.0' };
 const TH = 'https://graph.threads.net/v1.0';
@@ -89,16 +89,64 @@ async function igPublish(userId, containerId, token) {
   const id = String(pub.id ?? '');
   if (!id) throw new Error('인스타 게시 응답에 id 가 없어요');
   const info = await call('GET', ig(token), `/${id}`, { fields: 'permalink' }, token).catch(() => ({}));
-  return { id, url: info.permalink ?? 'https://www.instagram.com/' };
+  return { id, url: info.permalink ?? 'https://www.instagram.com/', ...(pub.caption_add_on_attachment_status ? { pollFailed: String(pub.caption_add_on_attachment_status) } : {}) };
+}
+
+/** 계정의 지난 24시간 성과 — 프로필 방문·링크 누름은 릴스별로는 안 나와서(API 가 안 줌) 계정 단위로 본다. 안 되는 지표는 빼고 돌려준다 */
+export async function igAccountDay(userId, token) {
+  const out = {};
+  for (const metric of ['views', 'reach', 'profile_views', 'website_clicks', 'profile_links_taps', 'accounts_engaged', 'total_interactions']) {
+    try {
+      const json = await call('GET', ig(token), `/${userId}/insights`, { metric, period: 'day', metric_type: 'total_value' }, token);
+      const v = json.data?.[0]?.total_value?.value;
+      if (Number.isFinite(Number(v))) out[metric] = Number(v);
+    } catch {
+      // 이 토큰·계정에서 안 주는 지표
+    }
+  }
+  const me = await call('GET', ig(token), `/${userId}`, { fields: 'followers_count' }, token).catch(() => ({}));
+  if (Number.isFinite(Number(me.followers_count))) out.followers = Number(me.followers_count);
+  return out;
 }
 
 /**
  * 사진 1장 · 캐러셀(2~10장) · 릴스 · 스토리(그림 또는 영상 1개, 글·스티커 없음). media 는 공개 주소 목록.
  * audio: 릴스 음원 { id, audioVolume?, videoVolume? } — 페이스북 로그인 토큰일 때만 (Audio API)
  * cover: 릴스 표지 그림(JPG) 공개 주소 — 프로필 격자에 보이는 그림. 없으면 인스타가 첫 장면을 쓴다
+ * poll: 캡션 투표 보기 2~4개(글이 질문) — 페이스북 로그인 토큰일 때만
+ * collaborators: 공동 게시할 계정 아이디 1~3개 — 상대가 인스타 앱에서 수락해야 그 계정 프로필·팔로워에게도 보인다
+ * aiGenerated: AI 로 만든 장면이 있다고 인스타에 알림
+ * 투표·공동 게시·AI 표시는 못 붙어도 글은 올린다. 못 붙은 것은 결과의 missed 에 까닭과 함께 담긴다
  */
-export async function igPost({ userId, token, kind, media, caption, audio, cover }) {
+export async function igPost({ userId, token, kind, media, caption, audio, cover, poll, collaborators, aiGenerated }) {
   const base = ig(token);
+  const missed = [];
+  const extras = {
+    ...(collaborators?.length ? { collaborators: JSON.stringify(collaborators) } : {}),
+    ...(aiGenerated ? { is_ai_generated: 'true' } : {}),
+  };
+  if (poll && igApi(token) === 'facebook') extras.poll_attachment = pollAttachment(poll);
+  else if (poll) missed.push('투표 (인스타 로그인 토큰이라)');
+  // 거절되면 문구에 나온 것부터(없으면 투표부터) 하나씩 빼고 다시 — 덧붙이는 것 때문에 글이 빠지지 않게
+  const EXTRA_NAMES = { poll_attachment: '투표', collaborators: '공동 게시', is_ai_generated: 'AI 표시' };
+  const create = async (params) => {
+    for (;;) {
+      try {
+        return await call('POST', base, `/${userId}/media`, { ...params, ...extras }, token);
+      } catch (e) {
+        const left = Object.keys(EXTRA_NAMES).filter((k) => k in extras);
+        const key = left.find((k) => e.message.includes(k)) ?? left[0];
+        if (!key) throw e;
+        delete extras[key];
+        missed.push(`${EXTRA_NAMES[key]} (${e.message})`);
+      }
+    }
+  };
+  const publish = async (id) => {
+    const { pollFailed, ...post } = await igPublish(userId, id, token);
+    if (pollFailed) missed.push(`투표 (${pollFailed})`);
+    return { ...post, missed };
+  };
   if (kind === 'reel') {
     const params = { media_type: 'REELS', video_url: media[0], caption, share_to_feed: 'true', ...(cover ? { cover_url: cover } : {}) };
     if (audio) {
@@ -109,22 +157,22 @@ export async function igPost({ userId, token, kind, media, caption, audio, cover
         ...(audio.videoVolume ? { video_volume: audio.videoVolume } : {}),
       });
     }
-    const c = await call('POST', base, `/${userId}/media`, params, token);
+    const c = await create(params);
     await sleep(15_000);
     await waitReady(base, c.id, token, 'status_code', 80);
-    return igPublish(userId, c.id, token);
+    return publish(c.id);
   }
   if (kind === 'story') {
     const video = /\.mp4($|\?)/i.test(media[0]);
-    const c = await call('POST', base, `/${userId}/media`, { media_type: 'STORIES', ...(video ? { video_url: media[0] } : { image_url: media[0] }) }, token);
+    const c = await create({ media_type: 'STORIES', ...(video ? { video_url: media[0] } : { image_url: media[0] }) });
     if (video) await sleep(10_000);
     await waitReady(base, c.id, token, 'status_code', video ? 80 : 20);
-    return igPublish(userId, c.id, token);
+    return publish(c.id);
   }
   if (kind === 'image') {
-    const c = await call('POST', base, `/${userId}/media`, { image_url: media[0], caption }, token);
+    const c = await create({ image_url: media[0], caption });
     await waitReady(base, c.id, token, 'status_code', 20);
-    return igPublish(userId, c.id, token);
+    return publish(c.id);
   }
   // 캐러셀: 장마다 컨테이너 → 묶음 컨테이너 → 게시. 순서는 media 순서 그대로
   const children = [];
@@ -133,9 +181,9 @@ export async function igPost({ userId, token, kind, media, caption, audio, cover
     children.push(c.id);
   }
   for (const id of children) await waitReady(base, id, token, 'status_code', 20);
-  const c = await call('POST', base, `/${userId}/media`, { media_type: 'CAROUSEL', children: children.join(','), caption }, token);
+  const c = await create({ media_type: 'CAROUSEL', children: children.join(','), caption });
   await waitReady(base, c.id, token, 'status_code', 20);
-  return igPublish(userId, c.id, token);
+  return publish(c.id);
 }
 
 /**
@@ -171,15 +219,17 @@ export async function igRecent(userId, token, limit = 15) {
 
 /** 게시물 성과 — 지표 이름은 게시물 종류마다 달라서, 안 되는 지표는 빼고 다시 묻는다 */
 export async function igInsights(mediaId, token, type) {
-  // 릴스는 평균 시청 시간, 피드는 팔로우·프로필 방문까지 (안 되는 지표는 아래에서 빼고 다시 묻는다)
-  const wanted = type === 'VIDEO' || type === 'REELS' ? ['views', 'reach', 'saved', 'shares', 'total_interactions', 'ig_reels_avg_watch_time'] : ['views', 'reach', 'saved', 'shares', 'total_interactions', 'follows', 'profile_visits'];
+  // 릴스는 평균 시청 시간과 넘김 비율(3초 안에 넘긴 %), 피드는 팔로우·프로필 방문까지 (안 되는 지표는 아래에서 빼고 다시 묻는다)
+  const wanted = type === 'VIDEO' || type === 'REELS' ? ['views', 'reach', 'saved', 'shares', 'total_interactions', 'ig_reels_avg_watch_time', 'reels_skip_rate'] : ['views', 'reach', 'saved', 'shares', 'total_interactions', 'follows', 'profile_visits'];
   let metrics = wanted;
   for (let i = 0; i < 5 && metrics.length; i++) {
     try {
       const json = await call('GET', ig(token), `/${mediaId}/insights`, { metric: metrics.join(',') }, token);
       return Object.fromEntries((json.data ?? []).map((d) => [d.name, d.values?.[0]?.value ?? d.total_value?.value ?? null]));
     } catch (e) {
-      const bad = metrics.find((m) => e.message.includes(m));
+      // 「must be one of the following values: …」 는 되는 지표를 늘어놓은 문구라 거기 없는 것이, 그 밖에는 문구에 나온 것이 안 되는 지표다
+      const listed = /must be one of/i.test(e.message);
+      const bad = metrics.find((m) => e.message.includes(m) !== listed);
       metrics = bad ? metrics.filter((m) => m !== bad) : metrics.slice(0, -1);
     }
   }

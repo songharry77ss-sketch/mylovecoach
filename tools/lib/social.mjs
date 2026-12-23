@@ -1,18 +1,23 @@
 // 인스타·쓰레드 자동 게시의 계산 부분 (네트워크 없음 — social.test.mjs 가 검사한다).
 // 게시할 내용은 social-queue 가지의 marketing/social/queue.json 에 있고, tools/social-post.mjs 가 읽어 올린다.
 // 자세한 흐름: docs/SOCIAL_AUTOPOST.md
+import { inWindow } from './learn.mjs';
 
 export const REPO = 'songharry77ss-sketch/mylovecoach';
 /*
  * 언제 올리나 — GitHub 예약 실행은 이 저장소에서 「매시간」으로 걸어도 하루 3~4번만, 아무 때나 돈다
- * (2026-11-10: 11:10 · 18:55 · 02:54 · 08:26 KST). 그래서 정확한 시각 대신
+ * (2026-11-10: 11:10 · 18:55 · 02:54 · 08:26 KST). 그것만으로는 하루 두 칸을 다 못 써 글이 4일까지 밀려서, 10분마다 도는 서비스 감시(uptime.yml)가
+ * 12:30·21:00 이 지나면 한 번씩 깨운다(2026-12-23). 어느 쪽이 부르든 규칙은 같다:
  *   · 오전 10시~자정(POST_HOURS)에 도는 실행에서만 올리고 — 새벽에 올라가지 않게,
  *   · 예정 시각 9시간 전(EARLY_HOURS)부터 올릴 수 있게 해 — 21:00 항목이면 그날 12시 이후 첫 실행에,
  *     항목에 early(0~9시간)가 있으면 그만큼만 일찍 — 저녁에 나가야 하는 시리즈 같은 것 (예: 21:00 · early 3 → 18시 이후),
  *   · 하루(한국 날짜)에 피드 글은 채널마다 FEED_PER_DAY 개까지 — 2026-11-17 「더 적극적으로」: 점심 12:30 · 밤 21:00 두 개(FEED_TIMES),
  *   · 한 번 실행에 피드 글은 채널마다 하나, 직전 피드 글과 MIN_GAP_HOURS 는 띄운다 — 두 글이 연달아 붙어 나가지 않게,
+ *   · from·until(YYYY-MM-DD)이 있으면 그 날짜 안에서만 — 크리스마스·새해 글이 때를 지나 올라가지 않게,
+ *   · 순서는 때가 끝나 가는 글(until 이 SEASON_SOON_DAYS 일 안) → 오늘 글 → 밀린 글. 밀린 글은 오늘 글이 없는 칸에만 들어간다
+ *     — 밀린 글부터 올리면 한 번 빠질 때마다 그 뒤 글이 모두 밀렸다(2026-12),
  *   · 예정일에서 STALE_DAYS 넘게 지난 항목은 버린다.
- *   · after(다른 항목 id)가 있으면 그 항목이 먼저 올라간 뒤에만 — 릴스 스토리가 릴스보다 먼저 나가지 않게.
+ *   · after(다른 항목 id)가 있으면 그 항목이 먼저 올라간 뒤에만 — 릴스 스토리가 릴스보다 먼저 나가지 않게. 이어지는 시리즈의 다음 화에도 쓴다.
  * 스토리는 하루 개수·간격에 세지 않는다.
  */
 export const POST_HOURS = [10, 24];
@@ -21,6 +26,7 @@ export const FEED_PER_DAY = 2;
 export const FEED_TIMES = ['12:30', '21:00'];
 export const MIN_GAP_HOURS = 3;
 export const STALE_DAYS = 7;
+export const SEASON_SOON_DAYS = 2;
 const HOUR = 3600_000;
 const DAY = 24 * HOUR;
 
@@ -58,6 +64,20 @@ const LIMITS = {
   threads: { caption: 500, links: 5, carousel: [2, 20] },
 };
 
+const DAY_FORM = /^\d{4}-\d{2}-\d{2}$/;
+
+/** 끝나는 날(until)이 코앞인 시즌 글인지 */
+const endsSoon = (entry, now) => entry.until !== undefined && kst(`${entry.until} 23:59`).getTime() - now.getTime() <= SEASON_SOON_DAYS * DAY;
+
+/** 캡션 투표 보기 → 인스타 API 의 poll_attachment 값. 캡션이 곧 질문이 된다 */
+export const pollAttachment = (options) => JSON.stringify(Object.fromEntries(options.map((o, i) => [`option_${'abcd'[i]}`, o.trim()])));
+
+/** 캡션 투표 보기의 문제 (없으면 null). 한도는 공식 문서(Content publishing → Caption add-ons): 보기 2~4개, 하나에 25자, JSON 전체 200자 */
+export function pollProblem(options) {
+  if (!Array.isArray(options) || options.length < 2 || options.length > 4 || options.some((o) => typeof o !== 'string' || !o.trim() || [...o.trim()].length > 25)) return 'poll 은 25자 안의 보기 2~4개';
+  return pollAttachment(options).length > 200 ? 'poll 보기를 모두 합친 값이 200자를 넘어요' : null;
+}
+
 /** 항목 하나를 검사해 문제 목록을 돌려준다 (비어 있으면 통과) */
 export function problems(entry) {
   const out = [];
@@ -73,6 +93,20 @@ export function problems(entry) {
   }
   if (entry.after !== undefined && (!/^[a-z0-9][a-z0-9-]{1,60}$/.test(String(entry.after)) || entry.after === entry.id)) say('after 는 먼저 올라가야 할 다른 항목의 id');
   if (entry.early !== undefined && !(typeof entry.early === 'number' && entry.early >= 0 && entry.early <= EARLY_HOURS)) say(`early 는 0~${EARLY_HOURS} (예정 시각 몇 시간 전부터 올릴지)`);
+  for (const k of ['from', 'until']) if (entry[k] !== undefined && !DAY_FORM.test(String(entry[k]))) say(`${k} 는 YYYY-MM-DD`);
+  const feedPost = entry.channel === 'instagram' && ['carousel', 'image', 'reel'].includes(entry.kind);
+  if (entry.poll !== undefined) {
+    const wrong = pollProblem(entry.poll);
+    if (!feedPost) say('투표(poll)는 인스타 피드·릴스에만');
+    else if (wrong) say(wrong);
+    else if (!normalizeText(entry.caption)) say('투표에는 글(caption)이 있어야 해요 — 글이 질문이 돼요');
+  }
+  if (entry.collaborators !== undefined) {
+    const c = entry.collaborators;
+    if (!feedPost) say('공동 게시(collaborators)는 인스타 피드·릴스에만');
+    else if (!Array.isArray(c) || !c.length || c.length > 3 || c.some((u) => !/^[a-z0-9._]{1,30}$/i.test(String(u)))) say('collaborators 는 인스타 아이디 1~3개');
+  }
+  if (entry.ai !== undefined && typeof entry.ai !== 'boolean') say('ai(AI 로 만든 장면 표시)는 true/false');
   const media = Array.isArray(entry.media) ? entry.media : [];
   const text = normalizeText(entry.caption);
   const limit = LIMITS[entry.channel];
@@ -167,10 +201,12 @@ export function queueProblems(queue) {
 
 /** 한국 날짜 「2026-11-10」 */
 export const kstDay = (date) => new Date(date.getTime() + 9 * HOUR).toISOString().slice(0, 10);
+/** 한국 시각 「2026-11-10 21:01」 (큐의 at 모양) */
+const kstMinute = (date) => new Date(date.getTime() + 9 * HOUR).toISOString().slice(0, 16).replace('T', ' ');
 const kstHour = (date) => new Date(date.getTime() + 9 * HOUR).getUTCHours();
 
 /**
- * 지금 올릴 항목 — 맨 위 「언제 올리나」 규칙대로. 허락(approved: true)받고 아직 안 올린 것만, 예정 시각 순서로.
+ * 지금 올릴 항목 — 맨 위 「언제 올리나」 규칙대로. 허락(approved: true)받고 아직 안 올린 것만.
  * posted: posted.json 내용({ posts: [{ id, channel, at }] }). 오늘 몇 개 올렸는지도 여기서 센다.
  *         id 집합(Set)만 주면 하루 개수는 세지 않는다.
  */
@@ -195,16 +231,23 @@ export function dueEntries(queue, now, posted = { posts: [] }) {
   }
 
   const t = now.getTime();
+  const opensAt = (e) => kst(e.at).getTime() - (e.early ?? EARLY_HOURS) * HOUR;
+  const isToday = (e) => kstDay(kst(e.at)) === today;
+  const turn = (e) => (endsSoon(e, now) ? 0 : isToday(e) ? 1 : 2); // 2 = 밀린 글
+  const waiting = entries.filter((x) => x.approved === true && !done.has(x.id) && inWindow(x, today));
+  // 오늘 더 늦게 나갈 글(early 로 저녁에만 나가는 것) — 낮에 도는 실행이 밀린 글로 그 칸을 먼저 쓰지 않게 자리를 남겨 둔다
+  const tonight = waiting.filter((x) => x.kind !== 'story' && isToday(x) && t < opensAt(x));
   const out = [];
   const fedThisRun = new Set();
-  for (const e of entries
-    .filter((x) => x.approved === true && !done.has(x.id))
-    .filter((x) => t >= kst(x.at).getTime() - (x.early ?? EARLY_HOURS) * HOUR && t - kst(x.at).getTime() <= STALE_DAYS * DAY)
-    .sort((a, b) => kst(a.at) - kst(b.at))) {
+  for (const e of waiting
+    .filter((x) => t >= opensAt(x) && t - kst(x.at).getTime() <= STALE_DAYS * DAY)
+    .sort((a, b) => turn(a) - turn(b) || kst(a.at) - kst(b.at))) {
     // 먼저 올라가야 할 항목이 이미 올라갔거나, 이번 실행에서 앞서 올라갈 때만 (게시 단계에서 실패하면 다시 거른다)
     if (e.after && !done.has(e.after) && !out.some((x) => x.id === e.after)) continue;
     if (e.kind !== 'story') {
-      if ((used[e.channel] ?? 0) >= FEED_PER_DAY) continue;
+      const kept = turn(e) === 2 ? tonight.filter((x) => x.channel === e.channel) : [];
+      if ((used[e.channel] ?? 0) + kept.length >= FEED_PER_DAY) continue;
+      if (kept.some((x) => kst(x.at).getTime() - t < MIN_GAP_HOURS * HOUR)) continue;
       if (fedThisRun.has(e.channel) || t - (lastFeed[e.channel] ?? 0) < MIN_GAP_HOURS * HOUR) continue;
       used[e.channel] = (used[e.channel] ?? 0) + 1;
       fedThisRun.add(e.channel);
@@ -218,25 +261,33 @@ export function dueEntries(queue, now, posted = { posts: [] }) {
 export const nextKstDay = (day) => kstDay(new Date(kst(`${day} 12:00`).getTime() + DAY));
 
 /**
- * 밀린 일정 다시 잡기 — 아직 안 올린 피드(스토리 빼고)를 예정 순서대로, 오늘(20시 전이면)·내일부터 채널마다 하루 하나씩.
- * 날짜가 이미 충분히 뒤인 항목은 그대로 둔다. 바뀐 항목 [{ id, from, to }] 를 돌려준다 (entries 를 직접 고친다)
+ * 밀린 일정 다시 잡기 — 예정 시각이 지났는데 안 올라간 피드만, 예정 순서대로 지금 뒤의 빈 칸(날마다 FEED_TIMES)으로 옮긴다. 딸린 스토리(after)도 같이.
+ * 앞날 항목은 건드리지 않는다 — 예전엔 하루 하나씩 다시 깔아서, 하루 둘로 짠 일정에서 「허락」을 누르면 크리스마스·새해 글까지 며칠씩 뒤로 밀렸다.
+ * 바뀐 항목 [{ id, from, to }] 를 돌려준다 (entries 를 직접 고친다)
  */
 export function reschedule(queue, now, posted = { posts: [] }) {
   const done = new Set((posted?.posts ?? []).map((p) => p.id));
-  const today = kstDay(now);
-  const start = kstHour(now) < 20 ? today : nextKstDay(today);
+  const entries = queue.entries ?? [];
   const changed = [];
   for (const channel of CHANNELS) {
-    const feed = (queue.entries ?? []).filter((e) => e.channel === channel && e.kind !== 'story' && !done.has(e.id)).sort((a, b) => kst(a.at) - kst(b.at));
-    let min = start;
-    for (const e of feed) {
-      const [day, time = '21:00'] = String(e.at).split(' ');
-      const to = day < min ? min : day;
-      if (to !== day) {
-        changed.push({ id: e.id, from: e.at, to: `${to} ${time}` });
-        e.at = `${to} ${time}`;
+    const feed = entries.filter((e) => e.channel === channel && e.kind !== 'story').sort((a, b) => kst(a.at) - kst(b.at));
+    const late = feed.filter((e) => !done.has(e.id) && kst(e.at) <= now);
+    const taken = feed.filter((e) => !late.includes(e)).map((e) => String(e.at));
+    let day = kstDay(now);
+    for (const e of late) {
+      let time;
+      for (;;) {
+        const busy = taken.filter((at) => at.startsWith(day));
+        time = busy.length < FEED_PER_DAY ? FEED_TIMES.find((x) => !busy.includes(`${day} ${x}`) && kst(`${day} ${x}`) > now) : undefined;
+        if (time) break;
+        day = nextKstDay(day);
       }
-      min = nextKstDay(to);
+      if (!inWindow(e, day)) continue; // 때가 지난 시즌 글은 옮겨도 올라가지 않는다
+      const to = `${day} ${time}`;
+      taken.push(to);
+      changed.push({ id: e.id, from: e.at, to });
+      e.at = to;
+      for (const s of entries) if (s.after === e.id && s.kind === 'story' && !done.has(s.id)) s.at = kstMinute(new Date(kst(to).getTime() + 60_000));
     }
   }
   return changed;
