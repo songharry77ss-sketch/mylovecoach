@@ -1,0 +1,209 @@
+/**
+ * 화면 실험실의 장면 목록 — 장면을 더하려면 아래 SCENARIOS 에 한 칸만 적으면 된다 (docs/UI_LAB.md).
+ * 실험실 빌드에서 주소에 `?lab=<name>` 을 주면 저장소를 그 장면 상태로 채우고 그 화면으로 간다. 촬영은 tools/ui-shots.mjs.
+ * 상대 이름·대화는 모두 지어낸 것(samples.ts)만 쓴다. 실제 이용자 자료를 넣지 않는다.
+ */
+import { PRODUCT_IDS } from '@/lib/billing/plans';
+import { dayKey } from '@/lib/billing/quota';
+import type { ChatMessage, Crush } from '@/lib/types';
+import type { AppState } from '@/store/app-store';
+
+import { DAY, HOUR, MIN, MIND, OTHERS, REPORT, TALK, TALK_EN, type Talk } from './samples';
+
+/** 가짜 스토어가 돌려줄 것 (store.ts) */
+export interface LabStore {
+  /**
+   * 상품 목록. sale(기본): 정가 + 특가 상품 — 지금 두 스토어와 같은 값 · regular: 특가 상품 없이 정가만 ·
+   * none: 스토어에 상품이 없음 · error: 스토어에 닿지 못함 · loading: 아직 답이 오지 않음
+   */
+  products?: 'sale' | 'regular' | 'none' | 'error' | 'loading';
+  /** error 일 때 안드로이드 결제 응답 코드 — 12 네트워크(기본) · -2 스토어 앱이 오래됨 · 3 결제 사용 불가 */
+  responseCode?: number;
+  /** 결제 버튼을 눌렀을 때 (기본 success). waiting: 결제창이 떠 있는 동안 */
+  purchase?: 'success' | 'cancelled' | 'error' | 'pending' | 'waiting';
+}
+
+/**
+ * 찍기 전에 사람처럼 하는 일. tap: 이 이름의 버튼·줄 누르기(화면 낭독기가 읽는 이름의 일부면 된다) ·
+ * type: 입력창에 적기 · see: 이 글자가 보일 때까지 기다리기 · wait: 이만큼(ms) 기다리기
+ */
+export type LabStep = { tap: string } | { type: string } | { see: string } | { wait: number };
+
+export interface LabScenario {
+  /** 주소와 파일 이름 — 영어 소문자·숫자·줄표 */
+  name: string;
+  /** 모아보기에 적히는 이름 */
+  title: string;
+  /** 열 화면의 앱 경로 */
+  route: string;
+  /** 저장소에 채울 값 — 적지 않은 칸은 BASE(가입하지 않고 처음 시작을 마친 기기) 그대로 */
+  state?: Partial<AppState>;
+  store?: LabStore;
+  /** 코치 서버의 답 — answer(기본): samples 의 결과 · waiting: 계속 분석 중 · error: 실패 */
+  coach?: 'answer' | 'waiting' | 'error';
+  /** 이 기기 모양으로만 찍는다 (없으면 아이폰·안드로이드 둘 다) */
+  platform?: 'ios' | 'android';
+  lang?: 'en';
+  scheme?: 'dark';
+  steps?: LabStep[];
+  /** 찍기 전에 이 글자가 화면 위쪽에 오게 내린다. 긴 화면의 맨 아래는 적지 않아도 한 장 더 찍는다 */
+  scroll?: string;
+}
+
+/** 아이폰에서 카드로 올라오는 화면 (app/_layout.tsx 의 presentation: 'modal') — 촬영 도구가 카드 위 모양을 그린다 */
+export const IOS_CARDS = ['crush/new', 'crush/[id]/edit', 'practice/custom', 'quick', 'paywall', 'signup'];
+
+const now = Date.now();
+const today = dayKey(now);
+
+/** 가입하지 않고 처음 시작을 마친 기기 — 무료 맛보기 1회가 남아 있고, 시트가 끼어들 일(새 안내·이유 묻기)은 모두 지나갔다 */
+export const BASE: Partial<AppState> = {
+  user: { name: '', gender: 'other', style: [], defaultTone: 'natural', emoji: 'on', createdAt: now - DAY },
+  usage: { total: 0, day: '', dayCount: 0 },
+  wallet: { passUntil: 0, credits: 0, granted: [] },
+  deviceId: 'ui-lab',
+  termsAgreedAt: now - DAY,
+  contentConsent: false,
+  contentConsentAt: now - DAY,
+  privacyNoticeSeen: 999,
+  aiConsent: true,
+  aiConsentProvider: 'relay2',
+  aiConsentAt: now - DAY,
+  attributionCheckedAt: now - DAY,
+  onboardingSeen: true,
+  guideSeen: 'sendit-1.1',
+  profileAskedAt: now - DAY,
+  paywallWhyAsked: true,
+  introArm: 'off',
+  legacyDeletionChecked: true,
+  hapticsOn: false,
+};
+
+// ── 상태 조각 — 장면마다 { ...조각, ...조각 } 으로 겹쳐 쓴다 ─────────
+
+/** 카카오로 가입한 회원 */
+const MEMBER: Partial<AppState> = { member: { userId: 'ui-lab', provider: 'kakao', nickname: null, joinedAt: now - 3 * DAY } };
+/** 무료를 다 썼다 (비회원은 맛보기, 회원은 오늘 1회) */
+const USED: Partial<AppState> = { usage: { total: 2, day: today, dayCount: 1 } };
+/** 무료도, 하루 한 번 미리보기도 다 썼다 — 이제 보내면 막힌다 */
+const OUT: Partial<AppState> = { ...USED, previewDay: today };
+/** 특가 10분 가운데 9분 48초 남음 */
+const SALE_ON: Partial<AppState> = { saleOfferStartedAt: now - 12_000 };
+/** 특가가 어제 끝나 7일 쉬는 중 — 정가만 보인다 */
+const SALE_REST: Partial<AppState> = { saleOfferStartedAt: now - DAY };
+/** 이름을 적어 둔 이용자 */
+const NAMED: Partial<AppState> = { user: { name: '지우', gender: 'female', age: 24, mbti: 'INFP', style: [], defaultTone: 'natural', emoji: 'on', createdAt: now - 3 * DAY } };
+/** 하루 이용권이 38분 뒤에 끝난다 */
+const PASS_ENDING: Partial<AppState> = { wallet: { passUntil: now + 38 * MIN, credits: 0, granted: [] } };
+
+/** 채팅방 하나를 채운다 */
+const room = (crush: Crush, list: Omit<ChatMessage, 'crushId'>[]): Partial<AppState> => ({
+  crushes: { [crush.id]: crush },
+  messages: { [crush.id]: list.map((m) => ({ ...m, crushId: crush.id })) },
+});
+/** 아직 아무것도 보내지 않은 방 */
+const emptyRoom = ({ crush }: Talk) => room({ ...crush, heat: 0, heatLog: [], memory: undefined, lastMessageAt: undefined }, []);
+/** 캡처 한 장을 올려 답을 받은 방 */
+const answered = ({ crush, image, first }: Talk, at = now - 30_000) =>
+  room(crush, [
+    { id: 'u1', role: 'user', createdAt: at - 20_000, imageUri: image, tone: 'natural', emoji: 'on' },
+    { id: 'c1', role: 'coach', createdAt: at, analysis: first, heat: { before: 8, after: 17, delta: 9 } },
+  ]);
+/** 무료를 다 쓴 뒤 하루 한 번 미리보기로 두 번째 답을 받은 방 — 답장 2·3 이 가려진다 */
+const locked = (talk: Talk): Partial<AppState> => {
+  const first = answered(talk, now - 4 * HOUR);
+  const id = talk.crush.id;
+  return {
+    ...first,
+    messages: {
+      [id]: [
+        ...(first.messages?.[id] ?? []),
+        { id: 'u2', crushId: id, role: 'user', createdAt: now - 50_000, text: talk.question },
+        { id: 'c2', crushId: id, role: 'coach', createdAt: now - 30_000, analysis: talk.second, heat: { before: 17, after: 15, delta: -2 }, preview: true },
+      ],
+    },
+  };
+};
+/** 세 사람과 상담 중 (홈·마이) */
+const threeRooms: Partial<AppState> = { ...answered(TALK, now - 5 * MIN), crushes: Object.fromEntries([TALK.crush, ...OTHERS].map((c) => [c.id, c])) };
+
+/** 방에 들어서자마자 이 글을 보낸다 (분석 중·동의·실패 화면) */
+const ASK = `/crush/minsu?pendingText=${encodeURIComponent(TALK.question)}`;
+
+const LIST: LabScenario[] = [
+  // ── 처음 실행 ──────────────────────────────
+  { name: 'start', title: '첫 화면', route: '/start', state: { user: null } },
+  { name: 'start-write', title: '첫 화면 — 상황만 적기 펼침', route: '/start', state: { user: null }, steps: [{ tap: '캡처 없이 상황만 적기' }] },
+  { name: 'start-consent', title: '첫 화면 — 약관 동의 창', route: '/start', state: { user: null, termsAgreedAt: null }, steps: [{ tap: '대화 캡처 올리기' }] },
+  { name: 'ai-consent', title: 'AI 분석 동의', route: ASK, state: { ...emptyRoom(TALK), aiConsent: null, aiConsentProvider: null, aiConsentAt: null } },
+  { name: 'signup', title: '가입 화면', route: '/signup' },
+
+  // ── 대화방 ────────────────────────────────
+  { name: 'chat-empty', title: '대화방 — 빈 방', route: '/crush/minsu', state: emptyRoom(TALK) },
+  { name: 'chat-waiting', title: '대화방 — 분석 중', route: ASK, state: emptyRoom(TALK), coach: 'waiting' },
+  { name: 'chat-error', title: '대화방 — 코칭 실패', route: ASK, state: emptyRoom(TALK), coach: 'error' },
+  { name: 'chat-first', title: '대화방 — 비회원 첫 답', route: '/crush/minsu', state: { ...answered(TALK), ...USED } },
+  { name: 'chat-first-card', title: '대화방 — 비회원 첫 답 뒤 가입 카드', route: '/crush/minsu', state: { ...answered(TALK), ...USED }, scroll: '답장 어땠어요' },
+  { name: 'chat-locked', title: '대화방 — 회원 잠금 미리보기', route: '/crush/minsu', state: { ...MEMBER, ...OUT, ...locked(TALK) } },
+  { name: 'chat-locked-guest', title: '대화방 — 비회원 잠금 미리보기', route: '/crush/minsu', state: { ...OUT, ...locked(TALK) } },
+  { name: 'chat-upsell', title: '대화방 — 회원 이용권 안내 카드', route: '/crush/minsu', state: { ...MEMBER, ...USED, wallet: { passUntil: 0, credits: 0, bonus: 2, granted: [] }, ...answered(TALK) }, scroll: '답장이 도움이 됐나요' },
+  { name: 'chat-pass-ending', title: '대화방 — 이용권 끝나기 38분 전', route: '/crush/minsu', state: { ...MEMBER, ...USED, ...PASS_ENDING, ...answered(TALK) } },
+
+  // ── 결제 화면 ──────────────────────────────
+  { name: 'paywall-guest', title: '결제 — 비회원 무료 소진', route: '/paywall?reason=quota', state: OUT },
+  { name: 'paywall-guest-open', title: '결제 — 비회원, 가입 없이 이용권 펼침', route: '/paywall?reason=quota', state: OUT, steps: [{ tap: '가입 없이 바로 이용권 보기' }] },
+  { name: 'paywall-guest-my', title: '결제 — 비회원, 마이에서', route: '/paywall?reason=my' },
+  { name: 'paywall-member', title: '결제 — 회원 정가', route: '/paywall?reason=quota', state: { ...MEMBER, ...OUT, ...SALE_REST } },
+  { name: 'paywall-year', title: '결제 — 회원, 1년권 고름', route: '/paywall?reason=quota', state: { ...MEMBER, ...OUT, ...SALE_REST }, steps: [{ tap: '다른 이용권 보기' }, { tap: '1년권' }] },
+  { name: 'paywall-credits', title: '결제 — 회원, 횟수권 고름', route: '/paywall?reason=quota', state: { ...MEMBER, ...OUT, ...SALE_REST }, steps: [{ tap: '횟수권' }], platform: 'android' },
+  { name: 'paywall-sale', title: '결제 — 회원 특가 진행 중', route: '/paywall?reason=quota', state: { ...MEMBER, ...OUT, ...SALE_ON, ...NAMED } },
+  { name: 'paywall-unlock', title: '결제 — 가린 답장을 누르고', route: '/paywall?reason=unlock', state: { ...MEMBER, ...OUT, ...SALE_REST } },
+  { name: 'paywall-renew', title: '결제 — 하루 이용권 곧 끝남', route: '/paywall?reason=renew', state: { ...MEMBER, ...USED, ...PASS_ENDING } },
+  { name: 'paywall-active', title: '결제 — 1년권 이용 중', route: '/paywall?reason=my', state: { ...MEMBER, premium: { plan: 'year', productId: PRODUCT_IDS.year, expiresAt: now + 300 * DAY, verifiedAt: now } } },
+  { name: 'paywall-why', title: '결제 — 닫을 때 이유 묻기', route: '/paywall?reason=quota', state: { ...MEMBER, ...OUT, ...SALE_REST, paywallWhyAsked: false }, steps: [{ tap: '닫기' }] },
+  { name: 'paywall-loading', title: '결제 — 상품 불러오는 중', route: '/paywall?reason=quota', state: { ...MEMBER, ...OUT }, store: { products: 'loading' } },
+  // 저절로 두 번(1.5초·3초 뒤) 다시 묻는 동안은 모양이 바뀐다 — 그 뒤를 찍는다
+  { name: 'paywall-offline', title: '결제 — 스토어에 닿지 못함', route: '/paywall?reason=quota', state: { ...MEMBER, ...OUT, ...SALE_REST }, store: { products: 'error' }, steps: [{ wait: 5200 }] },
+  { name: 'paywall-old-store', title: '결제 — 스토어 앱이 오래됨', route: '/paywall?reason=quota', state: { ...MEMBER, ...OUT, ...SALE_REST }, store: { products: 'error', responseCode: -2 }, steps: [{ wait: 5200 }], platform: 'android' },
+  { name: 'paywall-paying', title: '결제 — 결제창이 떠 있는 동안', route: '/paywall?reason=quota', state: { ...MEMBER, ...OUT, ...SALE_REST }, store: { purchase: 'waiting' }, steps: [{ tap: '하루 무제한 시작하기' }] },
+  { name: 'paywall-done', title: '결제 — 결제 완료', route: '/paywall?reason=quota', state: { ...MEMBER, ...OUT, ...SALE_REST }, steps: [{ tap: '하루 무제한 시작하기' }, { see: '하루 무제한 시작!' }, { wait: 2500 }] },
+  { name: 'paywall-cancelled', title: '결제 — 결제창을 닫고 돌아옴', route: '/paywall?reason=quota', state: { ...MEMBER, ...OUT, ...SALE_REST }, store: { purchase: 'cancelled' }, steps: [{ tap: '하루 무제한 시작하기' }, { see: '휴대폰(통신사) 결제' }], platform: 'android' },
+  { name: 'paywall-failed', title: '결제 — 결제 오류', route: '/paywall?reason=quota', state: { ...MEMBER, ...OUT, ...SALE_REST }, store: { purchase: 'error' }, steps: [{ tap: '하루 무제한 시작하기' }, { see: '결제를 완료하지 못했어요' }] },
+  // 실제 흐름 그대로 — 무료를 다 쓴 회원이 대화방에서 보내면 특가 팝업이 올라온다
+  { name: 'sale-popup', title: '특가 팝업 — 대화방에서 막힌 순간', route: '/crush/minsu', state: { ...MEMBER, ...OUT, ...answered(TALK, now - 4 * HOUR) }, steps: [{ type: '오늘 밤에 전화해도 될까?' }, { tap: '코치에게 보내기' }, { see: '한정 특가' }] },
+  { name: 'sale-popup-done', title: '특가 팝업 — 결제 완료', route: '/sale?reason=quota', state: { ...MEMBER, ...OUT }, steps: [{ tap: '바로 이어서 하기' }, { see: '하루 무제한 시작!' }, { wait: 2500 }] },
+  { name: 'coupon', title: '쿠폰 코드', route: '/coupon', state: MEMBER, platform: 'android' },
+
+  // ── 홈·탐색·마이 ───────────────────────────
+  { name: 'home-new', title: '홈 — 처음 (비회원 무료 1회)', route: '/' },
+  { name: 'home', title: '홈 — 세 사람과 상담 중', route: '/', state: { ...MEMBER, ...NAMED, ...threeRooms } },
+  { name: 'home-who', title: '홈 — 누구와의 대화예요?', route: '/', state: { ...MEMBER, ...NAMED, ...threeRooms }, steps: [{ tap: '캡처 없이 상황만 적기' }] },
+  { name: 'home-update', title: '홈 — 새 버전 안내', route: '/', state: { ...MEMBER, ...NAMED, ...threeRooms, appUpdate: { latest: '1.7.0', required: false, notes: ['답장이 더 짧고 자연스러워졌어요', '대화방이 더 빨리 열려요'] } } },
+  { name: 'profile-quick', title: '가입 직후 — 나를 알려 주세요', route: '/', state: { ...MEMBER, ...threeRooms, profileAskedAt: null } },
+  { name: 'explore', title: '탐색', route: '/tips', state: { ...MEMBER, ...threeRooms } },
+  { name: 'my-guest', title: '마이 — 비회원 무료 소진', route: '/my', state: { ...OUT, ...answered(TALK) } },
+  { name: 'my-member', title: '마이 — 회원', route: '/my', state: { ...MEMBER, ...NAMED, ...threeRooms } },
+  { name: 'my-pass', title: '마이 — 하루 이용권 이용 중', route: '/my', state: { ...MEMBER, ...NAMED, ...threeRooms, ...PASS_ENDING } },
+  { name: 'account', title: '이용권·계정', route: '/settings/account', state: { ...MEMBER, ...NAMED } },
+
+  // ── 속마음·보고서 ──────────────────────────
+  { name: 'mind', title: '속마음 풀이', route: '/mind?history=0', state: { ...MEMBER, mindHistory: [{ situation: '읽고 3시간째 답이 없어요. 관심이 식은 걸까요?', perspective: 'male', reading: MIND, at: now - HOUR }] } },
+  { name: 'mind-out', title: '속마음 풀이 — 무료 소진', route: `/mind?perspective=male&situation=${encodeURIComponent('읽고 3시간째 답이 없어요. 관심이 식은 걸까요?')}`, state: { ...MEMBER, ...OUT, ...SALE_REST }, steps: [{ tap: '닫기' }] },
+  { name: 'report', title: '상대 분석 보고서', route: '/crush/minsu/report', state: { ...MEMBER, ...threeRooms, crushes: { minsu: { ...TALK.crush, report: { data: REPORT, at: now - HOUR, basedOn: 1 } } } } },
+
+  // ── 영어 ──────────────────────────────────
+  { name: 'en-home', title: '영어 홈', route: '/', state: answered(TALK_EN, now - 5 * MIN), lang: 'en' },
+  { name: 'en-chat-locked', title: '영어 대화방 — 잠금 미리보기', route: '/crush/alex', state: { ...MEMBER, ...OUT, ...locked(TALK_EN) }, lang: 'en' },
+  { name: 'en-paywall-guest', title: '영어 결제 — 비회원 무료 소진', route: '/paywall?reason=quota', state: OUT, lang: 'en' },
+  { name: 'en-paywall-member', title: '영어 결제 — 회원 정가', route: '/paywall?reason=quota', state: { ...MEMBER, ...OUT, ...SALE_REST }, lang: 'en' },
+  { name: 'en-sale-popup', title: '영어 특가 팝업', route: '/sale?reason=quota', state: { ...MEMBER, ...OUT }, lang: 'en' },
+];
+
+/** 이미 있는 장면을 어두운 화면으로 한 번 더 */
+const dark = (name: string): LabScenario => {
+  const base = LIST.find((s) => s.name === name);
+  if (!base) throw new Error(`없는 장면: ${name}`);
+  return { ...base, name: `dark-${name}`, title: `다크 ${base.title}`, scheme: 'dark' };
+};
+
+export const SCENARIOS: LabScenario[] = [...LIST, ...['home', 'chat-locked', 'paywall-guest', 'paywall-member', 'paywall-sale', 'sale-popup'].map(dark)];
