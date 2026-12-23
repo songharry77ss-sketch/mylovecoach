@@ -24,7 +24,7 @@ const CLOCK_SLACK_MS = 10 * 60 * 1000;
 
 /** 무료가 끝나 막힌 순간의 결제 화면 — 1.6 이하 비회원에게는 가입 카드만 보이고 값이 접혀 있었다 */
 const BLOCKED_REASONS = new Set(['quota', 'regenerate', 'report', 'practice', 'mind', 'unlock']);
-/** AI 를 쓰려고 한 기록 (막히거나 실패한 것도) — 첫 답 뒤에 다시 썼는지 */
+/** AI 를 쓴 기록 (막히거나 실패한 것도) */
 const TRIES = ['coach_success', 'coach_error', 'coach_blocked', 'ai_blocked', 'capture_unreadable', 'mind_success', 'mind_error', 'practice_success', 'practice_error', 'report_success', 'deep_make'];
 const PAID = ['purchase_granted', 'purchase_purchased'];
 const EVENTS = [...TRIES, ...PAID, 'app_open', 'start', 'home_start', 'offer_seen', 'paywall_open', 'sale_popup_view', 'purchase_start', 'signup', 'login', 'reply_copy', 'reply_share', 'deep_ready', 'deep_open'];
@@ -95,6 +95,8 @@ export interface Funnel {
 }
 
 const at = (row: { created_at: string }) => Date.parse(row.created_at);
+/** 무료가 끝나 막힌 순간에 결제 화면(1.6 이하는 특가 창도)이 열린 기록인지 */
+const blockedOpen = (e: EventRow) => e.name === 'sale_popup_view' || (e.name === 'paywall_open' && BLOCKED_REASONS.has(String(e.props?.reason)));
 
 /** 캡처를 올려 본 기기인지 */
 const sentCapture = (events: EventRow[]) =>
@@ -127,7 +129,7 @@ function sawPrice(device: DeviceRow, events: EventRow[]): 'seen' | 'guessed' | n
   if (compareVersions(device.app_version ?? '0', MEASURED_FROM) >= 0) return null;
   const joined = events.find((e) => e.name === 'signup' || e.name === 'login');
   const memberAt = (e: EventRow) => (joined ? at(joined) <= at(e) : device.user_id != null);
-  return events.some((e) => e.name === 'sale_popup_view' || (e.name === 'paywall_open' && (memberAt(e) || !BLOCKED_REASONS.has(String(e.props?.reason))))) ? 'guessed' : null;
+  return events.some((e) => e.name === 'sale_popup_view' || (e.name === 'paywall_open' && (memberAt(e) || !blockedOpen(e)))) ? 'guessed' : null;
 }
 
 /** start ~ end 가 어제 하루. usage 에는 그 앞 6일과 뒤 1시간이 더 들어 있다 */
@@ -166,10 +168,11 @@ export function funnelOf(usage: Usage, start: Date, end: Date): Funnel {
   for (const a of usage.answers) if (!isKorean.has(a.device_id)) isKorean.set(a.device_id, usage.korean.has(a.device_id));
 
   const waits = freshSteps.answered.map((id) => Number(usage.answers.find((a) => a.device_id === id)?.latency_ms)).filter((ms) => ms > 0);
+  // 다시 쓰려다 막혀 결제 화면으로 간 것도 다시 쓴 것으로 본다 — 보내기 전에 막히면 AI 기록이 남지 않는다
   const again = freshSteps.answered.filter((id) => {
     const events = usage.events.get(id) ?? [];
     const first = events.find((e) => e.name === 'coach_success');
-    return first != null && events.some((e) => TRIES.includes(e.name) && at(e) > at(first) && at(e) - at(first) <= HOUR_MS);
+    return first != null && events.some((e) => (TRIES.includes(e.name) || blockedOpen(e)) && at(e) > at(first) && at(e) - at(first) <= HOUR_MS);
   });
   const yesterday = [...usage.events.keys()].flatMap((id) => eventsOf(id, +start));
   const people = [...fresh, ...back];

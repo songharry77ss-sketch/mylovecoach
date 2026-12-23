@@ -64,8 +64,6 @@ const analyticsIdentity = (s: StoreState, ready: boolean) => ({
   contentConsent: s.contentConsent === true,
   deletionPending: isFullDeletion(s.pendingDeletion),
   contentDeletionPending: s.pendingDeletion != null,
-  // A/B 「처음 5분 무제한」 — 실험 전부터 쓰던 기기(na)는 붙이지 않는다
-  experiment: s.introArm === 'na' ? null : `free5:${s.introArm}`,
 });
 
 // 데모 웹 빌드가 임의의 경로(예: 호스팅 페이지 하위 경로)에서 열려도 라우터가 '/'에서 시작하도록 합니다.

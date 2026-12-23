@@ -123,9 +123,12 @@ describe('언어·다시 쓰기·답장 복사·결과서', () => {
   it('첫 답 뒤 1시간 — 자정을 넘겨도 끝까지 보고, 1시간이 지나면 세지 않는다', () => {
     const late = [event('a', 'coach_success', 23.7), event('a', 'mind_success', 24.5)];
     const slow = [event('b', 'coach_success', 10), event('b', 'coach_success', 11.1)];
-    const f = count(usage([device('a'), device('b')], [...late, ...slow]));
-    expect(f.again).toEqual(['a']);
-    expect(f.answers).toBe(3);
+    // 다시 쓰려다 막힌 것도 다시 쓴 것, 마이에서 이용권을 구경한 것은 아니다
+    const blocked = [event('c', 'coach_success', 10), event('c', 'paywall_open', 10.1, { reason: 'quota' })];
+    const looking = [event('d', 'coach_success', 10), event('d', 'paywall_open', 10.1, { reason: 'my' })];
+    const f = count(usage(['a', 'b', 'c', 'd'].map((id) => device(id)), [...late, ...slow, ...blocked, ...looking]));
+    expect(f.again).toEqual(['a', 'c']);
+    expect(f.answers).toBe(5);
   });
 
   it('답장 복사와 결과서는 그 기록을 보내는 1.7.0 이상만 놓고 센다', () => {
