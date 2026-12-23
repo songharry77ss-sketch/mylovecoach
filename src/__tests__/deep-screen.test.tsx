@@ -166,6 +166,11 @@ const mount = (what = <DeepReportScreen />) => {
     renderer = create(<SafeAreaProvider initialMetrics={METRICS}>{what}</SafeAreaProvider>);
   });
 };
+/** 만들어 둔 결과서를 저장한다 (저장소의 set 은 약속을 돌려주므로 act 에 넘기지 않는다) */
+const save = (data = DEEP) =>
+  act(() => {
+    store().saveDeepReport(ID, data, 1);
+  });
 /** 답을 붙잡아 두고, 준비되면 내보낸다 */
 function hold() {
   let release: (report: DeepReport) => void = () => {};
@@ -333,7 +338,7 @@ describe('상품이 없는 곳 (심사 중인 스토어·웹)', () => {
   });
 
   it('만들어 둔 것은 상품이 사라져도 앞부분을 볼 수 있다. 스토어에 닿지 못한 것이면 다시 확인할 수 있다', () => {
-    act(() => store().saveDeepReport(ID, DEEP, 1));
+    save();
     mockProducts = [];
     mount();
     expect(screen()).toContain(DEEP.headline);
@@ -347,7 +352,9 @@ describe('상품이 없는 곳 (심사 중인 스토어·웹)', () => {
 });
 
 describe('잠긴 결과서', () => {
-  beforeEach(() => act(() => store().saveDeepReport(ID, DEEP, 1)));
+  beforeEach(() => {
+    save();
+  });
 
   it('결론과 첫 근거는 그대로, 나머지는 제목과 개수만 — 가린 글은 화면에도 화면 읽기 라벨에도 없다', () => {
     mount();
@@ -444,7 +451,7 @@ describe('열린 결과서', () => {
   });
 
   it('상대가 거절했다는 결과서는 팔지 않고 처음부터 다 보여 준다', () => {
-    act(() => store().saveDeepReport(ID, normalizeDeepReport({ ...RAW, refusal: true, headline: '분명한 거절이에요' }), 1));
+    save(normalizeDeepReport({ ...RAW, refusal: true, headline: '분명한 거절이에요' }));
     mount();
     expect(screen()).toContain('분명한 거절이에요');
     expect(screen()).toContain('마지막으로 보낼 말');
@@ -478,7 +485,7 @@ describe('대화방 카드', () => {
   });
 
   it('만들어 둔 것이 있으면 결론과 실제 개수를, 연 것은 한 줄로만', () => {
-    act(() => store().saveDeepReport(ID, DEEP, 1));
+    save();
     card();
     expect(screen()).toContain(DEEP.headline);
     expect(screen()).toContain('근거 2개 더 · 지금 보낼 말 2개');
