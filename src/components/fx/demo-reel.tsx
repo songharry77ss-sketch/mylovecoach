@@ -1,321 +1,148 @@
 import { Ionicons } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
-import { useEffect, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
-import Animated, {
-  Easing,
-  FadeIn,
-  FadeInDown,
-  FadeInUp,
-  FadeOut,
-  SlideInRight,
-  SlideOutLeft,
-  ZoomIn,
-  runOnJS,
-  useAnimatedReaction,
-  useAnimatedStyle,
-  useSharedValue,
-  withDelay,
-  withRepeat,
-  withSequence,
-  withTiming,
-} from 'react-native-reanimated';
+import { useContext, useEffect } from 'react';
+import { StyleSheet, View } from 'react-native';
+import Animated, { Easing, FadeIn, FadeInDown, useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 
+import { CountUp } from '@/components/coach/count-up';
 import { AppText } from '@/components/ui/app-text';
-import { Brand, BrandShadow, Radius, Spacing } from '@/constants/theme';
+import { SystemBarsReady } from '@/components/ui/system-bars';
+import { Radius, Spacing } from '@/constants/theme';
+import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useTheme } from '@/hooks/use-theme';
-import { isEn, L } from '@/lib/i18n';
-import type { Gender } from '@/lib/types';
-import { useAppStore } from '@/store/app-store';
+import { L } from '@/lib/i18n';
+import { TEMPERATURES, toneLabel } from '@/lib/labels';
 
 /**
- * 첫 화면·빈 홈의 「영상」 — 실제 앱 흐름을 짧은 루프 애니메이션으로 보여 준다.
- * 상대 카톡 → 센딧이 읽는 중 → 호감 온도 0°→32° → 답장 버전 넘기기 → 복사 → 처음부터.
- * 상대는 이용자의 이성이다(demoPartner — 저장소 user.gender).
- * 영상 파일 대신 코드로 그려서 가볍고, 다크 모드에서도 자연스럽다. 색은 앱 아이콘 그라데이션(하늘색 → 파랑 → 보라).
+ * 예시 한 벌. 성별을 묻기 전에 보이는 화면이라 호칭 없이, 이름은 남녀 모두 쓰는 것으로 — 누가 봐도 자기 이야기로 읽히게.
+ * score 는 실제 답에서 나올 수 있는 값만 쓴다: 뚜렷한 관심 신호 둘이면 69% (lib/coach-schema 의 scoreFromSignals — 시험이 지킨다).
  */
-const TIMELINE = [0, 900, 2100, 3700, 5200, 6600, 8400];
-const LOOP_MS = 9400;
-const DEMO_HEAT = 32;
+export const DEMO = {
+  name: L('지우', 'Jordan'),
+  message: L('주말에 뭐 해? ㅎㅎ', 'Any plans this weekend? 😄'),
+  summary: L('먼저 주말을 물었어요. 좋은 신호예요.', 'They asked first. That’s a good sign.'),
+  score: 69,
+  reply: L('토요일에 그 카페 같이 갈래? ☕️', 'Wanna grab coffee Saturday? ☕️'),
+};
 
-export interface DemoPartner {
-  /** 대화방 위에 보이는 이름 (호칭이 있으면 같이) */
-  title: string;
-  /** 동그라미 안 첫 글자 */
-  initial: string;
-  /** 상대가 보낸 말 */
-  message: string;
-  /** 센딧이 읽는 중에 보여 주는 말 */
-  thinking: string;
-  replies: readonly { text: string; rate: number }[];
-}
+/** 그림이라 글자를 크게 켠 휴대폰에서도 조금만 키운다 — 아래의 시작 버튼이 화면 밖으로 밀리지 않게 */
+const MAX_SCALE = 1.15;
+/** 나오는 차례 (ms) — 받은 말 → 코치 한마디 → 관심도 → 추천 답장. 한 번만 움직이고 그대로 멈춘다 */
+const T = { summary: 250, score: 450, reply: 800 };
 
 /**
- * 예시 속 상대 — 이용자의 이성으로 (11/12 회의 1번: 동성 호칭 「민지 언니」가 어색하다).
- * 남성·아직 모름 → 「민지 누나」, 여성 → 「준호 선배」, 기타 → 호칭 없이 이름만(「지우」, 서로 존댓말).
+ * 결과 예시 카드 — 첫 화면과 빈 홈에서 「캡처를 올리면 이게 나온다」를 보여 준다 (1.7.0).
+ * 실제 답 카드(components/coach 의 요약 → 관심도 줄 → 추천 답장)와 같은 색·모양·차례로 그린다. 답 카드가 바뀌면 여기도 맞춘다.
  */
-export function demoPartner(gender: Gender | null | undefined): DemoPartner {
-  return isEn ? demoPartnerEn(gender) : demoPartnerKo(gender);
-}
-
-function demoPartnerKo(gender: Gender | null | undefined): DemoPartner {
-  if (gender === 'female') {
-    return {
-      title: '준호 선배',
-      initial: '준',
-      message: '주말에 뭐 해? ㅎㅎ',
-      thinking: `코치가 호칭 「선배」·존댓말 확인 중`,
-      replies: [
-        { text: '저는 아직 계획 없어요! 선배는요? 😊', rate: 81 },
-        { text: '선배, 토요일에 그 카페 같이 가요 ☕️', rate: 88 },
-      ],
-    };
-  }
-  if (gender === 'other') {
-    return {
-      title: '지우',
-      initial: '지',
-      message: '주말에 뭐 해요? ㅎㅎ',
-      thinking: `코치가 말투·존댓말 확인 중`,
-      replies: [
-        { text: '저는 아직 계획 없어요! 지우 씨는요? 😊', rate: 81 },
-        { text: '토요일에 그 카페 같이 갈래요? ☕️', rate: 88 },
-      ],
-    };
-  }
-  return {
-    title: '민지 누나',
-    initial: '민',
-    message: '주말에 뭐 해? ㅎㅎ',
-    thinking: `코치가 호칭 「누나」·존댓말 확인 중`,
-    replies: [
-      { text: '저는 아직 계획 없어요! 누나는요? 😊', rate: 81 },
-      { text: '누나, 토요일에 그 카페 같이 갈래요? ☕️', rate: 88 },
-    ],
-  };
-}
-
-/** 영어판 예시 상대 — 호칭·존댓말이 없어 이름만 (남성·아직 모름 → Emma, 여성 → Jake, 기타 → Jordan) */
-function demoPartnerEn(gender: Gender | null | undefined): DemoPartner {
-  const replies = [
-    { text: 'No plans yet! What about you? 😊', rate: 81 },
-    { text: 'Wanna check out that café on Saturday? ☕️', rate: 88 },
-  ];
-  const thinking = 'Your coach is reading the vibe';
-  const message = 'What are you up to this weekend? 😄';
-  if (gender === 'female') return { title: 'Jake', initial: 'J', message, thinking, replies };
-  if (gender === 'other') return { title: 'Jordan', initial: 'J', message, thinking, replies };
-  return { title: 'Emma', initial: 'E', message, thinking, replies };
-}
-
 export function DemoReel() {
   const theme = useTheme();
-  const partner = demoPartner(useAppStore((s) => s.user?.gender));
-  const replies = partner.replies;
-  const [phase, setPhase] = useState(0);
-  const [loop, setLoop] = useState(0);
-
-  useEffect(() => {
-    const timers = TIMELINE.map((t, i) => setTimeout(() => setPhase(i), t));
-    const restart = setTimeout(() => {
-      setPhase(0);
-      setLoop((v) => v + 1);
-    }, LOOP_MS);
-    return () => {
-      timers.forEach(clearTimeout);
-      clearTimeout(restart);
-    };
-  }, [loop]);
-
-  const replyIndex = phase >= 4 ? 1 : 0;
-
+  const dark = useColorScheme() === 'dark';
+  // 로고 인트로가 덮고 있는 동안에는 받은 말만 두고 기다린다 — 한 번뿐인 움직임이 인트로 뒤에서 지나가지 않게
+  const ready = useContext(SystemBarsReady);
+  const inner = { backgroundColor: dark ? theme.surfaceElevated : theme.card };
   return (
-    <View style={[styles.phone, { backgroundColor: theme.surfaceElevated, borderColor: theme.border }]} accessibilityLabel={L('앱 사용 예시 영상', 'App demo video')}>
-      <View style={[styles.topBar, { borderBottomColor: theme.border }]}>
-        <View style={[styles.avatar, { backgroundColor: theme.accentSoft }]}>
-          <Text style={[styles.avatarText, { color: theme.accent }]}>{partner.initial}</Text>
-        </View>
-        <AppText variant="smallStrong">{partner.title}</AppText>
-        <View style={[styles.sample, { backgroundColor: theme.primarySoft }]}>
-          <AppText variant="caption" color="primary" weight="700">
-            {L('예시', 'Demo')}
+    <View
+      accessible
+      accessibilityLabel={L(
+        `결과 예시. 「${DEMO.message}」에 관심 있을 가능성 ${DEMO.score}%, 추천 답장 「${DEMO.reply}」`,
+        `Example result. For “${DEMO.message}”: ${DEMO.score}% chance they’re into you, top reply “${DEMO.reply}”`,
+      )}
+      style={[styles.card, { backgroundColor: theme.surface }]}>
+      <View style={styles.theirs}>
+        <View style={[styles.avatar, { backgroundColor: theme.primarySoft }]}>
+          <AppText variant="smallStrong" weight="700" color="primary" allowFontScaling={false}>
+            {DEMO.name.slice(0, 1)}
           </AppText>
         </View>
+        <View style={[styles.bubble, inner]}>
+          <AppText maxFontSizeMultiplier={MAX_SCALE} style={styles.message}>
+            {DEMO.message}
+          </AppText>
+        </View>
+        <AppText variant="caption" color="textTertiary" maxFontSizeMultiplier={MAX_SCALE} style={styles.sample}>
+          {L('예시', 'Example')}
+        </AppText>
       </View>
 
-      <View key={loop} style={styles.stage}>
-        {/* 상대 메시지 */}
-        <Animated.View entering={FadeInUp.duration(320)} style={[styles.theirs, { backgroundColor: theme.surface }]}>
-          <AppText variant="small">{partner.message}</AppText>
+      <View key={ready ? 'play' : 'wait'} style={[styles.answer, ready ? null : styles.waiting]}>
+        <Animated.View entering={FadeIn.delay(T.summary).duration(260)}>
+          <AppText maxFontSizeMultiplier={MAX_SCALE} style={styles.summary}>
+            {DEMO.summary}
+          </AppText>
         </Animated.View>
 
-        {/* 센딧이 읽는 중 */}
-        {phase === 1 ? (
-          <Animated.View entering={FadeIn.duration(200)} exiting={FadeOut.duration(150)} style={[styles.thinking, { backgroundColor: theme.primarySoft }]}>
-            <Dots color={theme.primary} />
-            <AppText variant="caption" color="primary" weight="700">
-              {partner.thinking}
-            </AppText>
-          </Animated.View>
-        ) : null}
-
-        {/* 온도 + 답장 카드 */}
-        {phase >= 2 ? (
-          <Animated.View entering={FadeInDown.springify().damping(15)} style={[styles.card, { backgroundColor: theme.background, borderColor: theme.border }]}>
-            <Thermo />
-            {phase >= 3 ? (
-              <View style={styles.replyArea}>
-                <Animated.View key={replyIndex} entering={SlideInRight.duration(320)} exiting={SlideOutLeft.duration(260)} style={[styles.reply, { backgroundColor: theme.bubbleUser }]}>
-                  <AppText variant="small">{replies[replyIndex].text}</AppText>
-                  <AppText variant="caption" color="primary" weight="700">
-                    {L(`성공 확률 ${replies[replyIndex].rate}%`, `${replies[replyIndex].rate}% success chance`)}
-                  </AppText>
-                </Animated.View>
-                <View style={styles.dots}>
-                  {replies.map((_, i) => (
-                    <View key={i} style={[styles.dot, { width: i === replyIndex ? 16 : 6, backgroundColor: i === replyIndex ? theme.primary : theme.surfaceSelected }]} />
-                  ))}
-                  <AppText variant="caption" color="textTertiary">
-                    {' '}
-                    {L('3가지 중 골라 복사', 'Pick one of 3 & copy')}
-                  </AppText>
-                </View>
-              </View>
-            ) : null}
-          </Animated.View>
-        ) : null}
-
-        {/* 복사 완료 + 하트 */}
-        {phase >= 5 ? (
-          <Animated.View entering={ZoomIn.springify().damping(12)} style={[styles.toast, BrandShadow]}>
-            <LinearGradient colors={Brand.button} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.toastFill}>
-              <Ionicons name="checkmark-circle" size={15} color={Brand.onBrand} />
-              <Text style={styles.toastText}>{L('복사했어요 · 카톡에 붙여넣기만 하면 끝', 'Copied · Just paste it in your chat')}</Text>
-            </LinearGradient>
-          </Animated.View>
-        ) : null}
-        {phase >= 5 ? <Hearts /> : null}
-      </View>
-    </View>
-  );
-}
-
-function Thermo() {
-  const theme = useTheme();
-  const v = useSharedValue(0);
-  const [n, setN] = useState(0);
-  useEffect(() => {
-    v.value = withDelay(250, withTiming(DEMO_HEAT, { duration: 1300, easing: Easing.out(Easing.cubic) }));
-  }, [v]);
-  useAnimatedReaction(
-    () => Math.round(v.value),
-    (now, prev) => {
-      if (now !== prev) runOnJS(setN)(now);
-    },
-  );
-  const fill = useAnimatedStyle(() => ({ width: `${((v.value + 20) / 120) * 100}%` }));
-  return (
-    <View style={styles.thermo}>
-      <View style={styles.thermoRow}>
-        <AppText variant="caption" color="textSecondary" weight="700">
-          {L('호감 온도', 'Interest level')}
-        </AppText>
-        <View style={styles.thermoValue}>
-          {n >= DEMO_HEAT ? (
-            <View style={[styles.rise, { backgroundColor: theme.accentSoft }]}>
-              <AppText variant="caption" color="accent" weight="700">
-                {L('▲ 올랐어요', '▲ Up')}
+        <Animated.View entering={FadeInDown.delay(T.score).duration(300)} style={[styles.inner, inner]}>
+          <View style={styles.row}>
+            <View style={[styles.heart, { backgroundColor: theme.heartSoft }]}>
+              <Ionicons name="heart" size={17} color={theme.heart} allowFontScaling={false} />
+            </View>
+            <View style={styles.flex}>
+              <AppText variant="smallStrong" maxFontSizeMultiplier={MAX_SCALE}>
+                {L('관심 있을 가능성', 'Chance they’re into you')}
+              </AppText>
+              <AppText variant="caption" color="textSecondary" maxFontSizeMultiplier={MAX_SCALE}>
+                {L('이번 대화 분위기', 'Chat vibe')} · {TEMPERATURES.warm.label}
               </AppText>
             </View>
-          ) : null}
-          <Text style={[styles.thermoNum, { color: theme.primary }]}>{n}°</Text>
-        </View>
-      </View>
-      <View style={[styles.track, { backgroundColor: theme.surfaceSelected }]}>
-        <Animated.View style={[styles.fillWrap, fill]}>
-          <LinearGradient colors={Brand.gradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={StyleSheet.absoluteFill} />
+            <CountUp value={DEMO.score} animate={ready} delay={T.score + 100} duration={800} suffix="%" style={[styles.number, { color: theme.heart }]} suffixStyle={styles.unit} />
+          </View>
+          <InterestBar play={ready} />
+        </Animated.View>
+
+        <Animated.View entering={FadeInDown.delay(T.reply).duration(300)} style={[styles.inner, styles.reply, inner]}>
+          <View style={styles.tone}>
+            <AppText variant="caption" weight="600" maxFontSizeMultiplier={MAX_SCALE}>
+              {toneLabel('natural').label}
+            </AppText>
+            <View style={[styles.best, { backgroundColor: theme.heartSoft }]}>
+              <AppText variant="caption" color="heart" weight="600" maxFontSizeMultiplier={MAX_SCALE}>
+                {L('추천', 'Top pick')}
+              </AppText>
+            </View>
+          </View>
+          <AppText variant="body" weight="500" maxFontSizeMultiplier={MAX_SCALE}>
+            {DEMO.reply}
+          </AppText>
         </Animated.View>
       </View>
     </View>
   );
 }
 
-function Dots({ color }: { color: string }) {
-  return (
-    <View style={styles.thinkDots}>
-      {[0, 1, 2].map((i) => (
-        <Bounce key={i} delay={i * 130} color={color} />
-      ))}
-    </View>
-  );
-}
-
-function Bounce({ delay, color }: { delay: number; color: string }) {
-  const y = useSharedValue(0);
+/** 관심도 막대 — 숫자가 세어 올라가는 동안 같이 차오른다 */
+function InterestBar({ play }: { play: boolean }) {
+  const theme = useTheme();
+  const p = useSharedValue(0);
   useEffect(() => {
-    y.value = withDelay(delay, withRepeat(withSequence(withTiming(-4, { duration: 240 }), withTiming(0, { duration: 240 })), -1));
-  }, [delay, y]);
-  const style = useAnimatedStyle(() => ({ transform: [{ translateY: y.value }] }));
-  return <Animated.View style={[styles.thinkDot, { backgroundColor: color }, style]} />;
-}
-
-/** 복사하면 떠오르는 하트 — 이모지 대신 앱 아이콘 색(하늘색·파랑·보라) 하트 */
-const HEARTS = [
-  { x: 40, d: 0, c: Brand.sky, s: 18 },
-  { x: 110, d: 120, c: Brand.blue, s: 22 },
-  { x: 180, d: 60, c: Brand.violet, s: 16 },
-  { x: 236, d: 200, c: Brand.blue, s: 20 },
-  { x: 76, d: 260, c: Brand.violet, s: 14 },
-];
-
-function Hearts() {
+    if (play) p.value = withDelay(T.score + 100, withTiming(DEMO.score, { duration: 800, easing: Easing.out(Easing.cubic) }));
+  }, [play, p]);
+  const fill = useAnimatedStyle(() => ({ width: `${p.value}%` }));
   return (
-    <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-      {HEARTS.map((h, i) => (
-        <Heart key={i} {...h} />
-      ))}
+    <View style={[styles.track, { backgroundColor: theme.surface }]}>
+      <Animated.View style={[styles.fill, { backgroundColor: theme.heart }, fill]} />
     </View>
-  );
-}
-
-function Heart({ x, d, c, s }: { x: number; d: number; c: string; s: number }) {
-  const t = useSharedValue(0);
-  useEffect(() => {
-    t.value = withDelay(d, withTiming(1, { duration: 1400, easing: Easing.out(Easing.quad) }));
-  }, [d, t]);
-  const style = useAnimatedStyle(() => ({ opacity: 1 - t.value, transform: [{ translateY: -90 * t.value }, { scale: 0.6 + t.value * 0.6 }] }));
-  return (
-    <Animated.View style={[styles.heart, { left: x }, style]}>
-      <Ionicons name="heart" size={s} color={c} />
-    </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
-  phone: { borderRadius: Radius.xl, borderWidth: 1, padding: Spacing.md, gap: Spacing.sm, width: '100%', maxWidth: 340, alignSelf: 'center', overflow: 'hidden' },
-  topBar: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, paddingBottom: Spacing.sm, borderBottomWidth: StyleSheet.hairlineWidth },
-  avatar: { width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
-  avatarText: { fontSize: 12, lineHeight: 16, fontWeight: '700' },
-  sample: { marginLeft: 'auto', paddingHorizontal: Spacing.sm + 2, paddingVertical: 3, borderRadius: Radius.pill },
-  stage: { height: 236, gap: Spacing.sm },
-  theirs: { alignSelf: 'flex-start', borderRadius: Radius.md, borderTopLeftRadius: 4, paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm },
-  thinking: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, borderRadius: Radius.pill, paddingHorizontal: Spacing.md, paddingVertical: 6 },
-  thinkDots: { flexDirection: 'row', gap: 3 },
-  thinkDot: { width: 5, height: 5, borderRadius: 3 },
-  card: { borderRadius: Radius.lg, borderWidth: 1, padding: Spacing.md, gap: Spacing.sm },
-  thermo: { gap: 6 },
-  thermoRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  thermoValue: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  rise: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: Radius.pill },
-  thermoNum: { fontSize: 22, lineHeight: 26, fontWeight: '700', letterSpacing: -0.8 },
-  track: { height: 8, borderRadius: 4, overflow: 'hidden' },
-  fillWrap: { height: '100%', borderRadius: 4, overflow: 'hidden' },
-  replyArea: { gap: 6, overflow: 'hidden' },
-  reply: { alignSelf: 'flex-end', borderRadius: Radius.md, borderTopRightRadius: 4, paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, gap: 2, maxWidth: '94%' },
-  dots: { flexDirection: 'row', alignItems: 'center', gap: 4, justifyContent: 'center' },
-  dot: { height: 6, borderRadius: 3 },
-  toast: { alignSelf: 'center', borderRadius: Radius.pill, position: 'absolute', bottom: 4 },
-  toastFill: { flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: Radius.pill, paddingHorizontal: Spacing.md, paddingVertical: 7 },
-  toastText: { color: Brand.onBrand, fontSize: 12, lineHeight: 16, fontWeight: '700' },
-  heart: { position: 'absolute', bottom: 30 },
+  flex: { flex: 1 },
+  card: { borderRadius: 22, padding: Spacing.md + 2, gap: Spacing.sm + 2, alignSelf: 'stretch' },
+  theirs: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
+  avatar: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
+  bubble: { flexShrink: 1, borderRadius: 16, borderTopLeftRadius: 6, paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm - 1 },
+  message: { fontSize: 15, lineHeight: 21 },
+  sample: { marginLeft: 'auto', alignSelf: 'flex-start' },
+  answer: { gap: Spacing.sm },
+  // 자리는 그대로 차지한다 — 결과가 나올 때 아래 버튼이 밀리지 않게
+  waiting: { opacity: 0 },
+  summary: { fontSize: 15, lineHeight: 22, paddingHorizontal: 2, paddingBottom: 2 },
+  inner: { borderRadius: 18, paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm + 2, gap: Spacing.sm },
+  row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm + 2 },
+  heart: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
+  number: { fontSize: 24, lineHeight: 30, fontWeight: '700', letterSpacing: -0.7 },
+  unit: { fontSize: 15, fontWeight: '700' },
+  track: { height: 4, borderRadius: Radius.pill, overflow: 'hidden' },
+  fill: { height: '100%', borderRadius: Radius.pill },
+  reply: { gap: Spacing.xs },
+  tone: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  best: { paddingHorizontal: 7, paddingVertical: 2, borderRadius: Radius.pill },
 });

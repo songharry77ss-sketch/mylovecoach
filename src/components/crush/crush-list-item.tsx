@@ -83,9 +83,9 @@ export function CrushListItem({ crush, lastPreview, hidePreview, divider = false
         </AppText>
       </View>
       <View style={styles.heat}>
-        <AnimatedNumber value={heat} suffix="°" ticks={false} duration={900} style={[styles.heatNum, { color: theme.primary }]} />
+        <AnimatedNumber value={heat} suffix="°" ticks={false} duration={900} style={[styles.heatNum, { color: theme.heart }]} />
         {last && last.delta !== 0 ? (
-          <AppText variant="caption" weight="600" color={last.delta > 0 ? theme.primary : theme.textTertiary}>
+          <AppText variant="caption" weight="600" color={last.delta > 0 ? 'heart' : 'textTertiary'}>
             {last.delta > 0 ? `▲ ${last.delta}°` : `▼ ${Math.abs(last.delta)}°`}
           </AppText>
         ) : (

@@ -1,5 +1,5 @@
 /**
- * 웹에서 결제가 필요할 때 — 보고 있는 기기에 맞는 스토어로 앱 설치를 안내한다.
+ * 웹에서 앱으로 — 결제가 필요할 때(결제 화면)와 첫 화면·탭 아래 띠(components/ui/app-strip)에서, 보고 있는 기기에 맞는 스토어로 앱 설치를 안내한다.
  * 웹에는 인앱결제가 없어서(billing/iap.web.ts) 이용권은 iPhone·Android 앱에서만 살 수 있다.
  */
 import { Platform } from 'react-native';
@@ -30,4 +30,11 @@ export function downloadDevice(): DownloadDevice {
   if (/Macintosh/i.test(ua) && (navigator.maxTouchPoints ?? 0) > 1) return 'ios';
   if (/Android/i.test(ua)) return 'android';
   return 'desktop';
+}
+
+/** 휴대폰·태블릿 웹이면 그 기기의 스토어, 앱이나 컴퓨터면 null — 화면 아래 「앱 받기」 띠를 보일지 정한다 */
+export function mobileWebStore(): DownloadStore | null {
+  if (Platform.OS !== 'web') return null;
+  const device = downloadDevice();
+  return device === 'desktop' ? null : device;
 }

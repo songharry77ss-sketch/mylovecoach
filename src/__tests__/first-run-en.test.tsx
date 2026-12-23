@@ -57,6 +57,8 @@ jest.mock('react-native-reanimated', () => {
     ZoomIn: entering,
     useSharedValue: (value: unknown) => useRef({ value }).current,
     useAnimatedStyle: (style: () => object) => style(),
+    useAnimatedReaction: () => {},
+    runOnJS: target,
     withDelay: last,
     withSequence: last,
     withTiming: target,
@@ -79,8 +81,7 @@ jest.mock('@/components/ui/button', () => {
 });
 jest.mock('@/lib/haptics', () => ({ haptic: new Proxy({}, { get: () => () => {} }), setHapticsEnabled: () => {} }));
 jest.mock('@/lib/analytics', () => ({ track: jest.fn() }));
-// 다른 영역의 부품(데모 영상·알림)은 이 테스트에서 보지 않는다
-jest.mock('@/components/fx/demo-reel', () => ({ DemoReel: () => null }));
+// 알림은 이 테스트에서 보지 않는다
 jest.mock('@/components/ui/toast', () => ({ useToast: () => ({ show: jest.fn() }) }));
 jest.mock('@/lib/images', () => ({ pickImage: jest.fn(async () => null), cleanupOrphanImages: jest.fn(), clearImageCaches: jest.fn(), deleteImageQuietly: jest.fn() }));
 jest.mock('react-native-screens', () => {
@@ -146,13 +147,15 @@ run('영어판 처음 실행 화면', () => {
     expect(all).toContain('under 14');
   });
 
-  it('첫 캡처 화면 — 글로 적기를 펼쳐도 한글 없이', () => {
+  it('첫 화면 — 결과 예시·캡처하는 법·글칸까지 한글 없이', () => {
     useAppStore.setState({ user: { name: 'Emma', gender: 'female', style: [], defaultTone: 'natural', createdAt: 1 } });
     const t = mount(<Start />);
-    expect(korean(t)).toEqual([]);
-    act(() => pressable(t, 'No screenshot? Describe it instead').props.onPress());
+    act(() => pressable(t, 'How to screenshot').props.onPress());
     expect(korean(t)).toEqual([]);
     expect(shown(t).join('\n')).toContain('Hi Emma!');
+    act(() => pressable(t, 'Left on read. Text again?').props.onPress());
+    expect(korean(t)).toEqual([]);
+    expect(t.root.findAllByType(TextInput)[0].props.value).toMatch(/^They left me on read/);
   });
 
   it('나에 대해 — 질문을 끝까지 건너뛰어도 코치 말·버튼이 모두 영어', () => {
