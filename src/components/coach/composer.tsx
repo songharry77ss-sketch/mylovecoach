@@ -33,8 +33,10 @@ interface ComposerProps {
   /** false 를 돌려주면 보내지 않은 것으로 보고 입력한 글을 그대로 둔다 */
   onSend: (text: string) => boolean | void;
   sending?: boolean;
-  /** 입력창 위에 보여 줄 안내 (무료 횟수 등) */
-  /** countdownUntil 이 있으면 글 뒤에 「· 04:12 남았어요」를 1초마다 줄여 붙인다 (이 줄만 다시 그림 — 「처음 5분 무제한」) */
+  /**
+   * 입력창 위에 보여 줄 안내 한 줄 (무엇을 보일지는 lib/chat-guide). 갤럭시·영어판에서도 한 줄을 넘기지 않는다.
+   * countdownUntil 이 있으면 글 뒤에 「· 04:12 남았어요」를 1초마다 줄여 붙인다 (이 줄만 다시 그림 — 「처음 5분 무제한」)
+   */
   notice?: { text: string; actionLabel?: string; onAction?: () => void; emphasized?: boolean; countdownUntil?: number } | null;
   /** 입력창이 비었을 때 띄울 무작위 질문들 (누르면 바로 물어본다) */
   questions?: string[];
@@ -124,15 +126,19 @@ export function Composer({ tone, onToneChange, emoji, onEmojiChange, image, onPi
         <Animated.View entering={FadeInDown.duration(200)}>
           <Pressable
             accessibilityRole={notice.onAction ? 'button' : 'text'}
-            onPress={notice.onAction}
+            onPress={() => {
+              haptic.tap();
+              notice.onAction?.();
+            }}
             disabled={!notice.onAction}
+            hitSlop={{ top: 4, bottom: 4 }}
             style={({ pressed }) => [styles.notice, { backgroundColor: notice.emphasized ? theme.primarySoft : theme.surface, opacity: pressed ? 0.7 : 1 }]}>
-            <AppText variant="caption" color={notice.emphasized ? 'text' : 'textSecondary'} weight={notice.emphasized ? '700' : '600'} style={styles.noticeText} numberOfLines={2}>
+            <AppText variant="caption" color={notice.emphasized ? 'text' : 'textSecondary'} weight="600" style={styles.noticeText} numberOfLines={1}>
               {notice.text}
               {notice.countdownUntil ? <NoticeCountdown until={notice.countdownUntil} /> : null}
             </AppText>
             {notice.actionLabel ? (
-              <AppText variant="caption" color="primary" weight="700">
+              <AppText variant="caption" color="primary" weight="700" numberOfLines={1}>
                 {notice.actionLabel} ›
               </AppText>
             ) : null}
@@ -329,8 +335,8 @@ const styles = StyleSheet.create({
   backdrop: { position: 'absolute', left: 0, right: 0, top: -COMPOSER_FADE, bottom: 0 },
   fade: { height: COMPOSER_FADE },
   fill: { flex: 1 },
-  // 무료 횟수 안내 — 유리 알약 위 작은 알약 카드 (글이 길면 두 줄까지)
-  notice: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, borderRadius: Radius.md, paddingHorizontal: Spacing.md, paddingVertical: 6, minHeight: 30 },
+  // 안내 한 줄 — 유리 알약 위 작은 알약 카드. 글이 넘치면 앞 글을 줄이고 버튼 글은 그대로 둔다
+  notice: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, borderRadius: Radius.md, paddingHorizontal: Spacing.md, height: 36 },
   noticeText: { flex: 1 },
   // 가로로 넘기는 칩 줄은 화면 끝까지 — 칩이 여백에서 잘려 보이지 않고 화면 밖으로 흘러간다
   rowScroll: { flexGrow: 0, marginHorizontal: -COMPOSER_SIDE },

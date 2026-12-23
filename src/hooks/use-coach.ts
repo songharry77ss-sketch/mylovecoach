@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+import { useAiBack } from '@/hooks/use-ai-back';
 import { track } from '@/lib/analytics';
 import { beginAiRequest } from '@/lib/ai-request-lifetime';
 import { currentQuota } from '@/lib/billing/gate';
@@ -11,7 +12,7 @@ import { errorText } from '@/lib/format';
 import { AI_LANG, L } from '@/lib/i18n';
 import { encodeForModel, ImageReadError, type PickedImage } from '@/lib/images';
 import type { EmojiPref, KktiSaved, Tone } from '@/lib/types';
-import { analysisCacheKey, analyzedCaptureBefore, buildEarlierNotes, buildHistory, lastRequestAt, memoryAfterResult, quickHash, useAppStore } from '@/store/app-store';
+import { analysisCacheKey, analyzedCaptureBefore, buildEarlierNotes, buildHistory, lastRequestAt, memoryAfterResult, quickHash, useAppStore, withoutMemory } from '@/store/app-store';
 import { loadApiKey } from '@/store/storage';
 
 export interface SendInput {
@@ -38,11 +39,13 @@ export const kktiLabel = (k: KktiSaved | null | undefined) => (k ? `${k.code} ${
  * 코칭 요청 전체 플로우 (메시지 추가 → AI 분석 동의 → 이미지 인코딩 → API → 결과 반영).
  * 무료 횟수를 다 쓴 상태면 아무것도 보내지 않고 'blocked' 를 돌려줍니다 (화면에서 프리미엄 안내를 띄움).
  * 단 오늘 미리보기가 남았으면(하루 3번) 횟수를 깎지 않고 보내, 가장 좋은 것을 잠근 결과를 보여 준다 — 'preview'.
+ * 캡처에서 대화를 읽지 못한 답(readable === false)은 횟수도 미리보기도 쓰지 않는다.
  */
 export function useCoach() {
   const [sending, setSending] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
   useEffect(() => () => abortRef.current?.abort(), []);
+  const aiBack = useAiBack();
 
   const send = useCallback(async (input: SendInput): Promise<SendResult> => {
     const state = useAppStore.getState();
@@ -62,6 +65,7 @@ export function useCoach() {
     abortRef.current = controller;
     const secret = Boolean(crush.secret);
     let coachMessageId: string | undefined;
+    let locked = false;
     const userMessage = state.addMessage({
       crushId: crush.id,
       role: 'user',
@@ -121,7 +125,7 @@ export function useCoach() {
       // 코치가 기억하는 이야기 — 상대 정보에 실려 간다(crushToRequest). 비밀 상담과 「다른 답장 더 보기」는 기억을 고치지 않는다
       const remember = !secret && !input.variationOf;
       const sentMemory = latest.memory?.facts;
-      const analysis =
+      const answer =
         cached ??
         (await requestCoaching(
           {
@@ -142,15 +146,28 @@ export function useCoach() {
           { directApiKey, deviceId: secret ? undefined : useAppStore.getState().deviceId, signal: controller.signal },
         ));
       if (!request.active()) return 'skipped';
-      if (!cached) useAppStore.getState().noteAiSuccess();
+      if (!cached) aiBack();
+      // 캡처를 올리지 않았으면 「캡처를 못 읽었다」는 답은 있을 수 없다 (모델이 잘못 적은 것)
+      const analysis = image || answer.readable !== false ? answer : { ...answer, readable: true };
+      // 읽지 못한 캡처 — 횟수·미리보기·온도·기억·재사용 사본을 모두 그대로 둔다. 같은 캡처라도 다시 올리면 새로 읽는다
+      if (analysis.readable === false) {
+        useAppStore.getState().updateMessage(crush.id, coachMessage.id, { analysis: withoutMemory(analysis), pending: false });
+        track('capture_unreadable');
+        return 'sent';
+      }
       // 새 결과는 저장하고, 저장된 결과를 다시 쓴 경우도 시각을 새로 고친다 — 같은 요청을 연달아 보내도 계속 재사용되게
       if (!input.variationOf && !secret) useAppStore.getState().putCachedAnalysis(cacheKey, analysis);
-      // 실제로 AI 를 호출해 결과를 받은 경우에만 횟수를 차감한다 (오류·저장된 결과 재사용·무제한·미리보기는 차감 없음)
-      if (!cached && !preview && quota.kind !== 'premium') useAppStore.getState().consumeQuota();
-      // 미리보기는 결과를 그리기 전에 표시해 둔다 — 가려야 할 답장이 한순간이라도 보이지 않게. 오늘 미리보기를 썼다고 적는다
-      if (preview) {
+      // 같은 요청을 다시 보내 저장된 답을 쓰는데 이미 열어 본 답이면 가리지 않는다 (한 번 연 답은 다시 가려지지 않는다)
+      const opened = cached != null && past.some((m) => m.analysis?.summary === cached.summary && !m.preview);
+      // 기다리는 사이에 가입·결제로 횟수가 생겼으면 미리보기가 아니라 보통 요청으로 센다
+      locked = preview && !opened && currentQuota().remaining <= 0;
+      if (locked) {
+        // 결과를 그리기 전에 표시해 둔다 — 가려야 할 답장이 한순간이라도 보이지 않게
         useAppStore.getState().updateMessage(crush.id, coachMessage.id, { preview: true });
-        useAppStore.getState().markPreviewUsed(dayKey(Date.now()));
+        if (!cached) useAppStore.getState().markPreviewUsed(dayKey(Date.now()));
+      } else if (!cached && currentQuota().kind !== 'premium') {
+        // 실제로 AI 를 호출해 결과를 받은 경우에만 횟수를 차감한다 (오류·저장된 결과 재사용·무제한은 차감 없음)
+        useAppStore.getState().consumeQuota();
       }
       // 누적 온도는 처음 분석한 대화에서만 움직인다 (같은 캡처 재사용·다시 분석·다른 답장 더 보기는 그대로)
       useAppStore.getState().completeAnalysis(crush.id, coachMessage.id, analysis, { applyHeat: !cached && !seenBefore && !input.variationOf, fromCapture: Boolean(image) });
@@ -173,10 +190,9 @@ export function useCoach() {
               variation: Boolean(input.variationOf),
               secret,
               emoji,
-              ...(preview ? { preview: true } : {}),
+              ...(locked ? { preview: true } : {}),
             },
       );
-      if (preview) track('preview_shown', { cached: Boolean(cached) });
     } catch (e) {
       if (!request.active()) return 'skipped';
       // 영어판인데 아직 한국어인 오류 글이면 영어 안내로 (errorText)
@@ -197,8 +213,8 @@ export function useCoach() {
         setSending(false);
       }
     }
-    return preview ? 'preview' : 'sent';
-  }, []);
+    return locked ? 'preview' : 'sent';
+  }, [aiBack]);
 
   const cancel = useCallback(() => abortRef.current?.abort(), []);
 

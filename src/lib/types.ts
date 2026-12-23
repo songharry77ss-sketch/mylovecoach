@@ -106,6 +106,8 @@ export interface Crush {
   age?: number;
   mbti?: string;
   relationship: Relationship;
+  /** 대화방의 「누구랑 한 대화예요?」에서 관계를 직접 골랐는지 — 앱이 처음 넣어 둔 값(썸)과 구분한다 */
+  relationshipSet?: boolean;
   /** 상대 스타일 태그 (예: 츤데레, 강아지상, 워커홀릭) */
   style: string[];
   /** 사진(선택) - 로컬 파일 URI */
@@ -130,13 +132,15 @@ export interface Crush {
   heat?: number;
   /** 온도 변화 기록 (오래된 순, 최근 60개) */
   heatLog?: HeatPoint[];
-  /** 마지막으로 만든 상대 분석 보고서. profileKey 는 그때 보낸 상대·내 프로필의 지문 (reportProfileKey — 예전 보고서에는 없다) */
+  /** 1.6.4 까지 만든 상대 분석 보고서 — 새로 만들지 않고, 결과서 화면 맨 아래에서 다시 볼 수만 있다 */
   report?: { data: CrushReport; at: number; basedOn: number; profileKey?: string };
   /**
    * 속마음 결과서 (lib/deep-report). 먼저 만들어 두고 opened 가 false 면 앞부분만 보인다 — 결과서 1건(또는 1년권 등)을 쓰면 열린다.
    * basedOn 은 만들 때 본 코칭 수, key 는 그때 보낸 자료의 지문
    */
   deep?: { data: DeepReport; at: number; basedOn: number; opened: boolean; key?: string };
+  /** 새로 만들기 전에 열어 본 지난 결과서 (최근 순) */
+  deepPast?: NonNullable<Crush['deep']>[];
   /** 카톡 대화 파일에서 센 것 */
   chat?: ChatDigest;
   /** 비밀 상담 — 기기에 저장하지 않고 채팅방을 나가면 지운다 */

@@ -1,13 +1,12 @@
 import { Ionicons } from '@expo/vector-icons';
 import * as Clipboard from 'expo-clipboard';
 import { useEffect, useRef, useState } from 'react';
-import { Platform, Pressable, Share, StyleSheet, View, type LayoutChangeEvent } from 'react-native';
-import Animated, { Easing, FadeInDown, useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
+import { Platform, Pressable, Share, StyleSheet, View } from 'react-native';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 
-import { CountUp } from '@/components/coach/count-up';
-import { HeatGauge } from '@/components/coach/heat-gauge';
-import { ReplyCards } from '@/components/coach/reply-cards';
-import { isUnnamedCrush } from '@/components/crush/crush-name';
+import { InterestCard, LockedInterest, showsInterest } from '@/components/coach/interest-card';
+import { LockedCard, SummaryPeek, type AnswerLock } from '@/components/coach/locked-card';
+import { ReplyCard, useCardFill } from '@/components/coach/reply-cards';
 import { useCelebrate } from '@/components/fx/celebration';
 import { AppText } from '@/components/ui/app-text';
 import { PressableScale } from '@/components/ui/pressable-scale';
@@ -16,12 +15,16 @@ import { Radius, Spacing } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useTheme } from '@/hooks/use-theme';
 import { coachReportContent } from '@/lib/ai-report';
+import { track } from '@/lib/analytics';
 import { isUnlimited, useQuota } from '@/lib/billing/gate';
 import { haptic } from '@/lib/haptics';
 import { isKo, L } from '@/lib/i18n';
-import { TEMPERATURES } from '@/lib/labels';
+import { toneLabel } from '@/lib/labels';
 import { noteWinAndMaybeAskReview } from '@/lib/store-review';
+import { authAvailable } from '@/lib/supabase';
 import type { ChatMessage, CoachAnalysis, Tone } from '@/lib/types';
+import { peekSummary } from '@/lib/veil';
+import { useAppStore } from '@/store/app-store';
 
 interface AnalysisCardProps {
   analysis: CoachAnalysis;
@@ -29,7 +32,7 @@ interface AnalysisCardProps {
   heat?: ChatMessage['heat'];
   /** 처음 도착했을 때 한 번만 숫자 세기·축하를 보여 주기 위한 키 */
   revealKey?: string;
-  /** 상대 이름 (호감 온도 제목·예상 반응 표시용) */
+  /** 상대 이름 (관심도 제목·예상 반응 표시용) */
   partnerName?: string;
   selectedReplyIndex?: number;
   onSelectReply: (index: number) => void;
@@ -40,200 +43,156 @@ interface AnalysisCardProps {
    * 시트는 화면이 하나만 둔다 — 카드마다 두면 목록이 카드를 내렸다 다시 그릴 때 열린 시트·적던 메모가 사라질 수 있다
    */
   onReport?: (content: string) => void;
-  /** 가려 둘 답장 번호 (웹 비회원·잠금 미리보기 — 가입·이용권이면 바로 보임) */
-  locked?: readonly number[];
-  /** 가린 답장을 여는 길 — signup: 가입하면(기본) · pass: 이용권이면 */
-  lockMode?: 'signup' | 'pass';
-  /** 가린 답장을 보려고 할 때 (가입 화면으로) */
-  onUnlock?: (index: number) => void;
-  /** 가장 최근 결과 — 3D 아이콘을 여기에만 둔다 (화면에 하나) */
-  latest?: boolean;
+  /** 잠긴 답이면 무엇을 가리고 어떻게 여는지. 없으면 모두 보인다 */
+  lock?: AnswerLock | null;
 }
 
-// 존댓말·반말 칩은 한국어판에만 (영어에는 없는 구분)
-const SPEECH_CHIP_KO = { polite: '존댓말 유지', casual: '반말 유지', mixed: '말투 섞임', unknown: null } as const;
+// 존댓말·반말은 한국어판에만 (영어에는 없는 구분)
+const SPEECH_KO = { polite: '존댓말 유지', casual: '반말 유지', mixed: '말투 섞임', unknown: null } as const;
 /** 한 번 숫자 세기·축하를 보여 준 결과는 목록이 다시 그려져도 다시 하지 않는다 */
 const revealedCards = new Set<string>();
 /** 신고 내용 상한 (서버와 같은 4,000자) */
 const REPORT_MAX = 4000;
 
 /**
- * 코칭 결과 카드 — 1.4 「깔끔하게」 개편(11/12 회의 7·13번): 테두리 카드 → **회색 말풍선 하나**(피클 「대화 속 카드」 결).
- * 코치 한마디 → **답장 3가지(주인공, 흰 카드)** → 숫자(관심 있을 가능성·호감 온도)를 흰 카드 하나에 키-값 줄로 → 다음 단계 → 접은 설명.
- * 예전에는 큰 숫자 5개가 답장보다 위에 있어 카드가 약 1,200pt 였고 답장이 화면 밖에 있었다. 큰 숫자는 관심도 하나만.
+ * 코칭 결과 카드 — 회색 말풍선 하나에 흰 카드들(1.4 「깔끔하게」).
+ * 1.7.0: 코치 한마디 → 관심도 줄(가장 궁금한 것이 예전에는 화면 밖에 있었다) → 답장 → 다음 단계 → 접은 설명.
+ * 잠긴 답(lock)은 같은 자리에 앞부분만 보이고, 열리면 그 자리에서 진짜 글로 바뀐다.
  */
-export function AnalysisCard({ analysis, heat, revealKey, partnerName, selectedReplyIndex, onSelectReply, onRegenerate, regenerating, onReport, locked, onUnlock, lockMode = 'signup', latest }: AnalysisCardProps) {
+export function AnalysisCard(props: AnalysisCardProps) {
+  const locked = props.lock != null;
+  // 잠긴 채 보던 답이 열리면 막 도착한 것처럼 다시 그린다 — 숫자가 세어 올라가고 답장이 차례로 나온다
+  const wasLocked = useRef(false);
+  if (locked) wasLocked.current = true;
+  return <Answer key={locked ? 'locked' : 'open'} {...props} opened={!locked && wasLocked.current} />;
+}
+
+function Answer({ analysis, heat, revealKey, partnerName, selectedReplyIndex, onSelectReply, onRegenerate, regenerating, onReport, lock, opened }: AnalysisCardProps & { opened: boolean }) {
   const theme = useTheme();
   const dark = useColorScheme() === 'dark';
+  const innerFill = useCardFill();
   const toast = useToast();
   const celebrate = useCelebrate();
   const quota = useQuota();
-  // 「다른 답장 더 보기」가 무료 1회를 쓰는지 — 무제한이 아니고 횟수 제한이 있을 때만 「1회」를 적는다
-  const regenCosts = quota.enforced && !isUnlimited(quota);
+  // 「다른 답장 더 보기」가 1회를 쓰는지 — 무제한이거나 이미 다 썼으면(미리보기로 받는다) 적지 않는다
+  const regenCosts = quota.enforced && !isUnlimited(quota) && quota.remaining > 0;
   const [copied, setCopied] = useState<number | null>(null);
   const [open, setOpen] = useState(false);
   // 처음 그릴 때 한 번만 정한다 (목록이 다시 그려도 숫자를 다시 세지 않게)
-  const [reveal] = useState(() => Boolean(revealKey && !revealedCards.has(revealKey)));
-  const anchor = useRef<View>(null);
+  const [reveal] = useState(() => opened || Boolean(revealKey && !revealedCards.has(revealKey)));
 
   useEffect(() => {
     if (reveal && revealKey) revealedCards.add(revealKey);
   }, [reveal, revealKey]);
 
   const replies = analysis.replies;
-  const isLocked = (i: number) => Boolean(onUnlock && locked?.includes(i));
-  const lockedCount = replies.filter((_, i) => isLocked(i)).length;
-  const vibe = TEMPERATURES[analysis.temperature];
-  const speechChip = isKo && analysis.speechLevel ? SPEECH_CHIP_KO[analysis.speechLevel] : null;
-  // 알아챈 호칭·말투 — 색 칩 대신 회색 한 줄
-  const detected = [analysis.callName ? L(`호칭 「${analysis.callName}」 그대로`, `Using “${analysis.callName}” like you do`) : null, speechChip].filter(Boolean).join(' · ');
-  // 회색 말풍선 안의 흰 카드 (다크는 한 단계 밝은 면)
-  const innerFill = dark ? theme.surfaceElevated : theme.card;
-  const score = analysis.temperature === 'unknown' ? null : analysis.interestScore;
-  const named = partnerName && !isUnnamedCrush(partnerName) ? partnerName : null;
-  const why = replies.map((r, i) => (r.why?.trim() && !isLocked(i) ? { i, text: r.why.trim() } : null)).filter((x): x is { i: number; text: string } => Boolean(x));
-  // 11/12 회의 13번 「답이 너무 김」 — 기본 화면은 요약·관심도·답장·다음 단계만, 주의할 점·포인트·이유는 접어 둔다
-  const hasDetails = analysis.insights.length > 0 || why.length > 0 || analysis.warnings.length > 0;
-
-  // 숫자가 다 세어지면 관심도 숫자 자리에서 반짝 (좋은 신호일 때만 — 식은 결과에 축하는 어색하다)
-  const sparkle = () => {
-    if (score == null || score < 40) return;
-    anchor.current?.measureInWindow?.((x, y, w) => {
-      celebrate({ kind: 'sparkles', x: Number.isFinite(x) ? x + w - 30 : undefined, y: Number.isFinite(y) ? y + 20 : undefined, count: 12 });
-    });
-  };
+  const isHidden = (i: number) => Boolean(lock?.hide.replies.includes(i));
+  /** 무료를 다 쓴 뒤의 미리보기 — 요약 뒷부분·관심도·다음 단계도 가린다 (웹 비회원 가림은 답장만) */
+  const preview = lock?.hide.score === true;
+  const speech = isKo && analysis.speechLevel ? SPEECH_KO[analysis.speechLevel] : null;
+  // 알아챈 호칭·말투 (「언니면 언니」 그대로 썼다는 근거)
+  const detected = [analysis.callName ? L(`호칭 「${analysis.callName}」 그대로`, `Using “${analysis.callName}” like you do`) : null, speech].filter(Boolean).join(' · ');
+  const why = replies.flatMap((r, i) => (r.why?.trim() && !isHidden(i) ? [`${toneLabel(r.tone).label} · ${r.why.trim()}`] : []));
+  // 11/12 회의 13번 「답이 너무 김」 — 주의할 점·포인트·이유는 접어 둔다
+  const hasDetails = !preview && (analysis.insights.length > 0 || why.length > 0 || analysis.warnings.length > 0);
 
   const copy = async (index: number, at?: { x: number; y: number }) => {
     const target = replies[index];
-    if (!target) return;
-    if (isLocked(index)) return onUnlock?.(index);
+    if (!target || isHidden(index)) return;
     await Clipboard.setStringAsync(target.text);
     haptic.success();
     setCopied(index);
     onSelectReply(index);
+    track('reply_copy', { i: index + 1, rank: index === 0 ? 'top' : 'other', guest: authAvailable && useAppStore.getState().member == null, free: preview });
     celebrate({ kind: 'sparkles', x: at?.x, y: at?.y, count: 14, haptic: false });
-    toast.show(L('복사했어요. 카톡에 붙여넣기만 하면 끝!', 'Copied! Just paste it in your chat.'), 'success');
-    // 가장 만족한 순간 — 여러 번 쌓이면 가끔 스토어 별점을 부탁한다
-    noteWinAndMaybeAskReview('reply_copy');
+    toast.show(L('복사했어요. 답이 오면 여기에 또 올려 주세요', 'Copied! Drop their reply here when it comes.'), 'success');
+    // 가장 만족한 순간 — 여러 번 쌓이면 가끔 스토어 별점을 부탁한다. 답이 잠겨 아쉬운 순간에는 묻지 않는다
+    if (!preview) noteWinAndMaybeAskReview('reply_copy');
   };
 
   // 복사 대신 카톡 등으로 바로 보내고 싶을 때 (웹에서는 공유 기능이 없으면 복사로 대체)
   const shareReply = async (index: number) => {
     const reply = replies[index];
-    if (!reply) return;
-    onSelectReply(index);
+    if (!reply || isHidden(index)) return;
     if (Platform.OS === 'web') {
       const webShare = (globalThis as { navigator?: { share?: (d: { text: string }) => Promise<void> } }).navigator?.share;
       if (!webShare) return copy(index);
-      await webShare.call(globalThis.navigator, { text: reply.text }).catch(() => {});
-      return;
+      const sent = await webShare.call(globalThis.navigator, { text: reply.text }).then(
+        () => true,
+        () => false,
+      );
+      if (!sent) return;
+    } else {
+      const result = await Share.share({ message: reply.text }).catch(() => null);
+      if (!result || result.action === Share.dismissedAction) return;
     }
-    await Share.share({ message: reply.text }).catch(() => {});
+    onSelectReply(index);
+    track('reply_share', { i: index + 1 });
+    if (!preview) noteWinAndMaybeAskReview('reply_share');
   };
 
-  // 불쾌하거나 부적절한 답변 신고 — 카드에 보이는 AI 글(요약, 보이는 답장과 예상 반응·이유, 포인트·다음 단계·주의할 점)을 보낸다 (구글 플레이 생성형 AI 정책)
+  // 불쾌하거나 부적절한 답변 신고 — 카드에 보이는 AI 글만 보낸다 (구글 플레이 생성형 AI 정책). 잠긴 답은 보이는 답장만
   const reportAnswer = () => {
-    const first = selectedReplyIndex != null && !isLocked(selectedReplyIndex) ? selectedReplyIndex : 0;
-    const others = replies
-      .map((r, i) => (i !== first && !isLocked(i) ? L(`답장 ${i + 1}: ${r.text}${r.expectedReaction ? ` (예상 반응: ${r.expectedReaction})` : ''}`, `Reply ${i + 1}: ${r.text}${r.expectedReaction ? ` (Likely reaction: ${r.expectedReaction})` : ''}`) : ''))
-      .filter(Boolean);
-    onReport?.([coachReportContent(analysis, first), ...others].join('\n').slice(0, REPORT_MAX));
+    const shown = replies.map((r, i) => ({ r, i })).filter(({ i }) => !isHidden(i));
+    const visible: CoachAnalysis = preview ? { ...analysis, summary: peekSummary(analysis.summary).show, insights: [], warnings: [], nextStep: '', replies: shown.map((x) => x.r) } : analysis;
+    const first = shown.find((x) => x.i === selectedReplyIndex) ?? shown[0];
+    const others = shown
+      .filter((x) => x !== first)
+      .map(({ r, i }) => L(`답장 ${i + 1}: ${r.text}${r.expectedReaction ? ` (예상 반응: ${r.expectedReaction})` : ''}`, `Reply ${i + 1}: ${r.text}${r.expectedReaction ? ` (Likely reaction: ${r.expectedReaction})` : ''}`));
+    onReport?.([coachReportContent(visible, first ? visible.replies.indexOf(first.r) : -1), ...others].join('\n').slice(0, REPORT_MAX));
   };
 
-  const heatCaption = heat
-    ? heat.delta > 0
-      ? L('이번 대화로 따뜻해졌어요', 'This chat warmed things up')
-      : heat.delta < 0
-        ? L('이번 대화로 조금 식었어요', 'This chat cooled things a bit')
-        : L('이번 대화로는 그대로예요', 'No change from this chat')
-    : undefined;
   let step = 0;
   const enter = () => (reveal ? FadeInDown.delay(80 + step++ * 70).duration(320) : undefined);
 
   return (
     <View style={[styles.card, { backgroundColor: dark ? theme.surface : theme.bubbleCoach }]}>
-      {/* 코치 한마디 + 알아챈 호칭·말투 (「언니면 언니」 그대로 쓴다는 걸 보여 준다) */}
-      <Animated.View entering={enter()} style={styles.block}>
-        {detected ? (
-          <AppText variant="caption" color="textSecondary" weight="600">
-            {detected}
-          </AppText>
-        ) : null}
-        <AppText variant="body">{analysis.summary}</AppText>
+      <Animated.View entering={enter()} style={styles.summary}>
+        {preview ? <SummaryPeek text={analysis.summary} /> : <AppText variant="body">{analysis.summary}</AppText>}
       </Animated.View>
 
-      {/* 답장 3가지 — 결과의 주인공이라 맨 위에 */}
-      {replies.length ? (
-        <Animated.View entering={enter()} style={styles.block}>
-          <AppText variant="bodyStrong">{L('이렇게 답장해 봐요', 'Try replying like this')}</AppText>
-          {lockedCount ? (
-            <AppText variant="caption" color="primary" weight="600">
-              {lockMode === 'pass'
-                ? L(
-                    `오늘 무료를 다 써서 미리보기예요 · 답장 ${lockedCount}개는 이용권이면 바로 보여요`,
-                    `Free preview · ${lockedCount} more ${lockedCount === 1 ? 'reply' : 'replies'} with a pass`,
-                  )
-                : L(`답장 ${lockedCount}개가 더 있어요 · 가입하면 바로 보여요`, `${lockedCount} more ${lockedCount === 1 ? 'reply' : 'replies'} · Sign up to see them`)}
-            </AppText>
-          ) : null}
-          <ReplyCards
-            replies={replies}
-            partnerName={partnerName}
-            copiedIndex={copied}
-            selectedIndex={selectedReplyIndex}
-            onCopy={copy}
-            onShare={shareReply}
-            locked={onUnlock ? locked : undefined}
-            onUnlock={onUnlock}
-            lockMode={lockMode}
-            reveal={reveal}
-          />
+      {showsInterest(analysis, heat, lock && preview ? lock.hide : null) ? (
+        <Animated.View entering={enter()}>
+          {preview ? (
+            <LockedInterest analysis={analysis} compared={Boolean(heat && heat.before !== 0)} partnerName={partnerName} />
+          ) : (
+            <InterestCard analysis={analysis} heat={heat} partnerName={partnerName} reveal={reveal} />
+          )}
         </Animated.View>
       ) : null}
 
-      {/* 숫자 — 흰 카드 하나에 키-값 줄: 관심 있을 가능성(가는 막대) · 호감 온도 */}
-      {score != null || analysis.temperature !== 'unknown' || heat ? (
-        <Animated.View entering={enter()} style={[styles.inner, { backgroundColor: innerFill }]}>
-          {score != null ? (
-            <View ref={anchor} style={styles.metric}>
-              <View style={styles.rowBetween}>
-                <View style={styles.flexShrink}>
-                  <AppText variant="bodyStrong">{L('관심 있을 가능성', 'Chance they’re into you')}</AppText>
-                  <AppText variant="caption" color="textSecondary">
-                    {L('이번 대화 분위기', 'Chat vibe')} · {vibe.label}
-                  </AppText>
-                </View>
-                <CountUp value={score} animate={reveal} delay={250} duration={1000} ticks suffix="%" style={[styles.bigNumber, { color: theme.primary }]} suffixStyle={[styles.bigUnit, { color: theme.primary }]} onDone={sparkle} />
-              </View>
-              <InterestBar value={score} animate={reveal} />
-              <AppText variant="caption" color="textSecondary">
-                {vibe.description}
-              </AppText>
-            </View>
-          ) : analysis.temperature !== 'unknown' ? (
-            // 관심도 점수가 없는 예전 결과 — 예전처럼 이번 대화의 호감 온도(분위기)는 보여 준다
-            <View style={styles.rowBetween}>
-              <View style={styles.flexShrink}>
-                <AppText variant="bodyStrong">{L('이번 대화 호감 온도', 'Interest level in this chat')}</AppText>
-                <AppText variant="caption" color="textSecondary">
-                  {vibe.description}
-                </AppText>
-              </View>
-              <AppText variant="bodyStrong" color="primary">
-                {vibe.label}
-              </AppText>
-            </View>
-          ) : null}
-          {heat ? (
-            <View style={score != null || analysis.temperature !== 'unknown' ? [styles.heatBox, { borderTopColor: theme.separator }] : null}>
-              <HeatGauge value={heat.after} from={heat.before} delta={heat.delta} revealKey={revealKey} compact title={named ? L(`${named}님과의 호감 온도`, `Interest level with ${named}`) : L('호감 온도', 'Interest level')} caption={heatCaption} />
-            </View>
-          ) : null}
+      {lock?.hide.advice ? (
+        <Animated.View entering={enter()}>
+          <LockedCard analysis={analysis} lock={lock} />
         </Animated.View>
       ) : null}
+      {replies.map((reply, i) =>
+        lock && isHidden(i) ? (
+          // 잠긴 답장은 가장 좋은 하나만 카드로 그리고, 나머지는 그 아래 한 줄로 수만 말한다
+          i === lock.hide.replies[0] ? (
+            <Animated.View key={i} entering={enter()}>
+              <LockedCard analysis={analysis} lock={lock} />
+            </Animated.View>
+          ) : null
+        ) : (
+          <Animated.View key={i} entering={enter()}>
+            <ReplyCard
+              reply={reply}
+              index={i}
+              partnerName={partnerName}
+              copied={copied === i}
+              chosen={copied == null && selectedReplyIndex === i}
+              free={preview}
+              reveal={reveal}
+              onCopy={(at) => copy(i, at)}
+              onShare={() => shareReply(i)}
+            />
+          </Animated.View>
+        ),
+      )}
 
-      {/* 다음 단계 */}
-      {analysis.nextStep ? (
+      {/* 다음 단계·설명 — 잠긴 답에서는 그리지 않는다 (열면 함께 보인다) */}
+      {analysis.nextStep && !preview ? (
         <Animated.View entering={enter()} style={styles.nextRow}>
           <Ionicons name="arrow-forward-circle-outline" size={18} color={theme.textSecondary} style={styles.nextIcon} />
           <AppText variant="small" style={styles.flexShrink}>
@@ -243,7 +202,6 @@ export function AnalysisCard({ analysis, heat, revealKey, partnerName, selectedR
         </Animated.View>
       ) : null}
 
-      {/* 왜 이렇게 답할까 — 접어 둔다 */}
       {hasDetails ? (
         <View style={styles.block}>
           <Pressable
@@ -253,7 +211,7 @@ export function AnalysisCard({ analysis, heat, revealKey, partnerName, selectedR
               haptic.select();
               setOpen((v) => !v);
             }}
-            hitSlop={8}
+            hitSlop={10}
             style={styles.moreRow}>
             <AppText variant="smallStrong" color="textSecondary">
               {open
@@ -268,16 +226,17 @@ export function AnalysisCard({ analysis, heat, revealKey, partnerName, selectedR
             <Animated.View entering={FadeInDown.duration(220)} style={styles.details}>
               {analysis.warnings.length ? <Detail title={L('주의할 점', 'Watch out')} lines={analysis.warnings} /> : null}
               {analysis.insights.length ? <Detail title={L('읽어낸 포인트', 'What I noticed')} lines={analysis.insights} /> : null}
-              {why.length ? <Detail title={L('답장을 고른 이유', 'Why these replies')} lines={why.map((w) => L(`${w.i + 1}번 · ${w.text}`, `#${w.i + 1} · ${w.text}`))} /> : null}
+              {why.length ? <Detail title={L('답장을 고른 이유', 'Why these replies')} lines={why} /> : null}
+              {detected ? <Detail title={L('맞춘 말투', 'Your texting style')} lines={[detected]} /> : null}
             </Animated.View>
           ) : null}
         </View>
       ) : null}
 
-      {/* 다른 답장 · 신고 */}
-      {onRegenerate || onReport ? (
+      {/* 다른 답장 · 신고. 잠긴 답에서는 아직 못 본 답장이 있으니 새로 만들자고 하지 않는다 */}
+      {(onRegenerate && !preview) || onReport ? (
         <View style={styles.footer}>
-          {onRegenerate ? (
+          {onRegenerate && !preview ? (
             <PressableScale
               accessibilityLabel={L('다른 답장 더 보기', 'More replies')}
               accessibilityHint={regenCosts ? L('무료 코칭 1회를 써요', 'Uses 1 free coaching') : undefined}
@@ -312,25 +271,6 @@ export function AnalysisCard({ analysis, heat, revealKey, partnerName, selectedR
   );
 }
 
-/** 관심 있을 가능성 막대 — 가는 단색 막대(1.4 개편), 처음 도착한 결과면 0 에서 차오른다 */
-function InterestBar({ value, animate }: { value: number; animate: boolean }) {
-  const theme = useTheme();
-  const [width, setWidth] = useState(0);
-  const p = useSharedValue(animate ? 0 : value / 100);
-  useEffect(() => {
-    if (animate) p.value = withDelay(250, withTiming(value / 100, { duration: 1100, easing: Easing.out(Easing.cubic) }));
-    else p.value = value / 100;
-  }, [animate, value, p]);
-  const fill = useAnimatedStyle(() => ({ width: Math.max(10, p.value * width) }));
-  return (
-    <View onLayout={(e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width)} style={[styles.track, { backgroundColor: theme.surface }]}>
-      {width > 0 ? (
-        <Animated.View style={[styles.fill, { backgroundColor: theme.primary }, fill]} />
-      ) : null}
-    </View>
-  );
-}
-
 function Detail({ title, lines }: { title: string; lines: string[] }) {
   return (
     <View style={styles.detail}>
@@ -347,25 +287,17 @@ function Detail({ title, lines }: { title: string; lines: string[] }) {
 }
 
 const styles = StyleSheet.create({
-  // 회색 결과 말풍선 — 테두리·그림자 없이 면 하나(피클 결). 코치 쪽 첫 모서리만 작게
-  card: { borderRadius: 24, borderTopLeftRadius: 6, padding: Spacing.md + 2, gap: Spacing.lg, alignSelf: 'stretch' },
+  // 회색 결과 말풍선 — 테두리·그림자 없이 면 하나. 코치 쪽 첫 모서리만 작게
+  card: { borderRadius: 22, borderTopLeftRadius: 6, padding: Spacing.md + 2, gap: Spacing.md, alignSelf: 'stretch' },
+  summary: { paddingHorizontal: 2, paddingBottom: 2 },
   block: { gap: Spacing.sm },
-  inner: { borderRadius: 20, padding: Spacing.md + 2, gap: Spacing.md },
-  metric: { gap: Spacing.sm },
   flexShrink: { flexShrink: 1 },
-  rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.sm },
-  // 카드의 큰 숫자는 이것 하나 (예전 44pt → 28pt)
-  bigNumber: { fontSize: 28, lineHeight: 34, fontWeight: '700', letterSpacing: -0.8 },
-  bigUnit: { fontSize: 17, fontWeight: '700' },
-  track: { height: 6, borderRadius: Radius.pill, overflow: 'hidden' },
-  fill: { height: '100%', borderRadius: Radius.pill },
-  heatBox: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: Spacing.md },
-  nextRow: { flexDirection: 'row', gap: 6, alignItems: 'flex-start', paddingHorizontal: 2 },
+  nextRow: { flexDirection: 'row', gap: 6, alignItems: 'flex-start', paddingHorizontal: 2, paddingTop: 2 },
   nextIcon: { marginTop: 1 },
   moreRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, alignSelf: 'flex-start', minHeight: 24, paddingHorizontal: 2 },
   details: { gap: Spacing.md, paddingHorizontal: 2 },
   detail: { gap: 3 },
-  footer: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: -Spacing.xs },
+  footer: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   again: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: Spacing.lg, height: 40, borderRadius: Radius.pill },
   report: { flexDirection: 'row', alignItems: 'center', gap: 3, paddingVertical: Spacing.sm, paddingHorizontal: Spacing.xs },
 });
