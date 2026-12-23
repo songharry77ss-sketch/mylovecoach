@@ -241,7 +241,8 @@ interface ModeIO {
 /** 결과서·속마음·연습 요청. 결과는 모드별 스키마로 검증해 돌려준다 */
 export async function requestAi<M extends keyof ModeIO>(mode: M, input: ModeIO[M]['input'], options: CoachClientOptions = {}): Promise<ModeIO[M]['output']> {
   const parsed = parseAiRequest(withLang({ ...input, mode }));
-  if (!parsed.ok || parsed.mode === 'coach') throw new CoachError(L('요청 형식이 올바르지 않아요.', 'Something was wrong with the request.'), 'parse');
+  // 상대 분석 보고서(report)는 예전 앱을 위해 서버에만 남아 있다
+  if (!parsed.ok || parsed.mode === 'coach' || parsed.mode === 'report') throw new CoachError(L('요청 형식이 올바르지 않아요.', 'Something was wrong with the request.'), 'parse');
   if (isDemoMode) {
     if (parsed.mode === 'deep') return (await demoDeepReport(parsed.req)) as ModeIO[M]['output'];
     if (parsed.mode === 'mind') return (await demoMind(parsed.req)) as ModeIO[M]['output'];

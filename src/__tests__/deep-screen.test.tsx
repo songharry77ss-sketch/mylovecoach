@@ -58,7 +58,7 @@ jest.mock('react-native-reanimated', () => {
 });
 jest.mock('@expo/vector-icons', () => ({ Ionicons: Object.assign(() => null, { glyphMap: {} }) }));
 jest.mock('expo-image', () => ({ Image: () => null }));
-const mockCopy = jest.fn(async () => true);
+const mockCopy = jest.fn(async (_text: string) => true);
 jest.mock('expo-clipboard', () => ({ setStringAsync: (text: string) => mockCopy(text) }));
 jest.mock('@/lib/analytics', () => ({ track: jest.fn(), contentLoggingEnabled: () => false, currentSessionId: () => '' }));
 jest.mock('@/lib/supabase', () => ({ authAvailable: true }));
@@ -76,14 +76,7 @@ jest.mock('@/lib/billing/iap', () => ({
 let mockProducts: unknown[] | null = null;
 jest.mock('@/hooks/use-plan-products', () => ({ usePlanProducts: () => mockProducts }));
 jest.mock('@/lib/coach-client', () => {
-  class CoachError extends Error {
-    constructor(
-      message: string,
-      readonly code: string,
-    ) {
-      super(message);
-    }
-  }
+  class CoachError extends Error {}
   return { CoachError, requestAi: jest.fn(), requireAiConsent: jest.fn(async () => {}), aiRouteOf: () => null };
 });
 
@@ -227,7 +220,7 @@ describe('만들기', () => {
 
   it('실패하면 돈도 횟수도 쓰지 않았다고 알리고 다시 만들 수 있다', async () => {
     mount();
-    request.mockRejectedValueOnce(new CoachError('AI 서버와 통신하지 못했어요.', 'server'));
+    request.mockRejectedValueOnce(Object.assign(new CoachError('AI 서버와 통신하지 못했어요.', 'server'), { code: 'server' }));
     await press('결과서 만들기');
     expect(screen()).toContain('AI 서버와 통신하지 못했어요.');
     expect(screen()).toContain('돈도 횟수도 쓰지 않았어요.');

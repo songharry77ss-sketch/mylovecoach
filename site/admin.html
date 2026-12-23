@@ -285,7 +285,7 @@
   const TEMP = { hot: '🔥 뜨거움', warm: '☀️ 따뜻함', neutral: '🙂 보통', cold: '🧊 차가움', unknown: '· 알 수 없음' };
   const SCREEN = {
     '/': '홈', '/(tabs)': '홈', '/start': '첫 화면', '/my': '마이', '/practice': '연습 탭', '/tips': '팁',
-    '/crush/[id]': '채팅방', '/crush/[id]/report': '상대 분석 보고서', '/crush/[id]/edit': '상대 정보 수정', '/crush/new': '새 채팅방',
+    '/crush/[id]': '채팅방', '/crush/[id]/report': '속마음 결과서 (1.6.4 까지 상대 분석 보고서)', '/crush/[id]/edit': '상대 정보 수정', '/crush/new': '새 채팅방',
     '/practice/[id]': '연애 연습', '/practice/custom': '연습 상대 만들기', '/paywall': '결제 화면', '/mind': '속마음 풀이',
     '/kkti': 'KKTI 검사', '/kkti/result': 'KKTI 결과', '/quick': '빠른 코칭', '/settings/profile': '내 프로필', '/settings/api-key': 'AI 코치 연결',
   };
@@ -307,7 +307,7 @@
   const CHANNEL = { ios: 'App Store 앱', android: 'Play 스토어 앱', apk: 'APK 직접 설치', web: '웹 직접 방문' };
   const GENDER = { male: '남', female: '여', other: '기타' };
   // AI 답변 신고 (src/lib/ai-report-schema.ts 와 같은 값)
-  const REPORT_MODE = { coach: '답장 추천', report: '상대 분석 보고서', practice: '연애 연습', mind: '속마음 풀이' };
+  const REPORT_MODE = { coach: '답장 추천', deep: '속마음 결과서', report: '상대 분석 보고서', practice: '연애 연습', mind: '속마음 풀이' };
   const REPORT_REASON = { offensive: '불쾌·모욕', sexual: '성적·부적절', hate: '혐오·차별', dangerous: '위험·불법 조장', inaccurate: '사실과 다름', other: '기타' };
   const screenLabel = (s) => SCREEN[s] ?? s;
   const eventLabel = (n) => EVENT[n] ?? (n.startsWith('purchase_') ? `결제 결과: ${n.slice(9)}` : n.endsWith('_success') ? `${n.slice(0, -8)} 성공` : n);
