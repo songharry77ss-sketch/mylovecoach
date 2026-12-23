@@ -140,7 +140,7 @@ const drawSystemBars = (page, device, dark) =>
       const ink = dark ? '#fff' : '#000';
       const parts = [];
       if (ios && globalThis.__UI_LAB__.isIosCard(location.pathname)) {
-        parts.push(`<path fill="${dark ? '#0b0b0d' : '#ccc'}" d="M0 0H${w}V${top + 58}c0-16.7 0-25.1-2.9-34-3.5-9.8-11.3-17.7-21.1-21.2-9-2.8-17.4-2.8-34-2.8H58C41.3 ${top} 33 ${top} 24 ${top + 2.8} 14.2 ${top + 6.4} 6.4 ${top + 14.2} 2.9 ${top + 24} 0 ${top + 33} 0 ${top + 41.4} 0 ${top + 58}Z"/>`);
+        parts.push(`<path fill="${dark ? '#070809' : '#ccc'}" d="M0 0H${w}V${top + 58}c0-16.7 0-25.1-2.9-34-3.5-9.8-11.3-17.7-21.1-21.2-9-2.8-17.4-2.8-34-2.8H58C41.3 ${top} 33 ${top} 24 ${top + 2.8} 14.2 ${top + 6.4} 6.4 ${top + 14.2} 2.9 ${top + 24} 0 ${top + 33} 0 ${top + 41.4} 0 ${top + 58}Z"/>`);
       }
       const clock = new Date().toLocaleTimeString('ko-KR', { hour: 'numeric', minute: '2-digit', hour12: ios }).replace(/^\D+/, '');
       parts.push(`<text x="${ios ? 45.5 : 18}" y="${ios ? 32.3 : 19}" font-size="${ios ? 17 : 13}" font-weight="600">${clock}</text>`);

@@ -7,7 +7,7 @@ import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 
 const LIGHT = { backgroundColor: 'rgba(252,252,253,0.86)', backdropFilter: 'blur(16px)', boxShadow: 'inset 0 0 0 0.34px rgba(0,0,0,0.2)' } as ViewStyle;
-const DARK = { backgroundColor: 'rgba(28,29,33,0.8)', backdropFilter: 'blur(16px)', boxShadow: 'inset 0 0 0 0.34px rgba(255,255,255,0.3)' } as ViewStyle;
+const DARK = { backgroundColor: 'rgba(50,51,55,0.86)', backdropFilter: 'blur(16px)', boxShadow: 'inset 0 0 0 0.34px rgba(0,0,0,0.6)' } as ViewStyle;
 
 export const isLiquidGlassAvailable = () => true;
 

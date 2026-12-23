@@ -29,8 +29,9 @@ export function Header({ back, title, headerTitle, headerRight, headerStyle, hea
   const theme = useTheme();
   const { top } = useSafeAreaInsets();
   const navigation = useNavigation();
-  // 아이폰의 카드 화면은 끌어내려 닫는다 — 시스템이 뒤로 가기를 그리지 않는다
-  const backButton = back && !(ios && isIosCard(window.location.pathname)) ? (
+  // 아이폰의 카드 화면은 끌어내려 닫는다 — 시스템이 뒤로 가기를 그리지 않고, 머리말이 조금 더 아래에서 시작한다
+  const card = ios && isIosCard(window.location.pathname);
+  const backButton = back && !card ? (
     <Pressable accessibilityRole="button" accessibilityLabel="뒤로" onPress={() => navigation.goBack()} style={ios ? styles.iosBack : styles.androidBack}>
       {ios ? <GlassView style={[StyleSheet.absoluteFill, styles.glass]} /> : null}
       <svg width={24} height={24} viewBox="0 0 24 24" fill="none" stroke={theme.text} strokeWidth={ios ? 2.9 : 2} strokeLinecap={ios ? 'round' : 'butt'} strokeLinejoin={ios ? 'round' : 'miter'} style={{ position: 'relative' }}>
@@ -46,7 +47,7 @@ export function Header({ back, title, headerTitle, headerRight, headerStyle, hea
     </Text>
   );
   return (
-    <View style={[{ paddingTop: top, backgroundColor: theme.background }, headerStyle]}>
+    <View style={[{ paddingTop: top + (card ? 17 : 0), backgroundColor: theme.background }, headerStyle]}>
       {ios ? (
         <View style={styles.iosRow}>
           <View style={styles.iosSide}>{backButton}</View>
