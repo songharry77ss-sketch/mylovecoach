@@ -1,6 +1,6 @@
 /**
  * 대화방 한 바퀴 (1.7.0) — 비회원 첫 답 → 잠긴 답 → 가입으로 열기 → 이용권, 그리고 거절당한 대화·못 읽은 캡처·처음 보는 상대.
- * 목록 끝 카드와 안내 줄, 결과서 카드가 늘 하나씩만, 맞는 때에 보이는지 본다.
+ * 목록 끝 카드와 안내 줄, 결과서 카드가 늘 하나씩만, 맞는 때에 보이는지. 방금 온 잠긴 답에서 결제 시트가 한 번만 저절로 올라오는지 본다.
  */
 import { act } from 'react';
 import { Text } from 'react-native';
@@ -33,14 +33,25 @@ jest.mock('@/lib/config', () => ({
 jest.mock('react-native-worklets', () => jest.requireActual('react-native-worklets/src/mock'));
 jest.mock('react-native-reanimated', () => ({ ...jest.requireActual('react-native-reanimated/mock'), useReducedMotion: () => false }));
 const mockPush = jest.fn();
+const mockRouter = { push: mockPush, replace: jest.fn(), back: jest.fn(), setParams: jest.fn(), dismissTo: jest.fn() };
+let mockParams: Record<string, string> = { id: 'c1' };
+let mockFocused = true;
+let mockTyping = false;
 jest.mock('expo-router', () => {
   const { createElement, Fragment } = jest.requireActual('react');
   return {
-    Stack: { Screen: () => createElement(Fragment, null) },
-    useLocalSearchParams: () => ({ id: 'c1' }),
-    useRouter: () => ({ push: mockPush, replace: jest.fn(), back: jest.fn(), setParams: jest.fn(), dismissTo: jest.fn() }),
+    // 머리말의 오른쪽 버튼도 그린다
+    Stack: { Screen: ({ options }: { options: { headerRight?: () => unknown } }) => createElement(Fragment, null, options.headerRight?.()) },
+    useIsFocused: () => mockFocused,
+    useLocalSearchParams: () => mockParams,
+    useRouter: () => mockRouter,
   };
 });
+jest.mock('@/hooks/use-keyboard', () => ({ useKeyboardVisible: () => mockTyping }));
+jest.mock('@/lib/billing/iap', () => ({ billingSupported: true }));
+jest.mock('expo-clipboard', () => ({ setStringAsync: jest.fn(async () => true) }));
+let mockReportEntry = true;
+jest.mock('@/hooks/use-report-way', () => ({ useReportEntry: () => mockReportEntry }));
 jest.mock('@/components/ui/toast', () => ({ useToast: () => ({ show: jest.fn() }) }));
 jest.mock('@/lib/analytics', () => ({ track: jest.fn(), trackScreen: jest.fn(), flushAnalytics: jest.fn(), contentLoggingEnabled: () => false, currentSessionId: () => 's', BASIC_LOG_VERSION: 3 }));
 // 가입을 쓸 수 있는 빌드
@@ -110,6 +121,7 @@ async function enter(state: Partial<AppState>, messages: ChatMessage[], who: Par
     previewCount: 0,
     aiTrouble: null,
     signupNudgeDismissedAt: null,
+    analysisCache: {},
     crushes: { c1: { ...crush, ...who } },
     messages: { c1: messages },
     ...state,
@@ -129,13 +141,34 @@ beforeAll(async () => {
   global.fetch = jest.fn(async () => ({ ok: true, status: 200, json: async () => ({ analysis: ANSWER }), headers: { get: () => null } })) as unknown as typeof fetch;
   for (let i = 0; i < 50 && !useAppStore.persist.hasHydrated(); i += 1) await act(flush);
 });
-beforeEach(() => jest.clearAllMocks());
+beforeEach(() => {
+  jest.clearAllMocks();
+  mockParams = { id: 'c1' };
+  mockFocused = true;
+  mockTyping = false;
+  mockReportEntry = true;
+});
 afterEach(() => {
   act(() => screen?.unmount());
   screen = null;
   jest.clearAllTimers();
 });
 afterAll(() => jest.useRealTimers());
+
+/** 질문 칩을 눌러 보내고 답이 올 때까지 기다린다 */
+const askChip = (label: string) =>
+  act(async () => {
+    button(label).props.onPress();
+    for (let i = 0; i < 30; i += 1) await flush();
+  });
+const wait = (ms: number) => act(async () => void jest.advanceTimersByTime(ms));
+/** 흉내 낸 값(키보드·화면 초점)을 화면이 다시 읽게 한다 */
+const redraw = () =>
+  act(async () => {
+    useAppStore.setState({ signupNudgeDismissedAt: Date.now() });
+    await flush();
+  });
+const lastId = () => useAppStore.getState().messages.c1.at(-1)!.id;
 
 it('비회원 첫 답 — 모두 열려 있고, 결과서 카드와 가입 권유가 이어진다', async () => {
   await enter({}, [mine(), coach()]);
@@ -217,6 +250,117 @@ it('못 읽은 캡처 — 횟수를 쓰지 않았다고 말하고, 다시 올리
   await press('다시 올리기');
   await act(flush);
   expect(useAppStore.getState().messages.c1[2]).toMatchObject({ role: 'user', imageUri: 'file:///room.png', text: '이 사람 관심 있어?' });
+});
+
+describe('첫 결과가 도착하는 순간', () => {
+  const start = async () => {
+    await enter({ usage: { total: 0, day: '', dayCount: 0 } }, []);
+    await askChip('첫 메시지 뭐라고 보낼까?');
+    expect(shown()).toContain('다음에가 금요일이지? 맞지?');
+  };
+  const ends = /무료 맛보기를 다 썼어요|가입하면 3회 더 무료|결과서 카드/;
+
+  it('「이제 끝」이라고 하지 않고 이어 물을 말만 둔다. 20초가 지나면 그때 보인다', async () => {
+    await start();
+    expect(shown()).not.toMatch(ends);
+    for (const next of ['이거 보내면 뭐라고 올까?', '더 짧게 바꿔 줘', '만나자고 하려면?']) expect(button(next)).toBeTruthy();
+    await wait(20_000);
+    for (const text of ['무료 맛보기를 다 썼어요', '가입하면 3회 더 무료', '결과서 카드']) expect(shown()).toContain(text);
+  });
+
+  it('답장을 복사하면 바로 보인다', async () => {
+    await start();
+    await press('답장 1 복사하기');
+    expect(shown()).toContain('무료 맛보기를 다 썼어요');
+  });
+
+  it('손으로 끝까지 내려도 보인다 — 도착할 때 저절로 움직인 스크롤은 세지 않는다', async () => {
+    await start();
+    const list = screen!.root.findAll((n) => typeof n.props.onScrollBeginDrag === 'function')[0];
+    const end = { nativeEvent: { contentOffset: { x: 0, y: 700 }, contentSize: { width: 390, height: 1200 }, layoutMeasurement: { width: 390, height: 500 } } };
+    await act(async () => list.props.onScroll(end));
+    expect(shown()).not.toMatch(ends);
+    await act(async () => {
+      list.props.onScrollBeginDrag();
+      list.props.onScroll(end);
+    });
+    expect(shown()).toContain('무료 맛보기를 다 썼어요');
+  });
+
+  it('다시 들어온 방의 옛 첫 결과에는 바로 보인다', async () => {
+    await enter({ usage: { total: 1, day: dayKey(now), dayCount: 0 } }, [mine(), coach()]);
+    expect(shown()).toContain('무료 맛보기를 다 썼어요');
+  });
+});
+
+describe('방금 온 잠긴 답', () => {
+  const askLocked = async () => {
+    await enter({ member: MEMBER }, [mine(), coach()]);
+    await askChip('만나자고 하려면 뭐라고 할까?');
+    expect(useAppStore.getState().messages.c1.at(-1)).toMatchObject({ role: 'coach', preview: true });
+  };
+
+  it('카드를 잠깐 보여 준 뒤 결제 시트가 한 번만 저절로 올라온다', async () => {
+    await askLocked();
+    expect(shown()).toContain('추천 답장이 잠겨 있어요');
+    expect(mockPush).not.toHaveBeenCalled();
+    await wait(1500);
+    expect(mockPush).toHaveBeenCalledTimes(1);
+    expect(mockPush).toHaveBeenCalledWith(paywallTarget('unlock', { crushId: 'c1', messageId: lastId() }));
+    await wait(60_000);
+    expect(mockPush).toHaveBeenCalledTimes(1);
+  });
+
+  it('글을 쓰는 중이거나, 화면을 떠났거나, 그 사이 열었으면 올라오지 않는다', async () => {
+    await askLocked();
+    mockTyping = true;
+    await redraw();
+    await wait(1500);
+    expect(mockPush).not.toHaveBeenCalled();
+
+    act(() => screen?.unmount());
+    mockTyping = false;
+    await askLocked();
+    mockFocused = false;
+    await redraw();
+    await wait(1500);
+    expect(mockPush).not.toHaveBeenCalled();
+
+    act(() => screen?.unmount());
+    mockFocused = true;
+    await askLocked();
+    await act(async () => {
+      useAppStore.setState({ wallet: { ...EMPTY_WALLET, passUntil: now + 60 * 60 * 1000 } });
+      await flush();
+    });
+    await wait(1500);
+    expect(mockPush).not.toHaveBeenCalled();
+  });
+
+  it('예전에 받아 둔 잠긴 답에 다시 들어온 것이면 올라오지 않는다', async () => {
+    await enter({ member: MEMBER }, [mine(), coach({ preview: true })]);
+    await wait(5000);
+    expect(mockPush).not.toHaveBeenCalled();
+  });
+});
+
+it('홈에서 채워 준 글은 입력창에만 넣고 보내지 않는다', async () => {
+  const draft = '답장을 보냈는데 아직 답이 없어. '.repeat(20);
+  mockParams = { id: 'c1', compose: '1', draft };
+  await enter({ member: MEMBER }, [mine(), coach()]);
+  const input = screen!.root.findAll((n) => typeof n.props.onChangeText === 'function')[0];
+  expect(input.props.value).toBe(draft.slice(0, 200));
+  expect(useAppStore.getState().messages.c1).toHaveLength(2);
+});
+
+it('결과서를 살 수 없는 스토어에서는 머리말에도 결과서로 가는 버튼이 없다', async () => {
+  await enter({ member: MEMBER }, [mine(), coach()]);
+  expect(button('속마음 결과서')).toBeTruthy();
+  act(() => screen?.unmount());
+  mockReportEntry = false;
+  await enter({ member: MEMBER }, [mine(), coach()]);
+  expect(button('속마음 결과서')).toBeUndefined();
+  expect(button('상대 정보')).toBeTruthy();
 });
 
 it('처음 보는 상대 — 관계 하나만 고르면 저장하고, 그다음에 이름을 묻는다', async () => {

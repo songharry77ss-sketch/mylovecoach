@@ -117,7 +117,7 @@ const answered = ({ crush, image, first }: Talk, at = now - 30_000) =>
     { id: 'c1', role: 'coach', createdAt: at, analysis: first, heat: { before: 8, after: 17, delta: 9 } },
   ]);
 /** 무료를 다 쓴 뒤 미리보기로 두 번째 답(c2)을 받은 방 — 요약 뒷부분·관심도·추천 답장이 가려진다 */
-const locked = (talk: Talk, analysis = talk.second, text = talk.question): Partial<AppState> => {
+const locked = (talk: Talk, analysis = talk.second, text = talk.question, preview: ChatMessage['preview'] = true): Partial<AppState> => {
   const first = answered(talk, now - 4 * HOUR);
   const id = talk.crush.id;
   return {
@@ -126,7 +126,7 @@ const locked = (talk: Talk, analysis = talk.second, text = talk.question): Parti
       [id]: [
         ...(first.messages?.[id] ?? []),
         { id: 'u2', crushId: id, role: 'user', createdAt: now - 50_000, text },
-        { id: 'c2', crushId: id, role: 'coach', createdAt: now - 30_000, analysis, heat: { before: 17, after: 15, delta: -2 }, preview: true },
+        { id: 'c2', crushId: id, role: 'coach', createdAt: now - 30_000, analysis, heat: { before: 17, after: 15, delta: -2 }, preview },
       ],
     },
   };
@@ -179,6 +179,10 @@ const LIST: LabScenario[] = [
   { name: 'chat-locked', title: '대화방 — 회원 잠금 미리보기', route: '/crush/minsu', state: { ...MEMBER, ...OUT, ...locked(TALK) } },
   { name: 'chat-locked-guest', title: '대화방 — 비회원 잠금 미리보기', route: '/crush/minsu', state: { ...OUT, ...locked(TALK) } },
   { name: 'chat-locked-free', title: '대화방 — 잠긴 답, 막 가입해 무료가 생김', route: '/crush/minsu', state: { ...locked(TALK), ...JUST_JOINED } },
+  { name: 'chat-locked-all', title: '대화방 — 그날 두 번째 잠긴 답 (답장 모두 잠김)', route: '/crush/minsu', state: { ...MEMBER, ...OUT, ...SALE_REST, ...locked(TALK, TALK.second, TALK.question, 'all') } },
+  { name: 'chat-first-live', title: '대화방 — 첫 결과가 막 도착한 순간', route: '/crush/minsu', state: emptyRoom(TALK), steps: [...ask(TALK.question), { see: '그 드라마 마지막 화 봤어' }] },
+  { name: 'chat-auto-sheet', title: '대화방 — 잠긴 답에서 저절로 올라온 결제 시트', route: '/crush/minsu', state: { ...MEMBER, ...USED, ...SALE_REST, ...answered(TALK, now - 4 * HOUR) }, steps: [...ask(TALK.question), { see: '지금 열기' }] },
+  { name: 'chat-draft', title: '대화방 — 홈에서 채워 준 글', route: `/crush/minsu?compose=1&draft=${encodeURIComponent('답장을 보냈는데 아직 답이 없어. 기다릴까, 한마디 더 할까?')}`, state: { ...MEMBER, ...answered(TALK, now - 4 * HOUR) }, steps: [{ wait: 800 }] },
   { name: 'chat-locked-advice', title: '대화방 — 회원 잠긴 조언형 답', route: '/crush/minsu', state: { ...MEMBER, ...OUT, ...SALE_REST, ...locked(TALK, ADVICE, '크리스마스에 고백해도 될까?') } },
   { name: 'chat-out', title: '대화방 — 회원 무료 소진 (열린 답)', route: '/crush/minsu', state: { ...MEMBER, ...OUT, ...SALE_REST, ...answered(TALK, now - 4 * HOUR) } },
   { name: 'chat-opened', title: '대화방 — 잠긴 답을 무료 1회로 연 뒤', route: '/crush/minsu', state: { ...locked(TALK), ...JUST_JOINED }, steps: [{ tap: '무료 1회로 열기' }, { wait: 1600 }] },
@@ -285,6 +289,7 @@ const LIST: LabScenario[] = [
   { name: 'en-chat-locked', title: '영어 대화방 — 잠금 미리보기', route: '/crush/alex', state: { ...MEMBER, ...OUT, ...locked(TALK_EN) }, lang: 'en' },
   { name: 'en-chat-locked-guest', title: '영어 대화방 — 비회원 잠금 미리보기', route: '/crush/alex', state: { ...OUT, ...locked(TALK_EN) }, lang: 'en' },
   { name: 'en-chat-first', title: '영어 대화방 — 비회원 첫 답', route: '/crush/alex', state: { ...answered(TALK_EN), ...USED }, lang: 'en' },
+  { name: 'en-chat-first-live', title: '영어 대화방 — 첫 결과가 막 도착한 순간', route: '/crush/alex', state: emptyRoom(TALK_EN), lang: 'en', steps: [{ type: TALK_EN.question }, { tap: 'Send to coach' }, { see: 'Ask a friend to pick' }] },
   { name: 'en-chat-out', title: '영어 대화방 — 회원 무료 소진', route: '/crush/alex', state: { ...MEMBER, ...OUT, ...SALE_REST, ...answered(TALK_EN, now - 4 * HOUR) }, lang: 'en' },
   { name: 'en-chat-who', title: '영어 대화방 — 누구랑 한 대화예요?', route: '/crush/minsu', state: { ...MEMBER, ...answered({ ...stranger, first: TALK_EN.first }) }, lang: 'en', scroll: 'Who’s this chat with' },
   { name: 'en-my-week', title: '영어 마이 — 7일 이용권 이용 중, 결과서 1건', route: '/my', state: { ...MEMBER, ...answered(TALK_EN), wallet: { passUntil: now + 6 * DAY, credits: 0, reports: 1, granted: [] } }, lang: 'en' },
