@@ -1,23 +1,23 @@
 {
-  "at": "2026-12-22T07:13:32.005Z",
-  "scored": 75,
+  "at": "2026-12-23T06:47:56.876Z",
+  "scored": 77,
   "measuring": 5,
   "base": {
     "views": 127,
     "spread": 0
   },
   "kinds": {
-    "reel": 0.45,
-    "carousel": -1.62,
+    "reel": 0.44,
+    "carousel": -1.63,
     "image": -1.45
   },
   "formats": {
     "chat-reel": {
-      "n": 15,
-      "mean": 0.61,
-      "score": 0.58,
+      "n": 16,
+      "mean": 0.59,
+      "score": 0.57,
       "views": 151,
-      "spread": 1.4
+      "spread": 1.3
     },
     "pick-carousel": {
       "n": 6,
@@ -34,16 +34,16 @@
       "spread": 0
     },
     "list-carousel": {
-      "n": 4,
-      "mean": -2.22,
-      "score": -1.96,
-      "views": 12,
+      "n": 5,
+      "mean": -2.17,
+      "score": -1.97,
+      "views": 13,
       "spread": 0
     },
     "kkti-pair": {
       "n": 5,
       "mean": -2.04,
-      "score": -1.88,
+      "score": -1.89,
       "views": 16,
       "spread": 0
     },
@@ -92,9 +92,9 @@
   },
   "topics": {
     "썸": {
-      "n": 48,
-      "score": -0.58,
-      "views": 100,
+      "n": 49,
+      "score": -0.6,
+      "views": 98,
       "spread": 0.5
     },
     "연락 텀·읽씹": {
@@ -128,10 +128,10 @@
       "spread": 0
     },
     "약속·데이트": {
-      "n": 8,
+      "n": 9,
       "score": 0.15,
-      "views": 118,
-      "spread": 1.7
+      "views": 122,
+      "spread": 1.5
     },
     "애착유형": {
       "n": 1,
@@ -140,14 +140,14 @@
       "spread": 0
     },
     "꼴: 대비": {
-      "n": 5,
-      "score": 0.36,
-      "views": 161,
-      "spread": 0.7
+      "n": 6,
+      "score": 0.35,
+      "views": 160,
+      "spread": 0.6
     },
     "커플": {
-      "n": 9,
-      "score": 0.35,
+      "n": 10,
+      "score": 0.34,
       "views": 153,
       "spread": 0.5
     }
