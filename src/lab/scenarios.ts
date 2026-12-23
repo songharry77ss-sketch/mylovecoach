@@ -346,7 +346,7 @@ const LIST: LabScenario[] = [
   // ── 스토어 소개 그림 재료 — 무료·결제 안내가 없는 회원 화면 ───────
   { name: 'store-replies', title: '스토어 — 답장 세 장', route: '/crush/minsu', state: { ...MEMBER, ...answered(TALK) }, scroll: '이번 주 금요일은 어때' },
   { name: 'store-text', title: '스토어 — 글로 물은 답', route: '/crush/minsu', state: { ...MEMBER, ...asked(TALK) } },
-  { name: 'en-store-replies', title: '영어 스토어 — 답장 세 장', route: '/crush/alex', state: { ...MEMBER, ...answered(TALK_EN) }, lang: 'en', scroll: 'How about this Friday then' },
+  { name: 'en-store-replies', title: '영어 스토어 — 답장 세 장', route: '/crush/alex', state: { ...MEMBER, ...answered(TALK_EN) }, lang: 'en', scroll: 'ooh friday works' },
   { name: 'en-store-signals', title: '영어 스토어 — 관심 신호를 펼침', route: '/crush/alex', state: { ...MEMBER, ...answered(TALK_EN) }, lang: 'en', steps: [{ tap: 'see why' }] },
   { name: 'en-store-explore', title: '영어 스토어 — 탐색', route: '/tips', state: { ...MEMBER, ...answered(TALK_EN) }, lang: 'en' },
   { name: 'en-store-mind', title: '영어 스토어 — 속마음 풀이', route: '/mind?history=0', state: { ...MEMBER, mindHistory: [{ situation: 'They read my text 3 hours ago and still no reply. Are they losing interest?', perspective: 'male', reading: MIND_EN, at: now - HOUR }] }, lang: 'en' },
