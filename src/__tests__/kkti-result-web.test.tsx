@@ -77,6 +77,8 @@ function storeButtons(os: typeof Platform.OS, userAgent = '') {
   const replaced = jest.replaceProperty(Platform, 'OS', os);
   restoreOs = () => replaced.restore();
   Object.defineProperty(globalThis, 'navigator', { configurable: true, writable: true, value: { userAgent, maxTouchPoints: 5 } });
+  // 웹 화면은 주소창에서 카드 그림 주소를 읽는다 (테스트 환경에는 없다)
+  Object.defineProperty(globalThis, 'location', { configurable: true, writable: true, value: { origin: 'https://lovecoach.craving.win' } });
   act(() => {
     renderer = create(
       <SafeAreaProvider initialMetrics={{ frame: { x: 0, y: 0, width: 390, height: 844 }, insets: { top: 0, left: 0, right: 0, bottom: 0 } }}>
@@ -102,6 +104,7 @@ afterEach(() => {
   restoreOs?.();
   if (navigatorBefore) Object.defineProperty(globalThis, 'navigator', navigatorBefore);
   else delete (globalThis as { navigator?: unknown }).navigator;
+  delete (globalThis as { location?: unknown }).location;
   jest.useRealTimers();
 });
 
