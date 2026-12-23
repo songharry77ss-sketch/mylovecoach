@@ -14,8 +14,8 @@ export interface CouponRule {
 }
 
 export const COUPONS: Record<string, CouponRule> = {
-  // 2026-11-19 사장님 요청 — 「FINISH 입력하면 3일 무제한」
-  FINISH: { days: 3 },
+  // 2026-11-19 사장님 요청 — 「FINISH 입력하면 3일 무제한」. 알린 기간대로 2027-02-19 한국 시간 24시까지
+  FINISH: { days: 3, until: '2027-02-20T00:00:00+09:00' },
 };
 
 /** 「 finish 」·「Fin-ish」 → 「FINISH」. 영문·숫자만 남기고 대문자로 (24자까지) */
