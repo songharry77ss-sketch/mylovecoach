@@ -158,7 +158,7 @@ function Report({ crush, user }: { crush: Crush; user: UserProfile }) {
 
   return (
     <View style={styles.flex}>
-      <Stack.Screen options={{ title: phase === 'closed' ? L('상대 분석 보고서', 'Crush report') : TITLE }} />
+      <Stack.Screen options={{ title: phase !== 'closed' ? TITLE : crush.report ? L('상대 분석 보고서', 'Crush report') : '' }} />
       {/* 모습이 바뀌면 맨 위부터 다시 — 잠긴 것이 열릴 때만 보던 자리를 지킨다 */}
       <Screen key={past ? `past-${past.at}` : shown && !making ? `report-${shown.at}` : phase} safeBottom={!bar} contentStyle={bar ? styles.aboveBar : styles.content}>
         {phase === 'making' ? <ReportMaking startedAt={job?.startedAt ?? Date.now()} /> : null}
