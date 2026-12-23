@@ -35,10 +35,10 @@ export function salePopupEligible(now = Date.now()): boolean {
 }
 
 /** 결제 화면이 「방금 그 답」을 보여 줄 수 있게 넘기는 것 — 어느 상대의 어느 코치 메시지인지 */
-export interface PaywallContext {
+export type PaywallContext = {
   crushId?: string;
   messageId?: string;
-}
+};
 
 /** 결제 화면으로 갈 때의 경로 — 무료를 다 써서 막혔고 특가를 열 수 있으면 특가 팝업 */
 export function paywallTarget(reason: PaywallReason, context: PaywallContext = {}, now = Date.now()): { pathname: '/sale' | '/paywall'; params: { reason: PaywallReason } & PaywallContext } {

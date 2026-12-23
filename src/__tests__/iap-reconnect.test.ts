@@ -219,7 +219,7 @@ describe('1년권 (iOS 자동 갱신 없는 구독 · Android 선불 요금제)'
     const asked = mockIap.fetchProducts.mock.calls.map(([req]) => req as { skus: string[]; type: string });
     expect(asked.find((r) => r.type === 'in-app')?.skus).not.toEqual(expect.arrayContaining(['mylovecoach.pass.year']));
     expect(asked.flatMap((r) => r.skus)).not.toContain('mylovecoach.premium.lifetime');
-    expect(list.map((p) => p.plan)).toEqual(['day', 'year', 'credits']);
+    expect(list.map((p) => p.plan)).toEqual(['day', 'report', 'pass7', 'year', 'credits']);
     // 아이폰은 스토어가 준 가격을 그대로 쓴다 (App Store 가격대가 29,800원이 아닐 수 있다)
     expect(list.find((p) => p.plan === 'year')).toMatchObject({ productId: 'mylovecoach.pass.year', displayPrice: '₩29,900', available: true });
   });

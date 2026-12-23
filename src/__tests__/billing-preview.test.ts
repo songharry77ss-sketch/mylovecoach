@@ -31,9 +31,10 @@ describe('previewAvailable', () => {
       useAppStore.getState().markPreviewUsed(dayKey(now));
     }
     expect(previewAvailable(now)).toBe(false);
-    expect(previewAvailable(now + 24 * 60 * 60 * 1000)).toBe(true);
-    // 날이 바뀐 뒤 처음 쓰면 1부터 다시 센다
-    useAppStore.getState().markPreviewUsed(dayKey(now + 24 * 60 * 60 * 1000));
+    // 어제 다 썼으면 오늘은 다시 쓸 수 있고, 1부터 다시 센다
+    useAppStore.setState({ previewDay: dayKey(now - 24 * 60 * 60 * 1000), previewCount: PREVIEWS_PER_DAY });
+    expect(previewAvailable(now)).toBe(true);
+    useAppStore.getState().markPreviewUsed(dayKey(now));
     expect(useAppStore.getState().previewCount).toBe(1);
   });
   it('무료가 남아 있거나 이용권이 있으면 미리보기가 필요 없다', () => {
