@@ -74,7 +74,7 @@ npx tsc --noEmit && npx eslint src --max-warnings=0 && npx jest
 - `src/lib/billing/` — 파는 요금제 4종(`SELLING_PLANS`): 하루 이용권·횟수권(소모성, 기기 지갑 `wallet` 에 충전) + 주간 구독·1년권(스토어 구매 내역으로 판정). 1년권(2026-11-07~)은 iOS 자동 갱신 없는 구독·Play 선불 요금제 `year`, 만료는 결제 시각 + 1년(`yearPassEnd`). 평생권은 판매 중지(2026-11-08 두 스토어 판매 중단 적용 — `tools/lifetime-stop.mjs`), 이미 산 사람만 인정
 - `modules/floating-bubble/` — 안드로이드 플로팅 버블 로컬 Expo 모듈 (iOS·웹은 아무것도 안 함, 스토어 빌드에서는 빠짐 — 아래 「알아둘 함정」)
 - `api/` — Vercel 서버리스 (`coach.ts` 가 Gemini 호출, `track.ts`·`admin.ts` 는 이용 기록, `team.ts` 는 관리자가 허용한 팀원 무제한 확인 — `docs/ANALYTICS_SETUP.md`, `report.ts` 는 AI 답변 신고 — 앱의 `components/coach/ai-report-sheet.tsx`, 플레이 생성형 AI 정책상 필수)
-- KKTI 공유·궁합: `src/lib/kkti.ts` 의 `kktiMatch`(둘의 궁합 — 누구를 먼저 넣어도 같은 결과), 공유 링크 `/k/내코드[-상대코드]` → `api/_kkti-share.ts`(카톡·인스타가 읽는 미리보기 태그를 준 뒤 결과 화면으로 넘김), 결과 카드 그림 `api/kkti-card.ts`·`api/_kkti-card.ts`(og·story·square, 글꼴·이모지는 `api/_assets/`). 주소창에서 복사한 앱 화면 주소(`/kkti`, `/kkti/result?a=…`)는 미리보기 수집기(user-agent)가 열 때만 `vercel.json` 의 `has` 규칙이 같은 함수로 넘긴다(`via=app`, 캐시 안 함 — 사람과 검색 엔진은 앱 화면). 앱 화면 머리말의 기본 미리보기(og)와 아이폰 앱 설치 배너는 `tools/copy-site.mjs` 가 빌드 뒤 `dist/index.html` 에 넣는다(KKTI 화면에서는 배너를 띄우지 않음). 채널별 실행안은 `docs/CHANNEL_PLAYBOOK.md`
+- KKTI 공유·궁합: `src/lib/kkti.ts` 의 `kktiMatch`(둘의 궁합 — 누구를 먼저 넣어도 같은 결과), 공유 링크 `/k/내코드[-상대코드]` → `api/_kkti-share.ts`(카톡·인스타가 읽는 미리보기 태그를 준 뒤 결과 화면으로 넘김), 결과 카드 그림 `api/kkti-card.ts`·`api/_kkti-card.ts`(og·story·square, 글꼴·이모지는 `api/_assets/`). 주소창에서 복사한 앱 화면 주소(`/kkti`, `/kkti/result?a=…`)는 미리보기 수집기(user-agent)가 열 때만 `vercel.json` 의 `has` 규칙이 같은 함수로 넘긴다(`via=app`, 캐시 안 함 — 사람과 검색 엔진은 앱 화면). 앱 화면 머리말의 기본 미리보기(og)와 아이폰 앱 설치 배너는 `tools/copy-site.mjs` 가 빌드 뒤 `dist/index.html` 에 넣는다(KKTI 를 포함한 모든 한국어 쪽). 채널별 실행안은 `docs/CHANNEL_PLAYBOOK.md`
 - `tools/` — 스토어 자동화 스크립트. 워크플로가 이걸 불러 쓴다
 - `docs/TESTER_GUIDE.md` — 테스터에게 보낼 안내문과 설치 링크, `docs/MARKETING.md` — 틱톡·X·스레드 마케팅 실행안
 - 화면 사진: 화면을 고쳤으면 커밋 메시지에 `[shots]`(또는 `[shots paywall-*]`)를 넣어 올리면 GitHub 가 아이폰·안드로이드 화면을 찍어 준다. 장면은 `src/lab/scenarios.ts`, 받는 법은 `docs/UI_LAB.md`
@@ -110,7 +110,7 @@ npx tsc --noEmit && npx eslint src --max-warnings=0 && npx jest
 - 내부 앱 공유(`play-share.yml`)는 앱이 「앱 초안」이면 `NOT_PUBLISHED` 로 거부된다. 앱 설정 체크리스트를 끝내면 쓸 수 있다.
 - `git push` 가 거부되면 다른 세션(휴대폰·클라우드)이 같은 브랜치에 올렸을 수 있다. diff 를 먼저 보고 rebase.
 - KKTI 문항·선택지 순서를 바꾸면 이미 퍼진 공유 링크의 결과가 달라진다(`CODE_SALT` 를 올려 「다시 하기」로 안내). 유형·궁합 등급·축 이모지를 바꾸면 `npx tsx scripts/make-kkti-emoji.ts` 로 카드용 이모지 그림을 다시 받는다(빠지면 테스트가 실패). 카드 그림은 satori 로 그리는데 상자 크기 기본값이 content-box 라 `box()` 도우미가 border-box·relative 를 깔아 둔다.
-- KKTI 공유 주소는 빌드 변수 `EXPO_PUBLIC_KKTI_SITE`(https 주소)로 바꿀 수 있다 — 썸 상대에게 보내도 연애 코치 앱인 게 드러나지 않는 전용 주소용. 그 주소를 같은 Vercel 프로젝트에 연결한 뒤에 넣는다. 저장값은 주소(출처)마다 따로라, 주소를 바꾸면 예전 주소에서 테스트한 사람은 새 주소에서 「내 결과」로 인식되지 않는다(친구 결과를 보는 사람으로 보임). 앱(iOS·안드로이드) 쪽 KKTI 화면 변경은 다음 스토어 빌드부터, 웹은 배포 즉시 적용된다.
+- KKTI 공유 주소는 빌드 변수 `EXPO_PUBLIC_KKTI_SITE`(https 주소)로 바꿀 수 있다 — 썸 상대에게 보내도 연애 코치 앱인 게 드러나지 않는 전용 주소용. 그 주소를 같은 Cloudflare Worker(`wrangler.jsonc` 의 `routes`)에 연결한 뒤에 넣는다. 저장값은 주소(출처)마다 따로라, 주소를 바꾸면 예전 주소에서 테스트한 사람은 새 주소에서 「내 결과」로 인식되지 않는다(친구 결과를 보는 사람으로 보임). 앱(iOS·안드로이드) 쪽 KKTI 화면 변경은 다음 스토어 빌드부터, 웹은 배포 즉시 적용된다.
 
 ## 현재 상태와 남은 일
 

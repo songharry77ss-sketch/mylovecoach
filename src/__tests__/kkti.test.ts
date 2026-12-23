@@ -289,7 +289,7 @@ describe('답 코드 · 결과 링크', () => {
 
   it('결과 링크와 공유 문구', () => {
     const r = computeKkti(answersFor('후빠폭밀'));
-    expect(resultUrl(r.encoded)).toBe(`https://mylovecoach.vercel.app/kkti/result?a=${r.encoded}`);
+    expect(resultUrl(r.encoded)).toBe(`https://lovecoach.craving.win/kkti/result?a=${r.encoded}`);
     expect(r.url).toBe(resultUrl(r.encoded));
     // 공유 문구에는 미리보기 그림이 붙는 짧은 주소(/k/코드)가 들어간다
     const text = shareText(r);

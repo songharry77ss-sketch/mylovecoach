@@ -36,7 +36,7 @@ My Love Coach ist im App Store in mehr als 170 Ländern und Regionen (mit Ausnah
 
 CRAVING ist das Team hinter My Love Coach, einem KI-Dating-Coach, der gemeinsam mit Forschenden der Psychologie an der Korea University entwickelt wurde. Die App wurde erstmals im Herbst 2026 in Südkorea veröffentlicht.
 
-- Website: https://mylovecoach.vercel.app/en/
+- Website: https://lovecoach.craving.win/en/
 - App Store: https://apps.apple.com/app/id6813404855
 - Google Play: https://play.google.com/store/apps/details?id=app.mylovecoach.android
 - Instagram: @my.lovecoach

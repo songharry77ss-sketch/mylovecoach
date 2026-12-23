@@ -8,7 +8,7 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { spawn } from 'node:child_process';
 
-const SITE = process.env.MYLOVECOACH_SITE ?? 'https://mylovecoach.vercel.app';
+const SITE = process.env.MYLOVECOACH_SITE ?? 'https://lovecoach.craving.win';
 const root = process.env.MYLOVECOACH_SECRETS ?? join(homedir(), 'wolha-secrets');
 const file = join(root, 'mylovecoach-admin-token.txt');
 if (!existsSync(file)) {

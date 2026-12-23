@@ -49,7 +49,7 @@
 
 크레이빙(CRAVING)은 「나만의 연애코치」를 만드는 팀이다. 「나만의 연애코치」는 고려대학교 심리학 연구진이 개발한 연애 특화 AI 코치로, 2026년 가을 국내에 처음 출시됐다.
 
-- 웹: https://mylovecoach.vercel.app (영어 https://mylovecoach.vercel.app/en/)
+- 웹: https://lovecoach.craving.win (영어 https://lovecoach.craving.win/en/)
 - App Store: https://apps.apple.com/app/id6813404855
 - Google Play: https://play.google.com/store/apps/details?id=app.mylovecoach.android
 - 인스타그램: @my.lovecoach

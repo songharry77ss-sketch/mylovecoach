@@ -42,7 +42,7 @@ My Love Coach is available on the App Store in more than 170 countries and regio
 
 CRAVING is the team behind My Love Coach (나만의 연애코치), an AI dating coach developed with psychology researchers at Korea University. The app first launched in South Korea in fall 2026.
 
-- Website: https://mylovecoach.vercel.app/en/
+- Website: https://lovecoach.craving.win/en/
 - App Store: https://apps.apple.com/app/id6813404855
 - Google Play: https://play.google.com/store/apps/details?id=app.mylovecoach.android
 - Instagram: @my.lovecoach
