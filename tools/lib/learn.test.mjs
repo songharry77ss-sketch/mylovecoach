@@ -83,6 +83,16 @@ test('한 주 구성 — 7칸, 한 포맷 3칸까지, 덜 해 본 포맷은 한 
   assert.equal(planWeek({ formats: { a: { n: 3, score: 0 }, b: { n: 3, score: 0 } } }, ['a', 'b']).length, 7);
 });
 
+test('쉬는 포맷 — 네 번 넘게 해 봤는데 계정 중앙값의 절반 아래면 다음 주 칸에서 뺀다', () => {
+  const rows = (id, format, kind, views, n) => Array.from({ length: n }, (_, i) => [`${id}${i}`, format, kind, views]);
+  const s = stats([...rows('r', 'chat-reel', 'reel', 150, 8), ...rows('k', 'kkti-pair', 'carousel', 15, 4), ...rows('l', 'list-carousel', 'carousel', 15, 3)]);
+  const m = learnModel(s, { formats: ['chat-reel', 'pick-reel', 'kkti-pair', 'list-carousel'] });
+  assert.deepEqual(m.resting, ['kkti-pair']); // 체크리스트는 아직 세 번이라 더 본다
+  assert.ok(!m.week.includes('kkti-pair'));
+  assert.equal(m.week.length, 7);
+  assert.match(reportMarkdown(m), /KKTI 궁합 캐러셀 \| 4 \|.*\(쉼\)/);
+});
+
 test('같은 포맷 안 고를 순서 — 잘 된 주제 먼저, 최근 주제와 겹치면 뒤로, 나머지는 창고 순서', () => {
   const model = { topics: { 커플: { score: 0.8 }, 썸: { score: 0 }, '연락 텀·읽씹': { score: -0.6 } } };
   const items = [

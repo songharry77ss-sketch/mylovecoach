@@ -1,8 +1,10 @@
 // 자동 생산의 계산 부분 (그림 없음 — plan.test.mjs 가 검사한다)
 import { inWindow } from '../lib/learn.mjs';
-import { kst, kstDay } from '../lib/social.mjs';
+import { kst, kstDay, pollProblem } from '../lib/social.mjs';
 
 const DAY = 86_400_000;
+/** 끝나는 날이 이만큼 안으로 다가온 시즌 글은 포맷 순서보다 먼저 고른다 — 12-31 글이 창고에 남은 채 해를 넘기지 않게 */
+const SEASON_FIRST_DAYS = 3;
 export const nextDay = (day) => kstDay(new Date(kst(`${day} 12:00`).getTime() + DAY));
 
 /** 창고에서 다음 n 개 — 창고 순서를 지키되, 바로 앞과 같은 포맷이면 뒤로 미뤄 포맷이 번갈아 나오게 */
@@ -31,7 +33,7 @@ export function pickByPattern(items, used, n, pattern = WEEK, lastFormat) {
 }
 
 /**
- * 날마다 하나씩 — 그날 칸의 포맷 후보를 rank 순서로(기본: 창고 순서), 창고 항목의 from·until 날짜 안에서만.
+ * 칸마다 하나씩 — 곧 끝나는 시즌 글이 있으면 그것부터(먼저 끝나는 순), 없으면 그 칸의 포맷 후보를 rank 순서로(기본: 창고 순서). 창고 항목의 from·until 날짜 안에서만.
  * 그 포맷이 바닥나면 바로 앞과 다른 포맷, 그것도 없으면 아무거나. 그날 올릴 게 하나도 없으면 거기서 멈춘다.
  * rank(후보들, 최근 주제들) → 정렬된 후보들 · topicsOf(항목) → 주제들 (최근 두 개와 겹치지 않게 쓰임)
  */
@@ -45,7 +47,9 @@ export function pickForDays(items, used, days, pattern = WEEK, { lastFormat, ran
     const want = pattern.length ? pattern[k % pattern.length] : undefined;
     const open = left.filter((it) => day === null || inWindow(it, day));
     if (!open.length) break;
-    let pool = open.filter((it) => it.format === want);
+    const soon = day === null ? '' : kstDay(new Date(kst(`${day} 12:00`).getTime() + SEASON_FIRST_DAYS * DAY));
+    const firstEnd = open.map((it) => it.until).filter((until) => until <= soon).sort()[0];
+    let pool = firstEnd ? open.filter((it) => it.until === firstEnd) : open.filter((it) => it.format === want);
     if (!pool.length) pool = open.filter((it) => it.format !== prev);
     if (!pool.length) pool = open;
     const it = rank(pool, recent)[0];
@@ -55,6 +59,12 @@ export function pickForDays(items, used, days, pattern = WEEK, { lastFormat, ran
     recent = [...topicsOf(it), ...recent].slice(0, 6);
   }
   return out;
+}
+
+/** 캡션 투표 보기 — 창고 항목의 poll, 없으면 고르기 릴스의 보기(options). 한도를 넘으면 투표 없이 (null) */
+export function pollOf(it) {
+  const options = it.poll ?? (it.format === 'pick-reel' ? it.options : null);
+  return options && !pollProblem(options) ? options.map((o) => o.trim()) : null;
 }
 
 /** from 부터 to 까지 며칠(둘 다 포함) — to 가 앞이면 0 */

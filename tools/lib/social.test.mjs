@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { FEED_PER_DAY, MIN_GAP_HOURS, STALE_DAYS, assertAccount, dueEntries, igApiFor, kst, mediaUrl, nextKstDay, normalizeText, pickAudio, problems, queueProblems, recentAudioIds, reschedule } from './social.mjs';
+import { FEED_PER_DAY, MIN_GAP_HOURS, STALE_DAYS, assertAccount, dueEntries, igApiFor, kst, mediaUrl, nextKstDay, normalizeText, pickAudio, pollAttachment, problems, queueProblems, recentAudioIds, reschedule } from './social.mjs';
 
 const carousel = (n, ext = 'jpg') => Array.from({ length: n }, (_, i) => `marketing/social/d3/${String(i + 1).padStart(2, '0')}.${ext}`);
 const base = { id: 'd3-ig', at: '2026-11-04 21:00', channel: 'instagram', kind: 'carousel', media: carousel(10), caption: '캡션 #KKTI', approved: true };
@@ -180,20 +180,75 @@ test('최근에 쓴 음원 id', () => {
   assert.deepEqual([...recentAudioIds({}, 5)], []);
 });
 
-test('밀린 일정 다시 잡기 — 허락이 늦으면 오늘(20시 전)·내일부터 하루 하나씩, 이미 뒤인 날짜는 그대로', () => {
+test('밀린 일정 다시 잡기 — 지난 글만 가장 가까운 빈 칸으로, 앞날 일정은 그대로', () => {
   assert.equal(nextKstDay('2026-11-30'), '2026-12-01');
-  const e = (id, at, kind = 'reel', channel = 'instagram') => ({ id, at, kind, channel });
-  const queue = { entries: [e('old', '2026-11-10 21:00'), e('a', '2026-11-14 21:00'), e('s', '2026-11-14 15:00', 'story'), e('b', '2026-11-15 21:00', 'carousel'), e('c', '2026-11-16 21:00'), e('far', '2026-11-25 21:00')] };
-  const posted = { posts: [{ id: 'old' }] };
-  // 11-17 14시(KST): 오늘부터
-  const moved = reschedule(queue, kst('2026-11-17 14:00'), posted);
-  const at = Object.fromEntries(queue.entries.map((x) => [x.id, x.at]));
+  const e = (id, at, more = {}) => ({ id, at, kind: 'reel', channel: 'instagram', ...more });
+  const atOf = (queue) => Object.fromEntries(queue.entries.map((x) => [x.id, x.at]));
+  const queue = { entries: [e('old', '2026-11-10 21:00'), e('a', '2026-11-14 21:00'), e('a-story', '2026-11-14 21:01', { kind: 'story', after: 'a' }), e('s', '2026-11-14 15:00', { kind: 'story' }), e('b', '2026-11-15 21:00', { kind: 'carousel' }), e('c', '2026-11-16 21:00'), e('far', '2026-11-18 21:00')] };
+  // 11-17 14시(KST): 오늘 점심 칸은 지났으니 오늘 밤부터. 18일 밤은 이미 찬 칸이라 건너뛴다
+  const moved = reschedule(queue, kst('2026-11-17 14:00'), { posts: [{ id: 'old' }] });
+  const at = atOf(queue);
   assert.equal(at.old, '2026-11-10 21:00'); // 이미 올림
-  assert.equal(at.s, '2026-11-14 15:00'); // 스토리는 그대로
-  assert.deepEqual([at.a, at.b, at.c, at.far], ['2026-11-17 21:00', '2026-11-18 21:00', '2026-11-19 21:00', '2026-11-25 21:00']);
+  assert.equal(at.s, '2026-11-14 15:00'); // 딸린 피드가 없는 스토리는 그대로
+  assert.deepEqual([at.a, at['a-story'], at.b, at.c, at.far], ['2026-11-17 21:00', '2026-11-17 21:01', '2026-11-18 12:30', '2026-11-19 12:30', '2026-11-18 21:00']);
   assert.equal(moved.length, 3);
   // 저녁 9시면 내일부터
   const late = { entries: [e('x', '2026-11-14 21:00')] };
   reschedule(late, kst('2026-11-17 21:00'));
-  assert.equal(late.entries[0].at, '2026-11-18 21:00');
+  assert.equal(late.entries[0].at, '2026-11-18 12:30');
+  // 하루 둘로 짠 연말 일정에서 허락을 눌러도 크리스마스 글은 제날짜, 때가 지난 시즌 글은 자리를 쓰지 않는다
+  const xmas = { entries: [e('eve', '2026-12-23 12:30', { until: '2026-12-23' }), e('drama', '2026-12-23 21:00'), e('next', '2026-12-24 21:00'), e('noon', '2026-12-25 12:30'), e('night', '2026-12-25 21:00')] };
+  assert.deepEqual(reschedule(xmas, kst('2026-12-23 22:00')), [{ id: 'drama', from: '2026-12-23 21:00', to: '2026-12-24 12:30' }]);
+  assert.deepEqual(atOf(xmas), { eve: '2026-12-23 12:30', drama: '2026-12-24 12:30', next: '2026-12-24 21:00', noon: '2026-12-25 12:30', night: '2026-12-25 21:00' });
+});
+
+test('시즌 글 — 날짜 창 밖이면 안 올리고, 끝나는 날이 코앞이면 밀린 글보다 먼저', () => {
+  const late = { ...base, id: 'late', at: '2026-12-22 21:00' };
+  const xmas = { ...base, id: 'xmas', at: '2026-12-24 12:30', until: '2026-12-24' };
+  const newYear = { ...base, id: 'new-year', at: '2026-12-24 12:30', from: '2026-12-31', until: '2027-01-02' };
+  const q = { entries: [late, xmas, newYear] };
+  assert.deepEqual(ids(dueEntries(q, kst('2026-12-24 12:35'))), ['xmas']); // 하루에 두 칸뿐 — 때가 있는 글 먼저
+  assert.deepEqual(ids(dueEntries(q, kst('2026-12-24 21:05'), posts(['xmas', '2026-12-24 12:35']))), ['late']);
+  assert.deepEqual(ids(dueEntries({ entries: [xmas] }, kst('2026-12-25 12:35'))), []); // 때 지난 크리스마스 글은 안 나간다
+  assert.deepEqual(ids(dueEntries({ entries: [newYear] }, kst('2026-12-30 21:05'))), []); // 아직 이른 새해 글
+  assert.deepEqual(ids(dueEntries({ entries: [newYear] }, kst('2026-12-31 12:35'))), []); // 예정일에서 7일 넘은 글은 여전히 버린다
+  assert.match(problems({ ...base, until: '12/24' }).join(), /YYYY-MM-DD/);
+});
+
+test('시즌 릴스가 앞지르면 딸린 스토리도 같이', () => {
+  const late = { ...base, id: 'late', at: '2026-12-22 21:00' };
+  const xmas = { ...base, id: 'xmas', at: '2026-12-24 12:30', until: '2026-12-24' };
+  const story = { ...base, id: 'xmas-story', at: '2026-12-24 12:31', kind: 'story', media: ['marketing/social/x/reel.mp4'], after: 'xmas' };
+  assert.deepEqual(ids(dueEntries({ entries: [late, story, xmas] }, kst('2026-12-24 12:35'))), ['xmas', 'xmas-story']);
+});
+
+test('밀린 글은 오늘 글이 없는 칸에만 — 한 번 밀려도 뒤 글이 줄줄이 밀리지 않게', () => {
+  const late = { ...base, id: 'late', at: '2026-12-24 21:00' };
+  const noon = { ...base, id: 'noon', at: '2026-12-25 12:30' };
+  const night = { ...base, id: 'night', at: '2026-12-25 21:00', early: 1 };
+  const q = { entries: [late, noon, night] };
+  assert.deepEqual(ids(dueEntries(q, kst('2026-12-25 12:35'))), ['noon']);
+  // 낮에 도는 실행이 밀린 글로 밤 칸을 쓰지 않는다
+  assert.deepEqual(ids(dueEntries(q, kst('2026-12-25 16:00'), posts(['noon', '2026-12-25 12:35']))), []);
+  assert.deepEqual(ids(dueEntries(q, kst('2026-12-25 21:05'), posts(['noon', '2026-12-25 12:35']))), ['night']);
+  // 점심 칸이 비었으면 밀린 글 차례 — 다만 밤 글까지 3시간이 안 남으면 쉰다
+  const free = { entries: [late, night] };
+  assert.deepEqual(ids(dueEntries(free, kst('2026-12-25 12:35'))), ['late']);
+  assert.deepEqual(ids(dueEntries(free, kst('2026-12-25 18:30'))), []);
+  assert.deepEqual(ids(dueEntries(free, kst('2026-12-25 21:05'))), ['night']);
+  // 허락 전인 밤 글은 자리를 잡아 두지 않는다
+  assert.deepEqual(ids(dueEntries({ entries: [late, { ...night, approved: false }] }, kst('2026-12-25 18:30'))), ['late']);
+});
+
+test('캡션 투표 · 공동 게시 검사', () => {
+  const four = ['너도!! 그럼 첫 만남은 언제?', '새해 복 많이 받아 ㅎㅎ', '0시 땡 하자마자 보낸 거야?', '(아침에) 이제 봤어 너도!'];
+  assert.deepEqual(problems({ ...reel, poll: four }), []);
+  assert.deepEqual(JSON.parse(pollAttachment(['한다', '안 한다'])), { option_a: '한다', option_b: '안 한다' });
+  assert.match(problems({ ...reel, poll: ['하나'] }).join(), /2~4개/);
+  assert.match(problems({ ...reel, poll: ['가'.repeat(26), '나'] }).join(), /25자/);
+  assert.match(problems({ ...base, channel: 'threads', kind: 'text', media: [], poll: ['가', '나'] }).join(), /피드·릴스에만/);
+  assert.deepEqual(problems({ ...reel, collaborators: ['a.b_1', 'team2'] }), []);
+  assert.match(problems({ ...reel, collaborators: ['a', 'b', 'c', 'd'] }).join(), /1~3개/);
+  assert.match(problems({ ...base, kind: 'story', media: ['a.jpg'], collaborators: ['a'] }).join(), /피드·릴스에만/);
+  assert.match(problems({ ...reel, ai: 'true' }).join(), /true\/false/);
 });
