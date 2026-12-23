@@ -234,8 +234,11 @@ export interface ChatMessage {
   error?: string;
   /** 응답 대기 중 */
   pending?: boolean;
-  /** 무료를 다 쓴 뒤 받은 미리보기 결과 — 열 때까지 추천 답장과 관심도를 가린다 (lib/billing/preview). 한 번 열면 false */
-  preview?: boolean;
+  /**
+   * 무료를 다 쓴 뒤 받은 미리보기 결과 — 열 때까지 추천 답장과 관심도를 가린다 (lib/billing/preview). 한 번 열면 false.
+   * true 는 그날의 첫 미리보기(맨 아래 답장 하나는 열려 있다), 'all' 은 두 번째부터(답장을 모두 가린다)
+   */
+  preview?: boolean | 'all';
 }
 
 export interface HistoryTurn {

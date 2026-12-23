@@ -39,6 +39,7 @@ jest.mock('expo-router', () => {
   const { createElement, Fragment } = jest.requireActual('react');
   return {
     Stack: { Screen: () => createElement(Fragment, null) },
+    useIsFocused: () => true,
     useLocalSearchParams: () => mockParams,
     useRouter: () => ({ push: mockPush, replace: jest.fn(), back: jest.fn(), setParams: mockSetParams, dismissTo: jest.fn() }),
   };

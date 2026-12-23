@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import * as Clipboard from 'expo-clipboard';
 import { useEffect, useRef, useState } from 'react';
-import { Platform, Pressable, Share, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
 import { InterestCard, LockedInterest, showsInterest } from '@/components/coach/interest-card';
@@ -20,6 +20,7 @@ import { isUnlimited, useQuota } from '@/lib/billing/gate';
 import { haptic } from '@/lib/haptics';
 import { isKo, L } from '@/lib/i18n';
 import { toneLabel } from '@/lib/labels';
+import { shareText } from '@/lib/share-text';
 import { noteWinAndMaybeAskReview } from '@/lib/store-review';
 import { authAvailable } from '@/lib/supabase';
 import type { ChatMessage, CoachAnalysis, Tone } from '@/lib/types';
@@ -53,6 +54,8 @@ const SPEECH_KO = { polite: '존댓말 유지', casual: '반말 유지', mixed: 
 const revealedCards = new Set<string>();
 /** 신고 내용 상한 (서버와 같은 4,000자) */
 const REPORT_MAX = 4000;
+/** 친구에게 보내는 글 끝의 앱 링크 — 받은 기기에 맞는 스토어로 간다 (api/_go.ts) */
+const ASK_URL = 'https://lovecoach.craving.win/go/ask';
 
 /**
  * 코칭 결과 카드 — 회색 말풍선 하나에 흰 카드들(1.4 「깔끔하게」).
@@ -96,10 +99,7 @@ function Answer({ analysis, heat, revealKey, partnerName, selectedReplyIndex, on
   // 11/12 회의 13번 「답이 너무 김」 — 주의할 점·포인트·이유는 접어 둔다
   const hasDetails = !preview && (analysis.insights.length > 0 || why.length > 0 || analysis.warnings.length > 0);
 
-  const copy = async (index: number, at?: { x: number; y: number }) => {
-    const target = replies[index];
-    if (!target || isHidden(index)) return;
-    await Clipboard.setStringAsync(target.text);
+  const onCopied = (index: number, at?: { x: number; y: number }) => {
     haptic.success();
     setCopied(index);
     onSelectReply(index);
@@ -109,26 +109,31 @@ function Answer({ analysis, heat, revealKey, partnerName, selectedReplyIndex, on
     // 가장 만족한 순간 — 여러 번 쌓이면 가끔 스토어 별점을 부탁한다. 답이 잠겨 아쉬운 순간에는 묻지 않는다
     if (!preview) noteWinAndMaybeAskReview('reply_copy');
   };
+  const copy = async (index: number, at?: { x: number; y: number }) => {
+    const target = replies[index];
+    if (!target || isHidden(index)) return;
+    await Clipboard.setStringAsync(target.text);
+    onCopied(index, at);
+  };
 
-  // 복사 대신 카톡 등으로 바로 보내고 싶을 때 (웹에서는 공유 기능이 없으면 복사로 대체)
+  // 복사 대신 카톡 등으로 바로 보내고 싶을 때
   const shareReply = async (index: number) => {
     const reply = replies[index];
     if (!reply || isHidden(index)) return;
-    if (Platform.OS === 'web') {
-      const webShare = (globalThis as { navigator?: { share?: (d: { text: string }) => Promise<void> } }).navigator?.share;
-      if (!webShare) return copy(index);
-      const sent = await webShare.call(globalThis.navigator, { text: reply.text }).then(
-        () => true,
-        () => false,
-      );
-      if (!sent) return;
-    } else {
-      const result = await Share.share({ message: reply.text }).catch(() => null);
-      if (!result || result.action === Share.dismissedAction) return;
-    }
+    const how = await shareText(reply.text);
+    if (how === 'copied') return onCopied(index);
+    if (!how) return;
     onSelectReply(index);
     track('reply_share', { i: index + 1 });
     if (!preview) noteWinAndMaybeAskReview('reply_share');
+  };
+
+  /** 친구한테 골라 달라고 — 답장 글만 보낸다. 상대 이름과 받은 대화는 넣지 않는다 */
+  const askFriend = async () => {
+    const how = await shareText([L('이거 뭐라고 보낼까 ㅋㅋ 골라 줘', 'What should I send lol help me pick'), ...replies.map((r, i) => `${i + 1}) ${r.text}`), ASK_URL].join('\n'));
+    if (!how) return;
+    track('reply_ask', { n: replies.length });
+    if (how === 'copied') toast.show(L('복사했어요. 친구한테 붙여 넣어 주세요', 'Copied! Paste it to a friend.'), 'success');
   };
 
   // 불쾌하거나 부적절한 답변 신고 — 카드에 보이는 AI 글만 보낸다 (구글 플레이 생성형 AI 정책). 잠긴 답은 보이는 답장만
@@ -154,7 +159,7 @@ function Answer({ analysis, heat, revealKey, partnerName, selectedReplyIndex, on
       {showsInterest(analysis, heat, lock && preview ? lock.hide : null) ? (
         <Animated.View entering={enter()}>
           {preview ? (
-            <LockedInterest analysis={analysis} compared={Boolean(heat && heat.before !== 0)} partnerName={partnerName} />
+            <LockedInterest analysis={analysis} partnerName={partnerName} />
           ) : (
             <InterestCard analysis={analysis} heat={heat} partnerName={partnerName} reveal={reveal} />
           )}
@@ -183,13 +188,24 @@ function Answer({ analysis, heat, revealKey, partnerName, selectedReplyIndex, on
               copied={copied === i}
               chosen={copied == null && selectedReplyIndex === i}
               free={preview}
-              reveal={reveal}
               onCopy={(at) => copy(i, at)}
               onShare={() => shareReply(i)}
             />
           </Animated.View>
         ),
       )}
+
+      {/* 셋 가운데 못 고르겠을 때 — 가린 답장이 있거나 마무리 인사 하나뿐인 답에는 두지 않는다 */}
+      {!lock && !analysis.refusal && replies.length > 1 ? (
+        <Animated.View entering={enter()} style={styles.askRow}>
+          <Pressable accessibilityRole="button" onPress={askFriend} hitSlop={{ top: 6, bottom: 6, right: 12 }} style={({ pressed }) => [styles.ask, { opacity: pressed ? 0.6 : 1 }]}>
+            <Ionicons name="people-outline" size={18} color={theme.textSecondary} />
+            <AppText variant="smallStrong" color="textSecondary">
+              {L('친구한테 골라 달라고 하기', 'Ask a friend to pick')}
+            </AppText>
+          </Pressable>
+        </Animated.View>
+      ) : null}
 
       {/* 다음 단계·설명 — 잠긴 답에서는 그리지 않는다 (열면 함께 보인다) */}
       {analysis.nextStep && !preview ? (
@@ -292,6 +308,8 @@ const styles = StyleSheet.create({
   summary: { paddingHorizontal: 2, paddingBottom: 2 },
   block: { gap: Spacing.sm },
   flexShrink: { flexShrink: 1 },
+  askRow: { alignSelf: 'flex-start', marginVertical: -Spacing.xs },
+  ask: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 32, paddingHorizontal: 2 },
   nextRow: { flexDirection: 'row', gap: 6, alignItems: 'flex-start', paddingHorizontal: 2, paddingTop: 2 },
   nextIcon: { marginTop: 1 },
   moreRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, alignSelf: 'flex-start', minHeight: 24, paddingHorizontal: 2 },

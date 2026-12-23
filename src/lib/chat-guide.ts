@@ -20,6 +20,14 @@ export interface ChatNotice {
   countdownUntil?: number;
 }
 
+/**
+ * 이용자의 첫 결과인지 — 이 방의 답도, 지금까지 쓴 횟수도 하나뿐이다.
+ * 바로 뒤에는 「이제 끝」으로 읽히는 것(무료를 다 썼다는 줄·가입 카드)을 잠시 숨기고(quiet) 이어 물을 말만 둔다.
+ */
+export const isFirstResult = (analyzed: number, used: number): boolean => analyzed === 1 && used <= 1;
+/** 그 「잠시」 — 답장을 복사했거나 결과를 끝까지 내렸으면 더 일찍 끝난다 */
+export const FIRST_QUIET_MS = 20 * 1000;
+
 export interface ChatNoticeInput {
   quota: QuotaStatus & { enforced: boolean };
   now: number;
@@ -37,11 +45,13 @@ export interface ChatNoticeInput {
   stopped: boolean;
   /** 이용권이 끝나기 이만큼 전부터 알린다 (lib/billing/paywall-route 의 RENEW_NOTICE_MS) */
   renewMs: number;
+  /** 첫 결과가 막 도착했는지 (FIRST_QUIET_MS) */
+  quiet: boolean;
 }
 
 /** 입력창 위 안내 줄 — 갤럭시(폭 360)와 영어판에서도 한 줄에 들어가는 글만 쓴다 */
-export function chatNotice({ quota, now, locked, refusal, guest, answered, price, stopped, renewMs }: ChatNoticeInput): ChatNotice | null {
-  if (!quota.enforced) return null;
+export function chatNotice({ quota, now, locked, refusal, guest, answered, price, stopped, renewMs, quiet }: ChatNoticeInput): ChatNotice | null {
+  if (!quota.enforced || quiet) return null;
   if (locked) {
     return {
       text: locked === 'reply' ? L('추천 답장이 잠겨 있어요', 'Your best reply is locked') : L('답이 잠겨 있어요', 'This answer is locked'),
@@ -57,9 +67,9 @@ export function chatNotice({ quota, now, locked, refusal, guest, answered, price
   }
   if (quota.remaining === Infinity) return null;
 
-  const quiet = refusal || stopped;
+  const noSale = refusal || stopped;
   if (quota.remaining <= 0) {
-    if (quiet) return null;
+    if (noSale) return null;
     if (guest) return { text: L('무료 맛보기를 다 썼어요', 'Free trial used up'), actionLabel: L(`가입하면 ${SIGNUP_BONUS}회 더`, `Sign up for ${SIGNUP_BONUS} more`), action: 'plans', emphasized: true };
     return {
       text: L('오늘 무료를 다 썼어요', 'Out of free sessions today'),
@@ -75,7 +85,7 @@ export function chatNotice({ quota, now, locked, refusal, guest, answered, price
     : free
       ? L(`무료 ${free}회 · 횟수권 ${credits}회 남았어요`, `${free} free · ${credits} ${credits === 1 ? 'credit' : 'credits'} left`)
       : L(`횟수권 ${credits}회 남았어요`, `${credits} ${credits === 1 ? 'credit' : 'credits'} left`);
-  return { text, ...(answered && !quiet ? { actionLabel: L('무제한 이용', 'Go unlimited'), action: 'plans' as const } : {}) };
+  return { text, ...(answered && !noSale ? { actionLabel: L('무제한 이용', 'Go unlimited'), action: 'plans' as const } : {}) };
 }
 
 /** 가입한 뒤 이만큼은 「무료가 생겼어요」 카드를 보여 준다 — 받은 무료를 한 번도 안 쓰고 떠나는 사람이 많았다 */
@@ -96,11 +106,13 @@ export interface TailInput extends SignupNudgeInput {
   lastAnswerAt: number | null;
   /** 상대를 아직 모르는지 (이름·MBTI·관계를 알려 준 적 없음) */
   stranger: boolean;
+  /** 첫 결과가 막 도착했는지 (FIRST_QUIET_MS) */
+  quiet: boolean;
 }
 
 /** 목록 끝에 둘 카드 — 늘 하나만 */
 export function tailCard(i: TailInput): TailCard {
-  if (i.secret || i.sending || i.locked || i.analyzed < 1) return null;
+  if (i.secret || i.sending || i.locked || i.quiet || i.analyzed < 1) return null;
   if (!i.refusal && shouldShowSignupNudge(i)) return 'signup';
   const justJoined = i.isMember && i.joinedAt != null && i.now - i.joinedAt < WELCOME_MS && i.bonus > 0;
   // 가입한 뒤 이미 한 번 받아 봤으면 다시 말하지 않는다
