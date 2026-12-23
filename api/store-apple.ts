@@ -91,8 +91,13 @@ export function verifyAppleJws<T = Record<string, unknown>>(token: unknown, opti
   const signature = Buffer.from(parts[2], 'base64url');
   let ok = false;
   try {
-    ok = signature.length === 64 && verify('sha256', Buffer.from(`${parts[0]}.${parts[1]}`), { key: leaf.publicKey, dsaEncoding: 'ieee-p1363' }, signature);
-  } catch {
+    // 열쇠는 글자(PEM)로 넘긴다 — Cloudflare Workers 의 verify 는 { key: KeyObject } 를 받지 않고 TypeError 를 낸다(Node 는 둘 다 됨).
+    // 12-19 이전 뒤 이 오류를 「서명이 맞지 않아요」로 삼켜 아이폰 결제 알림이 모두 400 으로 거절됐다(12-23 발견)
+    const key = leaf.publicKey.export({ type: 'spki', format: 'pem' });
+    ok = signature.length === 64 && verify('sha256', Buffer.from(`${parts[0]}.${parts[1]}`), { key, dsaEncoding: 'ieee-p1363' }, signature);
+  } catch (e) {
+    // 서명이 틀린 것(false)과 확인 자체가 안 되는 것(예외)은 다른 문제라 따로 남긴다 — 조용히 거절만 되면 결제 기록이 빠진 것을 모른다
+    console.error('[store-apple] 서명 확인 실행 오류:', e instanceof Error ? e.message : 'unknown');
     ok = false;
   }
   if (!ok) throw new AppleJwsError('서명이 맞지 않아요');

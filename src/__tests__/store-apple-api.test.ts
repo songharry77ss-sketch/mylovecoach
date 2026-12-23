@@ -4,7 +4,23 @@
  * 직접 만들고 그 루트의 지문을 믿도록 바꾼 처리기(createAppleHandler)로 확인한다.
  * 운영 처리기(기본 내보내기)는 진짜 Apple 루트만 믿으므로 같은 알림을 거절해야 한다.
  */
-import { createHash, generateKeyPairSync, sign, type KeyObject } from 'node:crypto';
+import { createHash, generateKeyPairSync, KeyObject, sign } from 'node:crypto';
+
+/**
+ * Cloudflare Workers 의 verify 는 열쇠 묶음({ key, dsaEncoding })에 KeyObject 를 넣으면 TypeError 를 낸다(12-23 실제 workerd 로 확인).
+ * 시험도 같은 규칙으로 돌려, 다시 KeyObject 를 넘기면 바로 드러나게 한다.
+ */
+jest.mock('node:crypto', () => {
+  const real = jest.requireActual<typeof import('node:crypto')>('node:crypto');
+  return {
+    ...real,
+    verify: (algorithm: string, data: Buffer, key: unknown, signature: Buffer) => {
+      const inner = (key as { key?: unknown } | null)?.key;
+      if (inner instanceof real.KeyObject) throw new TypeError('The "options.key" property must be of type string (Workers)');
+      return real.verify(algorithm, data, key as Parameters<typeof real.verify>[2], signature);
+    },
+  };
+});
 
 import appleHandler, { APPLE_ROOT_CA_G3_SHA256, appleKind, createAppleHandler, verifyAppleJws } from '../../api/store-apple';
 
