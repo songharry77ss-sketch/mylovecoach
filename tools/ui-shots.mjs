@@ -82,8 +82,10 @@ const settle = (page) =>
     const end = performance.now() + 4000;
     let last = performance.now();
     const touch = () => (last = performance.now());
-    const observer = new MutationObserver(touch);
-    observer.observe(document.body, { subtree: true, childList: true, attributes: true, characterData: true });
+    // 용수철 움직임은 멈춘 뒤에도 0.7999↔0.8001 처럼 눈에 안 보이게 몇 초를 더 떤다 — 소수 둘째 자리까지 같으면 멈춘 것으로 본다
+    const rough = (style) => style?.replace(/\d*\.\d+/g, (n) => Number(n).toFixed(2));
+    const observer = new MutationObserver((list) => list.some((m) => m.attributeName !== 'style' || rough(m.oldValue) !== rough(m.target.getAttribute('style'))) && touch());
+    observer.observe(document.body, { subtree: true, childList: true, attributes: true, attributeOldValue: true, characterData: true });
     document.addEventListener('scroll', touch, true);
     const moving = () => document.getAnimations().some((a) => a.playState === 'running' && a.effect?.getComputedTiming().endTime !== Infinity);
     const inView = ({ width, top, bottom }) => width > 0 && bottom > 0 && top < innerHeight;

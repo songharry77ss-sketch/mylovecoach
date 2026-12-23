@@ -50,7 +50,7 @@ export async function purchasePlan(product: PlanProduct): Promise<PurchaseOutcom
   await new Promise((resolve) => setTimeout(resolve, 400));
   if (setup.purchase === 'cancelled' || setup.purchase === 'pending') return { status: setup.purchase };
   if (setup.purchase === 'error') {
-    return { status: 'error', message: L('결제를 완료하지 못했어요. 잠시 후 다시 시도해주세요. (network-error · 12)', "Couldn't complete the purchase. Try again in a moment. (network-error · 12)") };
+    return { status: 'error', code: 'network-error', responseCode: 12, unavailable: false, message: L('결제를 완료하지 못했어요. 잠시 후 다시 시도해주세요. (network-error · 12)', "Couldn't complete the purchase. Try again in a moment. (network-error · 12)") };
   }
   const { plan } = product;
   if (isConsumablePlan(plan)) {

@@ -47,14 +47,9 @@ export async function loadPlanProducts(): Promise<PlanProduct[]> {
   if (lab) return lab.loadPlanProducts();
   return SELLING_PLANS.map((plan) => ({ plan, productId: PRODUCT_IDS[plan], displayPrice: fallbackPrice(plan) }));
 }
-<<<<<<< b52f708e5cb7fc8bdf16bdd9b5d5c9f70da58dc8
-export async function purchasePlan(_product: PlanProduct): Promise<PurchaseOutcome> {
-  return { status: 'error', code: 'web', unavailable: false, message: L('프리미엄은 앱에서 구매할 수 있어요.', 'You can buy Premium in the app.') };
-=======
 export async function purchasePlan(product: PlanProduct): Promise<PurchaseOutcome> {
   if (lab) return lab.purchasePlan(product);
-  return { status: 'error', message: L('프리미엄은 앱에서 구매할 수 있어요.', 'You can buy Premium in the app.') };
->>>>>>> 0d0b38b4bd47c4fdc5504e4562f24ce5831fae42
+  return { status: 'error', code: 'web', unavailable: false, message: L('프리미엄은 앱에서 구매할 수 있어요.', 'You can buy Premium in the app.') };
 }
 export async function queryEntitlement(): Promise<PremiumState | null | undefined> {
   return undefined;

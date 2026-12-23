@@ -87,8 +87,8 @@ const flush = () => new Promise<void>((resolve) => setImmediate(resolve));
 const textOf = (node: ReactTestInstance): string => node.children.map((c) => (typeof c === 'string' ? c : textOf(c))).join('');
 let screen: ReactTestRenderer | null = null;
 const shown = () => screen!.root.findAllByType(Text).map((n) => textOf(n)).join('\n');
-/** 화면 읽기 이름이나 글자가 이것인 버튼 */
-const button = (label: string) => screen!.root.findAll((n) => typeof n.props.onPress === 'function' && (n.props.accessibilityLabel === label || textOf(n) === label))[0];
+/** 화면 읽기 이름이 이것이거나, 글자가 이것으로 끝나는(안내 줄의 오른쪽 글자) 버튼 */
+const button = (label: string) => screen!.root.findAll((n) => typeof n.props.onPress === 'function' && (n.props.accessibilityLabel === label || textOf(n).endsWith(label)))[0];
 const press = (label: string) =>
   act(async () => {
     button(label).props.onPress();
