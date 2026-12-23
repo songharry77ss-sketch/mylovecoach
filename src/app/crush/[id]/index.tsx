@@ -513,6 +513,7 @@ export default function CrushChat() {
             left: quota.remaining,
             credits: quota.kind === 'credits',
             price,
+            stopped,
             onOpen: (from) => openAnswer(item, from),
           }
         }

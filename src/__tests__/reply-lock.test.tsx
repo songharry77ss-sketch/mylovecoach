@@ -135,6 +135,12 @@ describe('잠긴 미리보기', () => {
     expect(allText(t)).not.toMatch(/\d원/);
   });
 
+  it('AI 답이 멈춘 동안에는 이용권 이야기를 하지 않는다', async () => {
+    const t = await show(analysis, lockOf(analysis, { price: null, stopped: true }));
+    expect(allText(t)).toContain('지금 답장이 잠시 멈춰 있어요');
+    expect(allText(t)).not.toContain('무제한');
+  });
+
   it('비회원 — 「무료로 열기」가 먼저, 가입 없이 사는 길은 그 아래 한 줄로', async () => {
     const lock = lockOf(analysis, { way: 'signup', guest: true, price: '3,900원' });
     const t = await show(analysis, lock);

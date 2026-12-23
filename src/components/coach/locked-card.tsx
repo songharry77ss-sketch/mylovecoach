@@ -31,6 +31,8 @@ export interface AnswerLock {
   credits: boolean;
   /** 하루 이용권 값(지금 언어 표기). 스토어에서 확인하지 못했으면 null — 그때는 값을 적지 않는다 */
   price: string | null;
+  /** AI 답이 멈춰 이용권을 팔지 않는 중 — 이용권 이야기 대신 그렇다고 적는다 */
+  stopped?: boolean;
   onOpen: (from: UnlockFrom) => void;
 }
 
@@ -106,7 +108,7 @@ export function adviceTitle({ nextStep, insights }: Pick<CoachAnalysis, 'nextSte
 
 /** 여는 버튼과 그 아래 한두 줄 — 값과 조건을 누르기 전에 밝힌다 */
 function Opener({ lock, hasReply }: { lock: AnswerLock; hasReply: boolean }) {
-  const { way, left, credits, price, onOpen } = lock;
+  const { way, left, credits, price, stopped, onOpen } = lock;
   const title =
     way === 'signup'
       ? L('무료로 열기', 'Unlock for free')
@@ -122,9 +124,11 @@ function Opener({ lock, hasReply }: { lock: AnswerLock; hasReply: boolean }) {
       ? L('가입하면 바로 열려요', 'Opens right after you sign up')
       : way === 'free'
         ? L(`지금 ${left}회 남았어요`, `${left} left right now`)
-        : price
-          ? L(`하루 무제한 ${price} · 자동 결제 없음`, `24 hours unlimited ${price} · No auto-renewal`)
-          : L('하루 무제한 · 자동 결제 없음', '24 hours unlimited · No auto-renewal');
+        : stopped
+          ? L('지금 답장이 잠시 멈춰 있어요', 'Replies are paused right now')
+          : price
+            ? L(`하루 무제한 ${price} · 자동 결제 없음`, `24 hours unlimited ${price} · No auto-renewal`)
+            : L('하루 무제한 · 자동 결제 없음', '24 hours unlimited · No auto-renewal');
   return (
     <View style={styles.opener}>
       <GradientButton title={title} size="md" icon={<Ionicons name={way === 'pass' ? 'lock-closed' : 'lock-open'} size={15} color={Brand.onBrand} />} onPress={() => onOpen('card')} />
