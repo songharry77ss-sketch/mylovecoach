@@ -6,6 +6,8 @@
  */
 import { createHash, generateKeyPairSync, KeyObject, sign } from 'node:crypto';
 
+import appleHandler, { APPLE_ROOT_CA_G3_SHA256, appleKind, createAppleHandler, verifyAppleJws } from '../../api/store-apple';
+
 /**
  * Cloudflare Workers 의 verify 는 열쇠 묶음({ key, dsaEncoding })에 KeyObject 를 넣으면 TypeError 를 낸다(12-23 실제 workerd 로 확인).
  * 시험도 같은 규칙으로 돌려, 다시 KeyObject 를 넘기면 바로 드러나게 한다.
@@ -21,8 +23,6 @@ jest.mock('node:crypto', () => {
     },
   };
 });
-
-import appleHandler, { APPLE_ROOT_CA_G3_SHA256, appleKind, createAppleHandler, verifyAppleJws } from '../../api/store-apple';
 
 // ── 아주 작은 DER(ASN.1) 작성기 — X.509 v3 인증서를 만들 만큼만 ─────────────
 const len = (n: number) => (n < 0x80 ? Buffer.from([n]) : n < 0x100 ? Buffer.from([0x81, n]) : Buffer.from([0x82, n >> 8, n & 0xff]));

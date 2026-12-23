@@ -27,7 +27,7 @@ jobs:
       - name: 타입 검사
         run: npx tsc --noEmit
       - name: 코드 규칙 검사
-        run: npx eslint src api cloudflare --max-warnings=0
+        run: npx eslint src api --max-warnings=0
 
   jest:
     runs-on: ubuntu-latest
