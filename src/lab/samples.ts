@@ -396,3 +396,14 @@ export const MIND: MindReading = {
   advice: '오늘은 재촉하지 말고, 내일 가벼운 새 화제로 먼저 말을 걸어 보세요.',
   sampleReply: '오늘 엄청 바빴나 봐 ㅎㅎ 저녁은 먹었어?',
 };
+export const MIND_EN: MindReading = {
+  headline: 'Probably interested, just missed the moment',
+  innerVoice: 'ugh I need to reply… what do I even say so it’s not weird',
+  possibilities: [
+    { label: 'Genuinely busy', percent: 45, reason: 'When things get busy, even a quick text gets put off.' },
+    { label: 'Overthinking the reply', percent: 35, reason: 'Wanting to send the perfect reply often makes it take longer.' },
+    { label: 'Losing interest', percent: 20, reason: 'If this keeps happening, this one gets more likely.' },
+  ],
+  advice: 'Don’t chase today. Tomorrow, open with something light and new.',
+  sampleReply: 'sounds like today was crazy haha. did you get to eat?',
+};

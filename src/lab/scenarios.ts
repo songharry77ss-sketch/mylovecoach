@@ -8,7 +8,7 @@ import { dayKey } from '@/lib/billing/quota';
 import type { ChatMessage, Crush } from '@/lib/types';
 import type { AppState } from '@/store/app-store';
 
-import { ADVICE, DAY, DEEP, DEEP_EN, DEEP_REFUSED, HOUR, MIN, MIND, OTHERS, REFUSED, REPORT, TALK, TALK_EN, UNREADABLE, type Talk } from './samples';
+import { ADVICE, DAY, DEEP, DEEP_EN, DEEP_REFUSED, HOUR, MIN, MIND, MIND_EN, OTHERS, REFUSED, REPORT, TALK, TALK_EN, UNREADABLE, type Talk } from './samples';
 
 /** 가짜 스토어가 돌려줄 것 (store.ts) */
 export interface LabStore {
@@ -117,6 +117,12 @@ const answered = ({ crush, image, first }: Talk, at = now - 30_000) =>
   room(crush, [
     { id: 'u1', role: 'user', createdAt: at - 20_000, imageUri: image, tone: 'natural', emoji: 'on' },
     { id: 'c1', role: 'coach', createdAt: at, analysis: first, heat: { before: 8, after: 17, delta: 9 } },
+  ]);
+/** 캡처 없이 글로 물어 답을 받은 방 */
+const asked = ({ crush, question, second }: Talk) =>
+  room(crush, [
+    { id: 'u1', role: 'user', createdAt: now - 50_000, text: question, tone: 'natural', emoji: 'on' },
+    { id: 'c1', role: 'coach', createdAt: now - 30_000, analysis: second, heat: { before: 8, after: 15, delta: 7 } },
   ]);
 /** 무료를 다 쓴 뒤 미리보기로 두 번째 답(c2)을 받은 방 — 요약 뒷부분·관심도·추천 답장이 가려진다. text 가 null 이면 글이 아니라 캡처로 물은 것 */
 const locked = (talk: Talk, analysis = talk.second, text: string | null = talk.question, preview: ChatMessage['preview'] = true): Partial<AppState> => {
@@ -337,6 +343,14 @@ const LIST: LabScenario[] = [
   { name: 'en-deep-open-texts', title: '영어 결과서 — 열림, 보낼 말', route: '/crush/alex/report', state: { ...MEMBER, ...withReport(TALK_EN, DEEP_EN, true) }, lang: 'en', scroll: 'texts to send' },
   { name: 'en-unlock-cancelled', title: '영어 결제 시트 — 결제창을 닫고 돌아옴', route: SHEET_EN, state: { ...MEMBER, ...OUT, ...SALE_REST, ...locked(TALK_EN) }, store: { purchase: 'cancelled' }, steps: [{ tap: 'Unlock now' }, { wait: 900 }], lang: 'en' },
   { name: 'en-paywall-guest', title: '영어 결제 — 비회원, 다른 이용권 펼침', route: '/paywall?reason=quota&more=1', state: OUT, lang: 'en' },
+  // ── 스토어 소개 그림 재료 — 무료·결제 안내가 없는 회원 화면 ───────
+  { name: 'store-replies', title: '스토어 — 답장 세 장', route: '/crush/minsu', state: { ...MEMBER, ...answered(TALK) }, scroll: '이번 주 금요일은 어때' },
+  { name: 'store-text', title: '스토어 — 글로 물은 답', route: '/crush/minsu', state: { ...MEMBER, ...asked(TALK) } },
+  { name: 'en-store-replies', title: '영어 스토어 — 답장 세 장', route: '/crush/alex', state: { ...MEMBER, ...answered(TALK_EN) }, lang: 'en', scroll: 'How about this Friday then' },
+  { name: 'en-store-signals', title: '영어 스토어 — 관심 신호를 펼침', route: '/crush/alex', state: { ...MEMBER, ...answered(TALK_EN) }, lang: 'en', steps: [{ tap: 'see why' }] },
+  { name: 'en-store-explore', title: '영어 스토어 — 탐색', route: '/tips', state: { ...MEMBER, ...answered(TALK_EN) }, lang: 'en' },
+  { name: 'en-store-mind', title: '영어 스토어 — 속마음 풀이', route: '/mind?history=0', state: { ...MEMBER, mindHistory: [{ situation: 'They read my text 3 hours ago and still no reply. Are they losing interest?', perspective: 'male', reading: MIND_EN, at: now - HOUR }] }, lang: 'en' },
+  { name: 'en-store-text', title: '영어 스토어 — 글로 물은 답', route: '/crush/alex', state: { ...MEMBER, ...asked(TALK_EN) }, lang: 'en' },
   { name: 'en-paywall-member', title: '영어 결제 — 회원 정가', route: '/paywall?reason=my', state: { ...MEMBER, ...OUT, ...SALE_REST }, lang: 'en' },
 ];
 
