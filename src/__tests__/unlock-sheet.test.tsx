@@ -129,7 +129,7 @@ const DEEP = normalizeDeepReport({
   donts: [],
   plan: [],
   ifSilent: '',
-} as Parameters<typeof normalizeDeepReport>[0]);
+} as never);
 const MINSU: Crush = { id: 'c1', name: '민수', gender: 'male', relationship: 'talking', style: [], notes: '', createdAt: 1, updatedAt: 1, deep: { data: DEEP, at: T - 5000, basedOn: 2, opened: false } };
 
 let now = T;
