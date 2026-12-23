@@ -249,7 +249,8 @@ describe('홈 — 「답이 왔어요?」 (코칭받고 다시 온 사람)', () 
       act(() => t.update(<SafeAreaProvider initialMetrics={METRICS}>{<HomeScreen />}</SafeAreaProvider>));
     }
     expect(views()).toBe(1);
-    appState.mockRestore();
+    // 원래도 흉내라 되돌리면(mockRestore) 아무것도 돌려주지 않게 된다 — 다음 시험이 쓸 빈 구독을 남긴다
+    appState.mockImplementation(() => ({ remove: () => {} }) as ReturnType<typeof AppState.addEventListener>);
   });
 });
 
