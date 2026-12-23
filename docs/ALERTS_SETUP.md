@@ -69,9 +69,9 @@ Supabase → **SQL Editor** → [`supabase/store_event.sql`](../supabase/store_e
 ## 4. App Store 서버 알림 🙋 (App Store Connect)
 
 1. App Store Connect → **앱** → 나만의 연애코치 → **앱 정보**(일반 정보)
-2. **App Store 서버 알림** 에서
-   - **프로덕션 서버 URL**: `https://mylovecoach.vercel.app/api/store-apple`
-   - **샌드박스 서버 URL**: `https://mylovecoach.vercel.app/api/store-apple` (같은 주소 — 샌드박스는 「[샌드박스]」로 표시되고 매출에서 빠짐)
+2. **App Store 서버 알림** 에서 (2026-12-19 서버 이전 — 옛 Vercel 주소가 남아 있으면 이 주소로 바꿉니다)
+   - **프로덕션 서버 URL**: `https://lovecoach.craving.win/api/store-apple`
+   - **샌드박스 서버 URL**: `https://lovecoach.craving.win/api/store-apple` (같은 주소 — 샌드박스는 「[샌드박스]」로 표시되고 매출에서 빠짐)
    - 버전: **버전 2 알림**
 3. 저장 뒤 TestFlight 에서 하루 이용권을 사 보면 「[샌드박스] 💳 결제 …」가 옵니다.
 
@@ -88,7 +88,7 @@ Supabase → **SQL Editor** → [`supabase/store_event.sql`](../supabase/store_e
    - (조직 정책 「도메인 제한 공유」 때문에 추가가 막히면 그 정책에 이 계정을 예외로 넣어야 합니다)
 3. 주제 → **구독 만들기**
    - 전송 유형: **푸시**
-   - 엔드포인트 URL: `https://mylovecoach.vercel.app/api/store-google?token=<GOOGLE_RTDN_TOKEN 값>`
+   - 엔드포인트 URL: `https://lovecoach.craving.win/api/store-google?token=<GOOGLE_RTDN_TOKEN 값>`
    - 나머지는 기본값 (재시도는 「지수 백오프」 권장)
 4. Play Console → 앱 → **수익 창출 설정**(Monetization setup) → **실시간 개발자 알림**
    - 주제 이름: `projects/<프로젝트ID>/topics/play-rtdn`
@@ -107,7 +107,7 @@ Google 알림에는 금액이 없어 요금제 정가(`src/lib/billing/plans.ts`
   이용 기록이 있는 기기의 앱 실행 기기 수·코칭 결과 수(`coach_success`)·결제 화면 열람 → 결제창 진입 기기 수 (1.0.4 앱·웹은 만 14세 이상 전체, 1.0.3 이하 앱은 동의한 기기만).
 - 손으로 한 번 보내 보기 (실제로 텔레그램에 갑니다):
   ```bash
-  curl -H "Authorization: Bearer <CRON_SECRET 값>" https://mylovecoach.vercel.app/api/daily-report
+  curl -H "Authorization: Bearer <CRON_SECRET 값>" https://lovecoach.craving.win/api/daily-report
   ```
 
 ## 7. 개인정보 처리방침 · 스토어 설문

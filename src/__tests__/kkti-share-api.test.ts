@@ -19,7 +19,7 @@ function answersFor(code: string, strength: 1 | 2 = 2): number[] {
 
 const me = computeKkti(answersFor('선빠폭직'));
 const friend = computeKkti(answersFor('후느담밀', 1));
-const SITE = 'https://mylovecoach.vercel.app';
+const SITE = 'https://lovecoach.craving.win';
 
 interface FakeRes {
   statusCode: number;
@@ -49,7 +49,7 @@ function fakeRes(): FakeRes {
   return res;
 }
 
-const share = (query: Record<string, string>, headers: Record<string, string> = { host: 'mylovecoach.vercel.app' }, method = 'GET') => {
+const share = (query: Record<string, string>, headers: Record<string, string> = { host: 'lovecoach.craving.win' }, method = 'GET') => {
   const res = fakeRes();
   shareHandler({ method, query, headers } as never, res as never);
   return res;
@@ -143,14 +143,14 @@ describe('GET /k/코드', () => {
     expect(meta(String(res.body), 'og:image')).toBe(`${SITE}/api/kkti-card?a=${me.encoded}`);
   });
 
-  it('미리보기 주소에는 우리 주소만 쓴다 (배포별 주소·로컬은 그대로, 그 밖은 운영 주소로)', () => {
-    for (const host of ['mylovecoach.vercel.app', 'MyLoveCoach.vercel.app', 'mylovecoach-abc123-harrys-projects.vercel.app', 'localhost:8123', 'lovecoach.craving.win']) expect(allowedHost(host)).toBe(true);
+  it('미리보기 주소에는 우리 주소만 쓴다 (옛 주소·배포별 주소·로컬은 그대로, 그 밖은 운영 주소로)', () => {
+    for (const host of ['lovecoach.craving.win', 'LoveCoach.craving.win', 'mylovecoach.vercel.app', 'mylovecoach-abc123-harrys-projects.vercel.app', 'localhost:8123']) expect(allowedHost(host)).toBe(true);
     for (const host of ['', 'evil.com', 'mylovecoach.vercel.app.evil.com', 'xmylovecoach-a.vercel.app', 'evil.com/"><script>', 'localhost.evil.com', 'lovecoach.craving.win.evil.com']) expect(allowedHost(host)).toBe(false);
 
     const preview = share({ c: me.encoded }, { host: 'mylovecoach-abc123.vercel.app' });
     expect(meta(String(preview.body), 'og:image')).toBe(`https://mylovecoach-abc123.vercel.app/api/kkti-card?a=${me.encoded}`);
     // 남이 넣은 전달 헤더는 믿지 않고, 모르는 호스트는 운영 주소로
-    const forwarded = share({ c: me.encoded }, { host: 'mylovecoach.vercel.app', 'x-forwarded-host': 'evil.com' });
+    const forwarded = share({ c: me.encoded }, { host: 'lovecoach.craving.win', 'x-forwarded-host': 'evil.com' });
     expect(meta(String(forwarded.body), 'og:image')).toBe(`${SITE}/api/kkti-card?a=${me.encoded}`);
     const odd = share({ c: me.encoded }, { host: 'evil.com' });
     expect(meta(String(odd.body), 'og:url')).toBe(`${SITE}/k/${me.encoded}`);
@@ -176,7 +176,7 @@ describe('GET /k/코드', () => {
   });
 
   it('GET 이 아니면 405', () => {
-    expect(share({ c: me.encoded }, { host: 'mylovecoach.vercel.app' }, 'POST').statusCode).toBe(405);
+    expect(share({ c: me.encoded }, { host: 'lovecoach.craving.win' }, 'POST').statusCode).toBe(405);
   });
 });
 

@@ -55,7 +55,7 @@ function fakeRes(): FakeRes {
 
 const call = async (query: Record<string, string>, method = 'GET') => {
   const res = fakeRes();
-  await cardHandler({ method, query, headers: { host: 'mylovecoach.vercel.app' } } as never, res as never);
+  await cardHandler({ method, query, headers: { host: 'lovecoach.craving.win' } } as never, res as never);
   return res;
 };
 

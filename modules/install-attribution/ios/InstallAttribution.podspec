@@ -4,7 +4,7 @@ Pod::Spec.new do |s|
   s.summary        = 'Apple Ads install attribution token (AdServices)'
   s.description    = 'Reads the AdServices attribution token so the app can ask Apple whether the install came from an Apple Ads campaign.'
   s.author         = 'CRAVING'
-  s.homepage       = 'https://mylovecoach.vercel.app'
+  s.homepage       = 'https://lovecoach.craving.win'
   s.license        = { :type => 'Proprietary' }
   s.platforms      = { :ios => '16.4' }
   s.swift_version  = '6.0'

@@ -27,12 +27,12 @@
 
 | 어디에 | 주소 |
 |---|---|
-| 인스타 프로필 | `https://mylovecoach.vercel.app/k?utm_source=instagram&utm_medium=profile` |
-| 인스타 스토리 링크 스티커 | `https://mylovecoach.vercel.app/k?utm_source=instagram&utm_medium=story` |
-| 틱톡 프로필 | `https://mylovecoach.vercel.app/k?utm_source=tiktok&utm_medium=profile` |
-| X 글 | `https://mylovecoach.vercel.app/k?utm_source=x&utm_medium=post` |
-| 쓰레드 글 · 프로필 | `https://mylovecoach.vercel.app/k?utm_source=threads&utm_medium=post` (프로필은 `profile`) |
-| 학교 커뮤니티 | `https://mylovecoach.vercel.app/k?utm_source=campus&utm_medium=post` |
+| 인스타 프로필 | `https://lovecoach.craving.win/k?utm_source=instagram&utm_medium=profile` |
+| 인스타 스토리 링크 스티커 | `https://lovecoach.craving.win/k?utm_source=instagram&utm_medium=story` |
+| 틱톡 프로필 | `https://lovecoach.craving.win/k?utm_source=tiktok&utm_medium=profile` |
+| X 글 | `https://lovecoach.craving.win/k?utm_source=x&utm_medium=post` |
+| 쓰레드 글 · 프로필 | `https://lovecoach.craving.win/k?utm_source=threads&utm_medium=post` (프로필은 `profile`) |
+| 학교 커뮤니티 | `https://lovecoach.craving.win/k?utm_source=campus&utm_medium=post` |
 
 - 이 주소들은 궁합 기능이 운영에 배포된 뒤부터 동작합니다. 배포 전에는 올리지 않습니다.
 - 이용자가 결과 화면의 주소창에서 복사한 주소(`/kkti/result?a=…`)를 붙여도 유형·궁합 카드가 미리보기로 뜹니다.
@@ -195,7 +195,7 @@ D1 영상은 훅 세 가지를 이틀 간격으로 시험합니다: 「썸남한
 나는 🦊 썸 장인 나옴 (선톡 칼답 리액션 만렙인데 고백은 아직)
 
 뭐 나왔는지 인용으로 알려줘
-https://mylovecoach.vercel.app/k?utm_source=x&utm_medium=post
+https://lovecoach.craving.win/k?utm_source=x&utm_medium=post
 ```
 (그림: `types-square/02-esfp`)
 
@@ -257,7 +257,7 @@ KKTI 궁합은 둘 다 테스트해야 열림
 나는 🦊 썸 장인 나왔는데 반박을 못 하겠음
 
 스친들은 뭐 나오는지 궁금해
-https://mylovecoach.vercel.app/k?utm_source=threads&utm_medium=post
+https://lovecoach.craving.win/k?utm_source=threads&utm_medium=post
 ```
 (그림: `types-square/02-esfp`)
 

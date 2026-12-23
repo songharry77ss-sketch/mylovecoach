@@ -36,7 +36,7 @@ My Love Coach 已於超過 170 個國家與地區的 App Store 上架（不含�
 
 CRAVING 是 My Love Coach 的開發團隊。這款 AI 戀愛教練 App 由團隊與高麗大學心理學研究人員共同開發，於 2026 年秋季率先在韓國推出。
 
-- 官方網站：https://mylovecoach.vercel.app/en/
+- 官方網站：https://lovecoach.craving.win/en/
 - App Store：https://apps.apple.com/app/id6813404855
 - Google Play：https://play.google.com/store/apps/details?id=app.mylovecoach.android
 - Instagram：@my.lovecoach

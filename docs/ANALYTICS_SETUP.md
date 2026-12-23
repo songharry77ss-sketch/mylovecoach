@@ -51,7 +51,7 @@ node tools/set-analytics-env.mjs --deploy
 
 ## 3. 관리자 페이지 열기
 
-- 주소: **https://mylovecoach.vercel.app/admin.html**
+- 주소: **https://lovecoach.craving.win/admin.html**
 - 비밀번호: `%USERPROFILE%\wolha-secrets\mylovecoach-admin-token.txt` 의 `ADMIN_TOKEN` 값.
   바꾸려면 `node tools/set-analytics-env.mjs --admin-password <새 비밀번호> --deploy`
 - **등록한 브라우저에서만** 열립니다: 서버의 `ADMIN_DEVICE_SECRET`(관리자 기기 열쇠)을 가진 브라우저만 비밀번호를 물어요.
