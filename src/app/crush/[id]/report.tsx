@@ -72,6 +72,7 @@ export default function DeepReportScreen() {
 }
 
 function Report({ crush, user }: { crush: Crush; user: UserProfile }) {
+  const theme = useTheme();
   const router = useRouter();
   const toast = useToast();
   const celebrate = useCelebrate();
@@ -182,7 +183,16 @@ function Report({ crush, user }: { crush: Crush; user: UserProfile }) {
         {(phase === 'locked' || phase === 'open') && shown ? (
           <>
             {job?.error && !past ? <Failure text={job.error} /> : null}
-            {phase === 'locked' && canRemake && !unpriced ? <NewTalk why={refresh} onPress={make} /> : null}
+            {phase === 'locked' && unpriced ? (
+              // 거절 앞의 다정한 결론이 지금 이야기로 읽히지 않게
+              <View style={[styles.box, styles.newTalk, { backgroundColor: theme.surface }]}>
+                <AppText variant="small" style={styles.flex}>
+                  {L('이 결과서는 상대가 거절하기 전에 쓴 글이에요. 지금 마음과 다를 수 있어요.', 'This was written before they said no, so it may not match how things are now.')}
+                </AppText>
+              </View>
+            ) : phase === 'locked' && canRemake ? (
+              <NewTalk why={refresh} onPress={make} />
+            ) : null}
             {phase === 'open' ? <OpenReport report={shown.data} eyebrow={eyebrowOf(shown.at)} /> : <LockedReport preview={deepPreview(shown.data)} eyebrow={eyebrowOf(shown.at)} />}
             <View style={styles.end}>
               {phase === 'open' ? (

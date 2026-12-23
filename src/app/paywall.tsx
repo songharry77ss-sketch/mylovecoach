@@ -56,8 +56,8 @@ const BENEFITS = L(
 
 /** 앞에 보이는 두 줄과 「다른 이용권」 뒤에 접어 두는 것 */
 function plansFor(reason: PaywallReason): { main: SellingPlan[]; more: SellingPlan[] } {
-  // 결과서를 보려던 사람에게는 결과서가 들어 있는 것부터
-  if (reason === 'report') return { main: ['report', 'pass7'], more: ['year', 'day', 'credits'] };
+  // 결과서를 보려던 사람에게는 결과서가 들어 있는 것만 — 하루 이용권·횟수권은 사도 결과서가 열리지 않는다
+  if (reason === 'report') return { main: ['report', 'pass7'], more: ['year'] };
   // 이용권이 곧 끝나 더 쓰려는 사람에게는 긴 것부터
   return { main: reason === 'renew' ? ['pass7', 'day'] : ['day', 'pass7'], more: ['report', 'credits', 'year'] };
 }
@@ -218,7 +218,7 @@ function PaywallScreen() {
                 key={offer.plan}
                 offer={offer}
                 title={PLAN_NAMES[offer.plan]}
-                caption={planCaption(offer.plan, now, passUntil)}
+                caption={planCaption(offer.plan, now, passUntil, { keepAsking: asked === 'text' })}
                 note={planNote(offer.plan, offer.product, { reports })}
                 selected={!tryFirst && offer.plan === chosen?.plan}
                 onPress={() => {

@@ -22,14 +22,16 @@ export function planCaption(plan: SellingPlan, now: number, passUntil: number, {
     case 'day': {
       const end = formatPassEnd(passEndIfBoughtNow(passUntil, now), now);
       if (keepAsking) return L(`${end}까지\n몇 번이든 이어서 물어보기`, `Keep asking until ${end}`);
-      return L(`${end}까지 · 답장·속마음·연습`, `Until ${end}`);
+      // 「속마음」이라고만 적으면 들어 있지 않은 속마음 결과서로 읽힌다
+      return L(`${end}까지 · 답장·속마음 풀이·연습`, `Until ${end}`);
     }
     case 'pass7': {
       const end = formatDay(passEndIfBoughtNow(passUntil, now, PASS7_MS));
       return L(`${end}까지`, `Until ${end}`);
     }
     case 'report':
-      return L('계속 볼 수 있어요 · 오늘 하루 무제한 포함', 'Yours to keep · Plus 24h unlimited');
+      // 결과서는 서버에 올리지 않아 다른 기기로 옮기거나 되찾지 못한다
+      return L('이 기기에서 계속 볼 수 있어요\n오늘 하루 무제한 포함', 'Yours to keep on this device\nPlus 24h unlimited');
     case 'year': {
       const end = formatDate(yearPassEnd(now));
       return L(`${end}까지`, `Until ${end}`);
@@ -79,8 +81,8 @@ export function planTerms(plan: SellingPlan, { onSale = false, extending = false
   const once = L('한 번만 결제 · 자동 결제 없음', 'One-time payment · No auto-renewal');
   if (onSale) return once;
   const ends: Record<SellingPlan, string> = L(
-    { day: extending ? '저절로 끝나요' : '내일 저절로 끝나요', pass7: '저절로 끝나요', report: '결과서는 계속 남아요', year: '저절로 끝나요', credits: '기간 제한 없음' },
-    { day: 'Ends in 24 hours', pass7: 'Ends in 7 days', report: 'Yours to keep', year: 'Ends in 1 year', credits: 'Never expires' },
+    { day: extending ? '저절로 끝나요' : '내일 저절로 끝나요', pass7: '저절로 끝나요', report: '결과서는 이 기기에 남아요', year: '저절로 끝나요', credits: '기간 제한 없음' },
+    { day: 'Ends in 24 hours', pass7: 'Ends in 7 days', report: 'Kept on this device', year: 'Ends in 1 year', credits: 'Never expires' },
   );
   return `${once} · ${ends[plan]}`;
 }

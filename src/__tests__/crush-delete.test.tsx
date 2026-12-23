@@ -14,6 +14,9 @@ jest.mock('@react-native-async-storage/async-storage', () => ({
 jest.mock('expo-router', () => ({ useRouter: () => ({ dismissTo: jest.fn() }), useLocalSearchParams: () => ({ id: 'c1' }), Stack: { Screen: () => null } }));
 jest.mock('@/components/crush/crush-form', () => ({ CrushForm: () => null }));
 jest.mock('@/components/coach/memory-sheet', () => ({ MemorySheet: () => null }));
+jest.mock('@/components/ui/empty-state', () => ({ EmptyState: () => null }));
+jest.mock('@/components/ui/list-group', () => ({ ListGroup: ({ children }: { children: unknown }) => children }));
+jest.mock('@/components/ui/list-row', () => ({ ListRow: () => null }));
 jest.mock('@/components/ui/screen', () => ({ Screen: ({ children }: { children: unknown }) => children }));
 jest.mock('@/components/ui/toast', () => ({ useToast: () => ({ show: jest.fn() }) }));
 jest.mock('@/lib/images', () => ({ deleteImageQuietly: jest.fn() }));

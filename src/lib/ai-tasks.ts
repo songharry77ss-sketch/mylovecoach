@@ -43,7 +43,7 @@ import {
   stampAt,
   systemFor,
 } from './coach-schema';
-import { DeepReportSchema, deepReportUsable, normalizeDeepReport, type DeepReportOutput } from './deep-report';
+import { DeepReportSchema, deepReportUsable, mixesKorean, normalizeDeepReport, type DeepReportOutput } from './deep-report';
 
 export type AiMode = 'coach' | 'report' | 'deep' | 'mind' | 'practice';
 

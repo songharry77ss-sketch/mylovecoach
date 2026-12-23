@@ -34,6 +34,11 @@ export const cancelHint = (os: string): string =>
     ? L('카드가 없어도 휴대폰 요금·카카오페이로 낼 수 있어요\n(설정 › Apple 계정 › 결제 및 배송)', "You haven't been charged.")
     : L('카드가 없어도 결제 창에서 휴대폰 요금이나 카카오페이로 낼 수 있어요', 'No card? You can also pay with your\nGoogle Play balance.');
 
+const WAITING = L(
+  { opens: '결제 승인을 기다리고 있어요.\n승인되면 저절로 열려요.', starts: '결제 승인을 기다리고 있어요.\n승인되면 저절로 시작돼요.' },
+  { opens: "Waiting for your payment to be approved. It'll open automatically.", starts: "Waiting for your payment to be approved. It'll start automatically." },
+);
+
 /** 지금 살 수 있는 이용권 한 줄 */
 export interface PlanOffer {
   plan: SellingPlan;
@@ -318,7 +323,7 @@ export function useCheckout({ surface, reason, asked, plans, more = [], selling 
     stopWaiting,
     /** 기다리던 결제가 이 화면을 보는 동안 승인돼 이용권이 들어왔으면 그 이용권 */
     approved: awaited && !pending && awaited.granted !== granted ? awaited.plan : null,
-    notice: waiting ? ({ kind: 'info', text: L('결제 승인을 기다리고 있어요.\n승인되면 저절로 열려요.', "Waiting for your payment to be approved. It'll open automatically.") } as const) : notice,
+    notice: waiting ? { kind: 'info' as const, text: surface === 'unlock' ? WAITING.opens : WAITING.starts } : notice,
     setNotice,
     buy,
     restore,

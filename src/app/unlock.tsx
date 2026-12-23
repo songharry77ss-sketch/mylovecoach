@@ -255,7 +255,8 @@ function UnlockSheet() {
                 </Animated.View>
               ) : null}
               {paused ? (
-                <GradientButton title={L('다시 보내 보기', 'Try sending again')} onPress={close} />
+                // 결과서는 이미 써 둔 글이라 다시 보낼 것이 없다
+                <GradientButton title={report ? L('닫기', 'Close') : L('다시 보내 보기', 'Try sending again')} onPress={close} />
               ) : signup ? (
                 <>
                   <SignupButtons onDone={signedUp} />
@@ -403,7 +404,7 @@ function headline({ reason, crush, answer, asked, fresh, guest, signup, paused, 
   // 이름이 길면 줄을 강제로 바꾸지 않는다 — 두 줄에 들어가게. 색을 준 말은 줄 끝에서 쪼개지지 않게 붙여 둔다(줄바꿈 없는 띄어쓰기)
   const br = name && Array.from(name).length > 8 ? ' ' : '\n';
   // 글로 물은 사람이 사는 것은 「추천 답장」 하나가 아니라 이어서 계속 묻기다 — 방금 물은 것의 답이라고 말한다
-  if (answer && asked === 'text') return { title: L(`${fresh ? '방금 물은' : '물어본'} 것,\n**답이 나왔어요**`, 'Your **answer** is ready') };
+  if (answer && asked === 'text') return { title: L(`${fresh ? '방금 물은' : '물어본'} 것,\n답이 나왔어요`, 'Your answer is ready') };
   if (answer?.kind === 'reply') {
     if (asked === 'more') return { title: L(`**새 답장 ${answer.replies}개**를\n더 골라 뒀어요`, `**${answer.replies} fresh replies**\nare ready`) };
     return { title: name ? L(`${name}님에게 보낼${br}**추천\u00a0답장**이 나왔어요`, `Your **best reply**\nto ${name} is ready`) : L('그 사람에게 보낼\n**추천 답장**이 나왔어요', 'Your **best reply** is ready') };

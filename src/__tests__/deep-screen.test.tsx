@@ -466,6 +466,7 @@ describe('상대가 거절한 대화 — 값을 받지 않는다', () => {
     mount();
     noPrice();
     expect(button('결과서 1건으로 열기')).toBeUndefined();
+    expect(screen()).toContain('이 결과서는 상대가 거절하기 전에 쓴 글이에요');
     request.mockResolvedValueOnce(normalizeDeepReport({ ...RAW, refusal: true, headline: '분명한 거절이에요' }));
     await press('무료로 새로 쓰기');
     expect(screen()).toContain('분명한 거절이에요');
@@ -512,13 +513,9 @@ describe('AI 가 멈춘 동안', () => {
     expect(events('offer_seen')).toHaveLength(1);
   });
 
-  it('만들기는 해 볼 수 있지만 값은 적지 않고, 대화방 카드도 같다', () => {
+  it('만들기는 해 볼 수 있지만 값은 적지 않는다', () => {
     mount();
     expect(button('결과서 만들기')).toBeDefined();
-    expect(screen()).not.toContain('6,900원');
-    act(() => renderer!.unmount());
-    mount(<DeepCard crushId={ID} />);
-    expect(screen()).toContain('앞부분 무료');
     expect(screen()).not.toContain('6,900원');
   });
 
@@ -600,6 +597,13 @@ describe('대화방 카드', () => {
     await press('속마음 결과서 보기');
     expect(mockRouter.push).toHaveBeenCalledWith({ pathname: '/crush/[id]/report', params: { id: ID } });
     expect(events('deep_card_view')).toHaveLength(1);
+  });
+
+  it('AI 가 멈춘 동안에는 값을 적지 않는다', () => {
+    useAppStore.setState({ aiTrouble: { since: T - 60_000, last: T - 60_000 } });
+    card();
+    expect(screen()).toContain('앞부분 무료');
+    expect(screen()).not.toContain('6,900원');
   });
 
   it('만들어 둔 것이 있으면 결론과 실제 개수를, 연 것은 한 줄로만', () => {

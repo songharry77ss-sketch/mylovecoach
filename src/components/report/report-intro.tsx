@@ -32,11 +32,11 @@ const CONTENTS_REFUSED = [
   ...CONTENTS.slice(0, 3),
   ...L(
     [
-      ['마지막으로 보낼 말', '보내고 싶다면, 받아들이는 말 하나'],
+      ['마지막으로 보낼 말', '그 대답을 받아들이는 짧은 말 하나'],
       ['하지 말 것과 앞으로 2주', '연락을 멈추고 내 마음을 챙기는 계획'],
     ],
     [
-      ['One last text', 'If you want to send one, a text that takes no for an answer'],
+      ['One last text', 'A short text that accepts their answer'],
       ['What not to do + the next 2 weeks', 'Stepping back and looking after yourself'],
     ],
   ),

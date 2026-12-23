@@ -61,8 +61,8 @@ it('얼마꼴인지는 원화 스토어 값으로만 계산한다', () => {
 });
 
 it('이름 아래 한 줄은 지금 사면 실제로 언제까지인지 — 이용 중이면 이어 붙인 때', () => {
-  expect(planCaption('day', T, 0)).toBe('내일 오후 9:41까지 · 답장·속마음·연습');
-  expect(planCaption('day', T, T + DAY_PASS_MS)).toBe('모레 오후 9:41까지 · 답장·속마음·연습');
+  expect(planCaption('day', T, 0)).toBe('내일 오후 9:41까지 · 답장·속마음 풀이·연습');
+  expect(planCaption('day', T, T + DAY_PASS_MS)).toBe('모레 오후 9:41까지 · 답장·속마음 풀이·연습');
   expect(planCaption('day', T, 0, { keepAsking: true })).toBe('내일 오후 9:41까지\n몇 번이든 이어서 물어보기');
   expect(planCaption('pass7', T, 0)).toBe('12월 30일까지');
   expect(planTerms('day')).toBe('한 번만 결제 · 자동 결제 없음 · 내일 저절로 끝나요');

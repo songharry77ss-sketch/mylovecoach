@@ -159,7 +159,7 @@ describe('이용권 줄', () => {
     await open();
     expect(screen()).toContain('오늘 밤 그 대화,\n끝날 때까지 옆에 있을게요');
     expect(rows()).toEqual(['하루 무제한', '7일 무제한 + 결과서 1건']);
-    expect(screen()).toContain('내일 오후 3:42까지 · 답장·속마음·연습');
+    expect(screen()).toContain('내일 오후 3:42까지 · 답장·속마음 풀이·연습');
     expect(screen()).toContain('하루 약 1,414원');
     expect(textOf(button('다른 이용권 보기')!)).toBe('다른 이용권 보기속마음 결과서 · 횟수권 10회 · 1년 무제한');
     expect(button('3,900원으로 하루 무제한 시작하기')).toBeDefined();
@@ -229,7 +229,19 @@ describe('이용권 줄', () => {
     await open({ reason: 'unlock', more: '1' });
     expect(rows()).toHaveLength(5);
     expect(screen()).toContain('필요한 만큼만 골라요');
+    expect(events('offer_seen')).toEqual([expect.objectContaining({ ask: 'none' })]);
     expect(screen()).not.toContain('몇 번이든 물어보기');
+  });
+
+  it('글로 물은 것이 막혀 시트에서 넘어왔으면 여기서도 같은 말을 하고, 무엇이 막혔는지 남긴다', async () => {
+    useAppStore.setState({
+      usage: EXHAUSTED,
+      saleOfferStartedAt: T - SALE_WINDOW_MS - MIN,
+      messages: { c1: [{ id: 'm1', crushId: 'c1', role: 'user', createdAt: T - 2000, text: '뭐라고 하지?' }, { id: 'm2', crushId: 'c1', role: 'coach', createdAt: T - 1000, preview: true }] },
+    });
+    await open({ reason: 'unlock', more: '1', crushId: 'c1', messageId: 'm2' });
+    expect(screen()).toContain('내일 오후 3:42까지\n몇 번이든 이어서 물어보기');
+    expect(events('offer_seen')).toEqual([expect.objectContaining({ ask: 'text' })]);
   });
 
   it('곧 끝나는 이용권(renew)이면 7일 이용권이 먼저 — 끝나는 시각과 하루권과 견준 값', async () => {
