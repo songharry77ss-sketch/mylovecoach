@@ -290,7 +290,7 @@ export default function Start() {
             <View style={styles.buttons}>
               <GradientButton title={L('대화 캡처 올리기', 'Upload a screenshot')} onPress={() => go('image')} loading={busy} />
               {/* 같은 크기·같은 자리 — 캡처가 없는 사람에게도 이쪽이 정식 길이다. 색은 위 버튼 하나에만 */}
-              <PressableScale feedback="thud" pressedScale={0.97} disabled={busy} onPress={() => openWriting('button')} style={[styles.write, { backgroundColor: fill }]}>
+              <PressableScale feedback="thud" pressedScale={0.97} onPress={() => openWriting('button')} style={[styles.write, { backgroundColor: fill }]}>
                 <AppText variant="title3" numberOfLines={1} maxFontSizeMultiplier={1.5}>
                   {L('캡처 없이 적어서 물어보기', 'Ask without a screenshot')}
                 </AppText>

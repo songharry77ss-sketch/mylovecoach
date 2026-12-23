@@ -269,14 +269,14 @@ describe('첫 화면 — 캡처가 없어도 바로 시작', () => {
 
   it('안드로이드 뒤로 가기는 앱을 나가지 않고 글칸만 닫는다', () => {
     const os = jest.replaceProperty(Platform, 'OS', 'android');
-    const handlers: (() => boolean | null | undefined)[] = [];
-    const back = jest.spyOn(BackHandler, 'addEventListener').mockImplementation((_event, handler) => {
-      handlers.push(handler);
+    const handlers: (() => boolean)[] = [];
+    const back = jest.spyOn(BackHandler, 'addEventListener').mockImplementation((_e, h) => {
+      handlers.push(h as () => boolean);
       return { remove: () => {} };
     });
     const t = mount(<Start />);
     act(() => pressable(t, '캡처 없이 적어서 물어보기').props.onPress());
-    let handled: boolean | null | undefined;
+    let handled = false;
     act(() => {
       handled = handlers[handlers.length - 1]();
     });
