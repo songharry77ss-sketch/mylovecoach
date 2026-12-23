@@ -57,15 +57,17 @@ describe('새 이용자가 결제까지 간 길', () => {
     expect(funnelLines(count(usage(people, events, { answers, checks: 3 })))).toEqual([
       '🆕 새 이용자 3명 · 한국어 2 · 외국어 1 (점검 기기 3대 제외)',
       '💬 첫 답 2명 · 한국어 1 · 외국어 1',
-      '👀 값을 본 사람 1명 · 한국어 1',
+      '👀 값 봄 1명 · 한국어 1',
       '🛒 결제 버튼 1명 · 한국어 1',
       '💳 결제 1명 · 한국어 1',
-      '🔁 다시 온 사람 1명 — 값 1 · 버튼 1 · 결제 0',
-      '📅 최근 7일 새 이용자 4명 → 첫 답 3 → 값 2 → 버튼 1 → 결제 1',
+      '🔁 다시 온 1명 · 값 1 · 버튼 1 · 결제 0',
+      '📅 최근 7일 새 이용자 4명',
+      ' → 답 3 → 값 2 → 버튼 1 → 결제 1',
       '',
       '⏱ 첫 답 기다린 시간 11초 (가운데값)',
-      '↪️ 첫 답 뒤 1시간 안에 또 쓴 사람 2명 중 1명',
-      '📋 답장을 복사·공유한 사람 2명 중 1명 (50%) · 한국어 1/1 · 외국어 0/1',
+      '↪️ 첫 답 뒤 또 씀 2명 중 1명 (1시간 안)',
+      '📋 답장 복사·공유 2명 중 1명 (50%)',
+      ' · 한국어 1/1 · 외국어 0/1',
       '📄 속마음 결과서 만든 0건 · 전체 연 0건',
     ]);
   });
@@ -76,10 +78,10 @@ describe('새 이용자가 결제까지 간 길', () => {
   });
 
   it('아무도 오지 않은 날에도 깨지지 않는다 — 0 이 이어지는 칸과 셀 것이 없는 줄은 적지 않는다', () => {
-    expect(funnelLines(count(usage([], [], { checks: 2 })))).toEqual(['🆕 새 이용자 0명 (점검 기기 2대 제외)', '🔁 다시 온 사람 0명', '📅 최근 7일 새 이용자 0명 → 첫 답 0 → 값 0 → 버튼 0 → 결제 0']);
+    expect(funnelLines(count(usage([], [], { checks: 2 })))).toEqual(['🆕 새 이용자 0명 (점검 기기 2대 제외)', '🔁 다시 온 0명', '📅 최근 7일 새 이용자 0명', ' → 답 0 → 값 0 → 버튼 0 → 결제 0']);
   });
 
-  it('이용 기록이 화면·세션뿐인 사람도 「다시 온 사람」에 든다', () => {
+  it('이용 기록이 화면·세션뿐인 사람도 「다시 온」 사람에 든다', () => {
     const sessions: SessionRow[] = [{ device_id: 'old', platform: 'ios', duration_ms: 1000 }];
     expect(count(usage([device('old', { first_seen_at: at(-50) })], [], { sessions })).back.people).toEqual(['old']);
     expect(count(usage([device('old', { first_seen_at: at(-50) })], [])).back.people).toEqual([]);
@@ -107,7 +109,7 @@ describe('값을 본 사람', () => {
     // 어제 가입했으면 가입한 뒤에 연 것만
     expect(seen({ ...old, user_id: 'u' }, [paywall('quota', 11), event('a', 'signup', 12)])).toEqual({ seen: 0, guessed: 0 });
     expect(seen({ ...old, user_id: 'u' }, [event('a', 'signup', 12), paywall('quota', 13)])).toEqual({ seen: 1, guessed: 1 });
-    expect(funnelLines(count(usage([old], [paywall('my')])))[2]).toBe('👀 값을 본 사람 1명 · 언어 모름 1 (1명은 어림)');
+    expect(funnelLines(count(usage([old], [paywall('my')])))[2]).toBe('👀 값 봄 1명 · 언어 모름 1 (1명은 어림)');
   });
 });
 

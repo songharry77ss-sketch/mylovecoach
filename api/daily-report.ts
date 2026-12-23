@@ -18,7 +18,7 @@ import type { VercelRequest, VercelResponse } from '@vercel/node';
 
 import { isSaleProduct, type PlanKey } from '../src/lib/billing/plans';
 
-import { collectDetail, detailLines, revenueTotalLine, type DetailData } from './_report-detail';
+import { collectDetail, detailLines, revenueTotals, type DetailData } from './_report-detail';
 import { funnelLines, funnelOf, readUsage, type Funnel, type Usage } from './_report-funnel';
 import { formatRevenue, planLabel, STORE_LABELS, storeAlertText, sumRevenue, type StoreName } from './_store';
 import { countRows, query, supabaseReady } from './_supabase';
@@ -65,7 +65,7 @@ export interface ReportData {
   /** 접어 두는 「자세히」의 글 */
   more: string[];
   /** 이번 달·누적 매출 줄 */
-  revenueTotal?: string;
+  totals: string[];
 }
 
 const soldOf = (d: Pick<ReportData, 'sales'>) => (d.sales ?? []).filter((s) => s.kind === 'purchase' || s.kind === 'renewal');
@@ -115,8 +115,7 @@ function salesLines(d: ReportData): string[] {
   if (refunds || cancels) lines.push(` · ↩️ 환불 ${refunds}건 · ⚠️ 해지 예약 ${cancels}건`);
   const purchases = d.funnel?.purchases ?? 0;
   if (purchases > sold.length) lines.push(` · ⚠️ 앱에서는 결제가 ${purchases}건이에요 — 시험 결제이거나 스토어 알림이 빠졌어요`);
-  if (d.revenueTotal) lines.push(d.revenueTotal);
-  return lines;
+  return [...lines, ...d.totals];
 }
 
 /** 새 회원 명단 (이용자가 적은 값은 escape) */
@@ -190,7 +189,7 @@ export async function collectReport(now = Date.now()): Promise<ReportData> {
     sales,
     funnel,
     more: usage && funnel ? moreLines(usage, funnel, detail, start, end) : [],
-    revenueTotal: revenueTotalLine(detail),
+    totals: revenueTotals(detail),
   };
 }
 

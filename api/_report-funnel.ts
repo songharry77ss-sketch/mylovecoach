@@ -198,7 +198,7 @@ export function funnelOf(usage: Usage, start: Date, end: Date): Funnel {
 
 // ── 리포트 글 ─────────────────────────────────────────────────────────
 
-/** 새 이용자가 어디까지 갔는지 — 한 줄에 한 칸씩 */
+/** 새 이용자가 어디까지 갔는지 — 한 줄에 한 칸씩. 휴대폰 텔레그램에서 한 줄이 접히지 않을 만큼 짧게 쓴다 */
 export function funnelLines(f: Funnel): string[] {
   const { fresh, back, week } = f;
   /** 「 · 한국어 3 · 외국어 2」 — 0 인 쪽은 적지 않는다 */
@@ -216,18 +216,18 @@ export function funnelLines(f: Funnel): string[] {
   if (fresh.people.length) {
     lines.push(
       step('💬 첫 답', fresh.answered),
-      step('👀 값을 본 사람', fresh.seen, fresh.guessed.length ? ` (${fresh.guessed.length}명은 어림)` : ''),
+      step('👀 값 봄', fresh.seen, fresh.guessed.length ? ` (${fresh.guessed.length}명은 어림)` : ''),
       step('🛒 결제 버튼', fresh.pressed),
       step('💳 결제', fresh.paid),
     );
   }
-  lines.push(`🔁 다시 온 사람 ${back.people.length}명${back.people.length ? ` — 값 ${back.seen.length} · 버튼 ${back.pressed.length} · 결제 ${back.paid.length}` : ''}`);
-  lines.push(`📅 최근 7일 새 이용자 ${week.people.length}명 → 첫 답 ${week.answered.length} → 값 ${week.seen.length} → 버튼 ${week.pressed.length} → 결제 ${week.paid.length}`);
+  lines.push(`🔁 다시 온 ${back.people.length}명${back.people.length ? ` · 값 ${back.seen.length} · 버튼 ${back.pressed.length} · 결제 ${back.paid.length}` : ''}`);
+  lines.push(`📅 최근 7일 새 이용자 ${week.people.length}명`, ` → 답 ${week.answered.length} → 값 ${week.seen.length} → 버튼 ${week.pressed.length} → 결제 ${week.paid.length}`);
 
   const use: string[] = [];
   if (f.waitMs != null) use.push(`⏱ 첫 답 기다린 시간 ${fmtDuration(f.waitMs)} (가운데값)`);
-  if (fresh.answered.length) use.push(`↪️ 첫 답 뒤 1시간 안에 또 쓴 사람 ${fresh.answered.length}명 중 ${f.again.length}명`);
-  if (f.got.length) use.push(`📋 답장을 복사·공유한 사람 ${f.got.length}명 중 ${f.used.length}명 (${Math.round((f.used.length / f.got.length) * 100)}%)${byLang(f.used, f.got)}`);
+  if (fresh.answered.length) use.push(`↪️ 첫 답 뒤 또 씀 ${fresh.answered.length}명 중 ${f.again.length}명 (1시간 안)`);
+  if (f.got.length) use.push(`📋 답장 복사·공유 ${f.got.length}명 중 ${f.used.length}명 (${Math.round((f.used.length / f.got.length) * 100)}%)`, byLang(f.used, f.got));
   if (f.reports) use.push(`📄 속마음 결과서 만든 ${f.reports.made}건 · 전체 연 ${f.reports.opened}건`);
   return use.length ? [...lines, '', ...use] : lines;
 }

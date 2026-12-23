@@ -1,4 +1,4 @@
-import { ageBand, detailLines, fmtDuration, genderLabel, inline, median, revenueTotalLine, sessionStats, sourceLabel, tally, type DeviceRow, type SaleLite } from '../../api/_report-detail';
+import { ageBand, detailLines, fmtDuration, genderLabel, inline, median, revenueTotals, sessionStats, sourceLabel, tally, type DeviceRow, type SaleLite } from '../../api/_report-detail';
 
 const dev = (over: Partial<DeviceRow>): DeviceRow => ({ device_id: 'd', platform: 'ios', app_version: '1.7.0', first_seen_at: '2026-11-19T00:00:00Z', source: 'ios', source_detail: { channel: 'ios' }, gender: null, age: null, user_id: null, ...over });
 
@@ -53,10 +53,10 @@ describe('리포트 상세 — 글', () => {
     { store: 'apple', kind: 'purchase', amount: 2900, currency: 'KRW', created_at: '2026-11-18T07:33:00Z' },
   ];
 
-  it('이번 달·누적 매출은 한 줄로', () => {
-    expect(revenueTotalLine({ allSales, monthStart })).toBe(' · 이번 달 ₩6,800 (2건) · 누적 ₩9,500 (3건)');
-    expect(revenueTotalLine({ allSales: [...allSales, { ...allSales[0], kind: 'refund' }], monthStart })).toContain('누적 ₩9,500 (3건, 환불 1건)');
-    expect(revenueTotalLine({ allSales: null, monthStart })).toBe(' · 누적 매출 확인 못 함');
+  it('이번 달·누적 매출', () => {
+    expect(revenueTotals({ allSales, monthStart })).toEqual([' · 이번 달 ₩6,800 (2건)', ' · 누적 ₩9,500 (3건)']);
+    expect(revenueTotals({ allSales: [...allSales, { ...allSales[0], kind: 'refund' }], monthStart })).toContain(' · 누적 ₩9,500 (3건, 환불 1건)');
+    expect(revenueTotals({ allSales: null, monthStart })).toEqual([' · 누적 매출 확인 못 함']);
   });
 
   it('기기·경로·나이·성별·머문 시간·누적이 한 줄씩 들어간다', () => {

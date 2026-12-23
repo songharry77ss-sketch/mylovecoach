@@ -135,21 +135,24 @@ describe('/api/daily-report', () => {
         '',
         '🆕 새 이용자 2명 · 한국어 1 · 외국어 1',
         '💬 첫 답 1명 · 외국어 1',
-        '👀 값을 본 사람 1명 · 외국어 1',
+        '👀 값 봄 1명 · 외국어 1',
         '🛒 결제 버튼 1명 · 외국어 1',
         '💳 결제 0명',
-        '🔁 다시 온 사람 0명',
-        '📅 최근 7일 새 이용자 2명 → 첫 답 1 → 값 1 → 버튼 1 → 결제 0',
+        '🔁 다시 온 0명',
+        '📅 최근 7일 새 이용자 2명',
+        ' → 답 1 → 값 1 → 버튼 1 → 결제 0',
         '',
-        '↪️ 첫 답 뒤 1시간 안에 또 쓴 사람 1명 중 0명',
-        '📋 답장을 복사·공유한 사람 1명 중 0명 (0%) · 외국어 0/1',
+        '↪️ 첫 답 뒤 또 씀 1명 중 0명 (1시간 안)',
+        '📋 답장 복사·공유 1명 중 0명 (0%)',
+        ' · 외국어 0/1',
         '📄 속마음 결과서 만든 0건 · 전체 연 0건',
         '',
         '💰 매출 ₩15,300 (3건)',
         ' · iOS 하루 이용권 ₩5,400 (2건)',
         ' · Android 주간 구독 ₩9,900 (1건)',
         ' · ↩️ 환불 1건 · ⚠️ 해지 예약 1건',
-        ' · 이번 달 ₩0 (0건) · 누적 ₩15,300 (3건, 환불 1건)',
+        ' · 이번 달 ₩0 (0건)',
+        ' · 누적 ₩15,300 (3건, 환불 1건)',
         '🙋 가입 12명 · 누적 340명',
       ].join('\n'),
     );
@@ -220,7 +223,7 @@ const steps = (over: Partial<Record<keyof Steps, number>> = {}): Steps => {
 const funnel = (fresh: Partial<Record<keyof Steps, number>>, over: Partial<Funnel> = {}): Funnel => ({
   fresh: steps(fresh), back: steps(), week: steps(), checks: 0, purchases: 0, waitMs: null, again: [], got: [], used: [], reports: null, answers: 0, failures: 0, isKorean: new Map(), ...over,
 });
-const report = (over: Partial<ReportData> = {}): ReportData => ({ day: '12/23', newMembers: 0, members: [], totalMembers: 0, sales: [], funnel: funnel({}), more: [], ...over });
+const report = (over: Partial<ReportData> = {}): ReportData => ({ day: '12/23', newMembers: 0, members: [], totalMembers: 0, sales: [], totals: [], funnel: funnel({}), more: [], ...over });
 const SALE = { store: 'apple' as const, kind: 'purchase', plan: 'day' as const, product_id: 'mylovecoach.pass.day', amount: 2900, currency: 'KRW' };
 
 describe('맨 위 한 줄 결론', () => {

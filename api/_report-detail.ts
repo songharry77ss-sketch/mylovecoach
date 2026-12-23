@@ -138,12 +138,12 @@ export function sessionStats(rows: SessionRow[]): { avgMs: number | null; median
 const paidOnly = (sales: SaleLite[]) => sales.filter((s) => s.kind === 'purchase' || s.kind === 'renewal');
 
 /** 이번 달·누적 매출 (어제 매출 아래에 붙인다) */
-export function revenueTotalLine(d: Pick<DetailData, 'allSales' | 'monthStart'>): string {
-  if (!d.allSales) return ' · 누적 매출 확인 못 함';
+export function revenueTotals(d: Pick<DetailData, 'allSales' | 'monthStart'>): string[] {
+  if (!d.allSales) return [' · 누적 매출 확인 못 함'];
   const paid = paidOnly(d.allSales);
   const month = paid.filter((s) => Date.parse(s.created_at) >= d.monthStart.getTime());
   const refunds = d.allSales.filter((s) => s.kind === 'refund').length;
-  return ` · 이번 달 ${formatRevenue(sumRevenue(month))} (${month.length}건) · 누적 ${formatRevenue(sumRevenue(paid))} (${paid.length}건${refunds ? `, 환불 ${refunds}건` : ''})`;
+  return [` · 이번 달 ${formatRevenue(sumRevenue(month))} (${month.length}건)`, ` · 누적 ${formatRevenue(sumRevenue(paid))} (${paid.length}건${refunds ? `, 환불 ${refunds}건` : ''})`];
 }
 
 /** 접어 두는 「자세히」 — newDevices: 어제 새 기기(웹 포함), sessions: 어제 세션. 둘 다 팀원·점검 기기를 뺀 것 */

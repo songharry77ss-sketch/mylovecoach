@@ -151,6 +151,7 @@ it('어제 리포트는 정가 하루 이용권과 특가를 따로 센다', () 
       { store: 'google', kind: 'purchase', plan: 'day', product_id: PRODUCT_IDS.day, amount: 2700, currency: 'KRW' },
       { store: 'google', kind: 'purchase', plan: 'day', product_id: DAY_SALE_PRODUCT_ID, amount: 1900, currency: 'KRW' },
     ],
+    totals: [],
     funnel: null,
     more: [],
   });
@@ -183,6 +184,7 @@ describe('금액을 모르는 결제 (가격을 정하기 전의 Android 특가)
         { store: 'google', kind: 'purchase', plan: 'day', product_id: PRODUCT_IDS.day, amount: 2700, currency: 'KRW' },
         { store: 'google', kind: 'purchase', plan: 'day', product_id: DAY_SALE_PRODUCT_ID, amount: null, currency: null },
       ],
+      totals: [],
       funnel: null,
       more: [],
     });
