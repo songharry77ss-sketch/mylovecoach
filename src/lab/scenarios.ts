@@ -8,7 +8,7 @@ import { dayKey } from '@/lib/billing/quota';
 import type { ChatMessage, Crush } from '@/lib/types';
 import type { AppState } from '@/store/app-store';
 
-import { DAY, DEEP, DEEP_EN, HOUR, MIN, MIND, OTHERS, REPORT, TALK, TALK_EN, type Talk } from './samples';
+import { ADVICE, DAY, DEEP, DEEP_EN, HOUR, MIN, MIND, OTHERS, REFUSED, REPORT, TALK, TALK_EN, UNREADABLE, type Talk } from './samples';
 
 /** 가짜 스토어가 돌려줄 것 (store.ts) */
 export interface LabStore {
@@ -114,8 +114,8 @@ const answered = ({ crush, image, first }: Talk, at = now - 30_000) =>
     { id: 'u1', role: 'user', createdAt: at - 20_000, imageUri: image, tone: 'natural', emoji: 'on' },
     { id: 'c1', role: 'coach', createdAt: at, analysis: first, heat: { before: 8, after: 17, delta: 9 } },
   ]);
-/** 무료를 다 쓴 뒤 미리보기로 두 번째 답(c2)을 받은 방 — 추천 답장과 관심도가 가려진다 */
-const locked = (talk: Talk): Partial<AppState> => {
+/** 무료를 다 쓴 뒤 미리보기로 두 번째 답(c2)을 받은 방 — 요약 뒷부분·관심도·추천 답장이 가려진다 */
+const locked = (talk: Talk, analysis = talk.second, text = talk.question): Partial<AppState> => {
   const first = answered(talk, now - 4 * HOUR);
   const id = talk.crush.id;
   return {
@@ -123,12 +123,16 @@ const locked = (talk: Talk): Partial<AppState> => {
     messages: {
       [id]: [
         ...(first.messages?.[id] ?? []),
-        { id: 'u2', crushId: id, role: 'user', createdAt: now - 50_000, text: talk.question },
-        { id: 'c2', crushId: id, role: 'coach', createdAt: now - 30_000, analysis: talk.second, heat: { before: 17, after: 15, delta: -2 }, preview: true },
+        { id: 'u2', crushId: id, role: 'user', createdAt: now - 50_000, text },
+        { id: 'c2', crushId: id, role: 'coach', createdAt: now - 30_000, analysis, heat: { before: 17, after: 15, delta: -2 }, preview: true },
       ],
     },
   };
 };
+/** 이름도 관계도 모르는 상대 */
+const stranger: Talk = { ...TALK, crush: { ...TALK.crush, name: '상대', callName: undefined, mbti: undefined, memory: undefined } };
+/** 방금 가입해 무료 3회가 생긴 사람 */
+const JUST_JOINED: Partial<AppState> = { member: { userId: 'ui-lab', provider: 'google', nickname: null, joinedAt: now }, usage: { total: 1, day: today, dayCount: 0 }, wallet: { passUntil: 0, credits: 0, bonus: 3, granted: [] } };
 /** 세 사람과 상담 중 (홈·마이) */
 const threeRooms: Partial<AppState> = { ...answered(TALK, now - 5 * MIN), crushes: Object.fromEntries([TALK.crush, ...OTHERS].map((c) => [c.id, c])) };
 
@@ -162,6 +166,21 @@ const LIST: LabScenario[] = [
   { name: 'chat-first-card', title: '대화방 — 비회원 첫 답 뒤 가입 카드', route: '/crush/minsu', state: { ...answered(TALK), ...USED }, scroll: '답장 어땠어요' },
   { name: 'chat-locked', title: '대화방 — 회원 잠금 미리보기', route: '/crush/minsu', state: { ...MEMBER, ...OUT, ...locked(TALK) } },
   { name: 'chat-locked-guest', title: '대화방 — 비회원 잠금 미리보기', route: '/crush/minsu', state: { ...OUT, ...locked(TALK) } },
+  { name: 'chat-locked-free', title: '대화방 — 잠긴 답, 막 가입해 무료가 생김', route: '/crush/minsu', state: { ...locked(TALK), ...JUST_JOINED } },
+  { name: 'chat-locked-advice', title: '대화방 — 회원 잠긴 조언형 답', route: '/crush/minsu', state: { ...MEMBER, ...OUT, ...SALE_REST, ...locked(TALK, ADVICE, '크리스마스에 고백해도 될까?') } },
+  { name: 'chat-out', title: '대화방 — 회원 무료 소진 (열린 답)', route: '/crush/minsu', state: { ...MEMBER, ...OUT, ...SALE_REST, ...answered(TALK, now - 4 * HOUR) } },
+  { name: 'chat-opened', title: '대화방 — 잠긴 답을 무료 1회로 연 뒤', route: '/crush/minsu', state: { ...locked(TALK), ...JUST_JOINED }, steps: [{ tap: '무료 1회로 열기' }, { wait: 1600 }] },
+  { name: 'chat-signals', title: '대화방 — 관심 신호를 펼침', route: '/crush/minsu', state: { ...MEMBER, ...answered(TALK) }, steps: [{ tap: '근거 보기' }] },
+  { name: 'chat-welcome', title: '대화방 — 막 가입한 사람', route: '/crush/minsu', state: { ...answered(TALK), ...JUST_JOINED }, scroll: '무료 3회가 생겼어요' },
+  { name: 'chat-stranger', title: '대화방 — 이름 없는 상대 첫 답', route: '/crush/minsu', state: { ...answered(stranger), ...USED } },
+  { name: 'chat-who', title: '대화방 — 누구랑 한 대화예요?', route: '/crush/minsu', state: { ...MEMBER, ...answered(stranger) }, scroll: '누구랑 한 대화예요' },
+  { name: 'chat-who-picked', title: '대화방 — 관계를 고른 뒤', route: '/crush/minsu', state: { ...MEMBER, ...answered(stranger) }, steps: [{ tap: '소개팅' }], scroll: '누구랑 한 대화예요' },
+  { name: 'chat-refused', title: '대화방 — 상대가 거절한 대화', route: '/crush/minsu', state: { ...MEMBER, ...OUT, ...locked(TALK, REFUSED, '한 번만 더 만나자고 해 볼까?') } },
+  { name: 'chat-unreadable', title: '대화방 — 못 읽은 캡처', route: '/crush/minsu', state: { ...MEMBER, ...room(TALK.crush, [{ id: 'u1', role: 'user', createdAt: now - 50_000, imageUri: TALK.image, tone: 'natural' }, { id: 'c1', role: 'coach', createdAt: now - 30_000, analysis: UNREADABLE }]) } },
+  { name: 'chat-reading', title: '대화방 — 캡처 읽는 중', route: '/crush/minsu', state: { ...MEMBER, ...room(TALK.crush, [{ id: 'u1', role: 'user', createdAt: now - 50_000, imageUri: TALK.image, tone: 'natural' }, { id: 'c1', role: 'coach', createdAt: now - 30_000, error: '답이 오지 않았어요.' }]) }, coach: 'waiting', steps: [{ tap: '다시 시도' }, { wait: 3000 }] },
+  { name: 'chat-old', title: '대화방 — 신호가 없는 예전 답', route: '/crush/minsu', state: { ...MEMBER, ...room(TALK.crush, [{ id: 'u1', role: 'user', createdAt: now - DAY, text: TALK.question }, { id: 'c1', role: 'coach', createdAt: now - DAY, analysis: { ...TALK.first, signals: undefined, readable: undefined, refusal: undefined, lastTurn: undefined } }]) } },
+  { name: 'chat-long-name', title: '대화방 — 열 글자 이름', route: '/crush/minsu', state: { ...MEMBER, ...OUT, ...locked({ ...TALK, crush: { ...TALK.crush, name: '소개팅에서만난민수씨' } }) } },
+  { name: 'chat-secret', title: '대화방 — 비밀 상담 잠긴 답', route: '/crush/minsu', state: { ...MEMBER, ...OUT, ...locked({ ...TALK, crush: { ...TALK.crush, name: '비밀 상담', secret: true, memory: undefined } }) } },
   { name: 'chat-pass-ending', title: '대화방 — 이용권 끝나기 38분 전', route: '/crush/minsu', state: { ...MEMBER, ...USED, ...PASS_ENDING, ...answered(TALK) } },
 
   // ── 결제 시트 (막힌 순간) ───────────────────────
@@ -223,6 +242,10 @@ const LIST: LabScenario[] = [
   // ── 영어 ──────────────────────────────────
   { name: 'en-home', title: '영어 홈', route: '/', state: answered(TALK_EN, now - 5 * MIN), lang: 'en' },
   { name: 'en-chat-locked', title: '영어 대화방 — 잠금 미리보기', route: '/crush/alex', state: { ...MEMBER, ...OUT, ...locked(TALK_EN) }, lang: 'en' },
+  { name: 'en-chat-locked-guest', title: '영어 대화방 — 비회원 잠금 미리보기', route: '/crush/alex', state: { ...OUT, ...locked(TALK_EN) }, lang: 'en' },
+  { name: 'en-chat-first', title: '영어 대화방 — 비회원 첫 답', route: '/crush/alex', state: { ...answered(TALK_EN), ...USED }, lang: 'en' },
+  { name: 'en-chat-out', title: '영어 대화방 — 회원 무료 소진', route: '/crush/alex', state: { ...MEMBER, ...OUT, ...SALE_REST, ...answered(TALK_EN, now - 4 * HOUR) }, lang: 'en' },
+  { name: 'en-chat-who', title: '영어 대화방 — 누구랑 한 대화예요?', route: '/crush/minsu', state: { ...MEMBER, ...answered({ ...stranger, first: TALK_EN.first }) }, lang: 'en', scroll: 'Who’s this chat with' },
   { name: 'en-unlock-member', title: '영어 결제 시트 — 회원 특가', route: SHEET_EN, state: { ...MEMBER, ...OUT, ...SALE_ON, ...locked(TALK_EN) }, lang: 'en' },
   { name: 'en-unlock-guest', title: '영어 결제 시트 — 비회원', route: SHEET_EN, state: { ...OUT, ...locked(TALK_EN) }, lang: 'en' },
   { name: 'en-unlock-long', title: '영어 결제 시트 — 긴 이름·긴 통화', route: SHEET_EN, state: { ...MEMBER, ...OUT, ...SALE_REST, ...locked(TALK_EN), crushes: { alex: { ...TALK_EN.crush, name: 'Maximilian from work' } } }, store: { currency: 'idr' }, lang: 'en' },
@@ -238,4 +261,4 @@ const dark = (name: string): LabScenario => {
   return { ...base, name: `dark-${name}`, title: `다크 ${base.title}`, scheme: 'dark' };
 };
 
-export const SCENARIOS: LabScenario[] = [...LIST, ...['home', 'chat-locked', 'unlock-member', 'unlock-guest', 'unlock-report', 'paywall-member'].map(dark)];
+export const SCENARIOS: LabScenario[] = [...LIST, ...['home', 'chat-first', 'chat-locked', 'chat-locked-guest', 'chat-reading', 'unlock-member', 'unlock-guest', 'unlock-report', 'paywall-member'].map(dark)];

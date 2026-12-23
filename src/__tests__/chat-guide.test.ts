@@ -76,9 +76,12 @@ describe('목록 끝 카드 (하나만)', () => {
   };
   const joined: TailInput = { ...base, isMember: true, joinedAt: NOW - 10_000, bonus: 3 };
 
-  it('비회원은 가입 권유 — 최근 답이 잠겨 있으면(그 카드가 이미 권한다) 두지 않는다', () => {
+  it('비회원은 가입 권유', () => {
     expect(tailCard(base)).toBe('signup');
-    expect(tailCard({ ...base, locked: true })).toBeNull();
+  });
+
+  it('최근 답이 잠겨 있으면 아무것도 두지 않는다 — 그 카드가 이미 여는 길을 말한다', () => {
+    for (const input of [base, joined, { ...base, isMember: true, joinedAt: NOW - HOUR }]) expect(tailCard({ ...input, locked: true })).toBeNull();
   });
 
   it('막 가입했으면 5분 동안 생긴 무료 — 한 번 받아 봤으면 그만 말한다', () => {

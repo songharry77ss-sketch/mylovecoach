@@ -52,7 +52,8 @@ const analysis: CoachAnalysis = {
 const SECRET = ['숨긴', '숨은', '드라마', '소름', '"64'];
 
 const textOf = (node: ReactTestInstance): string => node.children.map((c) => (typeof c === 'string' ? c : textOf(c))).join('');
-const allText = (t: ReactTestRenderer) => t.root.findAllByType(Text).map((n) => textOf(n)).join('\n');
+/** 화면의 글 — 잠긴 글의 보이는 앞부분은 낱말마다 따로 그려져 띄어 이어 붙인다 */
+const allText = (t: ReactTestRenderer) => t.root.findAllByType(Text).map((n) => textOf(n)).join(' ');
 const button = (t: ReactTestRenderer, label: string) => t.root.findAll((n) => n.props.accessibilityLabel === label && typeof n.props.onPress === 'function')[0];
 /** 화면에 실제로 그려진 것 전부 — 글자와 라벨 */
 const drawn = (t: ReactTestRenderer) => JSON.stringify(t.toJSON());

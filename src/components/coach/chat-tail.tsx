@@ -114,5 +114,6 @@ const styles = StyleSheet.create({
   shrink: { flexShrink: 1 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
   chip: { minHeight: 44, justifyContent: 'center', paddingHorizontal: Spacing.lg },
-  link: { flexDirection: 'row', alignItems: 'center', gap: 2, alignSelf: 'flex-start', minHeight: 44 },
+  // 누르는 자리는 44 그대로 두고, 카드 여백과 겹쳐 아래가 비어 보이지 않게
+  link: { flexDirection: 'row', alignItems: 'center', gap: 2, alignSelf: 'flex-start', minHeight: 44, marginTop: -Spacing.xs, marginBottom: -Spacing.md },
 });

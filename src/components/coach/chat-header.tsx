@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, type ReactNode } from 'react';
-import { Platform, Pressable, StyleSheet, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { crushDisplayName } from '@/components/crush/crush-name';
@@ -11,16 +11,19 @@ import { GlassSurface, liquidGlass } from '@/components/ui/glass-surface';
 import { Spacing } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useTheme } from '@/hooks/use-theme';
-import { L } from '@/lib/i18n';
+import { isKo, L } from '@/lib/i18n';
 import { relationshipLabel } from '@/lib/labels';
 import type { Crush } from '@/lib/types';
 
 /** 대화방 머리말 — 누구와의 대화인지, 관계와 호감 온도. 누르면 상대 정보 */
 export function ChatTitle({ crush, stranger, onPress }: { crush: Crush; /** 아직 아무것도 모르는 상대 — 앱이 넣어 둔 「썸」을 사실처럼 적지 않는다 */ stranger: boolean; onPress: () => void }) {
   const theme = useTheme();
+  const { width } = useWindowDimensions();
+  // 뒤로 가기와 오른쪽 버튼 묶음 사이
+  const room = { maxWidth: Math.min(230, width - 168) };
   if (crush.secret) {
     return (
-      <View style={styles.title}>
+      <View style={[styles.title, room]}>
         <View style={[styles.secret, { backgroundColor: theme.text }]}>
           <Ionicons name="eye-off" size={16} color={theme.background} />
         </View>
@@ -34,20 +37,28 @@ export function ChatTitle({ crush, stranger, onPress }: { crush: Crush; /** 아�
     );
   }
   const name = crushDisplayName(crush.name);
-  const about = [stranger ? '' : relationshipLabel(crush.relationship).label, crush.mbti ?? '', L('호감 ', 'Interest ')].filter(Boolean).join(' · ');
+  // 관계 이름이 긴 말(영어 등)은 좁은 화면에서 MBTI 를 뺀다. 자리가 모자라면 관계부터 줄이고 온도는 늘 보인다
+  const about = [stranger ? '' : relationshipLabel(crush.relationship).label, isKo || width >= 400 ? crush.mbti : ''].filter(Boolean).join(' · ');
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={L(`${crush.name} 정보 수정`, `Edit ${name}’s info`)} onPress={onPress} style={styles.title}>
+    <Pressable accessibilityRole="button" accessibilityLabel={L(`${crush.name} 정보 수정`, `Edit ${name}’s info`)} onPress={onPress} style={[styles.title, room]}>
       <Avatar name={name} uri={crush.photoUri} size={34} seed={crush.id} />
       <View style={styles.shrink}>
         <AppText variant="bodyStrong" numberOfLines={1}>
           {name}
         </AppText>
-        <AppText variant="caption" color="textSecondary" numberOfLines={1}>
-          {about}
-          <AppText variant="caption" color="heart" weight="700">
-            {crush.heat ?? 0}°
+        <View style={styles.about}>
+          {about ? (
+            <AppText variant="caption" color="textSecondary" numberOfLines={1} style={styles.shrink}>
+              {`${about} · `}
+            </AppText>
+          ) : null}
+          <AppText variant="caption" color="textSecondary" numberOfLines={1}>
+            {L('호감 ', 'Interest ')}
+            <AppText variant="caption" color="heart" weight="700">
+              {crush.heat ?? 0}°
+            </AppText>
           </AppText>
-        </AppText>
+        </View>
       </View>
     </Pressable>
   );
@@ -85,7 +96,8 @@ export function ScrollEdge({ visible }: { visible: boolean }) {
 
 const styles = StyleSheet.create({
   shrink: { flexShrink: 1 },
-  title: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, maxWidth: 230 },
+  title: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
+  about: { flexDirection: 'row' },
   secret: { width: 34, height: 34, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   capsule: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 2, marginRight: Platform.OS === 'web' ? Spacing.sm : 0 },
   edge: { position: 'absolute', top: 0, left: 0, right: 0, zIndex: 2 },

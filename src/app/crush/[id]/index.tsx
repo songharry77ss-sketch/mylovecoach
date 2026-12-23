@@ -144,6 +144,8 @@ export default function CrushChat() {
   const lastAnswer = answers[answers.length - 1] as ChatMessage | undefined;
   const lastHide = lastAnswer ? hideOf(lastAnswer) : null;
   const refusal = lastAnswer?.analysis?.refusal === true;
+  /** 지금 보내면 막히는지 — 횟수도 오늘의 미리보기도 없다 */
+  const blocked = quota.remaining <= 0 && !previewAvailable();
   const unnamed = isUnnamedCrush(crush?.name);
   // 앱이 처음 만든 상대 그대로 — 이름도 관계도 아직 모른다
   const stranger = !secret && unnamed && !crush?.mbti && crush?.relationship === 'talking' && !crush.relationshipSet;
@@ -396,7 +398,7 @@ export default function CrushChat() {
     if (openPreview(crush.id, item.id)) return haptic.success();
     // 「다른 답장 더 보기」로 받은 답이면 결제 시트도 그렇게 말한다 (「새 답장 3개를 더 골라 뒀어요」)
     const prev = messages[messages.indexOf(item) - 1];
-    router.push(paywallTarget(prev && isVariationRequest(prev) ? 'regenerate' : 'unlock', { crushId: crush.id, messageId: item.id }));
+    router.push(paywallTarget(prev && isVariationRequest(prev) ? 'regenerate' : 'unlock', { crushId: crush.id, messageId: item.id, ...(from === 'price' ? { buy: '1' as const } : {}) }));
   };
 
   const wipeNow = () => {
@@ -449,7 +451,8 @@ export default function CrushChat() {
           partnerName={secret ? undefined : crush.name}
           selectedReplyIndex={item.selectedReplyIndex}
           onSelectReply={(i) => selectReply(crush.id, item.id, i)}
-          onRegenerate={item.analysis.replies.length ? () => regenerate(item) : undefined}
+          // 거절당한 대화에서는 받을 횟수가 있을 때만 — 없으면 누르는 순간 결제로 가는 버튼이 된다
+          onRegenerate={item.analysis.replies.length && !(item.analysis.refusal && blocked) ? () => regenerate(item) : undefined}
           regenerating={sending}
           // 비밀 상담이면 신고하면 이 답변은 저장된다고 시트가 먼저 알린다
           onReport={report.available ? (content) => report.open({ mode: 'coach', content, secret }) : undefined}

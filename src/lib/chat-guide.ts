@@ -85,7 +85,7 @@ export const WELCOME_MS = 5 * 60 * 1000;
 export type TailCard = 'signup' | 'welcome' | 'who' | null;
 
 export interface TailInput extends SignupNudgeInput {
-  /** 가장 최근 답이 잠겨 있는지 — 잠긴 카드가 이미 가입·이용권을 권하므로 같은 제안을 두 번 하지 않는다 */
+  /** 가장 최근 답이 잠겨 있는지 — 잠긴 카드가 이미 여는 길(가입·무료 1회·이용권)을 말하므로 그 아래에 또 권하지 않는다 */
   locked: boolean;
   /** 가장 최근 답에서 상대가 거절했는지 */
   refusal: boolean;
@@ -100,10 +100,10 @@ export interface TailInput extends SignupNudgeInput {
 
 /** 목록 끝에 둘 카드 — 늘 하나만 */
 export function tailCard(i: TailInput): TailCard {
-  if (i.secret || i.sending || i.analyzed < 1) return null;
-  if (!i.locked && !i.refusal && shouldShowSignupNudge(i)) return 'signup';
+  if (i.secret || i.sending || i.locked || i.analyzed < 1) return null;
+  if (!i.refusal && shouldShowSignupNudge(i)) return 'signup';
   const justJoined = i.isMember && i.joinedAt != null && i.now - i.joinedAt < WELCOME_MS && i.bonus > 0;
   // 가입한 뒤 이미 한 번 받아 봤으면 다시 말하지 않는다
   if (justJoined && (i.lastAnswerAt ?? 0) <= (i.joinedAt ?? 0)) return 'welcome';
-  return i.stranger && !i.locked && !i.refusal ? 'who' : null;
+  return i.stranger && !i.refusal ? 'who' : null;
 }

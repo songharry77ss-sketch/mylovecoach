@@ -19,6 +19,8 @@ import type { ChatMessage, CoachAnalysis, CoachSignal } from '@/lib/types';
 
 /** 이름이 이보다 길면 제목에서 뺀다 — 갤럭시(폭 360)에서도 숫자 옆 두 줄 안에 들어가게 */
 const NAME_FITS = 6;
+/** 흐린 숫자의 폭 — 큰 숫자(「60%」)가 차지하는 만큼이라, 열려도 옆 글의 줄바꿈이 그대로다 */
+const SCORE_WIDTH = 50;
 
 const titleOf = (name?: string) => {
   const known = name?.trim() && !isUnnamedCrush(name) && Array.from(name.trim()).length <= NAME_FITS ? name.trim() : null;
@@ -187,7 +189,7 @@ export function LockedInterest({ analysis, compared, partnerName }: { analysis: 
     <View style={[styles.card, { backgroundColor: inner }]}>
       {scoreOf(analysis) != null ? (
         <ScoreRow title={titleOf(partnerName)} note={signalsFound(analysis.signals) ?? (compared ? L('지난번보다 어떻게 달라졌는지 나왔어요', 'See how it changed since last time') : L('이번 대화 분위기가 나왔어요', 'Your chat vibe is ready'))}>
-          <VeiledScore />
+          <VeiledScore width={SCORE_WIDTH} />
         </ScoreRow>
       ) : (
         <ScoreRow title={L(`읽어낸 포인트 ${analysis.insights.length}개가 나왔어요`, `${flags(analysis.insights.length, 'thing')} I noticed`)} icon="chatbubble-ellipses-outline" quiet />
@@ -234,7 +236,7 @@ function InterestBar({ value, color, animate }: { value: number; color: string; 
 
 const styles = StyleSheet.create({
   card: { borderRadius: 18, paddingHorizontal: Spacing.md + 2, paddingVertical: Spacing.md, gap: Spacing.sm + 2 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md },
+  row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm + 2 },
   icon: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },
   texts: { flex: 1, gap: 1 },
   title: { fontSize: 15, lineHeight: 21, fontWeight: '600', letterSpacing: -0.2 },

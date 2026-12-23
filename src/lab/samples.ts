@@ -134,6 +134,13 @@ export const TALK_EN: Talk = {
     [false, 'yeah next time for sure!', '3:02 PM'],
   ]),
   first: read({
+    readable: true,
+    signals: [
+      { kind: 'good', quote: 'did you eat yet?', why: 'He checked in on you first', weight: 2 },
+      { kind: 'good', quote: 'next time for sure!', why: 'He does want to meet', weight: 2 },
+      { kind: 'bad', quote: 'oh right, next time haha', why: 'He put the plan off twice', weight: 2 },
+    ],
+    refusal: false,
     callName: null,
     speechLevel: 'casual',
     summary: 'He likes you, but he keeps pushing the plan back. Drop one specific day and keep it light.',
@@ -151,6 +158,12 @@ export const TALK_EN: Talk = {
   }),
   question: 'He left me on read for 3 hours. Should I text again?',
   second: read({
+    readable: true,
+    signals: [
+      { kind: 'good', quote: 'did you eat yet?', why: 'He was starting chats until noon', weight: 2 },
+      { kind: 'bad', quote: 'left on read for 3 hours', why: 'He stopped right at the plan', weight: 1 },
+    ],
+    refusal: false,
     callName: null,
     speechLevel: 'casual',
     summary: "Three hours usually means he's picking his words, not losing interest. Skip the nudge and bring up something new.",
@@ -167,6 +180,46 @@ export const TALK_EN: Talk = {
     warnings: [],
   }),
 };
+
+/** 답장 없이 조언만 온 답 — 글로 물은 질문에서 나온다 */
+export const ADVICE: CoachAnalysis = read({
+  readable: true,
+  signals: [],
+  refusal: false,
+  callName: null,
+  speechLevel: 'unknown',
+  summary: '고백은 분위기보다 순서예요. 둘만 세 번 넘게 만났고 다음 약속 얘기가 오가면 말해도 좋을 때예요.',
+  temperature: 'unknown',
+  interestScore: null,
+  heatDelta: 0,
+  insights: ['만난 횟수보다 다음 약속을 누가 꺼내는지가 중요해요.', '사람 많은 곳보다 걸으면서 말하는 게 편해요.'],
+  replies: [],
+  nextStep: '이번 주에 만나면 헤어지기 10분 전에 짧게 말해 봐요.',
+  warnings: [],
+});
+
+/** 상대가 거절한 대화 */
+export const REFUSED: CoachAnalysis = read({
+  readable: true,
+  signals: [
+    { kind: 'bad', quote: '그냥 편한 오빠로 생각해서', why: '연애 상대로는 선을 그었어요', weight: 3 },
+    { kind: 'bad', quote: '따로 만나는 건 부담스러워', why: '둘이 만나는 것도 거절했어요', weight: 3 },
+  ],
+  refusal: true,
+  callName: '오빠',
+  speechLevel: 'casual',
+  summary: '「따로 만나는 건 부담스러워」는 분명한 거절이에요. 지금은 한 번 더 설득하기보다 받아들이는 게 서로에게 좋아요.',
+  temperature: 'cold',
+  interestScore: 8,
+  heatDelta: -12,
+  insights: ['거절하면서도 말투는 부드러웠어요.'],
+  replies: [{ tone: 'sincere', text: '말해 줘서 고마워. 부담 줬다면 미안해, 앞으로는 편하게 지내자', why: '받아들이고 마무리해요.', expectedReaction: '응 고마워', successRate: 50 }],
+  nextStep: '답을 기다리지 말고 며칠은 연락을 쉬어요.',
+  warnings: [],
+});
+
+/** 대화방 목록처럼 대화를 읽을 수 없는 캡처 */
+export const UNREADABLE: CoachAnalysis = { ...ADVICE, readable: false, summary: '1:1 대화창이 보이게 다시 캡처해 주세요.', insights: [], nextStep: '' };
 
 /** 홈 「최근 상담」에 함께 보이는 두 사람 */
 export const OTHERS: Crush[] = [

@@ -156,9 +156,12 @@ it('비회원 잠긴 답 — 같은 제안을 두 번 하지 않고, 카드와 �
   await press('무료로 열기');
   expect(track).toHaveBeenCalledWith('lock_tap', { from: 'card', guest: true });
   expect(mockPush).toHaveBeenLastCalledWith(paywallTarget('unlock', { crushId: 'c1', messageId: 'a1' }));
+  // 값을 눌렀으면 가입을 다시 권하지 않고 바로 결제로
+  await press('가입 없이 하루 무제한 3,900원 ›');
+  expect(mockPush).toHaveBeenLastCalledWith(paywallTarget('unlock', { crushId: 'c1', messageId: 'a1', buy: '1' }));
   await press('열기 ›');
   expect(track).toHaveBeenCalledWith('lock_tap', { from: 'bar', guest: true });
-  expect(mockPush).toHaveBeenCalledTimes(2);
+  expect(mockPush).toHaveBeenCalledTimes(3);
 });
 
 it('막 가입했으면 무료 1회로 열고, 「무료 3회가 생겼어요」로 이어 준다', async () => {
@@ -198,9 +201,11 @@ it('「다른 답장 더 보기」로 받은 잠긴 답은 그 이유로 연다'
 
 it('상대가 거절한 답은 잠그지도, 팔지도, 가입을 권하지도 않는다', async () => {
   const refused: CoachAnalysis = { ...ANSWER, refusal: true, temperature: 'cold', interestScore: 8, replies: [{ tone: 'sincere', text: '말해 줘서 고마워. 편하게 지내자', why: '' }] };
-  await enter({}, [mine(), coach({ analysis: refused, preview: true })]);
+  await enter({ previewDay: dayKey(now), previewCount: 3 }, [mine(), coach({ analysis: refused, preview: true })]);
   expect(shown()).toContain('말해 줘서 고마워. 편하게 지내자');
   expect(shown()).not.toMatch(/열기|가입하면|무제한|이용권/);
+  // 받을 횟수가 없으면 누르는 순간 결제로 가는 버튼도 두지 않는다
+  expect(shown()).not.toContain('다른 답장 더 보기');
 });
 
 it('못 읽은 캡처 — 횟수를 쓰지 않았다고 말하고, 다시 올리면 적었던 글까지 같이 보낸다', async () => {
