@@ -250,6 +250,8 @@ const LIST: LabScenario[] = [
   { name: 'my-guest', title: '마이 — 비회원 무료 소진', route: '/my', state: { ...OUT, ...answered(TALK) } },
   { name: 'my-member', title: '마이 — 회원', route: '/my', state: { ...MEMBER, ...NAMED, ...threeRooms } },
   { name: 'my-pass', title: '마이 — 하루 이용권 이용 중', route: '/my', state: { ...MEMBER, ...NAMED, ...threeRooms, ...PASS_ENDING } },
+  { name: 'my-report', title: '마이 — 산 결과서가 남음', route: '/my', state: { ...MEMBER, ...NAMED, ...threeRooms, ...USED, wallet: { passUntil: 0, credits: 0, reports: 1, granted: [] } } },
+  { name: 'my-week', title: '마이 — 7일 이용권 이용 중, 결과서 1건', route: '/my', state: { ...MEMBER, ...NAMED, ...threeRooms, wallet: { passUntil: now + 6 * DAY, credits: 0, reports: 1, granted: [] } } },
   { name: 'account', title: '이용권·계정', route: '/settings/account', state: { ...MEMBER, ...NAMED } },
 
   // ── 속마음·보고서 ──────────────────────────
@@ -285,6 +287,7 @@ const LIST: LabScenario[] = [
   { name: 'en-chat-first', title: '영어 대화방 — 비회원 첫 답', route: '/crush/alex', state: { ...answered(TALK_EN), ...USED }, lang: 'en' },
   { name: 'en-chat-out', title: '영어 대화방 — 회원 무료 소진', route: '/crush/alex', state: { ...MEMBER, ...OUT, ...SALE_REST, ...answered(TALK_EN, now - 4 * HOUR) }, lang: 'en' },
   { name: 'en-chat-who', title: '영어 대화방 — 누구랑 한 대화예요?', route: '/crush/minsu', state: { ...MEMBER, ...answered({ ...stranger, first: TALK_EN.first }) }, lang: 'en', scroll: 'Who’s this chat with' },
+  { name: 'en-my-week', title: '영어 마이 — 7일 이용권 이용 중, 결과서 1건', route: '/my', state: { ...MEMBER, ...answered(TALK_EN), wallet: { passUntil: now + 6 * DAY, credits: 0, reports: 1, granted: [] } }, lang: 'en' },
   { name: 'en-unlock-member', title: '영어 결제 시트 — 회원 특가', route: SHEET_EN, state: { ...MEMBER, ...OUT, ...SALE_ON, ...locked(TALK_EN) }, lang: 'en' },
   { name: 'en-unlock-guest', title: '영어 결제 시트 — 비회원', route: SHEET_EN, state: { ...OUT, ...locked(TALK_EN) }, lang: 'en' },
   { name: 'en-unlock-long', title: '영어 결제 시트 — 긴 이름·긴 통화', route: SHEET_EN, state: { ...MEMBER, ...OUT, ...SALE_REST, ...locked(TALK_EN), crushes: { alex: { ...TALK_EN.crush, name: 'Maximilian from work' } } }, store: { currency: 'idr' }, lang: 'en' },
