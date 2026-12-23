@@ -6,7 +6,7 @@ import { Buffer } from 'node:buffer';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import { GLOBAL_PATHS, GUIDE_LANGS, GUIDES, LANDING_LANGS, SITE, VERCEL_LANG_GROUPS, globalPages, guideHreflang, guideHub, guidePath, guideTexts, guideWords, hreflangLinks, hubHreflang, landingPath, listingBlocks, listingOf } from './seo-global.mjs';
+import { GLOBAL_PATHS, GUIDE_LANGS, GUIDES, LANDING_LANGS, SITE, VERCEL_LANG_GROUPS, globalPages, guideHub, guidePath, guideTexts, guideWords, hreflangLinks, landingPath, listingBlocks, listingOf } from './seo-global.mjs';
 import { GUIDES_EN } from './seo-guides-en.mjs';
 import { SITE as KO_SITE, appVariants, staticPages } from './seo-pages.mjs';
 
@@ -14,6 +14,9 @@ const pages = globalPages();
 const root = new URL('../', import.meta.url);
 const vercel = JSON.parse(readFileSync(new URL('vercel.json', root), 'utf8'));
 const unescape = (s) => s.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+const NOINDEX = '<meta name="robots" content="noindex, follow">';
+/** expo export 가 만드는 dist/index.html 흉내 */
+const EXPO = '<!DOCTYPE html><html lang="en"><head><title>x</title></head><body><noscript>js</noscript><div id="root"></div></body></html>';
 
 test('두 생성기의 사이트 주소가 같다', () => {
   assert.equal(SITE, KO_SITE);
@@ -49,17 +52,28 @@ test('영어 가이드: 지어낸 수치(%)가 없고, 글 안 링크는 있는 
   }
 });
 
-test('랜딩: 언어마다 canonical·hreflang 묶음(x-default 포함)·html lang', () => {
+test('검색에는 영어 소개(/en/)만 — 한국어 홈과 hreflang 으로 묶고, 나머지 번역판은 모두 noindex 이고 묶지 않는다', () => {
+  assert.deepEqual(GLOBAL_PATHS, ['/en/']);
   const links = hreflangLinks();
   assert.deepEqual(
-    links.map((l) => l.match(/hreflang="([^"]+)"/)[1]),
-    ['ko', ...LANDING_LANGS, 'x-default'],
+    links.map((l) => [l.match(/hreflang="([^"]+)"/)[1], l.match(/href="([^"]+)"/)[1]]),
+    [['ko', `${SITE}/`], ['en', `${SITE}/en/`], ['x-default', `${SITE}/en/`]],
   );
+  for (const [file, html] of Object.entries(pages)) {
+    const indexed = file === 'en/index.html';
+    assert.equal(html.includes(NOINDEX), !indexed, `${file}: noindex`);
+    for (const l of links) assert.equal(html.includes(l), indexed, `${file}: ${l}`);
+    assert.equal((html.match(/<link rel="alternate"/g) ?? []).length, indexed ? links.length : 0, `${file}: hreflang`);
+  }
+  // 영어 약관·지원 문서도 번역판이다 (site/en/*.html)
+  for (const f of ['support', 'privacy', 'terms', 'delete-data']) assert.ok(readFileSync(new URL(`site/en/${f}.html`, root), 'utf8').includes(NOINDEX), `site/en/${f}.html noindex`);
+});
+
+test('랜딩: 언어마다 canonical·html lang', () => {
   for (const lang of LANDING_LANGS) {
     const html = pages[`${lang}/index.html`];
     assert.ok(html, `${lang} 랜딩 없음`);
     assert.ok(html.includes(`<link rel="canonical" href="${SITE}${landingPath(lang)}">`));
-    for (const l of links) assert.ok(html.includes(l), `${lang}: ${l} 빠짐`);
     assert.match(html, new RegExp(`<html lang="${lang}(-[A-Z]{2})?"( dir="rtl")?>`));
     if (['ar', 'he'].includes(lang)) assert.ok(html.includes(' dir="rtl"'), `${lang}: 오른쪽에서 왼쪽`);
     assert.equal((html.match(/<h1>/g) ?? []).length, 1);
@@ -92,13 +106,12 @@ test('스토어 버튼: Play(설치 경로 referrer)·App Store 둘 다, 기기 
 });
 
 test('한국어 홈 머리말에 같은 hreflang 묶음이 들어간다', () => {
-  const expo = '<!DOCTYPE html><html lang="en"><head><title>x</title></head><body><noscript>js</noscript><div id="root"></div></body></html>';
-  const { 'index.html': home, 'kkti.html': kkti } = appVariants(expo);
+  const { 'index.html': home, 'kkti.html': kkti } = appVariants(EXPO);
   for (const l of hreflangLinks()) assert.ok(home.includes(l), l);
   assert.ok(!kkti.includes('hreflang'), 'KKTI 화면에는 넣지 않는다');
 });
 
-test('sitemap.xml: 새 주소가 한 번씩, 형식이 맞다', () => {
+test('sitemap.xml: 한국어 쪽과 /en/ 만 한 번씩, 형식이 맞다', () => {
   const files = staticPages();
   const xml = files['sitemap.xml'];
   assert.match(xml, /^<\?xml version="1.0" encoding="UTF-8"\?>\n<urlset xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9">\n/);
@@ -106,9 +119,14 @@ test('sitemap.xml: 새 주소가 한 번씩, 형식이 맞다', () => {
   const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
   assert.equal(new Set(locs).size, locs.length, 'sitemap 중복');
   assert.equal((xml.match(/<url>/g) ?? []).length, locs.length);
-  for (const p of GLOBAL_PATHS) assert.ok(locs.includes(`${SITE}${p}`), `sitemap 에 ${p} 없음`);
   for (const p of Object.keys(pages)) assert.equal(files[p], pages[p], `staticPages 에 ${p} 없음`);
-  for (const p of ['/en/support.html', '/en/privacy.html', '/en/terms.html']) assert.ok(existsSync(new URL(`site${p}`, root)), p);
+  const paths = locs.map((l) => l.slice(SITE.length));
+  assert.ok(locs.every((l) => l.startsWith(`${SITE}/`)));
+  // 영어 소개 한 쪽 말고는 모두 한국어 쪽 — 만들어 넣는 쪽은 빠짐없이, noindex 인 쪽은 하나도 없이
+  assert.deepEqual(paths.filter((p) => LANDING_LANGS.includes(p.split('/')[1])), ['/en/']);
+  const korean = Object.keys(files).filter((f) => f.endsWith('/index.html') && !pages[f]).map((f) => `/${f.replace(/\/index\.html$/, '')}`);
+  for (const p of korean) assert.ok(paths.includes(p), `sitemap 에 ${p} 없음`);
+  for (const p of paths) assert.ok(!files[`${p.replace(/^\/|\/$/g, '')}/index.html`]?.includes('noindex'), `${p}: noindex 인데 sitemap 에 있음`);
 });
 
 /** vercel.json source → 정규식 (이 저장소에서 쓰는 :name, :name(정규식), 맨 정규식 묶음만) */
@@ -185,23 +203,44 @@ test('vercel.json 언어 묶음이 지금 언어 목록과 같다 (node tools/se
   assert.ok(sources.includes(`/:lang(${VERCEL_LANG_GROUPS.guide})/guide/:slug`), '가이드 묶음');
 });
 
-test('가이드: 언어판끼리 hreflang 으로 묶이고(x-default = 영어), canonical·html lang 이 맞다', () => {
+test('가이드: 언어판마다 canonical·html lang 이 맞다', () => {
   for (const lang of GUIDE_LANGS) {
     const hub = pages[`${lang}/guide/index.html`];
     assert.ok(hub.includes(`<link rel="canonical" href="${SITE}${guideHub(lang)}">`), `${lang} 모음 canonical`);
-    for (const l of hubHreflang()) assert.ok(hub.includes(l), `${lang} 모음: ${l}`);
     for (const g of GUIDES[lang]) {
       const html = pages[`${lang}/guide/${g.slug}/index.html`];
       assert.ok(html.includes(`<link rel="canonical" href="${SITE}${guidePath(g, lang)}">`), `${lang}/${g.slug} canonical`);
-      const alts = guideHreflang(g.slug);
-      for (const l of alts) assert.ok(html.includes(l), `${lang}/${g.slug}: ${l}`);
       if (lang !== 'en') {
-        assert.ok(alts.some((l) => l.includes('hreflang="x-default"') && l.includes(`/en/guide/${g.slug}"`)), `${g.slug}: x-default 영어`);
         assert.match(html, new RegExp(`<html lang="${lang}(-[A-Z]{2})?"`));
         assert.ok(!/Why it works:|Updated [A-Z]/.test(html), `${lang}/${g.slug}: 영어 화면 문구가 남음`);
       }
     }
   }
+});
+
+test('한국어 가이드: 큰 버튼은 휴대폰이면 앱 받기(/go/seo-…), 컴퓨터·스크립트 꺼짐이면 웹 — 가이드·KKTI 쪽 머리말에 아이폰 설치 배너', () => {
+  const files = staticPages();
+  // 추적 링크가 받는 코드·휴대폰 판별은 서버(api/_go.ts)와 같아야 한다 — 어긋나면 첫 화면으로 떨어진다
+  const go = readFileSync(new URL('api/_go.ts', root), 'utf8');
+  const code = new RegExp(go.match(/GO_CODE = \/(.+)\/;/)[1]);
+  assert.match(go, /\/Android\/i\.test[\s\S]*\/iPhone\|iPad\|iPod\/i\.test/);
+  const guides = Object.entries(files).filter(([f]) => f.startsWith('guide/'));
+  assert.ok(guides.length > 40);
+  for (const [file, html] of guides) {
+    const slug = file === 'guide/index.html' ? 'hub' : file.split('/')[1];
+    assert.match(`seo-${slug}`, code, file);
+    assert.match(html, new RegExp(`<a class="cta on-phone" href="/go/seo-${slug}" rel="nofollow">앱에서 `), file);
+    assert.match(html, new RegExp(`<a class="cta on-pc" href="/start\\?[^"]*utm_campaign=${slug}">`), file);
+    assert.ok(html.includes('.on-phone,.phone .on-pc{display:none}.phone .on-phone{display:block}'), file);
+    const script = html.match(/<script>([^<]*)<\/script>/)[1];
+    for (const [ua, cls] of [['Mozilla/5.0 (Linux; Android 14; SM-S918N)', 'phone'], ['Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X)', 'phone'], ['Mozilla/5.0 (Windows NT 10.0; Win64; x64)', '']]) {
+      const document = { documentElement: { className: '' } };
+      new Function('navigator', 'document', script)({ userAgent: ua }, document);
+      assert.equal(document.documentElement.className, cls, `${file}: ${ua}`);
+    }
+  }
+  const korean = { ...appVariants(EXPO), ...Object.fromEntries(Object.entries(files).filter(([f]) => /^(guide|kkti)\//.test(f))) };
+  for (const [file, html] of Object.entries(korean)) assert.equal((html.match(/<meta name="apple-itunes-app" content="app-id=6813404855">/g) ?? []).length, 1, `${file}: 설치 배너`);
 });
 
 test('한국어 가이드: 검사를 통과하고, 보강 문단·날짜가 페이지와 사이트맵에 나온다', async () => {

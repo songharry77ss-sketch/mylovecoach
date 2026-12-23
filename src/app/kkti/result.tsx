@@ -17,6 +17,7 @@ import { Brand, MaxContentWidth, Radius, Spacing } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useTheme } from '@/hooks/use-theme';
 import { track } from '@/lib/analytics';
+import { STORE_LABEL, STORE_URL, downloadDevice, type DownloadStore } from '@/lib/app-download';
 import { haptic } from '@/lib/haptics';
 import { L } from '@/lib/i18n';
 import { countKkti } from '@/lib/kkti-stat';
@@ -72,9 +73,12 @@ const T = {
 
 const X_INTENT = 'https://x.com/intent/post?text=';
 // 영어판은 나라를 빼서 그 사람 나라의 App Store 로 열리게 한다
-const APP_STORE_URL = L('https://apps.apple.com/kr/app/id6813404855', 'https://apps.apple.com/app/id6813404855');
-/** 아이폰·아이패드의 웹 브라우저로 보고 있는지 (앱스토어 버튼을 보여 줄지) */
-const onIosWeb = () => Platform.OS === 'web' && typeof navigator !== 'undefined' && /iPhone|iPad|iPod/.test(navigator.userAgent);
+const STORE_LINK: Record<DownloadStore, string> = { ...STORE_URL, ios: L(STORE_URL.ios, 'https://apps.apple.com/app/id6813404855') };
+/** 휴대폰의 웹 브라우저로 보고 있으면 그 기기의 스토어 (앱 받기 버튼) — 앱 안이거나 컴퓨터면 null */
+function webStore(): DownloadStore | null {
+  const device = Platform.OS === 'web' ? downloadDevice() : 'desktop';
+  return device === 'desktop' ? null : device;
+}
 const THREADS_INTENT = 'https://www.threads.net/intent/post?text=';
 
 export default function KktiResultScreen() {
@@ -287,10 +291,11 @@ function ResultView({ result, partner }: { result: KktiResult; partner: KktiResu
     router.replace(useAppStore.getState().user ? '/(tabs)' : '/start');
   };
 
-  const openStore = () => {
+  const store = webStore();
+  const openStore = (to: DownloadStore) => {
     haptic.tap();
-    track('kkti_cta', { to: 'appstore', role });
-    Linking.openURL(APP_STORE_URL).catch(() => toast.show(L('App Store 를 열지 못했어요.', "Couldn't open the App Store."), 'error'));
+    track('kkti_cta', { to: to === 'ios' ? 'appstore' : 'playstore', role });
+    Linking.openURL(STORE_LINK[to]).catch(() => toast.show(L(`${STORE_LABEL[to]}를 열지 못했어요.`, `Couldn't open ${STORE_LABEL[to]}.`), 'error'));
   };
 
   const save = () => {
@@ -572,13 +577,13 @@ function ResultView({ result, partner }: { result: KktiResult; partner: KktiResu
               {L('이 유형에 맞춘 답장 코칭 받기', 'Get reply coaching for your type')}
             </AppText>
           </PressableScale>
-          {onIosWeb() ? (
+          {store ? (
             <Button
-              title={L('아이폰 앱으로 받기 (App Store)', 'Get the iPhone app (App Store)')}
+              title={L(`${STORE_LABEL[store]}에서 앱 받기`, `Get it on ${STORE_LABEL[store]}`)}
               variant="ghost"
               haptic={false}
-              onPress={openStore}
-              icon={<Ionicons name="logo-apple" size={18} color={theme.textSecondary} />}
+              onPress={() => openStore(store)}
+              icon={<Ionicons name={store === 'ios' ? 'logo-apple' : 'logo-google-playstore'} size={18} color={theme.textSecondary} />}
             />
           ) : null}
           <AppText variant="caption" color="textSecondary" align="center">
