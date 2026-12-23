@@ -361,7 +361,7 @@ export async function recordApp(sc) {
 
     // ④ 답장 3개가 보이게 굴리기 → 하나 골라 복사
     mark('scroll');
-    await smoothScrollTo(page, { text: '이렇게 답장해 봐요', ms: 1100 });
+    await smoothScrollTo(page, { selector: '[data-testid="reply-card-0"]', ms: 1100 });
     mark('replies');
     await sleep(page, 1600);
     const pick = Math.max(0, Math.min(2, sc.pick ?? 0));
