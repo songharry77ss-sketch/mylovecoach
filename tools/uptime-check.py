@@ -4,11 +4,14 @@
 이틀 가까이 아무도 몰랐다. Vercel 이 멈추면 Vercel 안의 알림(텔레그램 일일 보고 cron)도 같이 멈추므로
 바깥(GitHub Actions)에서 확인한다.
 
-- 매번(10분마다 — uptime.yml 이 회차 끝에 다음 회차를 직접 부른다): 웹(200), 앱 버전 API(앱 토큰, 200), 실제 코칭 1번 — 지금 앱과 같은 3사 동의(anthropic,openai,google).
+- 매번(10분마다 — uptime.yml 이 회차 끝에 다음 회차를 직접 부른다): 웹(200), 앱 버전 API(앱 토큰, 200). 30분마다: 실제 코칭 1번 — 지금 앱과 같은 3사 동의(anthropic,openai,google).
   서버는 이 감시(UA sendit-uptime)에 싼 모델(Claude Haiku, 1회 약 4원)로 답한다 (기기 번호 없이 보내 코칭 기록·통계에 남지 않음)
   ⚠ 12-23 까지는 예전 앱 동의 순서(google 먼저)로 보내 Gemini 3.5 Flash(1회 20~30원)를 하루 144번 불렀다 — 이용자보다 감시가 돈을 더 써서
   12-18 비즈라우터 키 한도(월 6만 원)가 차고 코칭이 26시간 멈췄다. 여기 부르는 횟수·순서를 늘릴 때는 하루 비용(횟수 × 1회 값)을 먼저 계산할 것
-- 매시 첫 회차(와 사람이 직접 돌린 회차·앞 회차가 실패한 회차): 속마음·영어판·일본어판도 1번씩. 예전 앱 경로(Gemini 만)는 하루 한 번(오전 10시대)과 사람이 직접 돌린 회차에만.
+- AI 를 부르는 확인은 돈이 들어서 드물게 한다 (2026-12-23 — 감시가 AI 비용의 절반 가까이였다. 한 달 약 2만 9천 원 → 약 7천 원):
+  코칭은 30분마다, 속마음·영어판·일본어판은 6시간마다(한국 3·9·15·21시), 예전 앱 경로(Gemini 만)는 하루 한 번(오전 10시대). 웹·버전 확인은 그대로 매번
+  앞 회차가 실패했거나 사람이 직접 돌리면 모두 본다 — 멈춰 있는 동안은 전처럼 10분마다 알리고, 풀리면 다음 회차에 「복구」를 알린다
+  실제 이용자의 요청이 실패하면 서버가 감시를 기다리지 않고 바로 알린다 (api/coach.ts)
   12-07 사슬로 바꾼 뒤로는 모든 회차가 workflow_dispatch 라 매번 다 돌았다 — 사슬이 부른 회차는 CHAINED 로 구분한다 (12-13)
 - 서버는 답했는데(200) 답장이 비었거나 한글이 섞인 경우는 한 번 더 확인하고, 두 번 다 그러면 알린다
   (12-07~13 알림 11건이 모두 영어판에서 한 번 튄 것이었다. 서버도 이런 답은 스스로 다시 부른다 — api/coach.ts)
@@ -149,6 +152,17 @@ def sample(total):
                 print(f'  ↳ 실패 {r[2]} {r[6]}')
 
 
+def ai_checks(now, manual, broken):
+    """이번 회차에 AI 를 부르는 확인 → (코칭, 속마음·영어·일본어까지, 예전 앱 경로)
+
+    now 는 UTC. 회차는 약 9분 30초 간격이라 10분 폭이면 그 안에 한 번은 온다
+    """
+    first = now.tm_min < 10
+    legacy = manual or (now.tm_hour == 1 and (first or broken))  # 1회 20~30원 — 한국 오전 10시대에 한 번만
+    full = manual or broken or (first and now.tm_hour % 6 == 0)  # 한국 3·9·15·21시
+    return full or legacy or now.tm_min % 30 < 10, full, legacy
+
+
 def main():
     if int(os.environ.get('SAMPLE') or 0) > 0:
         sample(min(60, int(os.environ['SAMPLE'])))
@@ -190,11 +204,12 @@ def main():
             pass
 
     prev = previous_conclusion()
-    # 매시 첫 회차(10분 간격이라 11분 안에 한 번은 온다)·사람이 직접 돌린 회차·앞 회차가 실패한 회차는 나머지 경로까지 모두 본다
     chained = os.environ.get('CHAINED') == 'true'
     manual = os.environ.get('GITHUB_EVENT_NAME') == 'workflow_dispatch' and not chained
-    full = time.gmtime().tm_min < 11 or manual or prev == 'failure'
-    if APP_TOKEN:
+    coach_now, full, legacy = ai_checks(time.gmtime(), manual, prev == 'failure')
+    if APP_TOKEN and not coach_now:
+        print('AI 확인은 이번 회차에 쉼 (30분마다)')
+    if APP_TOKEN and coach_now:
         req = {
             'crush': {'name': '점검', 'gender': 'female', 'relationship': 'talking', 'style': [], 'notes': ''},
             'user': {'name': '감시', 'gender': 'male', 'style': []},
@@ -203,8 +218,7 @@ def main():
             'remember': False,
         }
         paths = [('AI 코칭', 'anthropic,openai,google')]
-        # 예전 앱 경로는 1회 20~30원이라 하루 한 번만 (한국 오전 10시대 첫 회차 = UTC 1시)
-        if manual or (full and time.gmtime().tm_hour == 1):
+        if legacy:
             paths.append(('예전 앱 AI 코칭(Gemini)', 'google'))
         for label, consent in paths:
             status, _, body, sec = call('/api/coach', 'POST', req, {'x-app-token': APP_TOKEN, 'x-ai-consent': consent}, timeout=90)
