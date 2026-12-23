@@ -4,6 +4,7 @@
  * - 그래도 실패하면 Google Play 응답 코드를 안내 문구에 붙이고, 원인을 lastStoreProblem 으로 남긴다
  * - 일회성 상품과 구독을 따로 물어서, 한쪽이 실패해도 다른 쪽은 판다
  * - 1년권(2026-11-07): iOS 자동 갱신 없는 구독·Android 선불 요금제라 구독(subs)으로 묻고 산다. 평생권은 더 묻지 않는다
+ * - 없는 상품(2026-12-23): Google Play 는 없는 상품도 빈 값과 상태로 돌려준다 — 팔지 않고, 결제 오류에는 코드를 담는다
  */
 import { yearPassEnd } from '@/lib/billing/plans';
 
@@ -85,6 +86,8 @@ describe('스토어 상품 조회 실패', () => {
     if (outcome.status !== 'error') return;
     expect(outcome.message).toContain('스토어 앱을 열어 로그인·업데이트');
     expect(outcome.message).toContain('(query-product · 3)');
+    // 스토어 전체의 문제라 이 상품만 빼지 않는다
+    expect(outcome).toMatchObject({ code: 'query-product', responseCode: 3, unavailable: false });
     expect(mockIap.requestPurchase).not.toHaveBeenCalled();
   });
 
@@ -159,6 +162,81 @@ describe('스토어 상품 조회 실패', () => {
       expect(outcome.status).toBe('error');
       expect(mockIap.fetchProducts).toHaveBeenCalledTimes(2);
     });
+  });
+});
+
+describe('스토어에 없는 상품 — Google Play 는 빈 값과 상태로 돌려준다 (2026-12-23)', () => {
+  /** openiap-google 의 unavailableInAppProduct·unavailableSubscriptionProduct 와 같은 모양 */
+  const missing = (id: string, type: string, status = 'not-found') => ({
+    id, platform: 'android', type, title: '', description: '', displayPrice: '', price: null, currency: '', productStatusAndroid: status, ...(type === 'subs' ? { subscriptionOffers: [] } : {}),
+  });
+  const onSale = (id: string, price: number) => ({ id, platform: 'android', type: 'in-app', displayPrice: `₩${price}`, price, currency: 'KRW', productStatusAndroid: 'ok' });
+  /** 하루 이용권만 있는 Play */
+  const playStore = async ({ skus, type }: { skus: string[]; type: string }) => skus.map((id) => (id === 'mylovecoach.pass.day' ? onSale(id, 3900) : missing(id, type)));
+
+  it('없는 상품은 팔지 않는다 — 확인된 상품의 값은 스토어가 준 것만', async () => {
+    mockIap.fetchProducts.mockImplementation(playStore);
+
+    const list = await iap.loadPlanProducts();
+
+    expect(list.filter((p) => p.available).map((p) => [p.plan, p.displayPrice])).toEqual([['day', '₩3900']]);
+    expect(list.some((p) => p.sale)).toBe(false);
+    expect(iap.lastStoreProblem()).toBeNull();
+  });
+
+  it('상태가 ok 라도 값이 비었거나, 상태를 모르면(unknown) 팔지 않는다', async () => {
+    mockIap.fetchProducts.mockImplementation(async ({ skus, type }: { skus: string[]; type: string }) =>
+      skus.map((id) => (id === 'mylovecoach.pass.day' ? { ...onSale(id, 3900), displayPrice: '' } : missing(id, type, 'unknown'))),
+    );
+
+    const list = await iap.loadPlanProducts();
+
+    expect(list.some((p) => p.available)).toBe(false);
+    // 답은 받았는데 살 수 있는 상품이 하나도 없다
+    expect(iap.lastStoreProblem()).toEqual({ code: 'no-products' });
+  });
+
+  it('결제 직전 조회에서 없는 상품으로 오면 결제창을 열지 않고 「이 상품만」의 문제로 알린다', async () => {
+    mockIap.fetchProducts.mockImplementation(playStore);
+
+    const outcome = await iap.purchasePlan({ plan: 'credits', productId: 'mylovecoach.credits.10', displayPrice: '₩4,900' });
+
+    expect(outcome).toMatchObject({ status: 'error', code: 'not-found', unavailable: true });
+    expect(mockIap.requestPurchase).not.toHaveBeenCalled();
+  });
+});
+
+describe('결제 오류의 코드 (2026-12-23)', () => {
+  /** 결제창까지 연 뒤 스토어가 보낸 오류 */
+  async function failWith(error: { code: string; responseCode?: number }) {
+    mockIap.fetchProducts.mockResolvedValue([product('mylovecoach.pass.day')]);
+    const pending = iap.purchasePlan({ plan: 'day', productId: 'mylovecoach.pass.day', displayPrice: '₩3,900' });
+    await new Promise((r) => setTimeout(r, 0));
+    const [listener] = mockIap.purchaseErrorListener.mock.calls[0] as unknown as [(e: unknown) => void];
+    listener(error);
+    return pending;
+  }
+
+  it.each([
+    ['상품이 스토어에 없음', { code: 'query-product', responseCode: 0 }, true],
+    ['상품을 팔지 않음', { code: 'item-unavailable', responseCode: 4 }, true],
+    ['네트워크', { code: 'network-error', responseCode: 12 }, false],
+    ['스토어 앱이 오래됨', { code: 'query-product', responseCode: -2 }, false],
+    ['카드 거절 등', { code: 'purchase-error' }, false],
+  ])('%s → 코드와 응답 코드를 담고, 이 상품만의 문제인지 가른다', async (_name, error, unavailable) => {
+    expect(await failWith(error)).toMatchObject({ status: 'error', ...error, unavailable });
+  });
+
+  it('앞서 낸 결제가 남아 있으면(already-owned) 그 결제를 마무리한다', async () => {
+    const onConsumable = jest.fn();
+    await iap.initBilling({ onPremium: jest.fn(), onConsumable });
+    mockIap.getAvailablePurchases.mockResolvedValueOnce([{ productId: 'mylovecoach.pass.day', purchaseState: 'purchased', id: 'tx-left' }] as never);
+
+    expect(await failWith({ code: 'already-owned', responseCode: 7 })).toMatchObject({ status: 'error', code: 'already-owned', unavailable: false });
+    await new Promise((r) => setTimeout(r, 0));
+
+    expect(onConsumable).toHaveBeenCalledWith('day', 'tx-left');
+    expect(mockIap.finishTransaction).toHaveBeenCalledWith(expect.objectContaining({ isConsumable: true }));
   });
 });
 

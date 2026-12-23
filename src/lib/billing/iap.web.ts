@@ -22,7 +22,7 @@ export type PurchaseOutcome =
   | { status: 'granted'; plan: ConsumablePlanKey }
   | { status: 'pending' }
   | { status: 'cancelled' }
-  | { status: 'error'; message: string };
+  | ({ status: 'error'; message: string; unavailable: boolean } & StoreProblem);
 
 export async function initBilling(_handlers: {
   onPremium: (premium: PremiumState) => void;
@@ -40,7 +40,7 @@ export async function loadPlanProducts(): Promise<PlanProduct[]> {
   return SELLING_PLANS.map((plan) => ({ plan, productId: PRODUCT_IDS[plan], displayPrice: fallbackPrice(plan) }));
 }
 export async function purchasePlan(_product: PlanProduct): Promise<PurchaseOutcome> {
-  return { status: 'error', message: L('프리미엄은 앱에서 구매할 수 있어요.', 'You can buy Premium in the app.') };
+  return { status: 'error', code: 'web', unavailable: false, message: L('프리미엄은 앱에서 구매할 수 있어요.', 'You can buy Premium in the app.') };
 }
 export async function queryEntitlement(): Promise<PremiumState | null | undefined> {
   return undefined;
