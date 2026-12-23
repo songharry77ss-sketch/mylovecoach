@@ -1,6 +1,18 @@
 {
-  "updatedAt": "2026-12-19T19:14:53.908Z",
+  "updatedAt": "2026-12-23T13:31:05.712Z",
   "clicks": [
+    {
+      "day": "2026-12-23",
+      "code": "andsam",
+      "device": "i",
+      "count": 1
+    },
+    {
+      "day": "2026-12-23",
+      "code": "ig",
+      "device": "w",
+      "count": 1
+    },
     {
       "day": "2026-11-24",
       "code": "andsam",
