@@ -102,7 +102,9 @@ test('얼굴 — 파일이 다 있고, 주인공 성별·기분에 맞춰 고르
     assert.notEqual(p, f.who);
     assert.ok(existsSync(avatarFile(p)));
     assert.equal(pickFace(it, { avoid: [] }).id, f.id);
-    assert.notEqual(pickFace(it, { avoid: [f.who] }).who, f.who);
+    // 그 기분의 얼굴이 한 사람뿐이면 표정이 맞는 쪽을 고른다 — 사람이 겹쳐도 웃는 얼굴로 「읽씹」을 말하지 않게
+    const others = FACES.filter((x) => x.sex === f.sex && x.who !== f.who && x.moods.includes(heroMood(it)));
+    if (others.length) assert.notEqual(pickFace(it, { avoid: [f.who] }).who, f.who);
   }
   assert.equal(faceProblems({ face: 'nobody' }).length, 1);
   assert.equal(faceProblems({ face: { id: 'junho-cafe', hook: '한 줄\n두 줄\n세 줄' } }).length, 1);
