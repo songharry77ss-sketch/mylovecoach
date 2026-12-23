@@ -7,7 +7,7 @@
  */
 import '@/lab/clock';
 
-import { Appearance, Platform, StyleSheet } from 'react-native';
+import { Appearance, Platform } from 'react-native';
 
 import { BASE, isIosCard, SCENARIOS, type LabScenario } from './scenarios';
 import { installServer } from './server';
@@ -44,8 +44,6 @@ if (scenario && !ready) {
   window.location.replace(url);
 } else if (scenario) {
   if (scenario.scheme) Object.assign(Appearance, { getColorScheme: () => scenario.scheme });
-  // 가는 선은 휴대폰에서 1/3 이다. 웹은 1 로 박아 두어 세 배 굵다 (딱 1/3 이면 자리에 따라 사라져서 조금 크게)
-  Object.assign(StyleSheet, { hairlineWidth: 0.34 });
   const { style } = document.documentElement;
   // 안드로이드는 한글을 띄어쓰기에서만 줄바꿈한다 (브라우저와 아이폰은 낱말 중간에서도 바꾼다). 아이폰은 글꼴의 띄어쓰기가 조금 넓다
   if (device === 'android') style.wordBreak = 'keep-all';

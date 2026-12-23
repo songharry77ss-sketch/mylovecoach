@@ -50,6 +50,12 @@ test('화면 틀·루트 레이아웃·저장·언어 모듈은 웹 그대로', 
   for (const file of ['src/components/ui/screen.tsx', 'src/app/_layout.tsx', 'src/lib/config.ts', 'src/lib/i18n.ts', 'src/lib/images.ts']) assert.doesNotMatch(look(file), lab, file);
 });
 
+test('가는 선은 휴대폰 굵기로', () => {
+  const code = look('src/components/ui/list-group.tsx');
+  assert.match(code, /height: 0\.34/);
+  assert.doesNotMatch(code, /hairlineWidth/);
+});
+
 test('Apple 로그인과 아이폰 유리는 그린 것으로 끼운다', () => {
   assert.match(look('src/components/auth/signup-card.tsx'), /from "@\/lab\/apple-sign-in"/);
   assert.match(look('src/components/ui/glass-surface.tsx'), /require\("@\/lab\/glass"\)/);

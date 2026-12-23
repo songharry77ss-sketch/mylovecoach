@@ -20,6 +20,9 @@ const LAB_HEADER = path.join(ROOT, 'src/lab/native-header');
 /** 웹에 없는 부품을 같은 모양으로 그린 것으로 바꾼다 */
 const STAND_INS = { 'expo-apple-authentication': '@/lab/apple-sign-in', 'expo-glass-effect': '@/lab/glass' };
 
+/** 가는 선(StyleSheet.hairlineWidth)은 3배 화면에서 1/3 이다. 웹은 1 로 박아 두어 세 배 굵다 — 딱 1/3 이면 자리에 따라 사라져서 조금 크게 */
+const HAIRLINE = 0.34;
+
 /** 지금 흉내 내는 기기 — 화면 주소가 바뀌기 전에 처음 읽는 모듈이 정해 둔다 */
 const OS = "(globalThis.__UI_LAB_OS__ ||= new URLSearchParams(location.search).get('os') || 'web')";
 
@@ -65,7 +68,7 @@ module.exports = ({ template, types: t }) => {
               const compared = t.isBinaryExpression(parent) && [parent.left, parent.right].some((side) => t.isStringLiteral(side, { value: 'web' }));
               if ((compared && !NOT_WEB.test(name)) || opensOverlay(member, file.code)) return;
               member.replaceWith(os());
-            }
+            } else if (isMember(node, 'hairlineWidth')) member.replaceWith(t.numericLiteral(HAIRLINE));
           },
         });
       },
