@@ -1,4 +1,4 @@
-import { CREDITS_PER_PACK, DAY_PASS_MS, DEFAULT_RULES, SIGNUP_BONUS, type ConsumablePlanKey, type FreeRules, type PremiumPlanKey } from '@/lib/billing/plans';
+import { CREDITS_PER_PACK, DAY_PASS_MS, DEFAULT_RULES, passLengthOf, reportsIn, SIGNUP_BONUS, type ConsumablePlanKey, type FreeRules, type PremiumPlanKey } from '@/lib/billing/plans';
 import { L, isKo } from '@/lib/i18n';
 
 /** 기기에 저장해 두는 프리미엄 상태 (스토어 조회 결과의 캐시) */
@@ -30,12 +30,16 @@ export interface UsageState {
 
 /** 소모성 상품으로 충전한 이용권 (이 기기에만 저장) */
 export interface WalletState {
-  /** 하루 이용권이 끝나는 시각(ms). 0 이면 없음 */
+  /** 하루·7일 이용권이 끝나는 시각(ms). 0 이면 없음 */
   passUntil: number;
+  /** 지금 이용권이 시작된 시각 — 멈춘 시간을 돌려줄 때 산 뒤의 시간만 세려고 (예전 지갑에는 없음) */
+  passFrom?: number;
   /** 남은 코칭 횟수권 */
   credits: number;
   /** 남은 가입 보너스 무료 횟수 (예전에 저장된 지갑에는 없음) */
   bonus?: number;
+  /** 아직 열지 않은 속마음 결과서 (예전 지갑에는 없음) */
+  reports?: number;
   /** 이미 지급한 거래 ID (같은 결제가 두 번 충전되지 않게, 최근 50개) */
   granted: string[];
 }
@@ -221,9 +225,28 @@ export function grantSignupBonus(wallet: WalletState, memberKey: string): Wallet
 export function grantConsumable(wallet: WalletState, plan: ConsumablePlanKey, transactionId: string, now: number): WalletState | null {
   if (transactionId && wallet.granted.includes(transactionId)) return null;
   const granted = transactionId ? [...wallet.granted, transactionId].slice(-50) : wallet.granted;
-  if (plan === 'day') return { ...wallet, passUntil: passEndIfBoughtNow(wallet.passUntil, now), granted };
-  return { ...wallet, credits: wallet.credits + CREDITS_PER_PACK, granted };
+  const pass = passLengthOf(plan);
+  const reports = reportsIn(plan);
+  return {
+    ...wallet,
+    ...(pass ? extendPass(wallet, pass, now) : { credits: wallet.credits + CREDITS_PER_PACK }),
+    ...(reports ? { reports: reportsLeft(wallet) + reports } : {}),
+    granted,
+  };
 }
+
+/** 무제한을 ms 만큼 늘린다 — 이미 이용 중이면 남은 시간 뒤로 이어 붙인다 */
+const extendPass = (wallet: WalletState, ms: number, now: number): Pick<WalletState, 'passUntil' | 'passFrom'> => ({
+  passUntil: passEndIfBoughtNow(wallet.passUntil, now, ms),
+  passFrom: wallet.passUntil > now ? (wallet.passFrom ?? now) : now,
+});
+
+/** 지갑에 남은 속마음 결과서 수 */
+export const reportsLeft = (wallet: WalletState): number => Math.max(0, wallet.reports ?? 0);
+
+/** 속마음 결과서를 열 수 있는 수 — 구독·1년권·평생권·팀원은 무제한(「모든 기능 무제한」), 나머지는 산 만큼 */
+export const reportsOpenable = (premium: PremiumState | null | undefined, team: TeamState | null | undefined, wallet: WalletState, now: number): number =>
+  isPremiumActive(premium, now) || isTeamActive(team, now) ? Infinity : reportsLeft(wallet);
 
 /** 쿠폰을 이 기기에서 받았다는 표시 (지갑 granted 칸) */
 export const couponKey = (code: string) => `coupon:${code}`;
@@ -237,14 +260,14 @@ export const couponUsed = (wallet: WalletState, code: string) => wallet.granted.
  */
 export function grantCoupon(wallet: WalletState, code: string, days: number, now: number): WalletState | null {
   if (!code || !(days > 0) || couponUsed(wallet, code)) return null;
-  return { ...wallet, passUntil: Math.max(now, wallet.passUntil) + days * DAY_MS, granted: [...wallet.granted, couponKey(code)].slice(-50) };
+  return { ...wallet, ...extendPass(wallet, days * DAY_MS, now), granted: [...wallet.granted, couponKey(code)].slice(-50) };
 }
 
 /**
- * 지금 하루 이용권을 사면 언제까지 무제한인지 — 충전(grantConsumable)과 같은 계산.
- * 이미 이용 중이면 남은 시간 뒤에 24시간이 이어 붙는다.
+ * 지금 이용권을 사면 언제까지 무제한인지 — 충전(grantConsumable)과 같은 계산.
+ * 이미 이용 중이면 남은 시간 뒤에 이어 붙는다. ms 는 이용권 길이(passLengthOf, 없으면 하루)
  */
-export const passEndIfBoughtNow = (passUntil: number, now: number): number => Math.max(now, passUntil) + DAY_PASS_MS;
+export const passEndIfBoughtNow = (passUntil: number, now: number, ms = DAY_PASS_MS): number => Math.max(now, passUntil) + ms;
 
 /** 「오후 3:42」 · 영어판 「3:42 PM」 */
 const clock = (at: number) => {

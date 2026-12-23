@@ -54,7 +54,7 @@ export default function ProfileSettings() {
   const [about, setAbout] = useState(user?.about ?? '');
   const [vibes, setVibes] = useState<string[]>(user?.vibes ?? []);
   const [goal, setGoal] = useState<string | undefined>(user?.goal);
-  const [emoji, setEmoji] = useState<EmojiPref>(user?.emoji ?? 'on');
+  const [emoji, setEmoji] = useState<EmojiPref>(user?.emoji ?? 'auto');
   const [loveStatus, setLoveStatus] = useState<LoveStatus | undefined>(user?.loveStatus);
   const [concern, setConcern] = useState<string | undefined>(user?.concern);
   const [mbtiOpen, setMbtiOpen] = useState(false);

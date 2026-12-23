@@ -38,7 +38,7 @@ import { track } from '@/lib/analytics';
 import { rememberAuthReturn } from '@/lib/auth-return';
 import { currentQuota, isUnlimited, useQuota } from '@/lib/billing/gate';
 import { paywallTarget, RENEW_NOTICE_MS } from '@/lib/billing/paywall-route';
-import { previewAvailable, previewLocked, PREVIEW_VISIBLE_REPLIES } from '@/lib/billing/preview';
+import { previewAvailable, previewLock } from '@/lib/billing/preview';
 import { SIGNUP_BONUS } from '@/lib/billing/plans';
 import { quotaLabel } from '@/lib/billing/quota';
 import { dateLabel, errorText, isSameDay } from '@/lib/format';
@@ -63,6 +63,8 @@ export default function CrushChat() {
   const user = useAppStore((s) => s.user);
   const selectReply = useAppStore((s) => s.selectReply);
   const removeMessage = useAppStore((s) => s.removeMessage);
+  const openPreview = useAppStore((s) => s.openPreview);
+  const openPreviews = useAppStore((s) => s.openPreviews);
   const freeUsed = useAppStore((s) => s.usage.total);
   const isMember = useAppStore((s) => s.member != null);
   const upsellDismissed = useAppStore((s) => s.upsellDismissed);
@@ -80,7 +82,7 @@ export default function CrushChat() {
   const [composerFill, setComposerFill] = useState<{ text: string; key: number } | null>(null);
 
   const [tone, setTone] = useState<Tone>(user?.defaultTone ?? 'natural');
-  const [emoji, setEmoji] = useState<EmojiPref>(user?.emoji ?? 'on');
+  const [emoji, setEmoji] = useState<EmojiPref>(user?.emoji ?? 'auto');
   const [toneChosen, setToneChosen] = useState(false);
   const [emojiChosen, setEmojiChosen] = useState(false);
   const [image, setImage] = useState<PickedImage | null>(null);
@@ -195,6 +197,12 @@ export default function CrushChat() {
   }, [markIntro, markPass]);
   const fillComposer = useCallback((text: string) => setComposerFill((f) => ({ text, key: (f?.key ?? 0) + 1 })), []);
 
+  // 무제한이 되면(이용권을 샀거나 쓰는 중) 이 방에 가려 둔 답을 모두 연다 — 이용권이 끝난 뒤에도 다시 가려지지 않는다
+  const unlimited = quota.enforced && isUnlimited(quota);
+  useEffect(() => {
+    if (unlimited && id) openPreviews(id);
+  }, [unlimited, id, openPreviews]);
+
   /**
    * 막혔던 요청을 결제 화면에 다녀온 뒤 이어 보낸다. 입력창에 살려 둔 글·캡처는 이때 비운다.
    * 그래도 막히면(횟수가 다시 없음) 입력창에 되돌려 두고 결제 화면을 다시 띄운다.
@@ -307,8 +315,8 @@ export default function CrushChat() {
    * 결제·가입으로 횟수가 생기면 그 요청을 한 번 이어서 보낸다. 횟수는 이 순간 값으로 본다 (이어 보낼 때 예전 화면 값으로 다시 막히지 않게)
    */
   const guardedSend = (input: SendInput, reason: 'quota' | 'regenerate' = 'quota', fromComposer = false): boolean => {
-    // 무료를 다 썼어도 새 캡처·질문은 하루 한 번 미리보기로 보낸다 (lib/billing/preview) — 「다른 답장 더 보기」는 그대로 막는다
-    if (currentQuota().remaining <= 0 && !(reason === 'quota' && previewAvailable())) {
+    // 무료를 다 썼어도 하루 세 번은 미리보기로 보낸다 (lib/billing/preview) — 답은 만들어 주고 가장 좋은 것을 잠근다
+    if (currentQuota().remaining <= 0 && !previewAvailable()) {
       blockedSend(input, reason, fromComposer, false);
       return false;
     }
@@ -328,7 +336,7 @@ export default function CrushChat() {
     const idx = messages.findIndex((m) => m.id === failed.id);
     const prev = idx > 0 ? messages[idx - 1] : undefined;
     if (!prev || prev.role !== 'user') return;
-    if (currentQuota().remaining <= 0) {
+    if (currentQuota().remaining <= 0 && !previewAvailable()) {
       haptic.warning();
       resume.remember(() => latest.current.retry?.(failed));
       return openPaywall('quota');
@@ -386,11 +394,12 @@ export default function CrushChat() {
     router.push({ pathname: '/signup', params: { from: 'replies' } });
   };
 
-  // 잠금 미리보기의 가린 답장 — 결제 화면으로 (비회원은 가입 카드가 먼저, 가입 보너스로도 바로 열린다)
-  const unlockPreview = (index: number) => {
+  // 잠금 미리보기의 가린 답장 — 횟수가 있으면 바로 열고, 없으면 결제 화면으로 (비회원은 가입으로도 열린다)
+  const unlockPreview = (item: ChatMessage, index: number) => {
     haptic.select();
     track('preview_unlock_tap', { index });
-    openPaywall('unlock');
+    if (openPreview(crush.id, item.id)) return;
+    router.push(paywallTarget('unlock', { crushId: crush.id, messageId: item.id }));
   };
 
   const wipeNow = () => {
@@ -455,6 +464,7 @@ export default function CrushChat() {
 
   const renderItem = ({ item, index }: { item: ChatMessage; index: number }) => {
     const prev = messages[index - 1];
+    const lock = item.analysis ? previewLock(item.analysis, item.preview) : null;
     const showDate = !prev || !isSameDay(prev.createdAt, item.createdAt);
     return (
       <View style={styles.item}>
@@ -510,8 +520,8 @@ export default function CrushChat() {
                 regenerating={sending}
                 // 비밀 상담이면 신고하면 이 답변은 저장된다고 시트가 먼저 알린다
                 onReport={report.available ? (content) => report.open({ mode: 'coach', content, secret }) : undefined}
-                lockedFrom={lockExtraReplies ? 1 : previewLocked(item.preview, quota.remaining) ? PREVIEW_VISIBLE_REPLIES : undefined}
-                onUnlock={lockExtraReplies ? (i) => unlockReplies(i) : previewLocked(item.preview, quota.remaining) ? (i) => unlockPreview(i) : undefined}
+                locked={lockExtraReplies ? WEB_GUEST_LOCKED : lock?.replies}
+                onUnlock={lockExtraReplies ? (i) => unlockReplies(i) : lock ? (i) => unlockPreview(item, i) : undefined}
                 lockMode={lockExtraReplies || (authAvailable && !isMember) ? 'signup' : 'pass'}
               />
             ) : null}
@@ -822,6 +832,8 @@ function mulberry(seed: number) {
 }
 
 const EMPTY: ChatMessage[] = [];
+/** 웹 비회원에게 가리는 답장 번호 — 첫 버전만 보여 준다 */
+const WEB_GUEST_LOCKED = [1, 2];
 /** 자동 보내기가 막혔을 때 결제 화면을 띄우기까지 기다리는 시간 (화면 전환이 끝나도록) */
 const AUTO_PAYWALL_DELAY_MS = 450;
 /** 비밀 상담 지우기 예약 (채팅방 id → 타이머) */

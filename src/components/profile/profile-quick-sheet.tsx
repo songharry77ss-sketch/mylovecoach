@@ -13,6 +13,7 @@ import { MaxContentWidth, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { track } from '@/lib/analytics';
 import { compareVersions } from '@/lib/app-update';
+import { freshUser } from '@/lib/fresh';
 import { L } from '@/lib/i18n';
 import { AGE_BANDS, answersFrom, applyAnswers, CONCERNS, LOVE_STATUSES, missingCount, QUICK_GENDERS, shouldAskProfile, type QuickAnswers } from '@/lib/profile-quick';
 import type { UserProfile } from '@/lib/types';
@@ -23,7 +24,6 @@ const CALM_PATHS = new Set(['/', '/practice', '/tips', '/my']);
 /** 탭 화면에 돌아오자마자 덮지 않게 잠깐 기다린다 */
 const SETTLE_MS = 900;
 
-const freshUser = (): UserProfile => ({ name: '', gender: 'other', style: [], defaultTone: 'natural', emoji: 'on', createdAt: Date.now() });
 
 /**
  * 가입 직후 「나를 알려 주세요」 — 루트 레이아웃에 한 번만 둔다 (lib/profile-quick).

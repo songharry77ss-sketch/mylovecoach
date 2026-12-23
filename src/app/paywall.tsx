@@ -109,6 +109,8 @@ const PLAN_TEXT_KO: Record<PlanKey, { title: string; caption: string }> = {
   // 평생권은 2026-11-07 부터 팔지 않아 목록에 나오지 않는다 (SELLING_PLANS). 이미 산 사람은 「이용 중」 화면만 본다
   lifetime: { title: '평생권', caption: '판매 종료' },
   credits: { title: `횟수권 ${CREDITS_PER_PACK}회`, caption: '필요할 때만 한 번씩 · 기간 제한 없음' },
+  pass7: { title: '7일 이용권', caption: '7일 무제한 + 속마음 결과서 1건 · 자동 결제 없음' },
+  report: { title: '속마음 결과서', caption: '결과서 1건 + 오늘 하루 무제한 · 한 번만 결제' },
 };
 const PLAN_TEXT_EN: Record<PlanKey, { title: string; caption: string }> = {
   day: { title: '24-hour pass', caption: 'Unlimited for 24 hours · No auto-renewal' },
@@ -116,6 +118,8 @@ const PLAN_TEXT_EN: Record<PlanKey, { title: string; caption: string }> = {
   year: { title: '1-year pass', caption: '1 year from purchase · No auto-renewal' },
   lifetime: { title: 'Lifetime pass', caption: 'No longer sold' },
   credits: { title: `${CREDITS_PER_PACK}-credit pack`, caption: 'Use only when you need it · Never expires' },
+  pass7: { title: '7-day pass', caption: '7 days unlimited + 1 deep report · No auto-renewal' },
+  report: { title: 'Deep report', caption: '1 deep report + 24 hours unlimited · One-time payment' },
 };
 const PLAN_TEXT = L(PLAN_TEXT_KO, PLAN_TEXT_EN);
 
@@ -782,6 +786,10 @@ function buyTitle(plan: PlanKey, price: string, sale: boolean): string {
       return '평생권 시작하기';
     case 'credits':
       return `${won}으로 ${CREDITS_PER_PACK}회 충전하기`;
+    case 'pass7':
+      return `${won}으로 7일 무제한 시작하기`;
+    case 'report':
+      return `${won}으로 결과서 열기`;
   }
 }
 
@@ -799,6 +807,10 @@ function buyTitleEn(plan: PlanKey, price: string, sale: boolean): string {
       return 'Get lifetime pass';
     case 'credits':
       return price ? `Get ${CREDITS_PER_PACK} credits for ${price}` : `Get ${CREDITS_PER_PACK} credits`;
+    case 'pass7':
+      return price ? `Get 7 days for ${price}` : 'Get 7 days unlimited';
+    case 'report':
+      return price ? `Open the report for ${price}` : 'Open the report';
   }
 }
 
@@ -817,6 +829,10 @@ function footCaption(plan: PlanKey, price: string, sale: boolean): string {
       return `${won} 한 번 결제 · 자동 결제 없음`;
     case 'credits':
       return `한 번만 결제돼요 · 코칭 ${CREDITS_PER_PACK}회 · 기간 제한 없음`;
+    case 'pass7':
+      return '한 번만 결제돼요 · 7일 뒤 저절로 끝나요 · 자동 결제 없음';
+    case 'report':
+      return '한 번만 결제돼요 · 결과서는 계속 볼 수 있어요 · 자동 결제 없음';
   }
 }
 
@@ -833,6 +849,10 @@ function footCaptionEn(plan: PlanKey, price: string, sale: boolean): string {
       return `${price ? `${price} one-time` : 'One-time payment'} · No auto-renewal`;
     case 'credits':
       return `One-time payment · ${CREDITS_PER_PACK} sessions · Never expires`;
+    case 'pass7':
+      return 'One-time payment · Ends after 7 days · No auto-renewal';
+    case 'report':
+      return 'One-time payment · Keep the report · No auto-renewal';
   }
 }
 
@@ -847,6 +867,8 @@ function fineTextEn(plan: PlanKey, price: string, storeName: string, sale: boole
   if (plan === 'day' && sale)
     return `The 24-hour pass deal is ${once} for 24 hours of unlimited use from purchase (same as the 24-hour pass). The deal opens once every 7 days for ${SALE_WINDOW_MS / 60_000} minutes. You can only get it before the countdown ends — after that, it's back to the regular price. If you already have a pass, 24 hours are added on. ${common}`;
   if (plan === 'day') return `The 24-hour pass is ${once} for 24 hours of unlimited use from purchase. If you already have a pass, 24 hours are added on. ${common}`;
+  if (plan === 'pass7') return `The 7-day pass is ${once} for 7 days of unlimited use from purchase, plus 1 deep report. If you already have a pass, 7 days are added on. ${common}`;
+  if (plan === 'report') return `The deep report is ${once} for 1 deep report and 24 hours of unlimited use from purchase. Reports are AI guesses for reference only. ${common}`;
   return `The credit pack is ${once} for ${CREDITS_PER_PACK} coaching sessions that never expire. Free sessions are used first, then credits. ${common}`;
 }
 
@@ -861,6 +883,8 @@ function fineText(plan: PlanKey, display: string, storeName: string, sale = fals
   if (plan === 'day' && sale)
     return `하루 이용권 특가는 ${price} 1회 결제로 결제한 때부터 24시간 동안 무제한이에요 (하루 이용권과 똑같아요). 특가는 7일에 한 번, ${SALE_WINDOW_MS / 60_000}분 동안 열려요. 표시된 마감 시각까지만 살 수 있고, 마감 뒤에는 정가로 돌아가요. 이미 이용 중이면 24시간이 이어서 늘어나요. ${common}`;
   if (plan === 'day') return `하루 이용권은 ${price} 1회 결제로 결제한 때부터 24시간 동안 무제한이에요. 이미 이용 중이면 24시간이 이어서 늘어나요. ${common}`;
+  if (plan === 'pass7') return `7일 이용권은 ${price} 1회 결제로 결제한 때부터 7일 동안 무제한이고, 속마음 결과서 1건이 들어 있어요. 이미 이용 중이면 7일이 이어서 늘어나요. ${common}`;
+  if (plan === 'report') return `속마음 결과서는 ${price} 1회 결제로 결과서 1건과 결제한 때부터 24시간 무제한을 드려요. 결과서는 AI가 대화를 보고 추측한 참고용이에요. ${common}`;
   return `횟수권은 ${price} 1회 결제로 코칭 ${CREDITS_PER_PACK}회가 충전되고 기간 제한이 없어요. 무료 횟수를 먼저 쓰고 그다음 횟수권이 차감돼요. ${common}`;
 }
 
@@ -1008,6 +1032,8 @@ function PurchaseDone({ plan, onClose }: { plan: PlanKey; onClose: () => void })
       year: { title: '1년권 시작!', body: '이제 1년 동안 횟수 걱정 없이 마음껏 물어봐요.' },
       lifetime: { title: '평생권 시작!', body: '이제 횟수 걱정 없이 마음껏 물어봐요.' }, // 판매 중지 — 결제로는 오지 않는다
       credits: { title: `횟수권 ${CREDITS_PER_PACK}회 충전!`, body: '필요할 때 한 번씩 꺼내 써요.' },
+      pass7: { title: '7일 무제한 시작!', body: `${formatPassEnd(passUntil, now)}까지 마음껏 물어봐요. 속마음 결과서 1건도 넣어 뒀어요.` },
+      report: { title: '속마음 결과서를 열 수 있어요', body: '오늘 하루는 코칭도 무제한이에요.' },
     },
     {
       day: { title: 'Your 24 hours start now!', body: passUntil > now ? `Ask away until ${formatPassEnd(passUntil, now)}.` : 'Ask away for the next 24 hours.' },
@@ -1015,6 +1041,8 @@ function PurchaseDone({ plan, onClose }: { plan: PlanKey; onClose: () => void })
       year: { title: '1-year pass is on!', body: 'No limits for a whole year — ask away.' },
       lifetime: { title: 'Lifetime pass is on!', body: 'No more limits — ask away.' },
       credits: { title: `${CREDITS_PER_PACK} credits added!`, body: 'Use them whenever you need.' },
+      pass7: { title: 'Your 7 days start now!', body: `Ask away until ${formatPassEnd(passUntil, now)}. 1 deep report included.` },
+      report: { title: 'Your deep report is ready to open', body: 'Coaching is unlimited for 24 hours too.' },
     },
   );
   return (

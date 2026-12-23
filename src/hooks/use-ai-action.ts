@@ -70,6 +70,7 @@ export function useAiAction() {
         setBusy(true);
         const result = await call({ directApiKey, signal: controller.signal });
         if (!request.active()) return null;
+        useAppStore.getState().noteAiSuccess();
         // 무제한(프리미엄·제한 없음)이면 차감하지 않는다. 하루 이용권은 consumeQuota 가 알아서 건너뛴다
         if (chargeable && currentQuota().kind !== 'premium') useAppStore.getState().consumeQuota();
         track(`${name}_success`);
@@ -78,7 +79,9 @@ export function useAiAction() {
         // 영어판인데 아직 한국어인 오류 글이면 영어 안내로 (errorText)
         const message = errorText(e, '알 수 없는 오류가 발생했어요.', 'Something went wrong. Please try again.');
         if (!controller.signal.aborted) setError(message);
-        track(`${name}_error`, { code: e instanceof CoachError ? e.code : 'server' });
+        const code = e instanceof CoachError ? e.code : 'server';
+        if (code === 'server' || code === 'rate_limit') useAppStore.getState().noteAiFailure();
+        track(`${name}_error`, { code });
         return null;
       } finally {
         request.finish();

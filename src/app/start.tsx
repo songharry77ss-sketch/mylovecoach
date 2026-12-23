@@ -17,6 +17,7 @@ import { Brand, MaxContentWidth, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { track } from '@/lib/analytics';
 import { APP_CONFIG } from '@/lib/config';
+import { freshUser } from '@/lib/fresh';
 import { haptic } from '@/lib/haptics';
 import { L } from '@/lib/i18n';
 import { pickImage } from '@/lib/images';
@@ -128,7 +129,7 @@ export default function Start() {
   const browse = () => {
     track('start_browse', { content: useAppStore.getState().contentConsent === true });
     const s = useAppStore.getState();
-    if (!s.user) s.setUser({ name: '', gender: 'other', style: [], defaultTone: 'natural', emoji: 'on', createdAt: Date.now() });
+    if (!s.user) s.setUser(freshUser());
     router.replace('/(tabs)');
   };
 

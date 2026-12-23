@@ -71,6 +71,7 @@ it('무료 횟수가 없으면 붙여 넣은 글을 입력창에 살려 두고 �
     usage: { total: 99, day: dayKey(now), dayCount: 99 },
     // 오늘 잠금 미리보기는 이미 썼다 (lib/billing/preview — 하루 한 번)
     previewDay: dayKey(now),
+    previewCount: 3,
     wallet: EMPTY_WALLET,
     premium: null,
     team: null,
@@ -128,6 +129,7 @@ it('캡처로 막히면 캡처를 입력창에 살려 둔다', async () => {
   useAppStore.setState({
     usage: { total: 99, day: dayKey(now), dayCount: 99 },
     previewDay: dayKey(now),
+    previewCount: 3,
     wallet: EMPTY_WALLET,
     crushes: { c_img: { id: 'c_img', name: '민지', gender: 'female', relationship: 'talking', style: [], notes: '', createdAt: 0, updatedAt: 0 } },
     messages: { c_img: [] },

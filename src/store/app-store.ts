@@ -5,16 +5,34 @@ import type { AiProvider } from '@/lib/ai-consent';
 import { freeRules, INTRO_FREE_MS, INTRO_FREE_SHARE, type ConsumablePlanKey, type IntroArm } from '@/lib/billing/plans';
 import { track, type Acquisition } from '@/lib/analytics';
 import type { AppUpdate } from '@/lib/app-update';
-import { consumeOne, EMPTY_USAGE, EMPTY_WALLET, grantConsumable, grantCoupon, grantSignupBonus, type PremiumState, type TeamState, type UsageState, type WalletState } from '@/lib/billing/quota';
+import { decemberGoodwill, lostPassMs, noteFailure, type AiTrouble } from '@/lib/billing/outage';
+import {
+  consumeOne,
+  EMPTY_USAGE,
+  EMPTY_WALLET,
+  grantConsumable,
+  grantCoupon,
+  grantSignupBonus,
+  quotaStatus,
+  reportsLeft,
+  reportsOpenable,
+  type PremiumState,
+  type TeamState,
+  type UsageState,
+  type WalletState,
+} from '@/lib/billing/quota';
 import { MEMORY_FORGOTTEN_MAX, cleanMemory, memoryKey, type CoachRequest } from '@/lib/coach-schema';
+import { freshCrush, freshUser } from '@/lib/fresh';
 import { L } from '@/lib/i18n';
 import { createId } from '@/lib/id';
 import { authAvailable } from '@/lib/supabase';
 import type {
+  ChatDigest,
   ChatMessage,
   CoachAnalysis,
   Crush,
   CrushReport,
+  DeepReport,
   HistoryTurn,
   KktiSaved,
   MindAnswer,
@@ -93,8 +111,11 @@ export interface AppState {
   upsellDismissed: boolean;
   /** 결제 화면을 결제 없이 닫을 때 이유를 물어봤는지 — 기기당 한 번만 (반복해서 묻지 않는다) */
   paywallWhyAsked: boolean;
-  /** 잠금 미리보기를 마지막으로 쓴 날 (YYYY-MM-DD, 기기 현지) — 하루 한 번 (lib/billing/preview) */
+  /** 잠금 미리보기를 마지막으로 쓴 날 (YYYY-MM-DD, 기기 현지)과 그날 쓴 횟수 (lib/billing/preview) */
   previewDay: string | null;
+  previewCount: number;
+  /** AI 요청이 서버 오류로 멈춰 있으면 그 시작·마지막 시각. 한 번이라도 성공하면 null (lib/billing/outage) */
+  aiTrouble: AiTrouble | null;
   /** 대화방 「가입하고 무료 코칭 더 받기」 카드를 닫은 시각 — 3일 뒤 다시 보여 준다 (signup-nudge.ts) */
   signupNudgeDismissedAt: number | null;
   /** 가입 직후 「나를 알려 주세요」(나이대·성별·연애 상태·고민)를 띄운 시각 — 저장하든 닫든 한 번만 (lib/profile-quick) */
@@ -172,6 +193,12 @@ export interface AppState {
   removeCrush: (id: string) => void;
   /** 보고서 저장. profileKey 는 보고서를 만들 때 보낸 프로필의 지문 (reportProfileKey) */
   saveReport: (crushId: string, report: CrushReport, basedOn: number, profileKey?: string) => void;
+  /** 새로 만든 속마음 결과서를 잠긴 채로 저장한다 (앞부분만 보임) */
+  saveDeepReport: (crushId: string, data: DeepReport, basedOn: number, key?: string) => void;
+  /** 저장해 둔 속마음 결과서를 연다 — 결과서 1건을 쓴다(1년권·구독·팀원은 그냥). 이미 열렸거나 열었으면 true, 가진 것이 없으면 false */
+  openDeepReport: (crushId: string, now?: number) => boolean;
+  /** 카톡 대화 파일에서 센 것을 이 상대에게 붙인다 (null 이면 지움) */
+  setChatDigest: (crushId: string, chat: ChatDigest | null) => void;
 
   addMessage: (message: Omit<ChatMessage, 'id' | 'createdAt'> & { id?: string; createdAt?: number }) => ChatMessage;
   updateMessage: (crushId: string, id: string, patch: Partial<ChatMessage>) => void;
@@ -217,6 +244,19 @@ export interface AppState {
   dismissUpsell: () => void;
   setPaywallWhyAsked: () => void;
   markPreviewUsed: (day: string) => void;
+  /**
+   * 가린 미리보기 하나를 연다 — 무제한이면 그냥, 횟수가 남았으면 1회를 쓰고. 횟수가 없으면 false (가입·결제로 보낸다).
+   * 한 번 연 답은 다시 가려지지 않는다
+   */
+  openPreview: (crushId: string, messageId: string, now?: number) => boolean;
+  /** 무제한이 된 순간 — 이 방의 가린 미리보기를 모두 연다 */
+  openPreviews: (crushId: string) => void;
+  /** AI 요청이 서버 오류로 실패했다 */
+  noteAiFailure: (now?: number) => void;
+  /** AI 요청이 성공했다 — 멈춰 있던 만큼 이용권을 늘리고, 늘린 시간(ms, 없으면 0)을 돌려준다 */
+  noteAiSuccess: (now?: number) => number;
+  /** 12월 장애와 이용권이 겹쳤던 구매자에게 한 번만 보상. 줬으면 true */
+  grantDecemberGoodwill: (now?: number) => boolean;
   dismissSignupNudge: (at: number) => void;
   markProfileAsked: (at: number) => void;
   setAppUpdate: (update: AppUpdate | null) => void;
@@ -378,6 +418,8 @@ export const useAppStore = create<AppState>()(
       upsellDismissed: false,
       paywallWhyAsked: false,
       previewDay: null,
+      previewCount: 0,
+      aiTrouble: null,
       signupNudgeDismissedAt: null,
       profileAskedAt: null,
       appUpdate: null,
@@ -424,14 +466,14 @@ export const useAppStore = create<AppState>()(
         const existing = Object.values(s.crushes)
           .filter((c) => !c.secret)
           .sort((a, b) => a.createdAt - b.createdAt)[0];
-        if (!s.user) set({ user: { name: '', gender: 'other', style: [], defaultTone: 'natural', emoji: 'on', createdAt: Date.now() } });
+        if (!s.user) set({ user: freshUser() });
         if (existing) return existing.id;
-        return s.addCrush({ name: L('상대', 'Them'), gender: 'female', relationship: 'talking', style: [], notes: '' }).id;
+        return s.addCrush(freshCrush()).id;
       },
       createSecretChat: () => {
         const s = get();
-        if (!s.user) set({ user: { name: '', gender: 'other', style: [], defaultTone: 'natural', emoji: 'on', createdAt: Date.now() } });
-        return s.addCrush({ name: '비밀 상담', gender: 'other', relationship: 'talking', style: [], notes: '', secret: true }).id;
+        if (!s.user) set({ user: freshUser() });
+        return s.addCrush({ ...freshCrush(), name: '비밀 상담', secret: true }).id;
       },
 
       updateCrush: (id, patch) =>
@@ -455,6 +497,26 @@ export const useAppStore = create<AppState>()(
           if (!crush) return {};
           return { crushes: { ...s.crushes, [crushId]: { ...crush, report: { data: report, at: Date.now(), basedOn, profileKey } } } };
         }),
+      saveDeepReport: (crushId, data, basedOn, key) =>
+        set((s) => {
+          const crush = s.crushes[crushId];
+          if (!crush) return {};
+          return { crushes: { ...s.crushes, [crushId]: { ...crush, deep: { data, at: Date.now(), basedOn, opened: false, ...(key ? { key } : {}) } } } };
+        }),
+      openDeepReport: (crushId, now = Date.now()) => {
+        const s = get();
+        const crush = s.crushes[crushId];
+        if (!crush?.deep) return false;
+        if (crush.deep.opened) return true;
+        const openable = reportsOpenable(s.premium, s.team, s.wallet, now);
+        if (openable <= 0) return false;
+        set({
+          crushes: { ...s.crushes, [crushId]: { ...crush, deep: { ...crush.deep, opened: true } } },
+          ...(Number.isFinite(openable) ? { wallet: { ...s.wallet, reports: reportsLeft(s.wallet) - 1 } } : {}),
+        });
+        return true;
+      },
+      setChatDigest: (crushId, chat) => get().updateCrush(crushId, { chat: chat ?? undefined }),
 
       addMessage: (input) => {
         const message: ChatMessage = { ...input, id: input.id ?? createId('m_'), createdAt: input.createdAt ?? Date.now() };
@@ -598,7 +660,36 @@ export const useAppStore = create<AppState>()(
       consumeFreeCredit: () => get().consumeQuota(),
       dismissUpsell: () => set({ upsellDismissed: true }),
       setPaywallWhyAsked: () => set({ paywallWhyAsked: true }),
-      markPreviewUsed: (previewDay) => set({ previewDay }),
+      markPreviewUsed: (previewDay) => set((s) => ({ previewDay, previewCount: s.previewDay === previewDay ? s.previewCount + 1 : 1 })),
+      openPreview: (crushId, messageId, now = Date.now()) => {
+        const s = get();
+        const quota = quotaStatus(s.premium, s.usage, now, s.wallet, s.team, freeRules(authAvailable, s.member != null), introUntil(s));
+        if (quota.remaining <= 0) return false;
+        // 무제한이면 consumeQuota 가 아무것도 깎지 않는다
+        s.consumeQuota();
+        s.updateMessage(crushId, messageId, { preview: false });
+        return true;
+      },
+      openPreviews: (crushId) =>
+        set((s) => {
+          const list = s.messages[crushId];
+          if (!list?.some((m) => m.preview)) return {};
+          return { messages: { ...s.messages, [crushId]: list.map((m) => (m.preview ? { ...m, preview: false } : m)) } };
+        }),
+      noteAiFailure: (now = Date.now()) => set((s) => ({ aiTrouble: noteFailure(s.aiTrouble, now) })),
+      noteAiSuccess: (now = Date.now()) => {
+        const s = get();
+        if (!s.aiTrouble) return 0;
+        const back = lostPassMs(s.wallet, s.aiTrouble, now);
+        set({ aiTrouble: null, ...(back ? { wallet: { ...s.wallet, passUntil: Math.max(now, s.wallet.passUntil) + back } } : {}) });
+        return back;
+      },
+      grantDecemberGoodwill: (now = Date.now()) => {
+        const wallet = decemberGoodwill(get().wallet, now);
+        if (!wallet) return false;
+        set({ wallet });
+        return true;
+      },
       dismissSignupNudge: (at) => set({ signupNudgeDismissedAt: at }),
       markProfileAsked: (at) => set({ profileAskedAt: at }),
       setAppUpdate: (appUpdate) => set({ appUpdate }),
@@ -771,6 +862,8 @@ export const useAppStore = create<AppState>()(
           upsellDismissed: s.upsellDismissed,
           paywallWhyAsked: s.paywallWhyAsked,
           previewDay: s.previewDay,
+          previewCount: s.previewCount,
+          aiTrouble: s.aiTrouble,
           signupNudgeDismissedAt: s.signupNudgeDismissedAt,
           profileAskedAt: s.profileAskedAt,
           updateSnooze: s.updateSnooze,
@@ -867,6 +960,8 @@ export const useAppStore = create<AppState>()(
                 ? GUIDE_BEFORE_SENDIT
                 : current.guideSeen,
           saleOfferStartedAt: typeof saved.saleOfferStartedAt === 'number' ? saved.saleOfferStartedAt : current.saleOfferStartedAt,
+          // 하루 한 번이던 판(1.6.4 까지)은 횟수를 적지 않았다 — 오늘 이미 봤으면 한 번 본 것으로 센다
+          previewCount: typeof saved.previewCount === 'number' ? saved.previewCount : saved.previewDay ? 1 : 0,
           // 연습을 이미 켰거나 해 본 사람에게는 빨간 점을 띄우지 않는다
           practiceDotSeen: saved.practiceDotSeen === true || saved.practiceEnabled === true || Object.keys(saved.practice ?? {}).length > 0,
           // 실험 칸: 이미 정해졌으면 그대로, 실험 전부터 코칭을 써 본 기기는 넣지 않고(na), 아직 안 써 본 기기는 새로 나눈다

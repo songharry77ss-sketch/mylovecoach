@@ -28,7 +28,7 @@ export interface SendInput {
   variationOf?: string;
 }
 
-/** preview: 무료를 다 써서 하루 한 번 미리보기로 보냈다 (답장 1개만 보이고 나머지는 가려짐) */
+/** preview: 무료를 다 써서 미리보기로 보냈다 (추천 답장과 관심도가 잠긴다 — lib/billing/preview) */
 export type SendResult = 'sent' | 'blocked' | 'skipped' | 'preview';
 
 /** 프롬프트에 넣을 KKTI 한 줄 (예: 선빠폭직 직진 불도저) */
@@ -37,7 +37,7 @@ export const kktiLabel = (k: KktiSaved | null | undefined) => (k ? `${k.code} ${
 /**
  * 코칭 요청 전체 플로우 (메시지 추가 → AI 분석 동의 → 이미지 인코딩 → API → 결과 반영).
  * 무료 횟수를 다 쓴 상태면 아무것도 보내지 않고 'blocked' 를 돌려줍니다 (화면에서 프리미엄 안내를 띄움).
- * 단 오늘 미리보기를 아직 안 썼으면(새 캡처·질문만, 「다른 답장 더 보기」 제외) 횟수를 깎지 않고 보내 결과 일부를 보여 준다 — 'preview'.
+ * 단 오늘 미리보기가 남았으면(하루 3번) 횟수를 깎지 않고 보내, 가장 좋은 것을 잠근 결과를 보여 준다 — 'preview'.
  */
 export function useCoach() {
   const [sending, setSending] = useState(false);
@@ -50,7 +50,7 @@ export function useCoach() {
     const user = state.user;
     if (!crush || !user) return 'skipped';
     const quota = currentQuota();
-    const preview = quota.remaining <= 0 && !input.variationOf && previewAvailable();
+    const preview = previewAvailable();
     if (quota.remaining <= 0 && !preview) {
       track('coach_blocked', { reason: 'quota' });
       return 'blocked';
@@ -85,7 +85,7 @@ export function useCoach() {
       const coachMessage = state.addMessage({ crushId: crush.id, role: 'coach', pending: true });
       coachMessageId = coachMessage.id;
       setSending(true);
-      const emoji = input.emoji ?? user.emoji ?? 'on';
+      const emoji = input.emoji ?? user.emoji ?? 'auto';
       // 이 채팅방의 지난 대화 — 최근 턴은 그대로, 더 앞선 턴은 사용자가 직접 쓴 말만 (앞에서 한 요청을 계속 기억하게)
       const past = (useAppStore.getState().messages[crush.id] ?? []).filter((m) => m.id !== userMessage.id && m.id !== coachMessage.id);
       const history = buildHistory(past);
@@ -142,6 +142,7 @@ export function useCoach() {
           { directApiKey, deviceId: secret ? undefined : useAppStore.getState().deviceId, signal: controller.signal },
         ));
       if (!request.active()) return 'skipped';
+      if (!cached) useAppStore.getState().noteAiSuccess();
       // 새 결과는 저장하고, 저장된 결과를 다시 쓴 경우도 시각을 새로 고친다 — 같은 요청을 연달아 보내도 계속 재사용되게
       if (!input.variationOf && !secret) useAppStore.getState().putCachedAnalysis(cacheKey, analysis);
       // 실제로 AI 를 호출해 결과를 받은 경우에만 횟수를 차감한다 (오류·저장된 결과 재사용·무제한·미리보기는 차감 없음)
@@ -184,6 +185,7 @@ export function useCoach() {
       const code = e instanceof CoachError ? e.code : e instanceof ImageReadError ? 'image' : 'server';
       if (coachMessageId) useAppStore.getState().updateMessage(crush.id, coachMessageId, { pending: false, error: message, text: code });
       else useAppStore.getState().addMessage({ crushId: crush.id, role: 'coach', pending: false, error: message, text: code });
+      if (code === 'server' || code === 'rate_limit') useAppStore.getState().noteAiFailure();
       track('coach_error', secret ? { code, secret: true } : { code });
     } finally {
       request.finish();

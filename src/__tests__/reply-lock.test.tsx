@@ -52,7 +52,7 @@ describe('답장 가리기', () => {
     const onUnlock = jest.fn();
     let tree: ReactTestRenderer | null = null;
     await act(async () => {
-      tree = create(<AnalysisCard analysis={analysis} onSelectReply={jest.fn()} lockedFrom={1} onUnlock={onUnlock} />);
+      tree = create(<AnalysisCard analysis={analysis} onSelectReply={jest.fn()} locked={[1, 2]} onUnlock={onUnlock} />);
     });
     const t = tree as unknown as ReactTestRenderer;
     const shown = allText(t);
@@ -81,7 +81,7 @@ describe('답장 가리기', () => {
     const onUnlock = jest.fn();
     let tree: ReactTestRenderer | null = null;
     await act(async () => {
-      tree = create(<AnalysisCard analysis={analysis} onSelectReply={jest.fn()} lockedFrom={1} onUnlock={onUnlock} lockMode="pass" />);
+      tree = create(<AnalysisCard analysis={analysis} onSelectReply={jest.fn()} locked={[1, 2]} onUnlock={onUnlock} lockMode="pass" />);
     });
     const t = tree as unknown as ReactTestRenderer;
     const shown = allText(t);

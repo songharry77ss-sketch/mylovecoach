@@ -24,8 +24,8 @@ interface ReplyCardsProps {
   /** 복사 (누른 위치를 같이 넘겨 거기서 축하를 터뜨린다) */
   onCopy: (index: number, at?: { x: number; y: number }) => void;
   onShare: (index: number) => void;
-  /** 이 번호부터는 가려서 보여 준다 (웹 비회원 — 가입하면 바로 보임). 없으면 모두 보임 */
-  lockedFrom?: number;
+  /** 가려서 보여 줄 답장 번호 (웹 비회원·잠금 미리보기). 없으면 모두 보임 */
+  locked?: readonly number[];
   onUnlock?: (index: number) => void;
   /** 가린 답장을 여는 길 — signup: 가입하면(기본) · pass: 이용권이면 (잠금 미리보기의 회원) */
   lockMode?: 'signup' | 'pass';
@@ -38,7 +38,7 @@ interface ReplyCardsProps {
  * 카드마다 번호·말투·성공 확률(작게) → 답장 문장(주인공) → 예상 반응 한 줄 + 검정 「복사」 알약.
  * 추천은 색 배지 대신 맨 위 자리와 「추천」 글자 한 마디로. 큰 숫자·그라데이션 배지는 걷었다.
  */
-export function ReplyCards({ replies, partnerName, copiedIndex, selectedIndex, onCopy, onShare, lockedFrom, onUnlock, reveal, lockMode = 'signup' }: ReplyCardsProps) {
+export function ReplyCards({ replies, partnerName, copiedIndex, selectedIndex, onCopy, onShare, locked, onUnlock, reveal, lockMode = 'signup' }: ReplyCardsProps) {
   return (
     <View style={styles.list}>
       {replies.map((reply, i) => (
@@ -50,7 +50,7 @@ export function ReplyCards({ replies, partnerName, copiedIndex, selectedIndex, o
             copied={copiedIndex === i}
             chosen={copiedIndex == null && selectedIndex === i}
             partnerName={partnerName}
-            locked={lockedFrom != null && i >= lockedFrom && Boolean(onUnlock)}
+            locked={Boolean(onUnlock && locked?.includes(i))}
             lockMode={lockMode}
             reveal={reveal}
             onCopy={(e) => onCopy(i, e ? { x: e.nativeEvent.pageX, y: e.nativeEvent.pageY } : undefined)}

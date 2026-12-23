@@ -1,5 +1,5 @@
 import { FREE_UNLIMITED, freeRules } from '@/lib/billing/plans';
-import { quotaStatus, type QuotaStatus } from '@/lib/billing/quota';
+import { quotaStatus, reportsOpenable, type QuotaStatus } from '@/lib/billing/quota';
 import { APP_CONFIG } from '@/lib/config';
 import { isDemoMode } from '@/lib/demo';
 import { authAvailable } from '@/lib/supabase';
@@ -31,6 +31,14 @@ export function useQuota(): QuotaStatus & { enforced: boolean } {
   const intro = useAppStore(introUntil);
   if (!quotaEnforced) return { ...UNLIMITED, enforced: false };
   return { ...quotaStatus(premium, usage, Date.now(), wallet, team, freeRules(authAvailable, isMember), intro), enforced: true };
+}
+
+/** 지금 열 수 있는 속마음 결과서 수 — 구독·1년권·팀원·횟수 제한이 없는 빌드는 Infinity */
+export function useReportsOpenable(): number {
+  const premium = useAppStore((s) => s.premium);
+  const team = useAppStore((s) => s.team);
+  const wallet = useAppStore((s) => s.wallet);
+  return quotaEnforced ? reportsOpenable(premium, team, wallet, Date.now()) : Infinity;
 }
 
 /** 무제한(프리미엄·팀원·하루 이용권·「처음 5분」 체험·제한 없음)인지 */
