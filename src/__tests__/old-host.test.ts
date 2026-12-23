@@ -24,7 +24,7 @@ function textFiles(dir: string): string[] {
   return readdirSync(path.join(ROOT, dir), { withFileTypes: true }).flatMap((e) => {
     const rel = `${dir}/${e.name}`;
     if (e.isDirectory()) return textFiles(rel);
-    return /\.(tsx?|mjs|js|json|html|txt|py|sh|css)$/.test(e.name) ? [rel] : [];
+    return /\.(tsx?|[cm]?js|json|html|txt|md|py|sh|css|ya?ml)$/.test(e.name) ? [rel] : [];
   });
 }
 
