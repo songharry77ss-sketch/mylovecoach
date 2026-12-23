@@ -168,6 +168,23 @@ describe('하루 이용권 · 횟수권', () => {
     expect(premiumPlanOfProduct('mylovecoach.report.1')).toBeNull();
   });
 
+  it('아이폰 7일 이용권은 산 시각부터 센다 — 앱을 다시 깔아 옛 거래가 또 와도 새 7일이 생기지 않는다', () => {
+    const DAY = DAY_PASS_MS;
+    // 결제 직후 (스토어 이벤트가 몇 초 뒤에 온다)
+    expect(grantConsumable(EMPTY_WALLET, 'pass7', 'tx1', NOW + 5000, NOW)!.passUntil).toBe(NOW + 7 * DAY);
+    // 사흘 뒤 다시 깔았다 — 남은 나흘과 결과서만
+    const back = grantConsumable(EMPTY_WALLET, 'pass7', 'tx1', NOW + 3 * DAY, NOW)!;
+    expect(back.passUntil).toBe(NOW + 7 * DAY);
+    expect(back.passFrom).toBe(NOW);
+    expect(reportsLeft(back)).toBe(1);
+    // 여드레 뒤 — 이미 끝난 거래는 주지 않는다
+    expect(grantConsumable(EMPTY_WALLET, 'pass7', 'tx1', NOW + 8 * DAY, NOW)).toBeNull();
+    // 이용 중에 사면 남은 시간 뒤로 이어 붙는다. 기기 시계가 산 시각보다 늦어도 더 주지 않는다
+    const day = grantConsumable(EMPTY_WALLET, 'day', 'tx0', NOW)!;
+    expect(grantConsumable(day, 'pass7', 'tx1', NOW + 1000, NOW)!.passUntil).toBe(NOW + 8 * DAY);
+    expect(grantConsumable(EMPTY_WALLET, 'pass7', 'tx1', NOW, NOW + DAY)!.passUntil).toBe(NOW + 7 * DAY);
+  });
+
   it('같은 거래는 두 번 충전하지 않는다', () => {
     const once = grantConsumable(EMPTY_WALLET, 'credits', 'tx1', NOW)!;
     expect(once.credits).toBe(CREDITS_PER_PACK);

@@ -11,7 +11,8 @@
  *
  * 2026-12-23 결제 회복(1.7.0): 하루 무제한 3,900원 → 속마음 결과서 6,900원(하루 무제한 포함) → 7일 이용권 9,900원(결과서 1건 포함)의 세 계단.
  * 한국에서 연애 고민에 돈이 도는 단위가 「내 상황 결과서 한 건」이라(시장 조사) 결과서를 따로 팔고, 하루와 1년 사이의 빈칸을 7일로 채운다
- * - report / pass7 : 소모성. 결과서는 지갑(WalletState.reports)에 쌓이고, 열 때 1건씩 쓴다
+ * - report / pass7 : 소모성처럼 지갑에 충전한다. 결과서는 지갑(WalletState.reports)에 쌓이고, 열 때 1건씩 쓴다.
+ *   아이폰의 pass7 은 스토어 상품 종류가 「자동 갱신 없는 구독」이라 산 시각부터 7일을 센다 (iap.ts storeType)
  */
 export type PlanKey = 'weekly' | 'year' | 'lifetime' | 'day' | 'credits' | 'pass7' | 'report';
 export type PremiumPlanKey = 'weekly' | 'year' | 'lifetime';
@@ -113,7 +114,7 @@ export const freeRules = (authAvailable: boolean, member: boolean): FreeRules =>
 export const isConsumablePlan = (plan: PlanKey): plan is ConsumablePlanKey => plan === 'day' || plan === 'credits' || plan === 'pass7' || plan === 'report';
 
 /**
- * 스토어에 「구독」 종류로 묻고 사는 요금제 — 주간 구독과 1년권.
+ * 두 스토어 모두 「구독」 종류로 묻고 사는 요금제 — 주간 구독과 1년권 (아이폰에서만 구독인 7일 이용권은 iap.ts storeType).
  * 1년권은 자동 결제가 없지만 iOS 「자동 갱신 없는 구독」, Android 「선불 요금제」라 두 스토어 모두 구독(subs)으로 다룬다.
  * (expo-iap 5.6.2 가 쓰는 OpenIAP Apple 3.4.0 은 iOS 자동 갱신 없는 구독을 in-app 조회 결과에서 빼고 subs 조회 결과에 넣는다)
  */
@@ -124,7 +125,8 @@ export const isSubscriptionPlan = (plan: PlanKey): boolean => plan === 'weekly' 
  * 주간 구독(₩9,900)은 2026-11-28 부터 결제 화면에서 뺐다 — 1년권(₩29,800)이 주간 3주 값이라 고를 이유가 없고 30일 판매 0건
  * (결제 전환 검토 P2, 사장님 「바로 다 반영」). 이미 구독 중인 사람은 그대로 인정하고 해지·갱신도 스토어에서 그대로 된다
  */
-export const SELLING_PLANS: readonly PlanKey[] = ['day', 'report', 'pass7', 'year', 'credits'];
+export const SELLING_PLANS = ['day', 'report', 'pass7', 'year', 'credits'] as const satisfies readonly PlanKey[];
+export type SellingPlan = (typeof SELLING_PLANS)[number];
 
 /**
  * 1년권이 끝나는 시각 — 결제한 시각에서 달력으로 1년 뒤 같은 날짜·시각 (UTC 기준).

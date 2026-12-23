@@ -221,15 +221,21 @@ export function grantSignupBonus(wallet: WalletState, memberKey: string): Wallet
   return { ...wallet, bonus: bonusOf(wallet) + SIGNUP_BONUS, granted: [...wallet.granted, key].slice(-50) };
 }
 
-/** 소모성 상품 결제 1건을 지갑에 충전한다. 이미 충전한 거래면 null */
-export function grantConsumable(wallet: WalletState, plan: ConsumablePlanKey, transactionId: string, now: number): WalletState | null {
+/**
+ * 소모성 상품 결제 1건을 지갑에 충전한다. 이미 충전한 거래면 null.
+ * boughtAt 이 있으면(아이폰 7일 이용권) 지금이 아니라 산 시각부터 세고, 이미 다 지난 거래는 버린다 —
+ * 자동 갱신 없는 구독은 앱을 다시 깔아도 스토어가 옛 거래를 계속 돌려주므로, 그때마다 새 7일이 생기지 않게
+ */
+export function grantConsumable(wallet: WalletState, plan: ConsumablePlanKey, transactionId: string, now: number, boughtAt?: number): WalletState | null {
   if (transactionId && wallet.granted.includes(transactionId)) return null;
-  const granted = transactionId ? [...wallet.granted, transactionId].slice(-50) : wallet.granted;
   const pass = passLengthOf(plan);
+  const from = Math.min(boughtAt ?? now, now);
+  if (boughtAt != null && from + pass <= now) return null;
+  const granted = transactionId ? [...wallet.granted, transactionId].slice(-50) : wallet.granted;
   const reports = reportsIn(plan);
   return {
     ...wallet,
-    ...(pass ? extendPass(wallet, pass, now) : { credits: wallet.credits + CREDITS_PER_PACK }),
+    ...(pass ? extendPass(wallet, pass, from) : { credits: wallet.credits + CREDITS_PER_PACK }),
     ...(reports ? { reports: reportsLeft(wallet) + reports } : {}),
     granted,
   };
@@ -278,9 +284,14 @@ const clock = (at: number) => {
   return `${h < 12 ? '오전' : '오후'} ${hm}`;
 };
 
+/** 「11월 22일」 · 영어판 「Nov 22」 (기기 현지 날짜) */
+export const formatDay = (at: number) => {
+  const d = new Date(at);
+  return isKo ? `${d.getMonth() + 1}월 ${d.getDate()}일` : `${MONTHS_EN[d.getMonth()]} ${d.getDate()}`;
+};
+
 /** 「11월 22일 오후 3:42」 · 영어판 「Nov 22, 3:42 PM」 (기기 현지 시간) */
-export const dateClock = (at: number) =>
-  isKo ? `${new Date(at).getMonth() + 1}월 ${new Date(at).getDate()}일 ${clock(at)}` : `${MONTHS_EN[new Date(at).getMonth()]} ${new Date(at).getDate()}, ${clock(at)}`;
+export const dateClock = (at: number) => `${formatDay(at)}${isKo ? '' : ','} ${clock(at)}`;
 
 /** 「오늘 오후 3:42」 · 「내일 오후 3:42」 · 「모레 …」 · 그 뒤는 「11월 9일 오후 3:42」 (기기 현지 시간) */
 export function formatPassEnd(at: number, now: number): string {
@@ -289,10 +300,9 @@ export function formatPassEnd(at: number, now: number): string {
     return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
   };
   const diff = Math.round((day(at) - day(now)) / DAY_MS);
-  const d = new Date(at);
   // 영어판: 「3:42 PM today」 · 「3:42 PM tomorrow」 · 그 뒤는 「Nov 9, 3:42 PM」
   if (!isKo) return diff === 0 ? `${clock(at)} today` : diff === 1 ? `${clock(at)} tomorrow` : dateClock(at);
-  const label = diff === 0 ? '오늘' : diff === 1 ? '내일' : diff === 2 ? '모레' : `${d.getMonth() + 1}월 ${d.getDate()}일`;
+  const label = diff === 0 ? '오늘' : diff === 1 ? '내일' : diff === 2 ? '모레' : formatDay(at);
   return `${label} ${clock(at)}`;
 }
 

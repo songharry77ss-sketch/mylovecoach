@@ -5,6 +5,7 @@
  * - 일회성 상품과 구독을 따로 물어서, 한쪽이 실패해도 다른 쪽은 판다
  * - 1년권(2026-11-07): iOS 자동 갱신 없는 구독·Android 선불 요금제라 구독(subs)으로 묻고 산다. 평생권은 더 묻지 않는다
  * - 없는 상품(2026-12-23): Google Play 는 없는 상품도 빈 값과 상태로 돌려준다 — 팔지 않고, 결제 오류에는 코드를 담는다
+ * - 7일 이용권(2026-12-23): 아이폰은 자동 갱신 없는 구독(subs), 안드로이드는 소모성(in-app). 지급은 둘 다 지갑으로
  */
 import { yearPassEnd } from '@/lib/billing/plans';
 
@@ -61,8 +62,8 @@ describe('스토어 상품 조회 실패', () => {
     const list = await iap.loadPlanProducts();
 
     expect(mockIap.fetchProducts).toHaveBeenCalledWith(expect.objectContaining({ type: 'in-app' }));
-    // 2026-11-28 주간 구독 판매 중단 — 구독 조회는 1년권만
-    expect(mockIap.fetchProducts).toHaveBeenCalledWith({ skus: ['mylovecoach.pass.year'], type: 'subs' });
+    // 2026-11-28 주간 구독 판매 중단 — 구독 조회는 자동 갱신 없는 7일 이용권(아이폰)과 1년권만
+    expect(mockIap.fetchProducts).toHaveBeenCalledWith({ skus: ['mylovecoach.pass.7days', 'mylovecoach.pass.year'], type: 'subs' });
     expect(list.find((p) => p.plan === 'day')?.available).toBe(true);
     expect(list.find((p) => p.plan === 'weekly')).toBeUndefined();
     expect(list.find((p) => p.plan === 'year')?.available).toBe(false);
@@ -235,7 +236,7 @@ describe('결제 오류의 코드 (2026-12-23)', () => {
     expect(await failWith({ code: 'already-owned', responseCode: 7 })).toMatchObject({ status: 'error', code: 'already-owned', unavailable: false });
     await new Promise((r) => setTimeout(r, 0));
 
-    expect(onConsumable).toHaveBeenCalledWith('day', 'tx-left');
+    expect(onConsumable).toHaveBeenCalledWith('day', 'tx-left', undefined);
     expect(mockIap.finishTransaction).toHaveBeenCalledWith(expect.objectContaining({ isConsumable: true }));
   });
 });
@@ -275,7 +276,65 @@ describe('하루 이용권 특가 (타임 세일 상품)', () => {
 
     await listener(purchase);
 
-    expect(onConsumable).toHaveBeenCalledWith('day', 'tx-sale-1');
+    expect(onConsumable).toHaveBeenCalledWith('day', 'tx-sale-1', undefined);
+    expect(mockIap.finishTransaction).toHaveBeenCalledWith({ purchase, isConsumable: true });
+  });
+});
+
+describe('7일 이용권 (iOS 자동 갱신 없는 구독 · Android 소모성)', () => {
+  const PASS7 = 'mylovecoach.pass.7days';
+  const askedFor = (type: string) => mockIap.fetchProducts.mock.calls.map(([req]) => req as { skus: string[]; type: string }).find((r) => r.type === type)?.skus;
+  const onAndroid = () => {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports -- 방금 새로 불러온 iap 이 보는 것과 같은 Platform
+    const { Platform } = require('react-native') as typeof import('react-native');
+    jest.replaceProperty(Platform, 'OS', 'android');
+  };
+  afterEach(() => jest.restoreAllMocks());
+
+  it('아이폰은 구독으로 묻고 산다 — 결제가 오면 산 시각과 함께 지갑에 넣고, 소비가 아니라 지급 완료로 마무리한다', async () => {
+    mockIap.fetchProducts.mockImplementation(async ({ skus, type }: { skus: string[]; type: string }) =>
+      skus.includes(PASS7) && type === 'subs' ? [{ id: PASS7, displayPrice: '₩9,900', price: 9900, currency: 'KRW', platform: 'ios', type: 'subs', typeIOS: 'non-renewing-subscription' }] : [],
+    );
+    const onConsumable = jest.fn();
+    await iap.initBilling({ onPremium: jest.fn(), onConsumable });
+
+    const list = await iap.loadPlanProducts();
+    expect(askedFor('subs')).toContain(PASS7);
+    expect(askedFor('in-app')).not.toContain(PASS7);
+    expect(list.find((p) => p.plan === 'pass7')).toMatchObject({ displayPrice: '₩9,900', available: true });
+
+    const pending = iap.purchasePlan({ plan: 'pass7', productId: PASS7, displayPrice: '₩9,900' });
+    await new Promise((r) => setTimeout(r, 0));
+    expect(mockIap.requestPurchase).toHaveBeenCalledWith(expect.objectContaining({ type: 'subs', request: expect.objectContaining({ apple: { sku: PASS7 } }) }));
+    const [listener] = mockIap.purchaseUpdatedListener.mock.calls[0] as unknown as [(purchase: unknown) => Promise<void>];
+    const purchase = { productId: PASS7, purchaseState: 'purchased', id: 'tx-7', store: 'apple', transactionDate: 1_700_000_000_000 };
+    await listener(purchase);
+
+    expect(await pending).toEqual({ status: 'granted', plan: 'pass7' });
+    expect(onConsumable).toHaveBeenCalledWith('pass7', 'tx-7', 1_700_000_000_000);
+    expect(mockIap.finishTransaction).toHaveBeenCalledWith({ purchase, isConsumable: false });
+  });
+
+  it('앱을 켤 때 스토어가 돌려준 옛 거래도 산 시각을 넘긴다 — 새 7일을 주지 않게', async () => {
+    mockIap.getAvailablePurchases.mockResolvedValueOnce([{ productId: PASS7, purchaseState: 'purchased', id: 'tx-7', store: 'apple', transactionDate: 1_600_000_000_000 }] as never);
+    const onConsumable = jest.fn();
+    expect(await iap.initBilling({ onPremium: jest.fn(), onConsumable })).toBeNull();
+    expect(onConsumable).toHaveBeenCalledWith('pass7', 'tx-7', 1_600_000_000_000);
+  });
+
+  it('안드로이드는 하루 이용권과 같은 소모성 상품', async () => {
+    onAndroid();
+    mockIap.fetchProducts.mockResolvedValue([{ id: PASS7, displayPrice: '₩9,900', price: 9900, currency: 'KRW', platform: 'android', type: 'in-app', productStatusAndroid: 'ok' }]);
+    const onConsumable = jest.fn();
+    await iap.initBilling({ onPremium: jest.fn(), onConsumable });
+    await iap.loadPlanProducts();
+    expect(askedFor('in-app')).toContain(PASS7);
+    expect(askedFor('subs')).toEqual(['mylovecoach.pass.year']);
+
+    const [listener] = mockIap.purchaseUpdatedListener.mock.calls[0] as unknown as [(purchase: unknown) => Promise<void>];
+    const purchase = { productId: PASS7, purchaseState: 'purchased', id: 'GPA.7', store: 'google', transactionDate: 1_700_000_000_000 };
+    await listener(purchase);
+    expect(onConsumable).toHaveBeenCalledWith('pass7', 'GPA.7', undefined);
     expect(mockIap.finishTransaction).toHaveBeenCalledWith({ purchase, isConsumable: true });
   });
 });

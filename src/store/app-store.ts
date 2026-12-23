@@ -109,8 +109,6 @@ export interface AppState {
   resetEpoch: number;
   /** 채팅 하단의 프리미엄 안내 카드를 닫았는지 */
   upsellDismissed: boolean;
-  /** 결제 화면을 결제 없이 닫을 때 이유를 물어봤는지 — 기기당 한 번만 (반복해서 묻지 않는다) */
-  paywallWhyAsked: boolean;
   /** 잠금 미리보기를 마지막으로 쓴 날 (YYYY-MM-DD, 기기 현지)과 그날 쓴 횟수 (lib/billing/preview) */
   previewDay: string | null;
   previewCount: number;
@@ -234,7 +232,7 @@ export interface AppState {
   markDeletionSent: () => void;
   clearPendingDeletion: () => void;
   /** 하루 이용권·횟수권 결제 1건 충전. 이미 충전한 거래면 무시하고 false */
-  grantConsumable: (plan: ConsumablePlanKey, transactionId: string) => boolean;
+  grantConsumable: (plan: ConsumablePlanKey, transactionId: string, boughtAt?: number) => boolean;
   /** 쿠폰 지급 (days 일 무제한, 같은 코드는 이 기기에서 한 번). 지급했으면 끝나는 시각, 이미 받았으면 null */
   grantCoupon: (code: string, days: number) => number | null;
   /** AI 를 한 번 쓴 만큼 차감 (무료 → 횟수권 순, 프리미엄·하루 이용권은 차감 없음) */
@@ -242,7 +240,6 @@ export interface AppState {
   /** 예전 이름 — consumeQuota 와 같다 */
   consumeFreeCredit: () => void;
   dismissUpsell: () => void;
-  setPaywallWhyAsked: () => void;
   markPreviewUsed: (day: string) => void;
   /**
    * 가린 미리보기 하나를 연다 — 무제한이면 그냥, 횟수가 남았으면 1회를 쓰고. 횟수가 없으면 false (가입·결제로 보낸다).
@@ -416,7 +413,6 @@ export const useAppStore = create<AppState>()(
       legacyServerRecords: false,
       resetEpoch: 0,
       upsellDismissed: false,
-      paywallWhyAsked: false,
       previewDay: null,
       previewCount: 0,
       aiTrouble: null,
@@ -632,8 +628,8 @@ export const useAppStore = create<AppState>()(
       requestServerDeletion: () => set((s) => ({ pendingDeletion: { deviceId: s.deviceId, at: Date.now(), sent: 0 }, legacyServerRecords: false })),
       markDeletionSent: () => set((s) => (s.pendingDeletion ? { pendingDeletion: { ...s.pendingDeletion, sent: s.pendingDeletion.sent + 1 } } : {})),
       clearPendingDeletion: () => set({ pendingDeletion: null }),
-      grantConsumable: (plan, transactionId) => {
-        const next = grantConsumable(get().wallet, plan, transactionId, Date.now());
+      grantConsumable: (plan, transactionId, boughtAt) => {
+        const next = grantConsumable(get().wallet, plan, transactionId, Date.now(), boughtAt);
         if (!next) return false;
         set({ wallet: next });
         return true;
@@ -659,7 +655,6 @@ export const useAppStore = create<AppState>()(
       },
       consumeFreeCredit: () => get().consumeQuota(),
       dismissUpsell: () => set({ upsellDismissed: true }),
-      setPaywallWhyAsked: () => set({ paywallWhyAsked: true }),
       markPreviewUsed: (previewDay) => set((s) => ({ previewDay, previewCount: s.previewDay === previewDay ? s.previewCount + 1 : 1 })),
       openPreview: (crushId, messageId, now = Date.now()) => {
         const s = get();
@@ -860,7 +855,6 @@ export const useAppStore = create<AppState>()(
           legacyDeletionChecked: s.legacyDeletionChecked,
           legacyServerRecords: s.legacyServerRecords,
           upsellDismissed: s.upsellDismissed,
-          paywallWhyAsked: s.paywallWhyAsked,
           previewDay: s.previewDay,
           previewCount: s.previewCount,
           aiTrouble: s.aiTrouble,

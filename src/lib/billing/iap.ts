@@ -61,8 +61,8 @@ export type PurchaseFailure = { status: 'error'; message: string; unavailable: b
 
 interface Handlers {
   onPremium: (premium: PremiumState) => void;
-  /** 하루 이용권·횟수권 결제 1건 — 거래 ID 로 중복 충전을 막는다 */
-  onConsumable: (plan: ConsumablePlanKey, transactionId: string) => void;
+  /** 하루 이용권·횟수권 결제 1건 — 거래 ID 로 중복 충전을 막는다. boughtAt 은 산 시각부터 세어야 하는 것(아이폰 7일 이용권)만 */
+  onConsumable: (plan: ConsumablePlanKey, transactionId: string, boughtAt?: number) => void;
 }
 
 let connected = false;
@@ -158,9 +158,7 @@ async function ensureConnected(): Promise<boolean> {
       if (purchase.purchaseState !== 'purchased' || !plan) return;
       if (isConsumablePlan(plan)) {
         // 하루 이용권 특가(DAY_SALE_PRODUCT_ID)도 plan 'day' 라 똑같이 24시간 충전된다
-        // 충전 먼저, 그다음 「소비 완료」 — 순서가 바뀌면 앱이 그 사이 꺼졌을 때 충전 없이 결제만 끝난다
-        handlers?.onConsumable(plan, transactionKey(purchase));
-        await iap.finishTransaction({ purchase, isConsumable: true }).catch(() => {});
+        await deliver(purchase, plan);
         return settle({ status: 'granted', plan });
       }
       try {
@@ -223,6 +221,22 @@ async function fetchWithReconnect(request: FetchRequest) {
 /** 같은 결제를 구분하는 키 (iOS 거래 ID / Android 구매 토큰) */
 const transactionKey = (purchase: { id?: string | null; purchaseToken?: string | null; transactionDate?: number; productId: string }) =>
   purchase.id || purchase.purchaseToken || `${purchase.productId}:${purchase.transactionDate ?? ''}`;
+
+/**
+ * 스토어에 어떤 종류로 묻고 사는지. 7일 이용권은 아이폰에서만 1년권처럼 「자동 갱신 없는 구독」이라 subs 로 다룬다
+ * (기간제 이용권을 소모성으로 내면 심사에서 거절될 수 있다). Google Play 에서는 소모성 상품이다
+ */
+const storeType = (plan: PlanKey): 'subs' | 'in-app' => (isSubscriptionPlan(plan) || (plan === 'pass7' && Platform.OS === 'ios') ? 'subs' : 'in-app');
+
+type Purchase = Parameters<IapModule['finishTransaction']>[0]['purchase'];
+
+/** 이용권 1건을 지갑에 넣고 스토어에 마무리를 알린다. 충전 먼저 — 순서가 바뀌면 앱이 그 사이 꺼졌을 때 충전 없이 결제만 끝난다 */
+async function deliver(purchase: Purchase, plan: ConsumablePlanKey) {
+  // 자동 갱신 없는 구독은 앱을 다시 깔아도 스토어가 옛 거래를 계속 돌려준다 — 산 시각을 넘겨 그때부터 센다 (lib/billing/quota grantConsumable)
+  const timed = storeType(plan) === 'subs';
+  handlers?.onConsumable(plan, transactionKey(purchase), timed ? purchase.transactionDate || undefined : undefined);
+  await IAP?.finishTransaction({ purchase, isConsumable: !timed }).catch(() => {});
+}
 
 /** 앱 시작 시 한 번 호출. 스토어 연결 + 구매 이벤트 수신 + 현재 구매 상태 반환 */
 export async function initBilling(h: Handlers): Promise<PremiumState | null | undefined> {
@@ -295,10 +309,9 @@ export async function loadPlanProducts(): Promise<PlanProduct[]> {
     return fallback;
   }
   // 일회성 상품과 구독을 따로 묻는다 — 한쪽 조회가 실패해도(구독 미지원 기기 등) 다른 쪽 상품은 팔 수 있게.
-  // 1년권은 iOS 「자동 갱신 없는 구독」·Android 「선불 요금제」라 구독(subs)으로 묻는다
   // (OpenIAP Apple 3.4.0 은 자동 갱신 없는 구독을 in-app 조회 결과에서 빼고 subs 조회 결과에만 넣는다)
-  const oneTime = [...order.filter((plan) => !isSubscriptionPlan(plan)).map((plan) => PRODUCT_IDS[plan]), DAY_SALE_PRODUCT_ID];
-  const subs = order.filter(isSubscriptionPlan).map((plan) => PRODUCT_IDS[plan]);
+  const oneTime = [...order.filter((plan) => storeType(plan) === 'in-app').map((plan) => PRODUCT_IDS[plan]), DAY_SALE_PRODUCT_ID];
+  const subs = order.filter((plan) => storeType(plan) === 'subs').map((plan) => PRODUCT_IDS[plan]);
   const results = [
     await fetchWithReconnect({ skus: oneTime, type: 'in-app' }).catch(() => null),
     await fetchWithReconnect({ skus: subs, type: 'subs' }).catch(() => null),
@@ -337,7 +350,7 @@ export async function purchasePlan(product: PlanProduct): Promise<PurchaseOutcom
   lastProblem = null;
   let item: StoreItem | undefined;
   try {
-    const found = await fetchForPurchase({ skus: [product.productId], type: isSubscriptionPlan(product.plan) ? 'subs' : 'in-app' });
+    const found = await fetchForPurchase({ skus: [product.productId], type: storeType(product.plan) });
     item = found.find((i) => i.id === product.productId && sellable(i, product.plan));
     if (!item)
       return failure(
@@ -354,9 +367,9 @@ export async function purchasePlan(product: PlanProduct): Promise<PurchaseOutcom
   return new Promise<PurchaseOutcome>((resolve) => {
     inflight = resolve;
     const sku = product.productId;
-    // 주간 구독·1년권은 구독(subs) 흐름 — Android 는 고른 기본 요금제(weekly·year)의 오퍼 토큰을 같이 보낸다
+    // 구독(subs) 흐름이면 Android 는 고른 기본 요금제(weekly·year)의 오퍼 토큰을 같이 보낸다
     const request =
-      isSubscriptionPlan(product.plan)
+      storeType(product.plan) === 'subs'
         ? iap.requestPurchase({
             type: 'subs',
             request: { apple: { sku }, google: { skus: [sku], subscriptionOffers: offerToken ? [{ sku, offerToken }] : [] } },
@@ -379,8 +392,7 @@ export async function queryEntitlement(): Promise<PremiumState | null | undefine
       if (p.purchaseState !== 'purchased' || !plan) continue;
       // 결제 직후 앱이 종료돼 충전·소비 처리가 안 된 이용권을 마무리한다 (거래 ID 로 중복 충전 방지)
       if (isConsumablePlan(plan)) {
-        handlers?.onConsumable(plan, transactionKey(p));
-        await IAP.finishTransaction({ purchase: p, isConsumable: true }).catch(() => {});
+        await deliver(p, plan);
         continue;
       }
       // 결제 직후 앱이 종료돼 「지급 완료」 처리가 안 된 Android 구매를 마무리한다

@@ -6,6 +6,7 @@ import { AppState, Platform, StyleSheet, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { useGoodwillNotice } from '@/components/billing/use-goodwill-notice';
 import { AiConsentHost } from '@/components/coach/ai-consent-sheet';
 import { CelebrationProvider } from '@/components/fx/celebration';
 import { IntroSplash } from '@/components/fx/intro-splash';
@@ -187,8 +188,8 @@ export default function RootLayout() {
     let alive = true;
     initBilling({
       onPremium: (premium) => useAppStore.getState().setPremium(premium),
-      onConsumable: (plan, transactionId) => {
-        if (useAppStore.getState().grantConsumable(plan, transactionId)) haptic.celebrate();
+      onConsumable: (plan, transactionId, boughtAt) => {
+        if (useAppStore.getState().grantConsumable(plan, transactionId, boughtAt)) haptic.celebrate();
       },
     })
       .then((result) => {
@@ -229,6 +230,8 @@ export default function RootLayout() {
     });
     return () => listener.subscription.unsubscribe();
   }, [hydrated]);
+
+  useGoodwillNotice(hydrated && introDone);
 
   const navTheme = {
     ...(scheme === 'dark' ? DarkTheme : DefaultTheme),
@@ -289,8 +292,8 @@ export default function RootLayout() {
               <Stack.Screen name="settings/help" options={{ title: L('도움말·정보', 'Help & info'), headerShown: false }} />
               <Stack.Screen name="coupon" options={{ title: L('쿠폰 코드', 'Coupon code'), headerShown: false }} />
               <Stack.Screen name="paywall" options={{ headerShown: false, presentation: 'modal', ...ANDROID_MODAL }} />
-              {/* 무료를 다 써서 막힌 순간 아래에서 올라오는 타임어택 특가 시트 (lib/billing/paywall-route) */}
-              <Stack.Screen name="sale" options={{ headerShown: false, presentation: 'transparentModal', animation: 'fade', contentStyle: { backgroundColor: 'transparent' } }} />
+              {/* 막힌 순간 보던 화면 위로 올라오는 결제 시트 (lib/billing/paywall-route) */}
+              <Stack.Screen name="unlock" options={{ headerShown: false, presentation: 'transparentModal', animation: 'fade', contentStyle: { backgroundColor: 'transparent' } }} />
               <Stack.Screen name="signup" options={{ headerShown: false, presentation: 'modal', ...ANDROID_MODAL }} />
               <Stack.Screen name="auth/callback" options={{ headerShown: false }} />
               <Stack.Screen name="+not-found" options={{ title: L('페이지를 찾을 수 없어요', 'Page not found') }} />

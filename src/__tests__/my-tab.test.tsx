@@ -20,7 +20,7 @@ import { ListRow } from '@/components/ui/list-row';
 import { track } from '@/lib/analytics';
 import { currentQuota } from '@/lib/billing/gate';
 import { APP_CONFIG } from '@/lib/config';
-import { formatPassEnd, quotaLabel } from '@/lib/billing/quota';
+import { EMPTY_WALLET, formatPassEnd, quotaLabel } from '@/lib/billing/quota';
 import { useAppStore } from '@/store/app-store';
 
 jest.mock('@react-native-async-storage/async-storage', () => {
@@ -216,6 +216,24 @@ describe('이용권 상태판 (11/12 회의 10번 「구매 탭이 잘 안 보�
     expect(shown.join('\n')).toContain(`${formatPassEnd(until, Date.now())}까지`);
     act(() => passButton(t).props.onPress());
     expect(mockRouter.push).toHaveBeenLastCalledWith({ pathname: '/paywall', params: { reason: 'my' } });
+  });
+});
+
+describe('산 속마음 결과서 (1.7.0)', () => {
+  it('하루 이용권이 끝난 뒤에도 남은 결과서를 적어 둔다 — 없으면 적지 않는다', () => {
+    act(() => {
+      useAppStore.setState({ wallet: { ...EMPTY_WALLET, reports: 1 } });
+    });
+    const t = mount(<MyScreen />);
+    expect(texts(t).join('\n')).toContain('속마음 결과서 1건 남음');
+    act(() => {
+      useAppStore.setState({ wallet: { ...EMPTY_WALLET, reports: 2, passUntil: Date.now() + 3 * 3_600_000 } });
+    });
+    expect(texts(t).join('\n')).toContain('속마음 결과서 2건 남음');
+    act(() => {
+      useAppStore.setState({ wallet: EMPTY_WALLET });
+    });
+    expect(texts(t).join('\n')).not.toContain('속마음 결과서');
   });
 });
 

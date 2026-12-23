@@ -26,7 +26,7 @@ export type PurchaseOutcome =
 
 export async function initBilling(_handlers: {
   onPremium: (premium: PremiumState) => void;
-  onConsumable: (plan: ConsumablePlanKey, transactionId: string) => void;
+  onConsumable: (plan: ConsumablePlanKey, transactionId: string, boughtAt?: number) => void;
 }): Promise<PremiumState | null | undefined> {
   return undefined;
 }
