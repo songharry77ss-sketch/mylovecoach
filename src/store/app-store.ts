@@ -151,6 +151,8 @@ export interface AppState {
   hapticsOn: boolean;
   /** 채팅방 목록에서 대화 미리보기 숨기기 */
   hidePreviews: boolean;
+  /** 홈의 「답이 왔어요?」 카드를 닫은 코칭(메시지 id) — 그 코칭에 대해서는 다시 묻지 않는다 (lib/return-visit) */
+  returnClosedFor: string | null;
   /** 처음 실행 소개(사용법 슬라이드)를 끝냈거나 건너뛰었는지 */
   onboardingSeen: boolean;
   /**
@@ -264,6 +266,7 @@ export interface AppState {
   snoozeUpdate: (snooze: { version: string; until: number } | null) => void;
   setHapticsOn: (on: boolean) => void;
   setHidePreviews: (on: boolean) => void;
+  closeReturnCard: (messageId: string) => void;
   setOnboardingSeen: () => void;
   /** 사용법 안내를 이 판까지 봤다고 표시 */
   setGuideSeen: (version: string) => void;
@@ -436,6 +439,7 @@ export const useAppStore = create<AppState>()(
       attributionCheckedAt: null,
       hapticsOn: true,
       hidePreviews: false,
+      returnClosedFor: null,
       onboardingSeen: false,
       guideSeen: null,
       saleOfferStartedAt: null,
@@ -696,6 +700,7 @@ export const useAppStore = create<AppState>()(
       snoozeUpdate: (updateSnooze) => set({ updateSnooze }),
       setHapticsOn: (hapticsOn) => set({ hapticsOn }),
       setHidePreviews: (hidePreviews) => set({ hidePreviews }),
+      closeReturnCard: (returnClosedFor) => set({ returnClosedFor }),
       setOnboardingSeen: () => set({ onboardingSeen: true }),
       setGuideSeen: (guideSeen) => set({ guideSeen }),
       startSaleOffer: (saleOfferStartedAt) => set({ saleOfferStartedAt }),
@@ -879,6 +884,7 @@ export const useAppStore = create<AppState>()(
           attributionCheckedAt: s.attributionCheckedAt,
           hapticsOn: s.hapticsOn,
           hidePreviews: s.hidePreviews,
+          returnClosedFor: s.returnClosedFor,
           onboardingSeen: s.onboardingSeen,
           guideSeen: s.guideSeen,
           saleOfferStartedAt: s.saleOfferStartedAt,
