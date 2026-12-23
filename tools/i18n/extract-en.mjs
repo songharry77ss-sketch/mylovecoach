@@ -17,7 +17,7 @@ function walk(dir, out = []) {
   for (const e of readdirSync(dir, { withFileTypes: true })) {
     const p = join(dir, e.name);
     if (e.isDirectory()) {
-      if (['__tests__', 'node_modules', 'i18n'].includes(e.name)) continue;
+      if (['__tests__', 'node_modules', 'i18n', 'lab'].includes(e.name)) continue;
       walk(p, out);
     } else if (/\.(ts|tsx)$/.test(e.name) && !/\.(test|d)\.tsx?$/.test(e.name)) out.push(p);
   }
