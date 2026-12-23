@@ -14,7 +14,7 @@ import Animated, { FadeInDown, ZoomIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { SignupCard, SignupStrip } from '@/components/auth/signup-card';
-import { buyTitle, finePrint, PLAN_NAMES, planCaption, planEach, planTerms } from '@/components/billing/plan-text';
+import { buyTitle, finePrint, PLAN_NAMES, planCaption, planNote, planTerms } from '@/components/billing/plan-text';
 import { PlanRow } from '@/components/billing/plan-row';
 import { useCheckout } from '@/components/billing/use-checkout';
 import { useCloseSelf } from '@/components/billing/use-close-self';
@@ -164,7 +164,8 @@ function PaywallScreen() {
             {head.title}
           </AppText>
           {head.lead ? <AppText color="textSecondary">{head.lead}</AppText> : null}
-          {!active && (quota.kind === 'team' || quota.kind === 'pass' || (quota.credits ?? 0) > 0) ? (
+          {/* 곧 끝나서 온 사람에게는 제목이 이미 언제 끝나는지 말한다 */}
+          {!active && reason !== 'renew' && (quota.kind === 'team' || quota.kind === 'pass' || (quota.credits ?? 0) > 0) ? (
             <AppText variant="caption" color="textSecondary" weight="600">
               {L('지금', 'Now')}: {quotaLabel(quota)}
             </AppText>
@@ -207,7 +208,7 @@ function PaywallScreen() {
                 offer={offer}
                 title={PLAN_NAMES[offer.plan]}
                 caption={planCaption(offer.plan, now, passUntil)}
-                note={planEach(offer.plan, offer.product)}
+                note={planNote(offer.plan, offer.product)}
                 selected={!tryFirst && offer.plan === chosen?.plan}
                 onPress={() => {
                   haptic.select();
@@ -225,9 +226,14 @@ function PaywallScreen() {
                   setExpanded(true);
                 }}
                 style={styles.moreRow}>
-                <AppText variant="small" color="textSecondary" style={styles.flex}>
-                  {L('다른 이용권 보기', 'See other passes')} · {extras.map((plan) => PLAN_NAMES[plan]).join(' · ')}
-                </AppText>
+                <View style={styles.flex}>
+                  <AppText variant="smallStrong" color="textSecondary">
+                    {L('다른 이용권 보기', 'See other passes')}
+                  </AppText>
+                  <AppText variant="caption" color="textTertiary">
+                    {extras.map((plan) => PLAN_NAMES[plan]).join(' · ')}
+                  </AppText>
+                </View>
                 <Ionicons name="chevron-down" size={16} color={theme.textTertiary} />
               </Pressable>
             ) : null}
@@ -249,9 +255,9 @@ function PaywallScreen() {
 
         <View style={styles.links}>
           {billingSupported && !active ? <FootLink title={checkout.busy === 'restore' ? L('복원 중…', 'Restoring…') : L('구매 복원', 'Restore purchases')} disabled={checkout.busy != null} onPress={() => void restore()} /> : null}
-          {couponSupported && !active ? <FootLink title={L('쿠폰 코드', 'Coupon code')} onPress={() => router.push('/coupon')} /> : null}
+          {couponSupported && !active ? <FootLink title={L('쿠폰 코드', 'Coupon')} onPress={() => router.push('/coupon')} /> : null}
           <FootLink title={L('이용약관', 'Terms')} link onPress={() => void Linking.openURL(APP_CONFIG.termsUrl).catch(() => {})} />
-          <FootLink title={L('개인정보 처리방침', 'Privacy Policy')} link onPress={() => void Linking.openURL(APP_CONFIG.privacyUrl).catch(() => {})} />
+          <FootLink title={L('개인정보 처리방침', 'Privacy')} link onPress={() => void Linking.openURL(APP_CONFIG.privacyUrl).catch(() => {})} />
         </View>
         <AppText variant="caption" color="textTertiary" align="center">
           {L(RESEARCH_SHORT, RESEARCH_SHORT_EN)}
@@ -320,7 +326,7 @@ function headline({ reason, guest, stopped, exhausted, passUntil, products }: { 
   }
   if (reason === 'my' || !exhausted) return { title: L('오늘 밤 그 대화,\n끝날 때까지 옆에 있을게요', "That chat tonight?\nI'm with you till the end") };
   // 결제 시트에서 「다른 이용권」을 누르고 온 사람, 웹에서 무료를 다 쓴 사람
-  if (billingSupported) return { title: L('필요한 만큼만 골라요', 'Pick what you need'), lead: L('모두 한 번만 결제돼요. 저절로 다시 결제되는 것은 없어요.', "They're all one-time payments. Nothing renews by itself.") };
+  if (billingSupported) return { title: L('필요한 만큼만 골라요', 'Pick what you need'), lead: L('한 번만 결제돼요. 자동 결제는 없어요.', 'One-time payments. No auto-renewal.') };
   return guest
     ? { title: L('무료 맛보기를 다 썼어요', "You've used your free session"), lead: L(`가입하면 무료 코칭 ${SIGNUP_BONUS}회를 바로 더 드리고, 그 뒤로도 매일 1회씩 채워져요.`, `Sign up for ${SIGNUP_BONUS} more free sessions now, plus 1 every day after that.`) }
     : { title: L('오늘 무료를 다 썼어요', "You're out of free sessions today"), lead: L('무료 1회는 내일 다시 채워져요.', 'You get 1 more free session tomorrow.') };
@@ -459,7 +465,7 @@ const styles = StyleSheet.create({
   benefit: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
   loading: { alignItems: 'center', paddingVertical: Spacing.xl },
   plans: { gap: Spacing.sm },
-  moreRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, minHeight: 44, paddingHorizontal: Spacing.xs },
+  moreRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, minHeight: 56, paddingHorizontal: Spacing.md },
   fine: { lineHeight: 18 },
   underline: { textDecorationLine: 'underline' },
   links: { flexDirection: 'row', justifyContent: 'center', flexWrap: 'wrap' },

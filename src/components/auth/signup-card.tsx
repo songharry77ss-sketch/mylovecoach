@@ -112,7 +112,7 @@ function SignInError({ error }: { error: string | null }) {
 
 /** 「가입하면 약관·처리방침에 동의해요」 — 두 낱말을 누르면 그 문서가 열린다 */
 function ConsentLine({ signIn: { policyProps } }: { signIn: SignIn }) {
-  const [before, terms, between, privacy, after] = L('가입하면 **약관**·**처리방침**에 동의해요', 'By signing up you agree to our **Terms** and **Privacy Policy**').split('**');
+  const [before, terms, between, privacy, after] = L('가입하면 **약관**·**처리방침**에 동의해요', 'By signing up you agree to our **Terms** & **Privacy Policy**').split('**');
   return (
     <AppText variant="caption" color="textSecondary" align="center">
       {before}
@@ -193,7 +193,7 @@ export function SignupStrip({ onDone }: { onDone: OnDone }) {
     <View style={[styles.strip, { backgroundColor: theme.surface }]}>
       <View style={styles.stripRow}>
         <AppText variant="smallStrong" style={styles.flex}>
-          {L(`가입하면 무료 ${SIGNUP_BONUS}회를 먼저 드려요`, `Sign up for ${SIGNUP_BONUS} free sessions first`)}
+          {L(`가입하면 무료 ${SIGNUP_BONUS}회를 먼저\u00a0드려요`, `Sign up for ${SIGNUP_BONUS} free sessions first`)}
         </AppText>
         {apple ? round('apple', L('Apple로 계속하기', 'Continue with Apple'), appleInk, { backgroundColor: dark ? '#FFFFFF' : '#000000' }, <Ionicons name="logo-apple" size={21} color={appleInk} />) : null}
         {round('google', L('Google로 계속하기', 'Continue with Google'), GOOGLE_INK, styles.google, <GoogleLogo />)}

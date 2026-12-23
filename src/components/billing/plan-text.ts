@@ -25,21 +25,21 @@ export function planCaption(plan: SellingPlan, now: number, passUntil: number): 
       return L(`${end}까지`, `Until ${end}`);
     }
     case 'report':
-      return L('계속 볼 수 있어요 · 오늘 하루 무제한 포함', 'Yours to keep · 24 hours unlimited included');
+      return L('계속 볼 수 있어요 · 오늘 하루 무제한 포함', 'Yours to keep · Plus 24h unlimited');
     case 'year': {
       const end = formatDate(yearPassEnd(now));
-      return L(`${end}까지 · 결과서도 무제한`, `Until ${end} · Unlimited deep reports`);
+      return L(`${end}까지`, `Until ${end}`);
     }
     case 'credits':
       return L('필요할 때만 한 번씩 · 기간 제한 없음', 'Use only when you need it · Never expires');
   }
 }
 
-/** 하루·한 번에 얼마꼴인지 — 원화 스토어 값으로만 계산한다 */
-export function planEach(plan: SellingPlan, product: PlanProduct): string | null {
+/** 결제 화면에서 그 아래 한 줄 더 — 하루·한 번에 얼마꼴인지(원화 스토어 값으로만 계산한다), 1년권은 결과서도 무제한이라는 것 */
+export function planNote(plan: SellingPlan, product: PlanProduct): string | null {
   const won = plan === 'year' ? wonEach(product, 365) : plan === 'pass7' ? wonEach(product, 7) : plan === 'credits' ? wonEach(product, CREDITS_PER_PACK) : null;
-  if (!won) return null;
-  return plan === 'credits' ? L(`1회 약 ${won}원`, `About ₩${won} per session`) : L(`하루 약 ${won}원`, `About ₩${won}/day`);
+  const each = !won ? null : plan === 'credits' ? L(`1회 약 ${won}원`, `About ₩${won} per session`) : L(`하루 약 ${won}원`, `About ₩${won}/day`);
+  return [plan === 'year' ? L('결과서도 무제한', 'Unlimited deep reports') : null, each].filter(Boolean).join(' · ') || null;
 }
 
 /** 「2,900원으로」 · 「$0.99로」 */

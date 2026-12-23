@@ -50,6 +50,8 @@ export interface LabScenario {
   lang?: 'en';
   scheme?: 'dark';
   steps?: LabStep[];
+  /** 저절로 사라지는 화면 — 마지막 할 일 뒤에 움직임이 멈추기를 기다리지 않고 바로 찍는다 */
+  quick?: boolean;
   /** 찍기 전에 이 글자가 화면 위쪽에 오게 내린다. 긴 화면의 맨 아래는 적지 않아도 한 장 더 찍는다 */
   scroll?: string;
 }
@@ -211,6 +213,9 @@ const LIST: LabScenario[] = [
   { name: 'unlock-offline', title: '결제 시트 — 스토어에 닿지 못함', route: SHEET, state: BLOCKED, store: { products: 'error' }, steps: [{ wait: 5200 }] },
   { name: 'unlock-cancelled', title: '결제 시트 — 결제창을 닫고 돌아옴', route: SHEET, state: BLOCKED, store: { purchase: 'cancelled' }, steps: [{ tap: '지금 열기' }, { see: '카드가 없어도' }] },
   { name: 'unlock-failed', title: '결제 시트 — 이 상품만 열리지 않음', route: SHEET, state: BLOCKED, store: { purchase: 'missing' }, steps: [{ tap: '지금 열기' }, { see: '다른 이용권은 살 수 있어요' }] },
+  { name: 'unlock-advice', title: '결제 시트 — 답장이 없는 답', route: SHEET, state: { ...BLOCKED, ...locked(TALK, ADVICE) } },
+  { name: 'unlock-fresh', title: '결제 시트 — 「다른 답장」으로 받은 답', route: SHEET.replace('unlock&', 'regenerate&'), state: { ...BLOCKED, ...locked(TALK, TALK.second, '🔄 다른 답장 더 보기') } },
+  { name: 'unlock-done', title: '결제 시트 — 열었어요 (1.2초 뒤 저절로 닫힘)', route: SHEET, state: BLOCKED, steps: [{ tap: '지금 열기' }, { see: '답장을 열었어요' }, { wait: 450 }], quick: true },
   { name: 'unlock-pending', title: '결제 시트 — 결제 승인 대기', route: SHEET, state: BLOCKED, store: { purchase: 'pending' }, steps: [{ tap: '지금 열기' }, { see: '승인을 기다리고' }] },
 
   // ── 결제 화면 ──────────────────────────────
@@ -285,6 +290,7 @@ const LIST: LabScenario[] = [
   { name: 'en-deep-locked', title: '영어 결과서 — 잠김', route: '/crush/alex/report', state: { ...MEMBER, ...withReport(TALK_EN, DEEP_EN) }, lang: 'en' },
   { name: 'en-deep-open', title: '영어 결과서 — 열림', route: '/crush/alex/report', state: { ...MEMBER, ...withReport(TALK_EN, DEEP_EN, true) }, lang: 'en' },
   { name: 'en-deep-open-texts', title: '영어 결과서 — 열림, 보낼 말', route: '/crush/alex/report', state: { ...MEMBER, ...withReport(TALK_EN, DEEP_EN, true) }, lang: 'en', scroll: 'texts to send' },
+  { name: 'en-unlock-cancelled', title: '영어 결제 시트 — 결제창을 닫고 돌아옴', route: SHEET_EN, state: { ...MEMBER, ...OUT, ...SALE_REST, ...locked(TALK_EN) }, store: { purchase: 'cancelled' }, steps: [{ tap: 'Unlock now' }, { wait: 900 }], lang: 'en' },
   { name: 'en-paywall-guest', title: '영어 결제 — 비회원, 다른 이용권 펼침', route: '/paywall?reason=quota&more=1', state: OUT, lang: 'en' },
   { name: 'en-paywall-member', title: '영어 결제 — 회원 정가', route: '/paywall?reason=my', state: { ...MEMBER, ...OUT, ...SALE_REST }, lang: 'en' },
 ];

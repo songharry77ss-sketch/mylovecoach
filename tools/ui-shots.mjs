@@ -186,9 +186,11 @@ async function shoot(browser, base, device, scene, iosCards) {
       await intro.waitFor({ state: 'detached', timeout: 10_000 });
     }
     await settle(page);
-    for (const step of scene.steps ?? []) {
+    const steps = scene.steps ?? [];
+    for (const [i, step] of steps.entries()) {
       await act(page, step);
-      await settle(page);
+      // 저절로 사라지는 화면(quick)은 마지막 할 일 뒤에 기다리지 않는다
+      if (!scene.quick || i < steps.length - 1) await settle(page);
     }
     // 아이폰의 카드 화면이면 위 여백을 카드 시작 자리로 바꾼다
     const at = new URL(page.url()).pathname;
@@ -208,7 +210,7 @@ async function shoot(browser, base, device, scene, iosCards) {
       files.push(file);
     };
     await snap('');
-    if (!scene.scroll && (await scrollToEnd(page))) {
+    if (!scene.scroll && !scene.quick && (await scrollToEnd(page))) {
       await settle(page);
       await snap('.end');
     }

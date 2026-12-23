@@ -6,7 +6,7 @@
 import { act } from 'react';
 import { create, type ReactTestRenderer } from 'react-test-renderer';
 
-import { buyTitle, planCaption, planEach, planTerms, unlockTitle } from '@/components/billing/plan-text';
+import { buyTitle, planCaption, planNote, planTerms, unlockTitle } from '@/components/billing/plan-text';
 import { usePlanProducts } from '@/hooks/use-plan-products';
 import { priceText, productOf, wonEach } from '@/lib/billing/catalog';
 import { loadPlanProducts, type PlanProduct } from '@/lib/billing/iap';
@@ -36,8 +36,9 @@ it('하루 이용권을 고를 때 특가 상품이나 확인되지 않은 상�
 });
 
 it('얼마꼴인지는 원화 스토어 값으로만 계산한다', () => {
-  expect(planEach('year', YEAR)).toBe('하루 약 82원');
-  expect(planEach('day', DAY)).toBeNull();
+  expect(planNote('year', YEAR)).toBe('결과서도 무제한 · 하루 약 82원');
+  expect(planNote('year', { ...YEAR, displayPrice: '$19.99', price: 19.99, currency: 'USD' })).toBe('결과서도 무제한');
+  expect(planNote('day', DAY)).toBeNull();
   expect(wonEach({ displayPrice: 'IDR 49.000,00', price: 49000 }, 7)).toBeNull();
 });
 

@@ -11,7 +11,7 @@ interface PlanRowProps {
   offer: PlanOffer;
   title: string;
   caption: string;
-  /** 하루·한 번에 얼마꼴인지 */
+  /** 설명 아래 한 줄 더 (얼마꼴인지 등) */
   note?: string | null;
   selected: boolean;
   /** 고를 것이 하나뿐이면 주지 않는다 — 누르는 줄 대신 큰 값으로 그린다 */

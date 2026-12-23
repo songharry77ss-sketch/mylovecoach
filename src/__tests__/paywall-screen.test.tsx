@@ -160,7 +160,7 @@ describe('이용권 줄', () => {
     expect(rows()).toEqual(['하루 무제한', '7일 무제한 + 결과서 1건']);
     expect(screen()).toContain('내일 오후 3:42까지 · 답장·속마음·연습');
     expect(screen()).toContain('하루 약 1,414원');
-    expect(screen()).toContain('다른 이용권 보기 · 속마음 결과서 · 횟수권 10회 · 1년 무제한');
+    expect(textOf(button('다른 이용권 보기')!)).toBe('다른 이용권 보기속마음 결과서 · 횟수권 10회 · 1년 무제한');
     expect(button('3,900원으로 하루 무제한 시작하기')).toBeDefined();
     expect(screen()).toContain('한 번만 결제 · 자동 결제 없음 · 내일 저절로 끝나요');
 
@@ -182,7 +182,7 @@ describe('이용권 줄', () => {
     mockProducts = [DAY, { ...WEEK, available: false }, { ...REPORT, available: false }, { ...CREDITS, available: false }, YEAR];
     await open();
     expect(rows()).toEqual(['하루 무제한']);
-    expect(screen()).toContain('다른 이용권 보기 · 1년 무제한');
+    expect(textOf(button('다른 이용권 보기')!)).toBe('다른 이용권 보기1년 무제한');
     expect(screen()).not.toContain('횟수권');
   });
 
@@ -219,8 +219,8 @@ describe('이용권 줄', () => {
     await open();
     await press('다른 이용권 보기');
     await act(async () => row('1년 무제한').props.onPress());
-    expect(screen()).toContain('2027년 12월 23일까지 · 결과서도 무제한');
-    expect(screen()).toContain('하루 약 82원');
+    expect(screen()).toContain('2027년 12월 23일까지');
+    expect(screen()).toContain('결과서도 무제한 · 하루 약 82원');
     expect(screen()).toContain('1년권은 29,800원 1회 결제로 결제한 날부터 1년 동안');
     expect(screen()).toContain('자동으로 갱신되거나 다시 결제되지 않아요');
     expect(screen()).toContain('같은 App Store 계정이면 기기를 바꿔도 「구매 복원」으로 다시 쓸 수 있어요');

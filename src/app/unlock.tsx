@@ -86,8 +86,13 @@ function UnlockSheet() {
   // 가입으로는 결과서가 열리지 않으므로 결과서는 비회원에게도 바로 값을 보인다
   const signup = guest && !report && !skipped;
 
+  const quota = useQuota();
+  const reports = useReportsOpenable();
+  /** 결제·가입·늦은 승인, 또는 이 시트를 여는 사이 자정이 지나 무료가 채워진 것까지 — 이제 열 수 있다 */
+  const openable = report ? reports > 0 : quota.remaining > 0;
+
   // 가입을 권하는 동안에는 하루 이용권 한 줄만 보인다
-  const checkout = useCheckout({ surface: 'unlock', reason, plans: signup ? ['day'] : report ? ['report', 'pass7'] : ['day', 'pass7'], selling: true });
+  const checkout = useCheckout({ surface: 'unlock', reason, plans: signup ? ['day'] : report ? ['report', 'pass7'] : ['day', 'pass7'], selling: !openable });
   const { chosen, stopped } = checkout;
   // 이미 만들어 둔 답을 여는 가입은 AI 가 멈춰 있어도 된다. 그 밖에는 팔지도 권하지도 않는다
   const paused = stopped && !(signup && answer);
@@ -97,10 +102,6 @@ function UnlockSheet() {
   useEffect(() => Keyboard.dismiss(), []);
 
   // ── 열기 ──────────────────────────────────
-  const quota = useQuota();
-  const reports = useReportsOpenable();
-  /** 결제·가입·늦은 승인, 또는 이 시트를 여는 사이 자정이 지나 무료가 채워진 것까지 — 이제 열 수 있다 */
-  const openable = report ? reports > 0 : quota.remaining > 0;
   const finish = () => {
     const opened = openAsked(reason, { crushId, messageId });
     const now = currentQuota();
@@ -345,12 +346,17 @@ function Title({ text, beside }: { text: string; beside: boolean }) {
 
 // ── 글 ────────────────────────────────────────
 
-/** 화면에 부를 이름 — 모르거나 비밀 상담이면 null, 길면 줄인다 */
+/** 제목 두 줄 안에 들어가는 이름 길이 */
+const NAME_MAX = 10;
+
+/** 화면에 부를 이름 — 모르거나 비밀 상담이면 null. 길면 띄어 쓴 데서 자르고(「Maximilian from work」 → 「Maximilian」), 띄어 쓴 데가 없으면 줄인다 */
 function nameOf(crush: Crush | undefined): string | null {
   if (!crush || crush.secret || isUnnamedCrush(crush.name)) return null;
   const chars = Array.from(crush.name.trim());
   if (!chars.length) return null;
-  return chars.length > 10 ? `${chars.slice(0, 9).join('')}…` : chars.join('');
+  if (chars.length <= NAME_MAX) return chars.join('');
+  const space = chars.lastIndexOf(' ', NAME_MAX);
+  return space > 1 ? chars.slice(0, space).join('') : `${chars.slice(0, NAME_MAX - 1).join('')}…`;
 }
 
 function eyebrowText(name: string | null, at: number): string {
@@ -382,25 +388,25 @@ function headline({ reason, crush, answer, guest, signup, paused, resumes }: Hea
       };
     return {
       title: answer.kind === 'advice' ? L('이 답, **무료로** 열 수 있어요', 'Unlock this answer **for free**') : L('이 답장, **무료로** 열 수 있어요', 'Unlock this reply **for free**'),
-      lead: L(`가입하면 바로 열리고, ${SIGNUP_BONUS}번 더 물어볼 수 있어요`, `Sign up to open it now, plus ${SIGNUP_BONUS} more free sessions`),
+      lead: L(`가입하면 바로 열리고, ${SIGNUP_BONUS}번 더 물어볼 수 있어요`, `Sign up to open it now and get ${SIGNUP_BONUS} more free`),
     };
   }
   const name = nameOf(crush);
-  // 이름이 길면 줄을 강제로 바꾸지 않는다 — 두 줄에 들어가게
+  // 이름이 길면 줄을 강제로 바꾸지 않는다 — 두 줄에 들어가게. 색을 준 말은 줄 끝에서 쪼개지지 않게 붙여 둔다(줄바꿈 없는 띄어쓰기)
   const br = name && Array.from(name).length > 8 ? ' ' : '\n';
   if (answer?.kind === 'reply') {
     if (answer.fresh) return { title: L(`**새 답장 ${answer.fresh}개**를\n더 골라 뒀어요`, `**${answer.fresh} fresh replies**\nare ready`) };
-    return { title: name ? L(`${name}님에게 보낼${br}**추천 답장**이 나왔어요`, `Your **best reply**\nto ${name} is ready`) : L('그 사람에게 보낼\n**추천 답장**이 나왔어요', 'Your **best reply** is ready') };
+    return { title: name ? L(`${name}님에게 보낼${br}**추천\u00a0답장**이 나왔어요`, `Your **best reply**\nto ${name} is ready`) : L('그 사람에게 보낼\n**추천 답장**이 나왔어요', 'Your **best reply** is ready') };
   }
   if (answer?.kind === 'advice') return { title: name ? L(`${name}님 이야기,${br}답이 나왔어요`, 'Your answer is ready') : L('물어본 이야기,\n답이 나왔어요', 'Your answer is ready') };
   if (answer?.kind === 'report')
-    return { title: name ? L(`${name}님 **속마음 결과서**가${br}완성됐어요`, `Your **deep report**\non ${name} is ready`) : L('**속마음 결과서**가\n완성됐어요', 'Your **deep report** is ready') };
+    return { title: name ? L(`${name}님 **속마음\u00a0결과서**가${br}완성됐어요`, `Your **deep report**\non ${name} is ready`) : L('**속마음 결과서**가\n완성됐어요', 'Your **deep report** is ready') };
   // 보여 줄 답이 없다 — 미리보기도 다 썼거나 연습·속마음처럼 아직 만들지 않은 것. 무엇을 얻는지 한 줄
   switch (reason) {
     case 'report':
       return { title: L('**속마음 결과서**로\n한 번에 읽어 볼까요?', 'Want the full picture?\nGet a **deep report**'), lead: L('근거와 보낼 말, 2주 계획까지 한 건으로 정리해 드려요.', 'Clues, texts to send and a 2-week plan, all in one.') };
     case 'mind':
-      return { title: L('그 사람 속마음,\n지금 열어 볼까요?', 'Want to read\ntheir mind now?'), lead: L('하루 무제한이면 궁금한 만큼 물어볼 수 있어요.', 'Go unlimited for 24 hours and ask as much as you want.') };
+      return { title: name ? L(`${name}님 속마음,${br}지금 열어 볼까요?`, `Want to read\n${name}'s mind now?`) : L('그 사람 속마음,\n지금 열어 볼까요?', 'Want to read\ntheir mind now?'), lead: L('하루 무제한이면 궁금한 만큼 물어볼 수 있어요.', 'Go unlimited for 24 hours and ask as much as you want.') };
     case 'practice':
       return { title: L('연습, 이어서 해 볼까요?', 'Keep practicing?'), lead: L('하루 무제한이면 횟수 걱정 없이 연습할 수 있어요.', 'Go unlimited for 24 hours and practice as much as you want.') };
     case 'regenerate':
@@ -425,7 +431,7 @@ function doneText({ report, opened, answer, bought, resumes, until, left }: { re
         : L('답장을 열었어요', 'Your reply is open')
       : bought
         ? L('이제 마음껏 물어봐요', "You're all set")
-        : L('가입했어요', "You're in");
+        : L('이제 이어서 물어봐요', "You're good to go");
   // 막혔던 질문이 뒤에서 이어지고 있으면 그 1회는 남은 횟수에서 뺀다
   const free = left - (resumes ? 1 : 0);
   const body = [

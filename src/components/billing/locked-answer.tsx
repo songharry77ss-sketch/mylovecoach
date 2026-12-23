@@ -131,5 +131,5 @@ const styles = StyleSheet.create({
   score: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   // 흐린 숫자 그림은 대화방의 큰 숫자(28pt) 크기다 — 여기서는 한 줄 글에 맞춰 줄인다
   veiledScore: { width: 32, height: 18, alignItems: 'center', justifyContent: 'center' },
-  shrunk: { transform: [{ scale: 0.55 }] },
+  shrunk: { transform: [{ translateY: -1 }, { scale: 0.55 }] },
 });

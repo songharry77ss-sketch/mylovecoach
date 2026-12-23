@@ -27,7 +27,7 @@ const AUTO_RELOADS = 2;
  */
 export const cancelHint = (os: string): string =>
   os === 'ios'
-    ? L('카드가 없어도 휴대폰 요금·카카오페이로 낼 수 있어요 (설정 › Apple 계정 › 결제 및 배송)', "You haven't been charged.")
+    ? L('카드가 없어도 휴대폰 요금·카카오페이로 낼 수 있어요\n(설정 › Apple 계정 › 결제 및 배송)', "You haven't been charged.")
     : L('카드가 없어도 결제 창에서 휴대폰 요금이나 카카오페이로 낼 수 있어요', 'No card? You can also pay with your Google Play balance.');
 
 /** 지금 살 수 있는 이용권 한 줄 */
@@ -214,7 +214,7 @@ export function useCheckout({ surface, reason, plans, selling }: CheckoutOptions
         return plan;
       case 'pending':
         setWaiting({ plan, granted: useAppStore.getState().wallet.granted });
-        setNotice({ kind: 'info', text: L('결제 승인을 기다리고 있어요. 승인되면 저절로 열려요.', "Waiting for your payment to be approved. It'll open automatically.") });
+        setNotice({ kind: 'info', text: L('결제 승인을 기다리고 있어요.\n승인되면 저절로 열려요.', "Waiting for your payment to be approved. It'll open automatically.") });
         return null;
       case 'cancelled':
         if (!hinted.current) setNotice({ kind: 'info', text: cancelHint(Platform.OS) });
@@ -227,8 +227,8 @@ export function useCheckout({ surface, reason, plans, selling }: CheckoutOptions
           text: !outcome.unavailable
             ? outcome.message
             : offers.length > 1 || regular != null
-              ? L('이 상품은 지금 스토어에서 열리지 않아요. 다른 이용권은 살 수 있어요', "This one isn't opening in the store right now. You can still get the others.")
-              : L('이 상품은 지금 스토어에서 열리지 않아요. 잠시 뒤 다시 시도해 주세요', "This one isn't opening in the store right now. Try again in a moment."),
+              ? L('이 상품은 지금 스토어에서 열리지 않아요.\n다른 이용권은 살 수 있어요', "This one isn't opening in the store right now. You can still get the others.")
+              : L('이 상품은 지금 스토어에서 열리지 않아요.\n잠시 뒤 다시 시도해 주세요', "This one isn't opening in the store right now. Try again in a moment."),
         });
         return null;
     }

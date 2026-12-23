@@ -217,7 +217,7 @@ describe('회원', () => {
     await open();
     const text = screen();
     expect(text).toContain('민수님 대화 · 방금 분석 끝');
-    expect(text).toContain('민수님에게 보낼\n추천 답장이 나왔어요');
+    expect(text).toContain('민수님에게 보낼\n추천\u00a0답장이 나왔어요');
     expect(text).toContain('답장 1개 더');
     // 맞는지 확인된 적 없는 성공 숫자로 팔지 않는다
     expect(text).not.toContain('71%');
@@ -294,7 +294,7 @@ describe('회원', () => {
     buy.mockResolvedValue({ status: 'error', message: '스토어 오류', unavailable: true, code: 'query-product', responseCode: 0 });
     await open();
     await press('3,900원으로 지금 열기');
-    expect(screen()).toContain('이 상품은 지금 스토어에서 열리지 않아요. 다른 이용권은 살 수 있어요');
+    expect(screen()).toContain('이 상품은 지금 스토어에서 열리지 않아요.\n다른 이용권은 살 수 있어요');
     expect(screen()).not.toContain('하루 무제한');
     expect(screen()).toContain('9,900원으로 지금 열기');
     expect(events('purchase_error')).toEqual([{ plan: 'day', reason: 'unlock', surface: 'unlock', code: 'query-product', rc: 0, message: '스토어 오류' }]);
@@ -381,12 +381,17 @@ describe('회원', () => {
     expect(locked()).toBe(false);
     expect(screen()).toContain('답장을 열었어요');
     expect(events('sale_offer_start')).toEqual([]);
+    expect(events('offer_seen')).toEqual([]);
   });
 
-  it('이름이 길면 줄이고, 모르면 「그 사람」', async () => {
+  it('이름이 길면 띄어 쓴 데서 자르거나 줄이고, 모르면 「그 사람」', async () => {
     useAppStore.setState({ crushes: { c1: { ...MINSU, name: '가나다라마바사아자차카타' } } });
     await open();
-    expect(screen()).toContain('가나다라마바사아자…님에게 보낼 추천 답장이 나왔어요');
+    expect(screen()).toContain('가나다라마바사아자…님에게 보낼 추천\u00a0답장이 나왔어요');
+    close();
+    useAppStore.setState({ crushes: { c1: { ...MINSU, name: '소개팅 서준 우리 동네' } } });
+    await open();
+    expect(screen()).toContain('소개팅 서준 우리님에게 보낼 추천\u00a0답장이 나왔어요');
     close();
     useAppStore.setState({ crushes: { c1: { ...MINSU, name: '상대' } } });
     await open();
@@ -503,7 +508,7 @@ describe('속마음 결과서', () => {
   it('결과서가 첫 줄이고 하루 이용권 줄은 없다 — 사면 결과서가 열린다', async () => {
     buy.mockImplementation(grants('report'));
     await open({ reason: 'report', messageId: '' });
-    expect(screen()).toContain('민수님 속마음 결과서가\n완성됐어요');
+    expect(screen()).toContain('민수님 속마음\u00a0결과서가\n완성됐어요');
     expect(screen()).toContain(DEEP.headline);
     expect(screen()).toContain('계속 볼 수 있어요 · 오늘 하루 무제한 포함');
     expect(screen()).not.toContain('답장·속마음·연습');
