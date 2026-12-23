@@ -50,7 +50,7 @@ describe('코치가 기억하는 이야기 — 요청과 프롬프트', () => {
       today: '11/6(목)',
     });
     const context = buildContextText(parsed);
-    expect(context).toContain('[코치가 기억하는 이 사람과의 이야기 (오래된 순) — 지난 대화에서 알게 된 사실]\n- 민지는 성수 카페를 좋아함\n- 11/1(토) 첫 만남에서 전시를 봄');
+    expect(context).toContain(`[코치가 기억하는 이 사람과의 이야기 (오래된 순) — 지난 대화에서 알게 된 사실]\n${facts.map((f, k) => `${k + 1}) ${f}`).join('\n')}`);
     expect(context.split('[코치가 기억하는').length).toBe(2);
     expect(context.indexOf('[상대방 프로필]')).toBeLessThan(context.indexOf('[코치가 기억하는'));
     expect(context.indexOf('[코치가 기억하는')).toBeLessThan(context.indexOf('[더 앞선 대화'));
@@ -60,15 +60,16 @@ describe('코치가 기억하는 이야기 — 요청과 프롬프트', () => {
     expect(task).not.toContain('[기억: 남기지 않음]');
   });
 
-  it('지시문: 기억을 이어서 쓰고, 이번 대화까지 고친 전체 목록을 돌려주며, 요청·추측·개인정보는 담지 않는다', () => {
+  it('지시문: 기억을 이어서 쓰고, 새로 알게 된 것만 적고 버릴 줄은 번호로 알리며, 요청·추측·개인정보는 담지 않는다', () => {
     expect(COACH_SYSTEM_PROMPT).toContain('나만의 연애코치');
     expect(COACH_SYSTEM_PROMPT).not.toContain('센딧');
     expect(COACH_SYSTEM_PROMPT).toContain('[코치가 기억하는 이 사람과의 이야기]');
-    expect(COACH_SYSTEM_PROMPT).toContain(`최대 ${MEMORY_MAX}개, 각 40~60자의 짧은 한 문장`);
+    expect(COACH_SYSTEM_PROMPT).toContain('새로** 알게 된 사실만 0~3줄 적으세요. 각 40~60자의 짧은 한 문장');
+    expect(COACH_SYSTEM_PROMPT).toContain('그 번호를 memoryDrop에 적고');
     expect(COACH_SYSTEM_PROMPT).toContain('답장 말투·길이·이모지 같은 사용자의 요청(따로 기억함)');
     expect(COACH_SYSTEM_PROMPT).toContain('확실하지 않은 추측');
     expect(COACH_SYSTEM_PROMPT).toContain('연락처·주소·계좌 같은 개인정보');
-    expect(COACH_SYSTEM_PROMPT).toContain('[기억: 남기지 않음]이면 memory를 빈 배열로');
+    expect(COACH_SYSTEM_PROMPT).toContain('[기억: 남기지 않음]이면 memory와 memoryDrop을 빈 배열로');
   });
 
   it('비밀 상담·다른 답장은 「기억: 남기지 않음」으로 보낸다', () => {
@@ -138,6 +139,23 @@ describe('코치가 기억하는 이야기 — 응답', () => {
     const parsed = CoachAnalysisSchema.safeParse(raw);
     expect(parsed.success).toBe(true);
     expect(parsed.data?.memory).toEqual([]);
+  });
+
+  it('서버는 새로 알게 된 줄만 받아 기존 기억에 합쳐 전체 목록을 돌려준다 — 틀려진 줄은 번호로 뺀다', () => {
+    const ask = (over: object) => {
+      const parsed = parseAiRequest({ crush: { ...crush, memory: facts }, user, tone: 'natural', text: '안녕', today: '12/23(수)', ...over });
+      if (!parsed.ok) throw new Error('요청이 거절됐어요');
+      return buildTask(parsed);
+    };
+    const answer = CoachAnalysisSchema.parse({ ...raw, memory: ['12/24(목) 파스타 약속이 잡힘'], memoryDrop: [3] });
+    const done = ask({}).normalize(answer) as { memory: string[]; memoryDrop: number[] };
+    expect(done.memory).toEqual([facts[0], facts[1], '12/24(목) 파스타 약속이 잡힘']);
+    expect(done.memoryDrop).toEqual([]);
+    // 새로 알게 된 게 없으면 기존 기억 그대로 (앱은 바뀐 게 없다고 본다)
+    expect((ask({}).normalize(CoachAnalysisSchema.parse(raw)) as { memory: string[] }).memory).toEqual(facts);
+    // 비밀 상담·다른 답장·예전 앱(오늘 날짜 없음)에는 돌려주지 않는다
+    expect((ask({ remember: false }).normalize(answer) as { memory: string[] }).memory).toEqual([]);
+    expect((ask({ today: undefined }).normalize(answer) as { memory: string[] }).memory).toEqual([]);
   });
 
   it('예전 서버 응답(memory 없음)은 앱에서 「없음」으로 읽는다 — 빈 목록으로 기억을 지우지 않게', () => {

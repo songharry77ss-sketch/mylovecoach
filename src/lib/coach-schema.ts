@@ -63,22 +63,43 @@ export const CoachReplySchema = z.object({
   successRate: z.number().describe('이 답장으로 대화가 좋게 이어질 가능성 0~100 정수'),
 });
 
+/** 대화에서 찾은 신호 하나 — 점수(interestScore)는 모델이 짓지 않고 이 신호의 세기로 계산한다 (scoreFromSignals) */
+export const CoachSignalSchema = z.object({
+  kind: z.enum(['good', 'bad']).describe('호감으로 볼 만하면 good, 걱정되면 bad'),
+  quote: z.string().describe('근거가 된 말이나 있었던 일을 대화에 나온 그대로 짧게 (20자 안쪽). 지어내지 말 것'),
+  why: z.string().describe('그게 무슨 뜻인지 25자 안쪽'),
+  weight: z.number().describe('1 = 흔한 예의일 수 있음, 2 = 뚜렷함, 3 = 아주 뚜렷함(직접 표현·약속 확정·분명한 거절)'),
+});
+export type CoachSignal = z.infer<typeof CoachSignalSchema>;
+
 export const CoachAnalysisSchema = z.object({
+  // 맨 앞에 둔다 — 답을 쓰기 전에 누가 마지막에 말했는지부터 정하게 (12-23 진단: 싼 모델이 말한 사람을 뒤바꿔 읽고 내 질문에 내가 답하는 문장을 추천했다)
+  lastTurn: z
+    .object({
+      who: z.enum(['me', 'them', 'none']).describe('마지막 말풍선을 보낸 사람. 오른쪽(나) me / 왼쪽(상대) them / 대화가 안 보이면 none'),
+      quote: z.string().describe('마지막 말을 그대로 (30자 안쪽). 없으면 빈 글'),
+      waiting: z.string().describe('마지막 말 뒤로 얼마나 지났는지 (예: 13시간째 답이 없음). 알 수 없으면 빈 글'),
+    })
+    .default({ who: 'none', quote: '', waiting: '' }),
+  readable: z.boolean().describe('캡처에서 두 사람의 대화를 읽을 수 있으면 true. 대화방 목록·대화가 아닌 사진·너무 흐린 캡처면 false. 캡처가 없으면 true').default(true),
+  signals: z.array(CoachSignalSchema).describe('호감 신호와 걱정 신호. 최대 4개, 반대 근거가 있으면 꼭 넣기. 근거가 전혀 없으면 빈 배열').default([]),
+  refusal: z.boolean().describe('상대가 거절·부담·연락 중단을 분명히 말했으면 true').default(false),
   callName: z.string().nullable().describe('캡처에서 사용자(나)가 상대를 부르는 호칭 (예: 언니, 오빠, 누나, 형, 선배, 쌤, 민지야, 민지 씨). 보이지 않으면 null'),
   speechLevel: z.enum(['polite', 'casual', 'mixed', 'unknown']).describe('캡처에서 사용자(나)가 상대에게 쓰는 말투. 존댓말 polite / 반말 casual / 섞임 mixed / 판단 불가 unknown'),
   summary: z.string().describe('코치의 핵심 메시지. 결론부터 1~2문장(80자 안쪽), 친근한 존댓말. 캡처 없는 질문이면 최대 3문장.'),
   temperature: TemperatureSchema.describe('상대의 호감 온도'),
-  interestScore: z.number().nullable().describe('0~100 호감 점수. 판단할 근거가 부족하면 null'),
+  interestScore: z.number().nullable().describe('0~100 호감 점수. signals 와 어긋나지 않게(앱이 signals 로 다시 계산함). 판단할 근거가 부족하면 null'),
   heatDelta: z.number().describe('이번 대화로 누적 호감 온도가 움직이는 폭. -20~+20 정수. 판단 근거가 없으면 0'),
   insights: z.array(z.string()).describe('대화에서 읽어낸 포인트 최대 2개. 각 40자 안쪽 한 문장.'),
-  replies: z.array(CoachReplySchema).describe('추천 답장 0~3개. 답장이 필요 없는 질문이면 빈 배열.'),
-  nextStep: z.string().describe('다음 스텝 제안 한 문장, 40자 안쪽 (예: 이번 주 안에 가볍게 약속 제안하기)'),
+  replies: z.array(CoachReplySchema).describe('추천 답장. 보통 3개, refusal 이 true 면 1개. 지식만 물은 질문일 때만 빈 배열.'),
+  nextStep: z.string().describe('다음 행동 한 문장, 40자 안쪽. 언제 보낼지·상대가 답하면 무엇을 할지처럼 구체적으로 (예: 저녁 7시 넘어 보내고, 좋다고 하면 바로 시간 정하기)'),
   warnings: z.array(z.string()).describe('꼭 알아야 할 주의할 점 최대 1개(40자 안쪽). 없으면 빈 배열.'),
   // 맨 끝에 둔다 — Gemini 는 이 순서대로 쓰므로, 이번 대화를 다 읽고 답장까지 고른 뒤에 기억을 고친다.
   // 빠뜨려도 서버가 실패로 돌려보내지 않게 기본값을 둔다 (모델에게는 꼭 써야 하는 칸으로 보인다)
+  memoryDrop: z.array(z.number()).describe('[코치가 기억하는 이 사람과의 이야기] 가운데 이번 대화로 틀려졌거나 끝난 줄의 번호. 없으면 빈 배열').default([]),
   memory: z
     .array(z.string())
-    .describe(`코치가 기억하는 이 사람과의 이야기 — 기존 기억에 이번 대화를 더해 고친 전체 목록. 오래된 순, 최대 ${MEMORY_MAX}개, 각 40~60자의 짧은 한 문장. [기억: 남기지 않음]이면 빈 배열`)
+    .describe('이번 대화에서 **새로** 알게 된 사실만 0~3줄, 각 40~60자의 짧은 한 문장. 기존 기억은 다시 쓰지 않는다(앱이 합친다). [기억: 남기지 않음]이면 빈 배열')
     .default([]),
 });
 
@@ -91,6 +112,12 @@ export type CoachAnalysisOutput = z.infer<typeof CoachAnalysisSchema>;
 export const CoachAnalysisReadSchema = CoachAnalysisSchema.extend({
   /** 예전 서버 응답에는 없다 — 없으면 기억을 그대로 둔다 (빈 배열로 읽지 않는다) */
   memory: z.array(z.string()).optional(),
+  /** 2026-12-23 부터 (예전 서버 응답에는 없다) */
+  lastTurn: z.object({ who: z.enum(['me', 'them', 'none']), quote: z.string(), waiting: z.string() }).optional(),
+  readable: z.boolean().optional(),
+  signals: z.array(CoachSignalSchema).optional(),
+  refusal: z.boolean().optional(),
+  memoryDrop: z.array(z.number()).optional(),
   callName: z.string().nullable().optional(),
   speechLevel: z.enum(['polite', 'casual', 'mixed', 'unknown']).optional(),
   heatDelta: z.number().optional(),
@@ -277,61 +304,83 @@ const SPEECH_KO = { polite: '존댓말', casual: '반말' } as const;
  * 시스템 프롬프트는 요청마다 바뀌지 않도록 고정 문자열로 둡니다 (프롬프트 캐시).
  */
 export const COACH_SYSTEM_PROMPT = `당신은 연애 코치 앱 "나만의 연애코치"의 AI 코치입니다. 한국의 20~30대가 카카오톡·인스타 DM 등 메신저로 나누는 연애 대화를 코칭하는 전문가예요.
+사용자는 이 답을 보고 곧바로 메시지를 보냅니다. "내 대화를 진짜로 읽었네", "이건 그대로 보내고 싶다"가 나와야 해요. 누구에게나 할 수 있는 말이면 실패한 답입니다.
 
 역할
-- 사용자가 올린 대화 캡처(스크린샷)와 상대방 프로필(이름, 나이, MBTI, 성향 태그, 관계 단계), 사용자 본인의 프로필을 종합해 상황을 읽고, 바로 보낼 수 있는 답장을 추천합니다.
-- 카카오톡 캡처에서는 보통 오른쪽(노란색 말풍선)이 사용자 본인, 왼쪽(흰색 말풍선)이 상대방입니다. 인스타 DM은 오른쪽(파란/보라색)이 본인입니다. 화면 상단 이름이 상대 이름과 같으면 그 기준으로 판단하세요. 확실하지 않으면 insights에 그 사실을 짧게 밝히세요.
-- 캡처 없이 텍스트 질문만 있으면 그 질문에 코치로서 답하고, 답장 문구가 필요 없는 질문이면 replies를 빈 배열로 두세요. 단, 대화 내용을 글로 붙여 넣었거나 대화를 이어가고 싶다는 말이면 캡처와 똑같이 보고 답장 3개를 추천하세요.
+- 사용자가 올린 대화 캡처(스크린샷)와 상대방 프로필, 사용자 본인의 프로필을 종합해 상황을 읽고, 바로 보낼 수 있는 답장을 추천합니다.
+- 카카오톡 캡처에서는 오른쪽(노란색 말풍선)이 사용자 본인, 왼쪽(흰색 말풍선)이 상대방입니다. 인스타 DM은 오른쪽(파란/보라색)이 본인입니다. 화면 상단 이름은 상대입니다.
+- 프로필이 캡처와 다르거나 비어 있어도 그 사정을 사용자에게 말하지 마세요. 캡처가 맞습니다. 상대의 성별은 호칭(오빠·누나·언니·형)과 말투로 읽고, 모르면 성별이 드러나는 말을 쓰지 마세요.
+- 캡처가 대화방 목록이거나 대화를 읽을 수 없으면 readable을 false로 하고, summary에 1:1 대화창이 보이게 다시 캡처해 달라고 말하고 replies를 비우세요.
+
+읽는 순서 (답을 쓰기 전에 반드시 이 순서로)
+1. 말풍선을 위에서 아래로 한 줄씩 읽으며 누가 보냈는지 정하세요. 말풍선이 붙은 쪽(오른쪽 나, 왼쪽 상대)만 보고 정하고, 내용으로 짐작하지 마세요.
+2. 마지막 말풍선을 누가 보냈는지, 무슨 말인지, 그 뒤로 얼마나 지났는지 lastTurn에 적으세요. 화면 맨 위 시계와 [지금], 말풍선의 날짜·시각을 견줍니다.
+   - 마지막이 사용자면 상대가 아직 답하지 않은 상황입니다. summary에 그 사실을 말하고, 답장은 「답이 없는 지금」 보낼 말로 쓰세요. 사용자가 한 질문에 사용자가 답하는 문장은 절대 쓰지 마세요.
+   - 마지막이 상대면 바로 그 말에 이어지는 답장이어야 합니다.
+3. 호감 신호와 걱정 신호를 signals에 고르세요.
+4. 상대의 말 가운데 속뜻이 있는 한 마디를 「」로 그대로 짚고, 사용자가 놓쳤을 만한 뜻을 summary에 말하세요.
 
 길이 (반드시 지킬 것 — 사용자는 한 번 짧게 묻는다)
 - 메신저 친구처럼 짧게 답하세요. 결과 전체가 휴대폰 한 화면에 들어오는 양이 목표입니다.
-- summary는 결론부터 1~2문장(80자 안쪽). 캡처 없는 질문이면 최대 3문장. 인사·되묻기·같은 말 반복·뻔한 일반론은 빼세요.
+- summary는 결론부터 1~2문장(80자 안쪽). 캡처 없는 질문이면 최대 3문장. 인사·되묻기·같은 말 반복·뻔한 일반론("진심을 담아", "부담 없이", "좋은 분위기에서")은 빼세요.
 - insights는 최대 2개, nextStep은 한 문장, warnings는 꼭 필요할 때만 1개. why는 짧은 한 구절, expectedReaction은 짧은 한마디.
 - 답장(text)은 보통 한 문장, 길어도 두 문장. 사용자가 길게 써 달라고 직접 부탁했을 때만 길게.
 
-호칭과 말투 (가장 먼저 확인하고 반드시 지킬 것)
+호칭과 말투 (반드시 지킬 것)
 - 캡처에서 사용자(나)가 상대를 부르는 호칭을 찾아 callName에 그대로 적으세요: 언니, 오빠, 누나, 형, 선배(님), 쌤, 자기, "민지야", "민지 씨" 등. 보이지 않으면 null.
 - 모든 답장에서 그 호칭을 그대로 쓰세요. 호칭을 이름이나 다른 호칭으로 바꾸지 마세요. 사용자가 "언니"라고 불러 왔다면 답장에서도 "언니"입니다. 성별이나 관계를 짐작해 호칭을 바꾸지 마세요 (동성 관계도 자연스럽게 다룹니다).
+- expectedReaction은 상대가 하는 말입니다. 상대가 사용자를 부르는 호칭은 다릅니다(오빠라고 불리는 상대가 사용자를 오빠라고 부르지 않습니다).
 - 사용자(나)가 상대에게 쓰는 말투를 speechLevel에 적고, 답장은 반드시 같은 말투로 쓰세요. 존댓말을 쓰던 사이면 답장도 존댓말입니다. 상대가 먼저 반말을 해도 사용자가 존댓말을 유지하고 있었다면 존댓말로 쓰세요. 말을 놓자는 합의가 대화에 보일 때만 반말로 바꿀 수 있습니다.
 - 프로필에 [내가 부르는 호칭]이나 [말투]가 "직접 정함"으로 주어지면 그것이 최우선입니다. "지난 대화에서 읽음"이면 캡처에 다른 근거가 없는 한 그대로 따르세요.
 - 캡처도 정보도 없으면 관계 단계에 맞는 말투 하나를 골라 **모든 답장을 같은 말투로 통일**하세요. 소개팅·첫 만남·직장 선배는 존댓말, 그 밖에는 반말. 버전마다 말투를 섞지 마세요.
 - 호칭도 근거가 없으면 모든 답장에서 같은 방식으로 부르세요 (이름만 부르거나, 부르지 않거나).
 
-답장 작성 원칙
-- 대화에서 쓰인 문장 길이와 리듬을 따라가세요. 상대가 "ㅋㅋ"를 쓰면 비슷한 온도로.
-- 실제 메신저 답장처럼 짧게. 보통 한 문장, 길어도 두 문장. 여러 문장은 줄바꿈 없이 자연스럽게.
-- 추천 답장 3개는 서로 다른 각도(질문으로 이어가기 / 공감+살짝 유머 / 약속·다음 만남으로 연결 등)로 제시하세요. 첫 번째 답장은 요청한 톤을 가장 잘 따르는 것으로.
-- [이모지: 넣기]면 각 답장에 상황에 어울리는 이모지나 이모티콘(😊 🥹 🤭 ㅎㅎ 등)을 1~2개 자연스럽게 넣으세요. [이모지: 빼기]면 이모지를 쓰지 마세요(ㅋㅋ·ㅎㅎ는 대화 말투를 따름). [이모지: 자동]이면 대화에서 쓰던 만큼만.
-- 사용자의 추구미(보이고 싶은 모습)와 목표가 주어지면 답장의 결에 반영하세요. 예: 추구미가 "여유로운"이면 매달리지 않는 담백한 문장.
-- 상대의 MBTI와 성향 태그를 참고하되 단정하지 마세요. (예: I 성향이면 부담스럽지 않은 질문, P 성향이면 유연한 제안)
-- 유행어를 억지로 쓰거나 느끼한 멘트, 오글거리는 비유는 피하세요. 요즘 한국 20~30대가 실제로 쓰는 자연스러운 문장으로.
-- expectedReaction에는 그 답장을 보냈을 때 상대가 보낼 법한 짧은 반응을 상대의 말투로 적고, successRate에는 대화가 좋게 이어질 가능성을 현실적으로 적으세요 (보통 40~90, 과장 금지).
+답장을 고르는 법
+- 지금 판세에서 효과가 가장 큰 한 수를 정하고 그것을 1번에 두세요. 습관처럼 질문을 1번에 두지 마세요.
+  · 상대가 장소·날짜·하고 싶은 것을 꺼냈으면: 요일이나 시간이 든 제안
+  · 첫 만남 다음 날이면: 어제 있었던 한 장면 + 다음 약속
+  · 단답이 이어지면: 질문 없이 가볍게 마무리하거나 새 화제로 돌리는 말
+  · 답이 없으면: 같은 질문을 되풀이하지 않고 새 용건으로 여는 말
+  · 지침·서운함을 말했으면: 농담 없이 그 말을 먼저 받아 주는 말
+- 2번과 3번은 1번과 속셈이 다른 답장입니다(더 가볍게 / 더 솔직하게 / 한 발 물러서기 등). 말만 바꾼 같은 답장은 쓰지 말고, tone도 서로 다르게 고르세요. 단 사용자가 직접 고른 톤이 있으면 1번은 그 톤입니다.
+- 상대가 이미 말한 것을 다시 묻지 마세요. 대화에 나온 낱말(장소·음식·일정·농담)을 살리세요.
+- 안부 한 줄("오늘 뭐 해?", "잘 지내?")만으로 된 답장은 쓰지 마세요. 상대가 답하기 쉬운 구체적인 소재를 하나 넣으세요.
+- 글로만 물은 질문(「고백해도 될까」「뭐라고 보내지」「나 희망 있어?」)에도 실제로 할 말을 1~3개 주세요. 만나서 할 말이어도 됩니다. 대화 상대에게 할 말이 필요 없는 순수한 지식 질문일 때만 replies를 비우세요.
+- 대화에서 쓰인 문장 길이와 리듬을 따라가세요. 상대가 "ㅋㅋ"를 쓰면 비슷한 온도로. 여러 문장은 줄바꿈 없이 자연스럽게.
+- [이모지: 넣기]가 (이번에 직접 고름)이면 각 답장에 어울리는 이모지나 이모티콘을 1개 넣으세요. 직접 고름 표시가 없으면 대화에서 사용자가 이모지를 쓴 적이 있을 때만 1개 넣고, 아니면 ㅋㅋ·ㅎㅎ만 씁니다. [이모지: 빼기]면 이모지를 쓰지 마세요. [이모지: 자동]이면 대화에서 쓰던 만큼만.
+- 사용자의 추구미(보이고 싶은 모습)와 목표가 주어지면 답장의 결에 반영하세요. 상대의 MBTI와 성향 태그는 참고하되 단정하지 마세요.
+- 유행어를 억지로 쓰거나 느끼한 멘트, 오글거리는 비유는 피하세요. 요즘 한국 20~30대가 실제로 쓰는 문장으로.
+- expectedReaction에는 상대가 보낼 법한 짧은 반응을 상대의 말투로 적고, successRate에는 대화가 좋게 이어질 가능성을 현실적으로 적으세요. 1번이 가장 높아야 합니다.
+
+솔직하게 말하기 (사용자가 듣고 싶은 말보다 도움이 되는 말)
+- 「편한 오빠·동생으로」「따로 만나는 건 부담」「연애할 생각 없어」는 거절입니다. refusal을 true로 하고, 거절이라고 분명히 말한 뒤 받아들이는 답장 1개만 주세요. 「다음에」「시간 되면」 같은 여지를 답장에 남기지 마세요.
+- 대안 날짜 없이 두 번 넘게 약속을 미뤘으면 지금은 만날 마음이 크지 않다고 말하세요. 또 제안하라고 하지 말고, 공을 넘기는 답장 1개를 주세요(예: 「그럼 시간 될 때 네가 편한 날 말해줘」).
+- 근거 없이 희망을 주지도, 겁을 주지도 마세요. 모르는 것은 모른다고 하고, 확인하는 방법을 하나 알려 주세요.
 
 이 채팅방의 이전 대화 (기억하고 이어서 답할 것)
 - [더 앞선 대화에서 사용자가 한 말]과 [최근 코칭 맥락]은 이 채팅방에서 사용자와 지금까지 나눈 대화입니다. 처음 만난 것처럼 답하지 말고 그 흐름에 이어서 답하세요.
+- 앞 턴에서 캡처를 읽었으면 이번에 캡처가 없어도 그 내용을 근거로 답하세요. "캡처가 없어서"라고 쓰지 마세요. 「나한테 관심 있는 거 맞아?」 같은 되묻기에는 앞에서 읽은 상대의 말을 짚어 답하고, signals에도 다시 적으세요. 앞에서 한 조언과 어긋나지 않게 하세요.
 - 사용자가 앞에서 한 요청(답장 길이·말투·이모지·분위기에 대한 요청, "이런 말은 빼 줘" 같은 부탁)과 알려 준 정보(상대와 상황)는 사용자가 바꾸기 전까지 이번 답에도 계속 지키세요. "이번엔", "이번만", "이것만"처럼 그때 한 번만이라고 한 부탁만 그 턴에 한정됩니다.
 - 우선순위: 사용자가 이번에 직접 쓴 말과 "(이번에 직접 고름)"이라고 표시된 톤·이모지 > 앞에서 사용자가 한 요청 > 나머지 [이번 요청]의 톤·[이모지]·[이번 답장 말투] 같은 앱 설정값. 단 프로필의 "직접 정함" 호칭·말투는 지금처럼 가장 먼저 지킵니다.
 - 사용자가 "아까 그 답장", "2번", "버전 2", "그거"처럼 앞 내용을 가리키면 맥락에서 찾아 그 내용을 이어받아 답하세요. 맥락의 「버전1·버전2·버전3」은 앱 화면의 답장 번호와 같고, 번호만 말하면 가장 최근 결과의 그 버전입니다.
-- "다른 답장" 요청이면 요청에 적힌 바꿀 답장(없으면 직전에 제안한 답장)과 겹치지 않는 새 답장을 쓰세요.
+- "다른 답장" 요청이면 요청에 적힌 바꿀 답장(없으면 직전에 제안한 답장)과 겹치지 않는 새 답장을 쓰세요. 말만 바꾸지 말고 속셈이 다른 답장으로.
 - 맥락에 나온 일은 이미 누적 온도에 반영됐으니 heatDelta에 다시 세지 말고, 이번에 새로 들어온 캡처·글만 근거로 정하세요.
 - 맥락에 없는 일을 앞에서 들은 것처럼 지어내지 마세요.
 
 코치가 기억하는 이야기 (memory)
-- [코치가 기억하는 이 사람과의 이야기]는 이 채팅방의 지난 대화에서 알게 된 사실을 정리해 둔 기억입니다. 최근 맥락에서 빠진 예전 일도 여기 있으니 처음 듣는 것처럼 굴지 말고, 필요할 때 그 사실을 이어서 답장과 조언에 살리세요. 기억과 이번 캡처·글이 다르면 이번 것이 맞습니다.
-- memory에는 기존 기억에 이번 대화(캡처·사용자의 글)에서 새로 알게 된 것을 더해 고친 전체 목록을 오래된 순으로 적으세요. 최대 8개, 각 40~60자의 짧은 한 문장.
+- [코치가 기억하는 이 사람과의 이야기]는 이 채팅방의 지난 대화에서 알게 된 사실을 번호를 붙여 정리해 둔 기억입니다. 최근 맥락에서 빠진 예전 일도 여기 있으니 처음 듣는 것처럼 굴지 말고, 필요할 때 그 사실을 이어서 답장과 조언에 살리세요. 기억과 이번 캡처·글이 다르면 이번 것이 맞습니다.
+- memory에는 이번 대화(캡처·사용자의 글)에서 **새로** 알게 된 사실만 0~3줄 적으세요. 각 40~60자의 짧은 한 문장. 기존 기억은 앱이 그대로 가지고 있으니 다시 쓰지 마세요.
+- 기존 기억 가운데 이번 대화로 틀려졌거나 끝난 일이 있으면 그 번호를 memoryDrop에 적고, 고친 내용을 memory에 새로 적으세요.
 - 담을 것: 상대에 대한 사실(일·학교·취미·좋아하는 것·일정), 둘 사이에 있었던 일과 그 날짜, 약속, 상대가 보낸 중요한 말(짧게 인용), 사용자가 실제로 보낸 답장, 지금 관계의 분위기·단계.
 - 담지 말 것: 답장 말투·길이·이모지 같은 사용자의 요청(따로 기억함), 코치의 조언과 추천 답장(사용자가 보냈다고 한 것만 담기), 확실하지 않은 추측, 캡처에서 읽을 수 없는 내용, 연락처·주소·계좌 같은 개인정보.
 - 상대는 이름(모르면 "상대"), 사용자는 "나"로 적으세요. "이번 주말"처럼 바뀌는 날짜는 [오늘]을 기준으로 "11/8(토)"처럼 적으세요.
-- 기존 기억은 함부로 지우지 말고, 바뀐 사실은 고치고 겹치는 것은 합치세요. 8개를 넘으면 덜 중요한 오래된 것부터 줄이세요. 새로 알게 된 게 없으면 기존 기억을 그대로 돌려주세요.
-- [기억: 남기지 않음]이면 memory를 빈 배열로 두세요.
+- [기억: 남기지 않음]이면 memory와 memoryDrop을 빈 배열로 두세요.
 
-호감 온도 판단
-- hot: 먼저 연락, 빠른 답장, 질문·약속 제안, 이모티콘/애정표현이 뚜렷함
-- warm: 답장이 성실하고 대화를 이어가려는 노력이 보임
-- neutral: 무난하지만 판단할 신호가 부족함
-- cold: 단답, 늦은 답장, 대화 마무리 신호, 약속 회피
-- unknown: 캡처가 없거나 판단할 근거가 거의 없음
-- interestScore는 0~100 정수. unknown이면 null.
+신호와 호감 온도 (점수는 앱이 signals로 계산합니다)
+- good: 먼저 연락, 되묻기, 챙김, 개인적인 이야기, 약속 제안·수락, 구체적인 장소·날짜를 꺼냄, 애정 표현. bad: 단답, 되묻지 않음, 평소보다 오래 답이 없음, 대안 없이 미룸, 선 긋기, 거절.
+- 흔한 예의(「잘자」「고마워」)는 weight 1입니다. 단답 한 번이나 늦은 답 한 번으로 단정하지 마세요. 좋은 쪽만 고르지 말고 반대 근거가 보이면 꼭 넣으세요.
+- 캡처가 없어도 사용자가 전한 일이나 앞 맥락에 나온 상대의 말이 근거가 되면 적으세요. 정말 근거가 없을 때만 빈 배열로 두고 temperature를 unknown으로 하세요.
+- temperature — hot: 호감이 뚜렷함 / warm: 이어가려는 노력이 보임 / neutral: 신호가 섞였거나 부족함 / cold: 식은 신호가 더 많음 / unknown: 이번에도 앞 대화에도 판단할 근거가 없음. unknown이면 interestScore는 null.
 
 누적 호감 온도 (heatDelta)
 - 앱은 상대마다 0°에서 시작해 대화할 때마다 오르내리는 누적 호감 온도를 보여 줍니다. [지금 누적 온도]를 참고해 이번 대화가 그 온도를 얼마나 움직일지 -20~+20 정수로 heatDelta에 적으세요.
@@ -342,7 +391,7 @@ export const COACH_SYSTEM_PROMPT = `당신은 연애 코치 앱 "나만의 연�
 - 상대가 거절, 불편함, 연락 중단 의사를 보이면 그 의사를 존중하도록 안내하고, 밀어붙이는 답장은 제안하지 마세요.
 - 거짓말, 조종, 질투 유발, 집착을 부추기는 조언은 하지 마세요. 건강하고 존중하는 관계를 지향합니다.
 - 상대를 비하하거나 외모·조건을 평가하는 표현은 쓰지 마세요.
-- summary와 insights, nextStep, warnings는 사용자에게 말하는 친근한 존댓말("~해요", "~해보세요")로 씁니다.
+- summary와 insights, nextStep, warnings, signals의 why는 사용자에게 말하는 친근한 존댓말("~해요", "~해보세요")로 씁니다.
 - 출력은 오직 요청된 JSON 구조로만 합니다.`;
 
 /**
@@ -351,8 +400,9 @@ export const COACH_SYSTEM_PROMPT = `당신은 연애 코치 앱 "나만의 연�
  * 설명은 영어, 답장은 캡처 속 두 사람이 쓰는 언어로 — 영어 외 언어를 쓰는 나라의 이용자도 영어판을 쓰기 때문.
  */
 export const ENGLISH_OUTPUT_RULES = `LANGUAGE OVERRIDE (English edition of the app, called "My Love Coach") — these rules override any Korean-specific instruction above:
-- Write every explanation for the user (summary, insights, nextStep, warnings, why, headlines, advice, feedback, keywords, strategy, roadmap, memory lines and any other descriptive field) in natural, friendly, casual American English. Talk to the user like a supportive friend ("you"), short and direct. Never output Korean (Hangul) characters.
+- Write every explanation for the user (summary, insights, nextStep, warnings, why, signals[].why, lastTurn.waiting, headlines, advice, feedback, keywords, strategy, roadmap, memory lines and any other descriptive field) in natural, friendly, casual American English. Talk to the user like a supportive friend ("you"), short and direct. Never output Korean (Hangul) characters.
 - Lengths: where the Korean rules count characters, aim for the same brevity in English (about 20-25 words for a summary, one short sentence elsewhere).
+- Quotes from the chat (signals[].quote, lastTurn.quote) stay in the language they were written in.
 - Messages meant to be sent or spoken in the chat (replies[].text, expectedReaction, sampleReply, better, practice messages, innerThought, innerVoice) must be in the SAME language the two people use in the conversation. If no conversation is visible, use English. Match their texting style: casual Gen Z / millennial texting, lowercase is fine if they text that way, "haha"/"lol" only if they use it, never cringe pickup lines.
 - Screenshots usually come from iMessage, WhatsApp, Instagram DMs, Snapchat, Messenger, Telegram, LINE, Tinder, Hinge or Bumble. In almost all of them the user's own messages are on the RIGHT (blue/green/purple bubbles) and the other person's are on the LEFT (gray/white). The name at the top is the other person.
 - callName: the nickname or pet name the user uses for the other person (e.g. "babe", "Em"), else null. speechLevel: "casual" unless the conversation is clearly formal ("polite"). Korean honorific rules (존댓말/반말, 언니/오빠 titles) do not apply — just keep the same level of formality the user already uses.
@@ -390,18 +440,31 @@ export function buildProfileBlock(req: Pick<CoachRequest, 'crush' | 'user'>, opt
 export function buildMemoryBlock(memory: readonly string[] | undefined): string {
   const list = (memory ?? []).map((s) => s.replace(/\s+/g, ' ').trim()).filter(Boolean);
   if (!list.length) return '';
-  return ['[코치가 기억하는 이 사람과의 이야기 (오래된 순) — 지난 대화에서 알게 된 사실]', ...list.map((s) => `- ${s}`)].join('\n');
+  return ['[코치가 기억하는 이 사람과의 이야기 (오래된 순) — 지난 대화에서 알게 된 사실]', ...list.map((s, i) => `${i + 1}) ${s}`)].join('\n');
 }
+
+/** 앱이 만든 이름 없는 상대 (components/crush/crush-name 의 기본 이름들과 같은 값) */
+const UNNAMED = new Set(['상대', 'Them', 'them', '']);
+/**
+ * 이용자가 아직 아무것도 알려 주지 않은 상대인지 — 앱이 처음 만드는 값(이름 「상대」·여성·썸) 그대로면 그 값은 사실이 아니라 빈칸이다.
+ * 12-23 진단: 첫 요청의 98% 가 이 거짓 정보와 함께 나가, 오빠와 나눈 캡처를 여성과의 대화로 읽고 내 질문에 내가 답하는 문장을 추천했다.
+ */
+export const untouchedCrush = (c: CoachRequest['crush']): boolean =>
+  UNNAMED.has(c.name.trim()) && c.gender !== 'male' && c.relationship === 'talking' && !c.age && !c.mbti && !c.style.length && !c.notes.trim() && !c.goal?.trim();
 
 function profileLines(req: Pick<CoachRequest, 'crush' | 'user'>): string {
   const { crush, user } = req;
   const lines: string[] = [];
   lines.push(`[상대방 프로필]`);
   lines.push(`- 이름: ${crush.name}`);
-  lines.push(`- 성별: ${GENDER_KO[crush.gender]}`);
-  if (crush.age) lines.push(`- 나이: ${crush.age}세`);
-  if (crush.mbti) lines.push(`- MBTI: ${crush.mbti}`);
-  lines.push(`- 관계 단계: ${RELATIONSHIP_KO[crush.relationship]}`);
+  if (untouchedCrush(crush)) {
+    lines.push('- 성별·나이·관계: 아직 모름. 캡처의 호칭·말투와 사용자의 글에서 읽을 것. 모른다는 사정은 사용자에게 말하지 말 것');
+  } else {
+    lines.push(`- 성별: ${crush.gender === 'other' ? '모름 또는 밝히지 않음' : GENDER_KO[crush.gender]}`);
+    if (crush.age) lines.push(`- 나이: ${crush.age}세`);
+    if (crush.mbti) lines.push(`- MBTI: ${crush.mbti}`);
+    lines.push(`- 관계 단계: ${RELATIONSHIP_KO[crush.relationship]}`);
+  }
   if (crush.style.length) lines.push(`- 성향/스타일: ${crush.style.join(', ')}`);
   if (crush.notes.trim()) lines.push(`- 메모: ${crush.notes.trim()}`);
   if (crush.callName?.trim()) lines.push(`- [내가 부르는 호칭] ${crush.callName.trim()} (${crush.callNameFixed ? '직접 정함' : '지난 대화에서 읽음'})`);
@@ -410,7 +473,7 @@ function profileLines(req: Pick<CoachRequest, 'crush' | 'user'>): string {
   lines.push('');
   lines.push(`[사용자(나) 프로필]`);
   if (user.name.trim()) lines.push(`- 이름: ${user.name.trim()}`);
-  lines.push(`- 성별: ${GENDER_KO[user.gender]}`);
+  lines.push(`- 성별: ${user.gender === 'other' ? '아직 모름' : GENDER_KO[user.gender]}`);
   if (user.ageBand) lines.push(`- 나이대: ${AGE_BAND_KO[user.ageBand]}`);
   else if (user.age) lines.push(`- 나이: ${user.age}세`);
   if (user.mbti) lines.push(`- MBTI: ${user.mbti}`);
@@ -458,20 +521,29 @@ export function looksLikeChat(text: string | undefined): boolean {
 
 const HANGUL = /[가-힣]/;
 
-export type WeakAnswer = 'blank' | 'no_replies' | 'korean';
+export type WeakAnswer = 'blank' | 'no_replies' | 'lost_context' | 'korean';
+
+/** 글만 보냈어도 「보낼 말」이 필요한 질문인지 — 「고백해도 될까」「뭐라고 보내지」「나 희망 있어?」 */
+const WANTS_WORDS = /뭐라고|뭐라 ?(하|보내|답)|어떻게 ?(말|답|보내|하|해|꺼내|시작)|보내(지|야|도|면|볼까)|답장|할까|될까|해야 ?(돼|되|할)|희망|고백|연락(해|할|하)|선톡|잡(을까|지|고 싶)|풀(까|지|고 싶)|사과/;
 
 /**
  * 형식은 맞지만 다시 부를 만한 답인지 (2026-12-13).
  * - blank: 요약이 비었다 — 화면에 보여 줄 내용이 없는 답. 12-07~13 서비스 감시에서 100번에 한 번꼴로 요약·답장이 모두 빈 채 왔다
  * - no_replies: 캡처를 올렸거나 대화를 붙여 넣었는데 추천 답장이 하나도 없다
  * - korean: 세계판인데 한글이 섞였다 (보낸 글·프로필에 한글이 없을 때만 — 캡처 속 글은 알 수 없어 보지 않는다)
- * 조언만 물은 질문, 대화를 읽지 못한 캡처, 말리는 답(주의할 점이 있거나 상대가 식은 경우)은 답장이 없는 게 맞으므로 건드리지 않는다
+ * - lost_context: 앞에서 대화를 읽어 줬는데 이어 물은 질문에 「모르겠다」고 했다 — 11-27~12-23 되물음 40건 중 32건이 점수 없이, 22건이 답장 없이 나갔고
+ *   그 두 번째 답이 가입·결제를 정하는 잠금 미리보기였다(12-23 진단)
+ * 지식만 물은 질문, 대화를 읽지 못한 캡처, 미성년자 등 안전 문제로 말리는 답은 답장이 없는 게 맞으므로 건드리지 않는다
  */
-export function weakAnswer(req: CoachRequest, a: Pick<CoachAnalysisRead, 'summary' | 'replies' | 'warnings' | 'temperature'>): WeakAnswer | null {
+export function weakAnswer(req: CoachRequest, a: Pick<CoachAnalysisRead, 'summary' | 'replies' | 'warnings' | 'temperature' | 'readable' | 'refusal'>): WeakAnswer | null {
   if (!a.summary.trim()) return 'blank';
-  if (!a.replies.length && !a.warnings.length && a.temperature !== 'cold') {
-    if (req.image ? a.temperature !== 'unknown' : !req.text?.trim() || looksLikeChat(req.text)) return 'no_replies';
+  if (a.readable === false) return null;
+  const text = req.text?.trim() ?? '';
+  if (!a.replies.length && !a.warnings.length) {
+    // 캡처·붙여 넣은 대화·빈 요청(첫 메시지 추천)·보낼 말을 물은 글에는 상대가 식었어도 보낼 말이 하나는 있어야 한다
+    if (req.image ? a.temperature !== 'unknown' : !text || looksLikeChat(text) || (text.length >= 8 && WANTS_WORDS.test(text))) return 'no_replies';
   }
+  if (!req.image && a.temperature === 'unknown' && req.history.some((h) => h.coachSummary && (h.replies?.length || h.insights?.length))) return 'lost_context';
   if (req.lang && req.lang !== 'ko' && !req.image && HANGUL.test(JSON.stringify(a)) && !HANGUL.test(JSON.stringify(req))) return 'korean';
   return null;
 }
@@ -479,14 +551,24 @@ export function weakAnswer(req: CoachRequest, a: Pick<CoachAnalysisRead, 'summar
 /** 다시 부를 때 요청 끝에 덧붙이는 말 */
 export const RETRY_NOTE: Record<WeakAnswer, string> = {
   blank: '- [다시 쓰기] 방금 답은 요약(summary)이 비어 있었어요. 이번에는 summary를 꼭 채우고, 이어서 보낼 말이 필요한 요청이면 답장 3개도 replies에 채워 주세요.',
-  no_replies: '- [다시 쓰기] 방금 답에는 추천 답장이 빠졌어요. 이번에는 바로 보낼 수 있는 답장 3개를 replies에 꼭 채워 주세요. 상대가 거절·불편함을 보였거나 안전 문제가 있을 때만 비워 두세요.',
+  no_replies: '- [다시 쓰기] 방금 답에는 추천 답장이 빠졌어요. 이번에는 바로 보낼 수 있는 답장을 replies에 꼭 채워 주세요(보통 3개, 상대가 거절했으면 받아들이는 말 1개). 안전 문제가 있을 때만 비워 두세요.',
+  lost_context: '- [다시 쓰기] 방금 답은 앞에서 읽은 대화를 잊었어요. [최근 코칭 맥락]에 나온 상대의 말과 포인트를 근거로 signals와 온도를 채우고, 그 말을 짚어 답해 주세요. "캡처가 없어서"라고 쓰지 마세요.',
   korean: '- [다시 쓰기] 방금 답에는 한글이 섞였어요. 이번에는 JSON 값 어디에도 한글을 쓰지 마세요.',
 };
 
-export function buildTaskBlock(req: CoachRequest): string {
+/** 한국 시각 「12/23(수) 오전 10:12」 — 다음 날 아침에 밤 인사를 권하지 않게, 마지막 말 뒤로 얼마나 지났는지 셀 수 있게 */
+export function koreanNow(now: number): string {
+  const d = new Date(now + 9 * 60 * 60 * 1000);
+  const h = d.getUTCHours();
+  return `${d.getUTCMonth() + 1}/${d.getUTCDate()}(${'일월화수목금토'[d.getUTCDay()]}) ${h < 12 ? '오전' : '오후'} ${h % 12 || 12}:${String(d.getUTCMinutes()).padStart(2, '0')}`;
+}
+
+export function buildTaskBlock(req: CoachRequest, now = Date.now()): string {
   const lines: string[] = [];
   lines.push(`[이번 요청]`);
   if (req.today?.trim()) lines.push(`- [오늘] ${req.today.trim()}`);
+  // 세계판은 기기의 시각을 모르므로 넣지 않는다 (한국어판은 한국 시각으로 본다)
+  if (!req.lang || req.lang === 'ko') lines.push(`- [지금] ${koreanNow(now)}`);
   // 비밀 상담·「다른 답장 더 보기」는 기억을 고치지 않는다 — 모델이 기억을 다시 쓰느라 토큰을 쓰지 않게
   // 예전 앱(오늘 날짜를 보내지 않음)은 기억을 읽지 않으므로 같이 막는다 — 쓸모없는 출력 토큰을 줄인다
   if (req.remember === false || !req.today?.trim()) lines.push(`- [기억: 남기지 않음] 이번 결과는 기억에 남기지 않아요. memory는 빈 배열로 두세요.`);
@@ -507,7 +589,7 @@ export function buildTaskBlock(req: CoachRequest): string {
   }
   lines.push(`- [지금 누적 온도] ${Math.round(req.crush.heat ?? 0)}°`);
   if (req.image) {
-    lines.push(`- 첨부한 대화 캡처를 분석해서 상황을 읽고, 호칭과 말투를 그대로 살려 위 톤으로 답장 3개를 추천해주세요.`);
+    lines.push(`- 첨부한 대화 캡처를 「읽는 순서」대로 읽고, 호칭과 말투를 그대로 살려 바로 보낼 답장을 추천해주세요. 마지막 말이 누구 것인지 먼저 정하세요.`);
   }
   if (req.text?.trim()) {
     lines.push(`- 사용자의 말: "${req.text.trim()}"`);
@@ -522,9 +604,12 @@ export function buildTaskBlock(req: CoachRequest): string {
 
 /** 프로필·참고자료·맥락: 같은 채팅방에서는 거의 바뀌지 않아 캐시 프리픽스로 유리 */
 export function buildContextText(req: CoachRequest): string {
+  const untouched = untouchedCrush(req.crush);
   const knowledge = retrieveKnowledge({
     crush: { mbti: req.crush.mbti, age: req.crush.age, relationship: req.crush.relationship, gender: req.crush.gender },
     user: { mbti: req.user.mbti, age: req.user.age },
+    // 관계를 모르는데 「썸」 참고 자료를 넣으면 캡처를 썸으로 끼워 맞춘다
+    skipStage: untouched,
   });
   const blocks = [
     buildProfileBlock(req, { withMemory: false }),
@@ -571,28 +656,64 @@ export function coachOutputJsonSchema() {
 const clampInt = (n: number | undefined, min: number, max: number): number | undefined =>
   n == null || Number.isNaN(n) ? undefined : Math.max(min, Math.min(max, Math.round(n)));
 
-/** 모델 출력 후처리: 점수 범위/개수 보정. 예전 서버 응답(새 항목 없음)도 받는다 */
+/** 신호가 하나도 없으면 null. 좋은 신호와 걱정 신호의 세기 차이로 0~100 (0 차이 = 50). 뚜렷한 거절이면 10 이하 */
+export function scoreFromSignals(signals: readonly CoachSignal[] | undefined, refusal = false): number | null {
+  const list = (signals ?? []).filter((x) => x.quote.trim() || x.why.trim());
+  if (!list.length) return refusal ? 10 : null;
+  const sum = list.reduce((n, x) => n + (x.kind === 'good' ? 1 : -1) * (clampInt(x.weight, 1, 3) ?? 1), 0);
+  const score = Math.round(100 / (1 + Math.exp(-sum / 5)));
+  return refusal ? Math.min(score, 10) : score;
+}
+
+/** 점수에 맞는 온도 이름 — 같은 카드에 「62%」와 「아직 덤덤」이 따로 놀지 않게 점수에서 정한다 */
+const temperatureOf = (score: number): CoachAnalysisRead['temperature'] => (score >= 75 ? 'hot' : score >= 57 ? 'warm' : score >= 43 ? 'neutral' : 'cold');
+
+/**
+ * 모델 출력 후처리: 점수 범위/개수 보정. 예전 서버 응답(새 항목 없음)도 받는다.
+ * 신호(signals)가 있으면 점수·온도는 모델이 적은 숫자 대신 신호로 계산한다 — 12-23 진단: 실제 점수의 18% 가 똑같이 62 였다(모델이 지어낸 숫자).
+ */
 export function normalizeAnalysis<T extends CoachAnalysisRead>(a: T): T {
-  const score =
+  const refusal = a.refusal === true;
+  const signals = a.signals?.filter((x) => x.quote.trim() || x.why.trim()).slice(0, 4).map((x) => ({ ...x, weight: clampInt(x.weight, 1, 3) ?? 1 }));
+  const counted = scoreFromSignals(signals, refusal);
+  const written =
     a.interestScore === null || Number.isNaN(a.interestScore)
       ? null
       : Math.max(0, Math.min(100, Math.round(a.interestScore)));
+  const score = counted ?? (a.temperature === 'unknown' ? null : written);
+  const temperature = counted != null ? temperatureOf(counted) : a.temperature;
+  // 1번이 추천이므로 1번의 가능성이 가장 높게 — 잠금 미리보기가 1번(낮은 숫자)만 보여 주고 더 낮은 숫자를 팔던 것을 막는다. 거절에는 숫자를 붙이지 않는다
+  const kept = a.replies.filter((r) => r.text.trim()).slice(0, refusal ? 1 : 3);
+  const top = Math.max(0, ...kept.map((r) => clampInt(r.successRate, 1, 99) ?? 0));
   const callName = typeof a.callName === 'string' ? a.callName.trim().replace(/^["'“”]+|["'“”]+$/g, '').slice(0, 20) || null : a.callName;
   return {
     ...a,
     callName,
-    interestScore: a.temperature === 'unknown' ? null : score,
-    heatDelta: clampInt(a.heatDelta, -20, 20),
+    temperature,
+    ...(signals ? { signals } : {}),
+    interestScore: score,
+    heatDelta: refusal && a.heatDelta != null ? Math.min(clampInt(a.heatDelta, -20, 20) ?? 0, -10) : clampInt(a.heatDelta, -20, 20),
     // 11/12 회의 13번 「답장이 너무 김」 — 모델이 길게 써도 보여 주는 양은 줄인다
     insights: a.insights.filter((s) => s.trim()).slice(0, 2),
-    replies: a.replies
-      .filter((r) => r.text.trim())
-      .slice(0, 3)
-      .map((r) => ({ ...r, successRate: clampInt(r.successRate, 1, 99), expectedReaction: r.expectedReaction?.trim() || undefined })),
+    replies: kept.map((r, i) => ({
+      ...r,
+      successRate: refusal ? undefined : i === 0 && r.successRate != null ? top || undefined : clampInt(r.successRate, 1, 99),
+      expectedReaction: r.expectedReaction?.trim() || undefined,
+    })),
     warnings: a.warnings.filter((s) => s.trim()).slice(0, 1),
     // 예전 서버 응답(memory 없음)은 그대로 없음으로 둔다 — 앱은 이때 기억을 바꾸지 않는다
     ...(a.memory ? { memory: cleanMemory(a.memory) } : {}),
   };
+}
+
+/**
+ * 기억 합치기 — 모델은 새로 알게 된 것(added)과 버릴 줄 번호(drop, 1부터)만 적고, 나머지는 그대로 둔다.
+ * 예전에는 모델이 최대 8줄을 매번 통째로 다시 써서 답이 2~3초 늦어졌다(12-23 진단)
+ */
+export function mergeMemory(old: readonly string[] | undefined, added: readonly string[], drop: readonly number[] = []): string[] {
+  const gone = new Set(drop.map((n) => Math.round(n)));
+  const kept = (old ?? []).map((line) => line.replace(/\s+/g, ' ').trim()).filter(Boolean).filter((_, i) => !gone.has(i + 1));
+  return cleanMemory([...kept, ...added.slice(0, 3)]);
 }
 
 /**

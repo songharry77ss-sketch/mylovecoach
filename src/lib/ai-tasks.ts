@@ -33,6 +33,7 @@ import {
   buildContextText,
   buildProfileBlock,
   buildTaskBlock,
+  mergeMemory,
   normalizeAnalysis,
   systemFor,
 } from './coach-schema';
@@ -332,6 +333,8 @@ export function buildPracticeTask(req: PracticeRequest): AiTask<z.infer<typeof P
 }
 
 export function buildCoachTask(req: z.infer<typeof CoachRequestSchema>): AiTask<z.infer<typeof CoachAnalysisSchema>> {
+  /** 기억을 고쳐도 되는 요청인지 — buildTaskBlock 의 [기억: 남기지 않음] 과 같은 조건 */
+  const remembers = req.remember !== false && Boolean(req.today?.trim());
   return {
     mode: 'coach',
     system: systemFor(COACH_SYSTEM_PROMPT, req.lang),
@@ -339,7 +342,12 @@ export function buildCoachTask(req: z.infer<typeof CoachRequestSchema>): AiTask<
     image: req.image,
     task: buildTaskBlock(req),
     schema: CoachAnalysisSchema,
-    normalize: normalizeAnalysis,
+    // 모델은 새로 알게 된 것만 적는다 — 앱에는 예전처럼 합친 전체 목록을 돌려준다(예전 앱도 그대로 쓴다)
+    normalize: (a) => {
+      const done = normalizeAnalysis(a);
+      const { memoryDrop, ...rest } = done;
+      return { ...rest, memoryDrop: [], memory: remembers ? mergeMemory(req.crush.memory, done.memory ?? [], memoryDrop) : [] };
+    },
     temperature: 0.8,
     // 실제 출력은 700~1,000토큰 + 「코치가 기억하는 이야기」 300~450토큰. 상한을 두어 폭주 비용 방지 (생각 토큰도 여기 포함 — 잘리면 502)
     maxOutputTokens: 3072,
