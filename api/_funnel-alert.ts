@@ -1,5 +1,6 @@
 /**
- * 결제 흐름·KKTI 텔레그램 알림 — 결제 화면 열림·앱 받기 누름·결제창 진입·결제 결과(완료·취소·오류·대기), KKTI 검사 완료(같은 묶음의 결과 공유는 한 줄로).
+ * 결제 흐름·KKTI 텔레그램 알림 — 결제 화면 열림·앱 받기 누름·결제창 진입·결제 결과(완료·취소·오류·대기)·AI 가 멈춰 결제를 막음,
+ * KKTI 검사 완료(같은 묶음의 결과 공유는 한 줄로).
  * /api/track 이 이용 기록을 저장한 뒤 부른다 (저장 조건을 통과한 기록만 — 만 14세 미만·처리 정지 기기·수집 판 미달은 여기까지 오지 않음).
  *
  * 한 번 받은 묶음(앱은 8초마다 모아 보냄)에서 알릴 이벤트를 모아 기기당 메시지 한 통으로 보낸다.
@@ -11,6 +12,7 @@
  * 이용자가 적은 값(닉네임·이메일·유입 경로·오류 문구)은 escapeHtml 로 감싼다.
  */
 import { kktiType } from '../src/lib/kkti';
+import { PLAN_LABELS } from './_store';
 import { countRows, query } from './_supabase';
 import { escapeHtml, kstMidnight, notifyTelegram, telegramReady } from './_telegram';
 
@@ -19,26 +21,20 @@ export interface AlertEvent {
   props: Record<string, string | number | boolean | null> | null;
 }
 
-/** 결제 화면을 연 곳 (src/app/paywall.tsx 의 reason) */
-export const REASON_LABELS: Record<string, string> = {
+/** 결제 화면을 연 곳 (src/lib/billing/paywall-route.ts 의 PaywallReason) */
+const REASON_LABELS: Record<string, string> = {
   quota: '무료 횟수를 다 써서',
+  unlock: '잠긴 답을 열려고',
   regenerate: '다른 답장 더 보기에서',
   my: '마이 탭에서',
-  // 채팅방 입력창 위 「무료 코칭 N회 남았어요 · 무제한 이용」 (홈 배너 아님 — 1.0.4 이하 앱은 채팅 속 안내 카드도 이 값)
-  banner: '채팅 입력창 안내에서',
-  // 채팅 속 「답장이 도움이 됐나요?」 카드 (1.0.5~)
+  // 남은 횟수를 알려 주는 줄 — 채팅방 입력창 위와 홈
+  banner: '남은 횟수 안내에서',
+  // 채팅 속 「답장이 도움이 됐나요?」 카드 (1.0.5~1.6.x)
   upsell: '채팅 속 「도움이 됐나요?」 카드에서',
-  report: '상대 분석 보고서에서',
+  report: '속마음 결과서에서',
   practice: '연애 연습에서',
   mind: '속마음 카드에서',
-};
-
-export const PLAN_LABELS: Record<string, string> = {
-  day: '하루 이용권',
-  weekly: '주간 구독',
-  year: '1년권',
-  lifetime: '평생권',
-  credits: '횟수권',
+  renew: '이용권이 곧 끝나서',
 };
 
 const PLATFORM_LABELS: Record<string, string> = { ios: 'iOS 앱', android: 'Android 앱', web: '웹' };
@@ -47,8 +43,10 @@ const PROVIDER_LABELS: Record<string, string> = { kakao: '카카오', google: 'G
 /** 이벤트 하나의 중요도 — 클수록 제목에 쓴다. 0 이면 알리지 않는다 */
 const RANK: Record<string, number> = {
   paywall_close: 1,
+  offer_seen: 1,
   paywall_open: 2,
   app_download_click: 3,
+  sell_stopped: 3,
   purchase_start: 4,
   purchase_cancelled: 5,
   purchase_pending: 6,
@@ -61,8 +59,8 @@ const RANK: Record<string, number> = {
 };
 /** 결제창 진입·결과 — 쿨다운 없이 늘 알림 */
 const PURCHASE_EVENTS = new Set(['purchase_start', 'purchase_cancelled', 'purchase_pending', 'purchase_error', 'purchase_purchased', 'purchase_granted']);
-/** 이것만 있으면(결제 화면 닫기·KKTI 공유·친구 링크로 들어옴) 알리지 않는다 — 다른 알림에 한 줄로만 붙인다 */
-const TAIL_ONLY = new Set(['paywall_close', 'kkti_share', 'kkti_open_shared']);
+/** 이것만 있으면(값을 봄·결제 화면 닫기·KKTI 공유·친구 링크로 들어옴) 알리지 않는다 — 다른 알림에 한 줄로만 붙인다 */
+const TAIL_ONLY = new Set(['offer_seen', 'paywall_close', 'kkti_share', 'kkti_open_shared']);
 const KKTI_EVENTS = new Set(['kkti_complete', 'kkti_share', 'kkti_open_shared']);
 
 /** KKTI 결과 공유 방법 (src/app/kkti/result.tsx 의 channel) */
@@ -83,9 +81,9 @@ export const PAYWALL_COOLDOWN_MS = 10 * 60 * 1000;
 export const HOURLY_CAP = 40;
 
 const text = (v: unknown, max = 80): string => escapeHtml(String(v ?? '').slice(0, max));
-/** 결제 화면이 보낸 상품 — 타임 세일 특가로 결제하면 sale: true 가 함께 온다 (src/app/paywall.tsx) */
-const planText = (props: AlertEvent['props']): string =>
-  `${PLAN_LABELS[String(props?.plan ?? '')] ?? (props?.plan ? text(props.plan, 24) : '상품 모름')}${props?.sale === true ? ' 특가' : ''}`;
+const planName = (plan: string): string => (PLAN_LABELS as Record<string, string>)[plan] ?? text(plan, 24);
+/** 결제 화면이 보낸 상품 — 타임 세일 특가로 결제하면 sale: true 가 함께 온다 */
+const planText = (props: AlertEvent['props']): string => `${props?.plan ? planName(String(props.plan)) : '상품 모름'}${props?.sale === true ? ' 특가' : ''}`;
 
 /** 이벤트 한 줄 */
 export function eventLine(e: AlertEvent): string | null {
@@ -93,6 +91,10 @@ export function eventLine(e: AlertEvent): string | null {
   switch (e.name) {
     case 'paywall_open':
       return `👀 결제 화면 열림 · ${REASON_LABELS[String(p?.reason ?? '')] ?? (p?.reason ? text(p.reason, 24) : '들어온 곳 모름')}`;
+    case 'offer_seen':
+      return `🏷️ 값을 봄 · ${String(p?.plans ?? '').split('+').filter(Boolean).map(planName).join(', ') || '상품 모름'}${p?.sale === true ? ' (특가)' : ''}`;
+    case 'sell_stopped':
+      return '⛔ AI 답이 멈춰 있어 이용권을 팔지 않았어요';
     case 'app_download_click':
       return `📲 앱 받기 누름 · ${p?.store === 'ios' ? 'App Store' : p?.store === 'android' ? 'Google Play' : '스토어 모름'}`;
     case 'purchase_start':
@@ -101,11 +103,13 @@ export function eventLine(e: AlertEvent): string | null {
     case 'purchase_granted':
       return `✅ 앱에서 결제 완료 · ${planText(p)} (스토어 확인 알림이 따로 와요)`;
     case 'purchase_cancelled':
-      return `↩️ 결제 취소 · ${planText(p)}`;
+      return `↩️ 결제 취소 · ${planText(p)}${typeof p?.sec === 'number' ? ` · 결제 창에 ${Math.round(p.sec)}초` : ''}`;
     case 'purchase_pending':
       return `⏳ 결제 승인 대기 · ${planText(p)}`;
-    case 'purchase_error':
-      return `⚠️ 결제 오류 · ${planText(p)}${p?.message ? ` · ${text(p.message, 100)}` : ''}`;
+    case 'purchase_error': {
+      const code = [p?.code, p?.rc].filter((v) => v != null && v !== '').map((v) => text(v, 40)).join(' · ');
+      return `⚠️ 결제 오류 · ${planText(p)}${p?.message ? ` · ${text(p.message, 100)}` : ''}${code ? ` (${code})` : ''}`;
+    }
     case 'kkti_complete': {
       const code = String(p?.code ?? '');
       const type = kktiType(code);
@@ -162,9 +166,11 @@ export function funnelMessage(events: AlertEvent[], ctx: AlertContext): string {
           ? '🛒 결제 진행'
           : events.some((e) => e.name === 'kkti_complete')
             ? '🧪 KKTI 검사 완료'
-            : top?.name === 'app_download_click'
-              ? '📲 웹에서 앱 받기'
-              : '👀 결제 화면 열림';
+            : top?.name === 'sell_stopped'
+              ? '⛔ AI 답이 멈춤'
+              : top?.name === 'app_download_click'
+                ? '📲 웹에서 앱 받기'
+                : '👀 결제 화면 열림';
   const who = ctx.member
     ? `👤 ${text(ctx.member.nickname ?? '(닉네임 없음)', 40)} · ${text(ctx.member.email ?? '(이메일 없음)', 80)}${ctx.member.provider ? ` (${PROVIDER_LABELS[ctx.member.provider] ?? text(ctx.member.provider, 16)})` : ''}`
     : '👤 비회원';
@@ -173,7 +179,7 @@ export function funnelMessage(events: AlertEvent[], ctx: AlertContext): string {
     ctx.kktiToday != null ? `KKTI 오늘 ${ctx.kktiToday}번째` : null,
     ctx.coachCount != null ? `코칭 ${ctx.coachCount}회` : null,
     ctx.paywallOpens != null ? `결제 화면 ${ctx.paywallOpens}번째` : null,
-    ctx.premiumPlan ? `이용 중: ${PLAN_LABELS[ctx.premiumPlan] ?? text(ctx.premiumPlan, 24)}` : null,
+    ctx.premiumPlan ? `이용 중: ${planName(ctx.premiumPlan)}` : null,
   ]
     .filter(Boolean)
     .join(' · ');

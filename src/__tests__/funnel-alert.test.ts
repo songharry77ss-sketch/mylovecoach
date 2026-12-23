@@ -62,6 +62,20 @@ describe('문구', () => {
     expect(text.split('\n')[0]).toBe('⚠️ 결제 오류');
   });
 
+  it('1.7.0 — 새 상품 이름, 값을 봤는지, 결제 창에 머문 초와 오류 코드', () => {
+    expect(eventLine({ name: 'paywall_open', props: { reason: 'unlock', surface: 'unlock' } })).toBe('👀 결제 화면 열림 · 잠긴 답을 열려고');
+    expect(eventLine({ name: 'offer_seen', props: { surface: 'unlock', plans: 'day+pass7', sale: true } })).toBe('🏷️ 값을 봄 · 하루 이용권, 7일 이용권 (특가)');
+    expect(eventLine({ name: 'purchase_start', props: { plan: 'report' } })).toBe('🛒 결제창 진입 · 속마음 결과서');
+    expect(eventLine({ name: 'purchase_cancelled', props: { plan: 'day', sale: true, sec: 12 } })).toBe('↩️ 결제 취소 · 하루 이용권 특가 · 결제 창에 12초');
+    expect(eventLine({ name: 'purchase_error', props: { plan: 'pass7', message: '열리지 않아요', code: 'query-product', rc: 0 } })).toBe('⚠️ 결제 오류 · 7일 이용권 · 열리지 않아요 (query-product · 0)');
+  });
+
+  it('AI 가 멈춰 이용권을 팔지 않은 순간은 제목부터 알린다', () => {
+    const text = funnelMessage([{ name: 'paywall_open', props: { reason: 'quota' } }, { name: 'sell_stopped', props: { reason: 'quota' } }], ctx());
+    expect(text.split('\n')[0]).toBe('⛔ AI 답이 멈춤');
+    expect(text).toContain('⛔ AI 답이 멈춰 있어 이용권을 팔지 않았어요');
+  });
+
   it('닫기 줄 — 머문 시간·직접 골라 봤는지', () => {
     expect(eventLine({ name: 'paywall_close', props: { sec: 7.4, picked: true } })).toBe('🚪 결제 없이 닫음 · 7초 머묾 · 상품을 직접 골라 봄');
     expect(eventLine({ name: 'app_download_click', props: { store: 'android' } })).toBe('📲 앱 받기 누름 · Google Play');
@@ -75,8 +89,9 @@ describe('알릴 이벤트 고르기', () => {
   const start = { name: 'purchase_start', props: { plan: 'day' } };
   const other = { name: 'coach_success', props: null };
 
-  it('결제와 관계없는 이벤트·닫기만 있는 묶음은 알리지 않는다', () => {
+  it('결제와 관계없는 이벤트·닫기나 값을 본 기록만 있는 묶음은 알리지 않는다', () => {
     expect(alertEvents([other])).toEqual([]);
+    expect(alertEvents([{ name: 'offer_seen', props: { plans: 'day' } }])).toEqual([]);
     expect(alertEvents([close, other])).toEqual([]);
     expect(alertEvents([open, close, other])).toEqual([open, close]);
   });

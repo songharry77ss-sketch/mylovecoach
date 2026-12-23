@@ -1,8 +1,8 @@
 /**
  * 서비스 이용 기록 — 만 14세 이상 이용자에게 기본으로 수집한다 (개인정보 처리방침 4번 「서비스 이용 기록」).
  *
- * - 화면 이동·체류 시간, 세션, 버튼·흐름 이벤트(app_open·paywall_*·purchase_*·signup* 등), 처음 들어온 경로, 기기 ID,
- *   대략적인 프로필(성별·나이·MBTI·선호 톤)을 보낸다. 서비스 제공·개선, 결제 흐름 분석, 부정 이용 방지를 위해
+ * - 화면 이동·체류 시간, 세션, 버튼·흐름 이벤트(app_open·paywall_*·purchase_*·signup* 등), 앱 언어(app_open 의 lang), 처음 들어온 경로,
+ *   기기 ID, 대략적인 프로필(성별·나이·MBTI·선호 톤)을 보낸다. 서비스 제공·개선, 결제 흐름 분석, 부정 이용 방지를 위해
  *   처리방침에 알리고 수집하는 정보라 따로 동의를 받지 않고, 마이에 켜고 끄는 스위치도 없다.
  *   처리 정지·삭제는 메일로 요청받는다 (처리방침 10번 — 서버는 ANALYTICS_OPTOUT_DEVICES 에 적은 기기의 기록을 받지 않는다).
  * - 이름(별명)은 보내지 않는다 — 단, 회원은 앱에서 정한 별명을 회원 정보로 보낸다(운영자 조회용, 2026-11-28). 대화 캡처 이미지는 절대 보내지 않는다.
@@ -20,6 +20,7 @@ import { Platform } from 'react-native';
 import { FREE_UNLIMITED } from '@/lib/billing/plans';
 import { APP_CONFIG } from '@/lib/config';
 import { isDemoMode } from '@/lib/demo';
+import { LANG } from '@/lib/i18n';
 import { createId } from '@/lib/id';
 import type { UserProfile } from '@/lib/types';
 
@@ -170,11 +171,17 @@ function endpoint(): string {
   return `${APP_CONFIG.apiUrl}/api/track`;
 }
 
+/**
+ * app_open 에 싣는 것 — 앱 언어는 한국어·외국어 이용자를 나눠 보려고 (어제 리포트 api/_report-funnel).
+ * 나라·위치는 모으지 않는다 (스토어 개인정보 신고 항목이 늘어난다)
+ */
+const openProps = { platform: Platform.OS, lang: LANG };
+
 /** 이번 실행의 첫 app_open — 수집이 켜져 있을 때 한 번만 */
 function sendOpen(): void {
   if (openSent || !enabled()) return;
   openSent = true;
-  track('app_open', { platform: Platform.OS });
+  track('app_open', openProps);
 }
 
 export function initAnalytics(next: Identity): void {
@@ -252,7 +259,7 @@ export function resumeAnalytics(now = Date.now()): void {
     if (currentScreen) currentScreen = { name: currentScreen.name, at: now };
     if (enabled()) {
       openSent = true;
-      track('app_open', { platform: Platform.OS, resume: true });
+      track('app_open', { ...openProps, resume: true });
     }
     return;
   }
