@@ -21,8 +21,8 @@ const look = (file) =>
   }).code;
 const lab = /__UI_LAB_OS__/;
 
-test('결제 화면·특가 팝업의 스토어 이름은 흉내 내는 기기를 따른다', () => {
-  for (const file of ['src/app/paywall.tsx', 'src/app/sale.tsx']) {
+test('결제 안내의 스토어 이름은 흉내 내는 기기를 따른다', () => {
+  for (const file of ['src/components/billing/use-checkout.ts', 'src/components/billing/plan-text.ts']) {
     const code = look(file);
     assert.match(code, lab);
     assert.doesNotMatch(code, /Platform\.OS === '(ios|android)'/);
@@ -34,7 +34,7 @@ test('대화방은 「웹이면 답장을 가린다」 갈래도 앱처럼 지�
 });
 
 test('웹 그림을 맞추는 「웹이면」 갈래는 그대로 둔다', () => {
-  for (const file of ['src/components/ui/app-text.tsx', 'src/components/ui/switch.tsx', 'src/components/coach/composer.tsx', 'src/components/coach/reply-cards.tsx']) {
+  for (const file of ['src/components/ui/app-text.tsx', 'src/components/ui/switch.tsx', 'src/components/coach/composer.tsx']) {
     assert.match(look(file), /Platform\.OS === 'web'/, file);
   }
 });
