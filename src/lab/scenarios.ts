@@ -142,6 +142,7 @@ const LIST: LabScenario[] = [
   { name: 'chat-empty', title: '대화방 — 빈 방', route: '/crush/minsu', state: emptyRoom(TALK) },
   { name: 'chat-waiting', title: '대화방 — 분석 중', route: '/crush/minsu', state: emptyRoom(TALK), coach: 'waiting', steps: ask(TALK.question) },
   { name: 'chat-error', title: '대화방 — 코칭 실패', route: '/crush/minsu', state: emptyRoom(TALK), coach: 'error', steps: [...ask(TALK.question), { see: '다시 시도' }] },
+  { name: 'chat-capture', title: '대화방 — 올린 캡처', route: '/crush/minsu', state: { ...MEMBER, ...answered(TALK) }, scroll: '2026년 12월 23일' },
   { name: 'chat-first', title: '대화방 — 비회원 첫 답', route: '/crush/minsu', state: { ...answered(TALK), ...USED } },
   { name: 'chat-first-card', title: '대화방 — 비회원 첫 답 뒤 가입 카드', route: '/crush/minsu', state: { ...answered(TALK), ...USED }, scroll: '답장 어땠어요' },
   { name: 'chat-locked', title: '대화방 — 회원 잠금 미리보기', route: '/crush/minsu', state: { ...MEMBER, ...OUT, ...locked(TALK) } },

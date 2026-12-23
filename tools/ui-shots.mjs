@@ -75,7 +75,7 @@ function fontEnv(device) {
 
 /**
  * 화면이 다 나올 때까지 — 움직임·글자 바뀜·스크롤이 0.4초 동안 없고 보이는 그림이 모두 떴을 때 (숫자가 세어 올라가기 전 쉬는 0.3초보다 길게).
- * 끝없이 도는 것(불러오는 중 표시)과 뒤에 숨은 화면의 그림은 기다리지 않는다
+ * 끝없이 도는 것(불러오는 중 표시)과 화면 밖의 그림(보일 때 불러온다)은 기다리지 않는다
  */
 const settle = (page) =>
   page.evaluate(async () => {
@@ -86,7 +86,8 @@ const settle = (page) =>
     observer.observe(document.body, { subtree: true, childList: true, attributes: true, characterData: true });
     document.addEventListener('scroll', touch, true);
     const moving = () => document.getAnimations().some((a) => a.playState === 'running' && a.effect?.getComputedTiming().endTime !== Infinity);
-    const loading = () => [...document.images].some((image) => !image.complete && image.getClientRects().length);
+    const inView = ({ width, top, bottom }) => width > 0 && bottom > 0 && top < innerHeight;
+    const loading = () => [...document.images].some((image) => !image.complete && inView(image.getBoundingClientRect()));
     while (performance.now() < end && (performance.now() - last < 400 || moving() || loading())) await new Promise((done) => setTimeout(done, 50));
     observer.disconnect();
     document.removeEventListener('scroll', touch, true);
