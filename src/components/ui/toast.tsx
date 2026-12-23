@@ -1,31 +1,28 @@
 import { Ionicons } from '@expo/vector-icons';
-import { createContext, useCallback, useContext, useMemo, useRef, useState, type PropsWithChildren } from 'react';
+import { useCallback, useMemo, useRef, useState, type PropsWithChildren } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { FadeInDown, FadeOutDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/ui/app-text';
+import { ToastContext, type ToastTone } from '@/components/ui/toast-context';
 import { Brand, Colors, Radius, Spacing, palette } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
+
+export { useToast } from '@/components/ui/toast-context';
 
 interface ToastState {
   id: number;
   message: string;
-  tone: 'default' | 'success' | 'error';
+  tone: ToastTone;
 }
-
-interface ToastContextValue {
-  show: (message: string, tone?: ToastState['tone']) => void;
-}
-
-const ToastContext = createContext<ToastContextValue>({ show: () => {} });
 
 export function ToastProvider({ children }: PropsWithChildren) {
   const [toast, setToast] = useState<ToastState | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const insets = useSafeAreaInsets();
 
-  const show = useCallback((message: string, tone: ToastState['tone'] = 'default') => {
+  const show = useCallback((message: string, tone: ToastTone = 'default') => {
     if (timer.current) clearTimeout(timer.current);
     setToast({ id: Date.now(), message, tone });
     timer.current = setTimeout(() => setToast(null), 2200);
@@ -59,8 +56,6 @@ export function ToastProvider({ children }: PropsWithChildren) {
     </ToastContext.Provider>
   );
 }
-
-export const useToast = () => useContext(ToastContext);
 
 const styles = StyleSheet.create({
   host: { position: 'absolute', left: 0, right: 0, alignItems: 'center', paddingHorizontal: Spacing.lg },

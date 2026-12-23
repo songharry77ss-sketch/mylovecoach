@@ -92,12 +92,14 @@ describe('코치가 기억하는 이야기 — 요청과 프롬프트', () => {
     expect(CoachRequestSchema.safeParse(tooMany).success).toBe(false);
   });
 
-  it('상대 분석 보고서에도 기억이 같이 간다', () => {
-    const parsed = parseAiRequest({ mode: 'report', crush: { ...crush, memory: facts }, user, sessions: [], heatLog: [] });
-    if (!parsed.ok) throw new Error('보고서 요청이 거절됐어요');
-    const context = buildTask(parsed).context;
-    expect(context).toContain('[코치가 기억하는 이 사람과의 이야기');
-    expect(context).toContain('민지가 "다음엔 파스타 먹자"고 함');
+  it('속마음 결과서와 예전 앱의 상대 분석 보고서에도 기억이 같이 간다', () => {
+    for (const mode of [{ mode: 'deep', now: 0, tz: 540 }, { mode: 'report' }]) {
+      const parsed = parseAiRequest({ ...mode, crush: { ...crush, memory: facts }, user, sessions: [], heatLog: [] });
+      if (!parsed.ok) throw new Error('요청이 거절됐어요');
+      const context = buildTask(parsed).context;
+      expect(context).toContain('[코치가 기억하는 이 사람과의 이야기');
+      expect(context).toContain('민지가 "다음엔 파스타 먹자"고 함');
+    }
   });
 
   it('앱은 기억을 상대 정보에 싣는다 — 최근 8줄까지, 비밀 상담은 싣지 않는다', () => {
@@ -106,7 +108,7 @@ describe('코치가 기억하는 이야기 — 요청과 프롬프트', () => {
     expect(crushToRequest({ ...base, memory: { facts: many, at: 1 } }).memory).toEqual(many.slice(-8));
     expect(crushToRequest({ ...base, secret: true, memory: { facts: ['비밀'], at: 1 } }).memory).toBeUndefined();
     expect(crushToRequest(base).memory).toBeUndefined();
-    // 기억만 바뀌어서는 상대 분석 보고서를 「바뀐 정보로 다시 분석」으로 열지 않는다
+    // 기억만 바뀌어서는 속마음 결과서를 「바뀐 정보로 다시 만들기」로 열지 않는다
     const profile = (c: Crush) => ({ crush: crushToRequest(c), user: userToRequest({ ...user, defaultTone: 'natural', createdAt: 0 }) });
     expect(reportProfileKey(profile({ ...base, memory: { facts: ['a'], at: 1 } }))).toBe(reportProfileKey(profile(base)));
   });

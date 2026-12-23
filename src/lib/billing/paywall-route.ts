@@ -1,40 +1,49 @@
 /**
- * 결제 루프 — 무료를 다 써서 막힌 순간 어디로 보낼지 (2026-11-17, 11/12 회의 10번·사장님 「무료를 다 썼을 때 팝업」).
+ * 결제로 보내는 길 하나 — 어느 화면이든 `router.push(paywallTarget(이유, { crushId, messageId }))` 만 쓴다.
  *
- *   첫 코칭 ─(A/B 실험군: 5분 무제한)→ 무료 소진 ─→ ① 비회원: 결제 화면(가입하면 무료 보너스를 먼저 권함)
- *                                              ② 회원·가입 없는 빌드: 타임어택 특가 팝업(/sale) — 10분 특가 2,900원, 팝업에서 바로 결제
- *                                                  └ 특가를 열 수 없으면(7일 쉬는 중·스토어에 특가 상품 없음) 팝업이 일반 결제 화면으로 바뀐다
- *   결제 → 막혔던 요청이 저절로 이어짐(use-resume-after-paywall) → 하루 이용권이 끝나 갈 때 1년권 안내(채팅방 안내 줄)
+ *   막힌 순간(방금 하려던 일이 있다)          → /unlock  그 자리에서 올라오는 시트: 잠긴 답 + 값 + 버튼
+ *   무료를 다 쓴 사람이 안내 줄·홈 알약을 누름 → /unlock
+ *   구경(마이 「이용권 보기」)·곧 끝나요(renew) → /paywall  이용권을 모두 보는 화면
  *
- * 막힌 게 아닌 곳(마이 「이용권 보기」·안내 줄의 「무제한 이용」 등)은 늘 일반 결제 화면.
+ * 결제·가입으로 횟수가 생기면 막혔던 요청은 저절로 이어지고(hooks/use-resume-after-paywall), 누른 잠긴 답·결과서는 openAsked 가 연다.
  */
 import { currentQuota, quotaEnforced } from '@/lib/billing/gate';
 import { billingSupported } from '@/lib/billing/iap';
-import { saleWindow } from '@/lib/billing/sale';
-import { authAvailable } from '@/lib/supabase';
 import { useAppStore } from '@/store/app-store';
 
-/** renew: 하루 이용권이 곧 끝나서 — 1년권을 먼저 고른 결제 화면 · unlock: 잠금 미리보기의 가린 답장을 열려고 (lib/billing/preview) */
+/** renew: 이용권이 곧 끝나서 · unlock: 잠금 미리보기의 가린 답을 열려고 · report: 속마음 결과서 전체를 보려고 */
 export type PaywallReason = 'quota' | 'regenerate' | 'my' | 'banner' | 'upsell' | 'report' | 'practice' | 'mind' | 'renew' | 'unlock';
 
-/** 하루 이용권이 이만큼 남으면 채팅방 안내 줄에서 1년권을 권한다 */
+/** 이용권이 이만큼 남으면 대화방 안내 줄에서 더 쓰기를 권한다 */
 export const RENEW_NOTICE_MS = 60 * 60 * 1000;
 
-/** 무료를 다 써서 막힌 순간에 쓰는 이유들 */
-const BLOCKED_REASONS: ReadonlySet<PaywallReason> = new Set(['quota', 'regenerate', 'report', 'practice', 'mind', 'unlock']);
+/** 방금 하려던 일이 막힌 이유들 */
+const BLOCKED: ReadonlySet<PaywallReason> = new Set(['quota', 'regenerate', 'report', 'practice', 'mind', 'unlock']);
 
-/** 지금 막힌 이 순간에 특가 팝업을 띄울 수 있는지 (스토어 상품 확인은 팝업이 연 뒤에 한다) */
-export function salePopupEligible(now = Date.now()): boolean {
-  if (!quotaEnforced || !billingSupported) return false;
-  const s = useAppStore.getState();
-  // 비회원은 돈보다 가입(무료 보너스)을 먼저 — 결제 화면이 가입 카드를 맨 위에 보여 준다
-  if (authAvailable && s.member == null) return false;
-  if (currentQuota(now).remaining > 0) return false;
-  // 7일 쉬는 기간이면 팝업 대신 일반 결제 화면
-  return saleWindow(s.saleOfferStartedAt, now).phase !== 'cooldown';
+/** 결제 화면이 「방금 그 답」을 보여 주고 열 수 있게 넘기는 것 — 어느 상대의 어느 코치 메시지인지 */
+export type PaywallContext = {
+  crushId?: string;
+  messageId?: string;
+  /** 비회원이 값을 눌러 왔다 — 가입을 먼저 권하지 않고 바로 결제로 연다 */
+  buy?: '1';
+};
+
+/** 결제로 갈 때의 경로. 스토어 결제가 없는 곳(웹)은 시트에서 팔 것이 없어 늘 결제 화면 — 앱 받기가 거기에 있다 */
+export function paywallTarget(reason: PaywallReason, context: PaywallContext = {}, now = Date.now()): { pathname: '/unlock' | '/paywall'; params: { reason: PaywallReason } & PaywallContext } {
+  const blocked = BLOCKED.has(reason) || ((reason === 'banner' || reason === 'upsell') && currentQuota(now).remaining <= 0);
+  return { pathname: quotaEnforced && billingSupported && blocked ? '/unlock' : '/paywall', params: { reason, ...context } };
 }
 
-/** 결제 화면으로 갈 때의 경로 — 무료를 다 써서 막혔고 특가를 열 수 있으면 특가 팝업 */
-export function paywallTarget(reason: PaywallReason, now = Date.now()): { pathname: '/sale' | '/paywall'; params: { reason: PaywallReason } } {
-  return BLOCKED_REASONS.has(reason) && salePopupEligible(now) ? { pathname: '/sale', params: { reason } } : { pathname: '/paywall', params: { reason } };
+/**
+ * 결제·가입으로 열 수 있게 된 「방금 그것」을 연다 — 속마음 결과서(reason report) 또는 잠긴 답. 열려 있으면 true, 넘겨받은 것이 없으면 false.
+ * 무제한이면 그냥, 횟수권·무료 횟수가 생긴 것이면 1회를 쓰고 연다 (store openPreview).
+ * 이용권이 생기면 뒤에 있는 대화방이 먼저 열어 두기도 한다 (openPreviews)
+ */
+export function openAsked(reason: PaywallReason, { crushId, messageId }: PaywallContext): boolean {
+  const s = useAppStore.getState();
+  if (!crushId) return false;
+  if (reason === 'report') return s.openDeepReport(crushId);
+  const message = messageId ? s.messages[crushId]?.find((m) => m.id === messageId) : undefined;
+  if (!message) return false;
+  return message.preview ? s.openPreview(crushId, message.id) : true;
 }

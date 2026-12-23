@@ -86,7 +86,7 @@ export function buildGeminiTaskBody(task: AiTask, options: GeminiBodyOptions = {
   const parts: ({ inlineData: { mimeType: string; data: string } } | { text: string })[] = [];
   // 순서: 고정 맥락 텍스트 → 캡처 → 이번 요청 (암시적 캐시 프리픽스 극대화)
   parts.push({ text: task.context });
-  if (task.image) parts.push({ inlineData: { mimeType: task.image.mediaType, data: task.image.base64 } });
+  for (const image of task.images ?? []) parts.push({ inlineData: { mimeType: image.mediaType, data: image.base64 } });
   parts.push({ text: task.task });
   return {
     systemInstruction: { parts: [{ text: task.system }] },

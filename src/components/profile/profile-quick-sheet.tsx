@@ -13,9 +13,9 @@ import { MaxContentWidth, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { track } from '@/lib/analytics';
 import { compareVersions } from '@/lib/app-update';
+import { freshUser } from '@/lib/fresh';
 import { L } from '@/lib/i18n';
 import { AGE_BANDS, answersFrom, applyAnswers, CONCERNS, LOVE_STATUSES, missingCount, QUICK_GENDERS, shouldAskProfile, type QuickAnswers } from '@/lib/profile-quick';
-import type { UserProfile } from '@/lib/types';
 import { useAppStore } from '@/store/app-store';
 
 /** 탭 첫 화면에서만 띄운다 — 가입·결제·로그인 복귀·코칭 중인 화면(막힌 요청 이어 하기)을 가리지 않게 (새 버전 안내와 같은 규칙) */
@@ -23,7 +23,6 @@ const CALM_PATHS = new Set(['/', '/practice', '/tips', '/my']);
 /** 탭 화면에 돌아오자마자 덮지 않게 잠깐 기다린다 */
 const SETTLE_MS = 900;
 
-const freshUser = (): UserProfile => ({ name: '', gender: 'other', style: [], defaultTone: 'natural', emoji: 'on', createdAt: Date.now() });
 
 /**
  * 가입 직후 「나를 알려 주세요」 — 루트 레이아웃에 한 번만 둔다 (lib/profile-quick).

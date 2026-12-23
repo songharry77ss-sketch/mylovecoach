@@ -21,23 +21,36 @@ interface Pending {
   closedAt: number | null;
 }
 
+/** 닫힌 뒤 이 시간 안에 다시 열리면 같은 걸음으로 본다 — 시트가 「다른 이용권」에서 결제 화면으로 바뀔 때 */
+const REOPEN_MS = 1000;
+
 // 앱 전체에서 한 칸 — 마지막으로 막힌 것만 이어 간다 (여러 화면이 각자 기억해 한꺼번에 실행되지 않게)
 let slot: Pending | null = null;
 let nextOwner = 1;
+/** 떠 있는 결제 시트·결제 화면 수 — 시트가 결제 화면으로 바뀔 때는 새 화면이 먼저 열리고 앞의 것이 닫히기도 한다 */
+let openCount = 0;
 
-/** 결제 화면이 닫힐 때 부른다 (paywall.tsx). 이후 CLOSE_GRACE_MS 안에 횟수가 생기지 않으면 이어 가지 않는다 */
-export function paywallClosed(now = Date.now()): void {
-  if (slot && slot.closedAt == null) slot.closedAt = now;
+/** 결제 시트·결제 화면이 열릴 때 부른다. 방금 닫힌 것이 바뀌어 열린 것이면 닫지 않은 셈으로 친다 (나중에 다시 연 결제 화면은 옛 요청을 되살리지 않는다) */
+export function paywallOpened(now = Date.now()): void {
+  openCount += 1;
+  if (slot?.closedAt != null && now - slot.closedAt <= REOPEN_MS) slot.closedAt = null;
 }
 
-/** 막혀서 기다리는 요청이 있는지 (결제·가입하면 저절로 이어진다) — 결제 화면 안내 문구용 */
+/** 결제 시트·결제 화면이 닫힐 때 부른다. 이후 CLOSE_GRACE_MS 안에 횟수가 생기지 않으면 이어 가지 않는다 */
+export function paywallClosed(now = Date.now()): void {
+  openCount = Math.max(0, openCount - 1);
+  if (openCount === 0 && slot && slot.closedAt == null) slot.closedAt = now;
+}
+
+/** 막혀서 기다리는 요청이 있는지 (결제·가입하면 저절로 이어진다) — 결제 화면 안내 문구용. 시트에서 막 넘어온 것도 아직 기다리는 것이다 */
 export function hasPendingResume(now = Date.now()): boolean {
-  return slot != null && slot.closedAt == null && now - slot.at < RESUME_WINDOW_MS;
+  return slot != null && (slot.closedAt == null || now - slot.closedAt <= REOPEN_MS) && now - slot.at < RESUME_WINDOW_MS;
 }
 
 /** 테스트용 */
 export function resetResumeSlot(): void {
   slot = null;
+  openCount = 0;
 }
 
 /**

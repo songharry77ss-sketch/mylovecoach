@@ -1,87 +1,98 @@
-import { LinearGradient } from 'expo-linear-gradient';
+import { Image } from 'expo-image';
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import Animated, { Easing, FadeIn, FadeOut, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, FadeIn, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 
 import { AppText } from '@/components/ui/app-text';
-import { Brand, Radius, Spacing } from '@/constants/theme';
+import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { haptic } from '@/lib/haptics';
 import { L } from '@/lib/i18n';
 
-export const COACH_PHRASES = L(
-  ['대화 분위기를 읽는 중이에요…', '호칭이랑 말투를 확인하고 있어요…', '상대의 속마음을 추리하는 중…', '호감 온도를 재는 중…', '딱 맞는 답장을 고르는 중…', '거의 다 됐어요!'],
-  ['Reading the vibe…', 'Checking how you two talk…', 'Figuring out what they really mean…', 'Measuring their interest…', 'Picking the perfect replies…', 'Almost there!'],
-);
+/** 코칭을 기다리는 동안 보여 줄 하는 일 — 실제로 읽는 순서대로 */
+export function coachPhrases({ capture, memory }: { capture: boolean; memory: boolean }): string[] {
+  return [
+    capture ? L('대화를 위에서부터 읽는 중…', 'Reading your chat from the top…') : L('상황을 읽는 중…', 'Reading your situation…'),
+    ...(capture ? [L('호칭이랑 말투를 확인하는 중…', 'Picking up how you two talk…')] : []),
+    ...(memory ? [L('기억해 둔 이야기를 떠올리는 중…', 'Recalling what I remember…')] : []),
+    L('관심 신호와 걱정 신호를 찾는 중…', 'Looking for green and red flags…'),
+    L('보낼 말을 고르는 중…', 'Choosing what to send…'),
+    L('거의 다 됐어요', 'Almost there'),
+  ];
+}
 
-/** 코치가 생각하는 동안 — 통통 튀는 점, 바뀌는 문구, 차오르는 그라데이션 막대, 단계마다 톡 진동 */
-export function PendingBubble({ phrases = COACH_PHRASES }: { phrases?: string[] }) {
+const THUMB = { width: 44, height: 58 };
+
+/**
+ * 답을 기다리는 말풍선 — 지금 읽고 있는 캡처의 작은 그림, 하는 일 한 줄, 가는 막대 하나.
+ * 1.7.0: 통통 튀는 점과 빛 스침을 걷고, 내가 올린 그 캡처를 읽고 있다는 것이 보이게 했다.
+ */
+export function PendingBubble({ phrases, imageUri }: { phrases: string[]; imageUri?: string }) {
   const theme = useTheme();
+  // 보통 걸리는 시간 — 캡처는 글보다 두 배쯤 걸린다. 문구와 막대도 여기에 맞춰 간다
+  const seconds = imageUri ? 15 : 7;
   const [i, setI] = useState(0);
   const progress = useSharedValue(0);
-  const sweep = useSharedValue(0);
 
   useEffect(() => {
-    // 실제 응답은 보통 8~15초. 끝까지 차지 않고 90% 근처에서 기다린다
-    progress.value = withTiming(0.9, { duration: 14000, easing: Easing.out(Easing.quad) });
-    sweep.value = withRepeat(withTiming(1, { duration: 1400, easing: Easing.inOut(Easing.quad) }), -1);
+    // 끝까지 차지 않고 90% 근처에서 기다린다
+    progress.value = withTiming(0.9, { duration: seconds * 1000, easing: Easing.out(Easing.quad) });
     const t = setInterval(() => {
       setI((v) => {
         const next = Math.min(v + 1, phrases.length - 1);
         if (next !== v) haptic.tick();
         return next;
       });
-    }, 2300);
+    }, (seconds * 1000) / phrases.length);
     return () => clearInterval(t);
-  }, [phrases.length, progress, sweep]);
+  }, [phrases.length, seconds, progress]);
 
   const bar = useAnimatedStyle(() => ({ width: `${progress.value * 100}%` }));
-  const shine = useAnimatedStyle(() => ({ left: `${-30 + sweep.value * 130}%` }));
 
   return (
-    <View
-      accessibilityRole="progressbar"
-      accessibilityLabel={phrases[i]}
-      style={[styles.bubble, { backgroundColor: theme.bubbleCoach, borderColor: theme.border }]}>
+    <View accessibilityRole="progressbar" accessibilityLabel={phrases[i]} style={[styles.bubble, { backgroundColor: theme.bubbleCoach }]}>
       <View style={styles.row}>
-        <View style={styles.dots}>
-          {Brand.gradient.map((color, d) => (
-            <Dot key={d} delay={d * 140} color={color} />
-          ))}
+        {imageUri ? <Reading uri={imageUri} /> : null}
+        <View style={styles.texts}>
+          <Animated.View key={i} entering={FadeIn.duration(260)}>
+            <AppText variant="bodyStrong">{phrases[i]}</AppText>
+          </Animated.View>
+          <AppText variant="caption" color="textSecondary">
+            {L(`보통 ${seconds}초 안팎 걸려요`, `Usually takes about ${seconds} seconds`)}
+          </AppText>
         </View>
-        <Animated.View key={i} entering={FadeIn.duration(220)} exiting={FadeOut.duration(120)} style={styles.phrase}>
-          <AppText variant="bodyStrong">{phrases[i]}</AppText>
-        </Animated.View>
       </View>
-      <View style={[styles.track, { backgroundColor: theme.surfaceSelected }]}>
-        <Animated.View style={[styles.fill, bar]}>
-          <LinearGradient colors={Brand.gradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={StyleSheet.absoluteFill} />
-          <Animated.View style={[styles.shine, shine]} />
-        </Animated.View>
+      <View style={[styles.track, { backgroundColor: theme.border }]}>
+        <Animated.View style={[styles.fill, { backgroundColor: theme.primary }, bar]} />
       </View>
-      <AppText variant="caption" color="textTertiary">
-        {L(`${i + 1}/${phrases.length} 단계 · 보통 10초 안팎 걸려요`, `Step ${i + 1}/${phrases.length} · Usually takes about 10 sec`)}
-      </AppText>
     </View>
   );
 }
 
-function Dot({ delay, color }: { delay: number; color: string }) {
+/** 올린 캡처의 작은 그림 — 위에서 아래로 천천히 훑는 줄 하나 */
+function Reading({ uri }: { uri: string }) {
+  const theme = useTheme();
   const y = useSharedValue(0);
   useEffect(() => {
-    y.value = withDelay(delay, withRepeat(withSequence(withTiming(-5, { duration: 260 }), withTiming(0, { duration: 260 })), -1));
-  }, [delay, y]);
-  const style = useAnimatedStyle(() => ({ transform: [{ translateY: y.value }] }));
-  return <Animated.View style={[styles.dot, { backgroundColor: color }, style]} />;
+    // 움직임 줄이기 설정이면 reanimated 가 되풀이를 멈춘 채로 둔다
+    y.value = withRepeat(withTiming(1, { duration: 1800, easing: Easing.inOut(Easing.quad) }), -1, true);
+  }, [y]);
+  const line = useAnimatedStyle(() => ({ transform: [{ translateY: y.value * (THUMB.height - 2) }] }));
+  return (
+    <View style={[styles.thumb, { borderColor: theme.border }]}>
+      <Image source={{ uri }} style={styles.image} contentFit="cover" contentPosition="top" accessible={false} />
+      <Animated.View style={[styles.scan, { backgroundColor: theme.primary }, line]} />
+    </View>
+  );
 }
 
 const styles = StyleSheet.create({
-  bubble: { borderRadius: Radius.xl, borderTopLeftRadius: 6, borderWidth: 1, padding: Spacing.lg, gap: Spacing.md, alignSelf: 'stretch' },
+  bubble: { borderRadius: 22, borderTopLeftRadius: 6, padding: Spacing.md + 2, gap: Spacing.md, alignSelf: 'stretch' },
   row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md },
-  dots: { flexDirection: 'row', gap: 4, paddingTop: 4 },
-  dot: { width: 8, height: 8, borderRadius: 4 },
-  phrase: { flex: 1 },
-  track: { height: 8, borderRadius: Radius.pill, overflow: 'hidden' },
-  fill: { height: '100%', borderRadius: Radius.pill, overflow: 'hidden' },
-  shine: { position: 'absolute', top: 0, bottom: 0, width: '30%', backgroundColor: Brand.glass },
+  texts: { flex: 1, gap: 2 },
+  thumb: { ...THUMB, borderRadius: Radius.sm, borderWidth: StyleSheet.hairlineWidth, overflow: 'hidden' },
+  image: { width: '100%', height: '100%' },
+  scan: { position: 'absolute', left: 0, right: 0, top: 0, height: 2, opacity: 0.7 },
+  track: { height: 4, borderRadius: Radius.pill, overflow: 'hidden' },
+  fill: { height: '100%', borderRadius: Radius.pill },
 });

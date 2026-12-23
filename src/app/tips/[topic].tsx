@@ -18,6 +18,7 @@ import { APP_NAME } from '@/constants/brand';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { track } from '@/lib/analytics';
+import { freshCrush } from '@/lib/fresh';
 import { haptic } from '@/lib/haptics';
 import { L } from '@/lib/i18n';
 import { fillThem, renderSituation, themLabel } from '@/lib/mind-cards';
@@ -82,7 +83,7 @@ export default function WorryScreen() {
         : target.kind === 'secret'
           ? s.createSecretChat()
           : hasRoom
-            ? s.addCrush({ name: L('상대', 'Them'), gender: 'female', relationship: 'talking', style: [], notes: '' }).id
+            ? s.addCrush(freshCrush()).id
             : s.quickStart();
     track('tipbook_ask', { worry: worry.id, target: target.kind, rooms: rooms.length });
     router.push({ pathname: '/crush/[id]', params: { id, pendingText: worry.ask } });

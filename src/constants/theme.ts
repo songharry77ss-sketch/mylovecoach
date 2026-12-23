@@ -4,7 +4,7 @@ import { Platform } from 'react-native';
  * 센딧(나만의 연애 코치) 디자인 토큰 — 1.4 「깔끔하게」 개편 (2026-11-19, 11/12 회의 7번 「AI 느낌」).
  * 피클·토스 결: 흰 바탕 + 무채색 회색 면 + 거의 검정 글자, 색은 센딧 파랑 **한 가지를 단색으로** 화면의 한두 곳에만.
  * 그라데이션·파란 빛 그림자·떠다니는 3D 그림을 걷었다(「AI 티」의 대부분이 이것이었다 — docs/design/SENDIT_UI.md).
- * 분홍은 쓰지 않는다.
+ * 1.7.0: 마음을 나타내는 것(하트·관심도·「추천」)에만 따뜻한 색 하나(heart)를 쓴다 — 버튼·면에는 쓰지 않는다.
  */
 export const palette = {
   sky50: '#EEF7FF',
@@ -95,6 +95,9 @@ export interface ThemeColors {
   primaryText: string;
   accent: string;
   accentSoft: string;
+  /** 마음 색 — 하트·관심도 숫자·「추천」 글자에만 */
+  heart: string;
+  heartSoft: string;
   danger: string;
   success: string;
   warning: string;
@@ -127,6 +130,8 @@ export const Colors: Record<'light' | 'dark', ThemeColors> = {
     primaryText: palette.white,
     accent: palette.sendViolet500,
     accentSoft: '#F1EEFF',
+    heart: palette.rose500,
+    heartSoft: palette.rose50,
     danger: palette.red500,
     // 글자로 쓰는 초록은 짙게(흰 바탕 4.6:1)
     success: '#14855A',
@@ -154,6 +159,8 @@ export const Colors: Record<'light' | 'dark', ThemeColors> = {
     primaryText: palette.white,
     accent: '#9C8CFF',
     accentSoft: '#231E45',
+    heart: '#FF7D9A',
+    heartSoft: '#35202A',
     danger: '#FF6B76',
     success: '#4CD69A',
     warning: '#FF9F5A',

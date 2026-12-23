@@ -115,7 +115,7 @@ interface Run {
 async function call(spec: string, task: AiTask): Promise<{ ms: number; status: number; body: any }> {
   const [model, effort] = spec.split('@');
   const content: unknown[] = [{ type: 'text', text: task.context }];
-  if (task.image) content.push({ type: 'image_url', image_url: { url: `data:${task.image.mediaType};base64,${task.image.base64}` } });
+  for (const image of task.images ?? []) content.push({ type: 'image_url', image_url: { url: `data:${image.mediaType};base64,${image.base64}` } });
   content.push({ type: 'text', text: task.task });
   const payload = {
     model,

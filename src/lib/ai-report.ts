@@ -13,7 +13,7 @@ import { aiRouteOf } from '@/lib/coach-client';
 import { APP_CONFIG } from '@/lib/config';
 import { isDemoMode } from '@/lib/demo';
 import { isEn, L } from '@/lib/i18n';
-import type { CoachAnalysis, CrushReport, MindReading, PracticeTurn } from '@/lib/types';
+import type { CoachAnalysis, CrushReport, DeepReport, MindReading, PracticeTurn } from '@/lib/types';
 
 /** 신고를 받을 서버가 있는지 — 데모이거나 서버 없이 개인 키로만 쓰는 빌드면 신고 버튼을 숨긴다 */
 export const aiReportAvailable = !isDemoMode && (APP_CONFIG.apiSameOrigin || Boolean(APP_CONFIG.apiUrl));
@@ -95,6 +95,16 @@ const T = L(
     partner: (name: string) => `연습 상대 「${name}」`,
     feedback: '코치 피드백',
     better: '더 좋은 메시지',
+    clue: '근거',
+    change: '달라진 것',
+    feelings: '그 사람 마음',
+    missed: '놓치기 쉬운 것',
+    moment: '다가온·물러난 순간',
+    stage: '지금 사이',
+    message: '보낼 말',
+    dont: '하지 말 것',
+    plan: '2주 계획',
+    ifSilent: '답이 없다면',
   },
   {
     summary: 'Summary',
@@ -123,6 +133,16 @@ const T = L(
     partner: (name: string) => `Practice match “${name}”`,
     feedback: 'Coach feedback',
     better: 'Better message',
+    clue: 'Clue',
+    change: 'What changed',
+    feelings: 'What they’re feeling',
+    missed: 'Easy to miss',
+    moment: 'Leaned in / pulled back',
+    stage: 'Where you are',
+    message: 'Text to send',
+    dont: 'What not to do',
+    plan: '2-week plan',
+    ifSilent: 'If they go quiet',
   },
 );
 
@@ -158,6 +178,26 @@ export function crushReportContent(r: CrushReport): string {
     ...r.strategy.map((s, i) => `${T.strategy} ${i + 1}: ${s}`),
     ...r.roadmap.map((s, i) => `${T.roadmap} ${i + 1}: ${s.title} — ${s.action}`),
     r.innerThought && `${T.inner}: ${r.innerThought}`,
+  ]);
+}
+
+/** 속마음 결과서 — 화면에 보이는 만큼만. 잠긴 결과서면 결론과 첫 근거까지 (신고 시트에 가린 글이 나오지 않게) */
+export function deepReportContent(r: DeepReport, open: boolean): string {
+  const clues = (open ? r.evidence : r.evidence.slice(0, 1)).map((e, i) => `${T.clue} ${i + 1}: ${e.quote} — ${e.meaning}`);
+  const head = [`${T.headline}: ${r.headline}`, r.confidenceNote, ...clues];
+  if (!open) return lines(head);
+  return lines([
+    ...head,
+    `${T.feelings}: ${r.feelings}`,
+    `${T.inner}: ${r.innerVoice}`,
+    `${T.missed}: ${r.missed}`,
+    ...r.messages.map((m, i) => `${T.message} ${i + 1} (${m.when}): ${m.text} — ${m.why}`),
+    ...r.donts.map((d) => `${T.dont}: ${d.dont} → ${d.instead}`),
+    ...[...r.warmsUp, ...r.coolsDown].map((s) => `${T.moment}: ${s}`),
+    ...r.changes.map((c) => `${T.change} (${c.what}): ${c.before} → ${c.now}`),
+    `${T.stage}: ${r.stageNow} ${r.stageNext}`,
+    ...r.plan.map((p) => `${T.plan} (${p.when}): ${p.action}`),
+    `${T.ifSilent}: ${r.ifSilent}`,
   ]);
 }
 

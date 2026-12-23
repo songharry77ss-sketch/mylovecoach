@@ -11,9 +11,10 @@ import { Spacing } from '@/constants/theme';
 import { providerLabel, signOut } from '@/lib/auth';
 import { couponSupported } from '@/lib/billing/coupon';
 import { useQuota } from '@/lib/billing/gate';
-import { billingSupported, openSubscriptionManagement, restorePremium } from '@/lib/billing/iap';
+import { billingSupported, openSubscriptionManagement } from '@/lib/billing/iap';
 import { SIGNUP_BONUS, subscriptionStoreName } from '@/lib/billing/plans';
 import { formatDate, premiumUntilLabel } from '@/lib/billing/quota';
+import { restorePurchases } from '@/lib/billing/restore';
 import { haptic } from '@/lib/haptics';
 import { L, LANG } from '@/lib/i18n';
 import { authAvailable } from '@/lib/supabase';
@@ -29,7 +30,6 @@ export default function AccountSettings() {
   const toast = useToast();
   const premium = useAppStore((s) => s.premium);
   const member = useAppStore((s) => s.member);
-  const setPremium = useAppStore((s) => s.setPremium);
   const quota = useQuota();
   const hasBilling = quota.enforced && billingSupported;
   const isPremium = quota.enforced && quota.kind === 'premium';
@@ -55,15 +55,8 @@ export default function AccountSettings() {
   });
 
   const restore = async () => {
-    const result = await restorePremium();
-    if (result) {
-      setPremium(result);
-      toast.show(L('구매 내역을 복원했어요.', 'Purchases restored.'), 'success');
-    } else
-      toast.show(
-        result === null ? L('복원할 구매 내역이 없어요.', 'No purchases to restore.') : L('스토어에 연결하지 못했어요. 잠시 후 다시 시도해주세요.', "Couldn't connect to the store. Try again in a moment."),
-        result === null ? 'default' : 'error',
-      );
+    const { result, text } = await restorePurchases();
+    toast.show(text, result === 'restored' ? 'success' : result === 'error' ? 'error' : 'default');
   };
 
   const confirm = (title: string, message: string, action: string, run: () => void) => {

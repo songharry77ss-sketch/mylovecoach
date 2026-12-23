@@ -17,9 +17,11 @@ import { onSalePrice, usePlanProducts } from '@/hooks/use-plan-products';
 import { useTheme } from '@/hooks/use-theme';
 import { track } from '@/lib/analytics';
 import { providerLabel } from '@/lib/auth';
+import { priceText } from '@/lib/billing/catalog';
 import { isUnlimited, useQuota } from '@/lib/billing/gate';
 import { billingSupported } from '@/lib/billing/iap';
-import { dateClock, PREMIUM_PLAN_NAMES, formatPassEnd, premiumUntilLabel, quotaLabel } from '@/lib/billing/quota';
+import { paywallTarget } from '@/lib/billing/paywall-route';
+import { dateClock, PREMIUM_PLAN_NAMES, formatPassEnd, premiumUntilLabel, quotaLabel, reportsLeft } from '@/lib/billing/quota';
 import { refreshTeam } from '@/lib/billing/team';
 import { isDemoMode } from '@/lib/demo';
 import { haptic } from '@/lib/haptics';
@@ -57,11 +59,9 @@ export default function MyScreen() {
   const setPracticeEnabled = useAppStore((s) => s.setPracticeEnabled);
   const createSecretChat = useAppStore((s) => s.createSecretChat);
   const quota = useQuota();
-  // 「~부터」 가격은 스토어에서 확인된 가장 싼 상품으로만 적는다
-  const products = usePlanProducts();
-  const dayPrice = onSalePrice(products, 'day');
-  const weeklyPrice = onSalePrice(products, 'weekly');
-  const fromPrice = dayPrice ? L(`하루 ${dayPrice}부터`, `From ${dayPrice}/day`) : weeklyPrice ? L(`주 ${weeklyPrice}부터`, `From ${weeklyPrice}/week`) : undefined;
+  // 「~부터」 가격은 스토어에서 확인된 하루 이용권으로만 적는다
+  const dayPrice = onSalePrice(usePlanProducts(), 'day');
+  const fromPrice = dayPrice ? L(`하루 ${priceText(dayPrice)}부터`, `From ${dayPrice}/day`) : undefined;
 
   // 관리자가 방금 팀원으로 등록했어도 마이 탭을 열면 바로 반영되도록
   useFocusEffect(
@@ -83,7 +83,10 @@ export default function MyScreen() {
         : '';
   // 1년권: 「2027년 11월 7일까지」 (Android 는 어림한 날짜라 「… 끝날 예정」)
   const yearUntil = premiumOn ? premiumUntilLabel(premium) : null;
-  const walletNote = wallet.credits > 0 ? L(`횟수권 ${wallet.credits}회`, `${wallet.credits} ${wallet.credits === 1 ? 'credit' : 'credits'}`) : '';
+  // 산 속마음 결과서는 하루 이용권이 끝난 뒤에도 남는다 — 잊지 않게 늘 적는다 (1년권·구독은 결과서도 무제한)
+  const reports = premiumOn ? 0 : reportsLeft(wallet);
+  const reportNote = reports ? L(`속마음 결과서 ${reports}건 남음`, `${reports} deep ${reports === 1 ? 'report' : 'reports'} left`) : null;
+  const walletNote = [wallet.credits > 0 ? L(`횟수권 ${wallet.credits}회`, `${wallet.credits} ${wallet.credits === 1 ? 'credit' : 'credits'}`) : null, reportNote].filter(Boolean).join(' · ');
   // 산 이용권으로 무제한인지 — 「처음 5분」 무료 체험은 산 게 아니라서 「이용권 보기」 그대로 (남은 시간은 설명 줄에)
   const owned = isUnlimited(quota) && quota.kind !== 'intro';
 
@@ -125,10 +128,10 @@ export default function MyScreen() {
         `${planValue || '프리미엄'} 이용 중, ${ownedDetail.strong}${ownedDetail.rest}${walletNote ? ` · ${walletNote}` : ''}`,
         `${planValue || 'Premium'} active, ${ownedDetail.strong}${ownedDetail.rest}${walletNote ? ` · ${walletNote}` : ''}`,
       )
-    : `${quotaHead}${freeDetail ? `, ${freeDetail}` : ''}`;
+    : [quotaHead, freeDetail, reportNote].filter(Boolean).join(', ');
   const openPaywall = () => {
     haptic.thud();
-    router.push({ pathname: '/paywall', params: { reason: 'my' } });
+    router.push(paywallTarget('my'));
   };
 
   const openSecret = () => {
@@ -171,8 +174,13 @@ export default function MyScreen() {
                     </AppText>
                   ) : null}
                   {ownedDetail.rest}
-                  {walletNote ? ` · ${walletNote}` : ''}
                 </AppText>
+                {/* 남은 것은 제 줄에 — 이어 적으면 좁은 화면에서 「속마음 / 결과서 1건」으로 쪼개진다 */}
+                {walletNote ? (
+                  <AppText variant="small" color="textSecondary">
+                    {walletNote}
+                  </AppText>
+                ) : null}
               </View>
               {/* 이미 산 사람에게는 파란 글자 줄로 조용히 */}
               <Pressable
@@ -195,6 +203,11 @@ export default function MyScreen() {
                 {freeDetail ? (
                   <AppText variant="small" color="textSecondary">
                     {freeDetail}
+                  </AppText>
+                ) : null}
+                {reportNote ? (
+                  <AppText variant="small" color="textSecondary">
+                    {reportNote}
                   </AppText>
                 ) : null}
               </View>

@@ -1,5 +1,5 @@
 import * as StoreReview from 'expo-store-review';
-import { Platform } from 'react-native';
+import { AppState, Platform } from 'react-native';
 
 import { track } from '@/lib/analytics';
 import { useAppStore } from '@/store/app-store';
@@ -28,8 +28,18 @@ export function shouldAskReview(wins: number, asks: number[], now: number): bool
   return last == null || now - last >= REVIEW_GAP_MS;
 }
 
-/** 답장 복사 같은 좋은 순간을 세고, 때가 되면 별점을 부탁한다 (웹은 세지도 묻지도 않는다) */
-export async function noteWinAndMaybeAskReview(kind: 'reply_copy' | 'mind_copy', now = Date.now()): Promise<boolean> {
+/** 공유 창이나 카톡에 가 있는 동안에는 기다렸다가, 앱으로 돌아온 뒤에 */
+function whenActive(run: () => void): void {
+  if (AppState.currentState === 'active') return run();
+  const sub = AppState.addEventListener('change', (state) => {
+    if (state !== 'active') return;
+    sub.remove();
+    run();
+  });
+}
+
+/** 답장 복사·공유 같은 좋은 순간을 세고, 때가 되면 별점을 부탁한다 (웹은 세지도 묻지도 않는다) */
+export async function noteWinAndMaybeAskReview(kind: 'reply_copy' | 'reply_share' | 'mind_copy', now = Date.now()): Promise<boolean> {
   if (Platform.OS === 'web') return false;
   const store = useAppStore.getState();
   store.noteReviewWin();
@@ -40,9 +50,7 @@ export async function noteWinAndMaybeAskReview(kind: 'reply_copy' | 'mind_copy',
     useAppStore.getState().markReviewAsked(now);
     track('review_prompt', { kind, wins: reviewWins });
     // 복사 하트·토스트가 먼저 보이게 조금 뒤에 띄운다
-    setTimeout(() => {
-      StoreReview.requestReview().catch(() => {});
-    }, 1200);
+    setTimeout(() => whenActive(() => void StoreReview.requestReview().catch(() => {})), 1200);
     return true;
   } catch {
     return false;

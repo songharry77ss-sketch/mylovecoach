@@ -1,23 +1,20 @@
 /**
- * 결제 루프 (2026-11-17 — 11/12 회의 10·11번, 사장님 결정)
- * - A/B 「처음 5분 무제한」: 실험군은 첫 코칭이 끝난 순간부터 5분 동안 횟수를 깎지 않는다(첫 코칭은 1회 깎임). 대조군·실험 전 기기는 그대로
- * - 무료를 다 써서 막히면 타임어택 특가 팝업(/sale) — 비회원은 가입을 먼저(결제 화면), 7일 쉬는 중이면 결제 화면
- * - 팝업이 뜨는 순간 10분 특가가 시작되고, 팝업에서 바로 특가 상품을 산다. 특가가 없으면 결제 화면으로 바뀐다. 마감 뒤에는 특가로 결제하지 않는다
+ * 결제 루프
+ * - A/B 「처음 5분 무제한」(2026-11-17): 실험군은 첫 코칭이 끝난 순간부터 5분 동안 횟수를 깎지 않는다(첫 코칭은 1회 깎임). 대조군·실험 전 기기는 그대로
+ * - 결제로 보내는 길은 하나(lib/billing/paywall-route) — 막힌 순간은 결제 시트(/unlock), 구경은 결제 화면(/paywall)
  * - 채팅 입력창 안내 줄은 체험 남은 시간을 스스로 줄여 보여 준다
  */
 import { act } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { create, type ReactTestInstance, type ReactTestRenderer } from 'react-test-renderer';
 
-import SalePopup from '@/app/sale';
 import { Composer } from '@/components/coach/composer';
 import { track } from '@/lib/analytics';
 import { currentQuota, isUnlimited } from '@/lib/billing/gate';
-import { purchasePlan } from '@/lib/billing/iap';
-import { paywallTarget, salePopupEligible } from '@/lib/billing/paywall-route';
+import { openAsked, paywallTarget } from '@/lib/billing/paywall-route';
 import { INTRO_FREE_MS } from '@/lib/billing/plans';
 import { EMPTY_USAGE, EMPTY_WALLET, quotaLabel, quotaStatus } from '@/lib/billing/quota';
-import { saleAudience, SALE_ANCHOR_FROM, SALE_COOLDOWN_MS, SALE_WINDOW_MS } from '@/lib/billing/sale';
+import type { ChatMessage, CoachAnalysis } from '@/lib/types';
 import { introUntil, useAppStore } from '@/store/app-store';
 
 jest.mock('@react-native-async-storage/async-storage', () => {
@@ -34,10 +31,9 @@ jest.mock('@react-native-async-storage/async-storage', () => {
 jest.mock('@/lib/config', () => ({
   APP_CONFIG: { apiUrl: 'https://coach.test', apiSameOrigin: false, apiToken: '', supportEmail: '', privacyUrl: '', termsUrl: '' },
 }));
-const mockRouter = { canGoBack: () => true, back: jest.fn(), replace: jest.fn(), push: jest.fn() };
 jest.mock('expo-router', () => ({
-  useRouter: () => mockRouter,
-  useLocalSearchParams: () => ({ reason: 'quota' }),
+  useRouter: () => ({ push: jest.fn(), back: jest.fn(), replace: jest.fn() }),
+  useLocalSearchParams: () => ({}),
   useIsFocused: () => true,
 }));
 jest.mock('react-native-reanimated', () => {
@@ -78,28 +74,16 @@ jest.mock('expo-linear-gradient', () => {
   return { LinearGradient: View };
 });
 jest.mock('@/lib/analytics', () => ({ track: jest.fn() }));
-let mockAuth = false;
-jest.mock('@/lib/supabase', () => ({
-  get authAvailable() {
-    return mockAuth;
-  },
-}));
+jest.mock('@/lib/supabase', () => ({ authAvailable: false }));
 jest.mock('@/components/fx/celebration', () => ({ useCelebrate: () => jest.fn() }));
 jest.mock('@/lib/haptics', () => ({ haptic: new Proxy({}, { get: () => () => {} }) }));
+let mockBilling = true;
 jest.mock('@/lib/billing/iap', () => ({
-  billingSupported: true,
-  purchasePlan: jest.fn(),
-  restorePremium: jest.fn(),
+  get billingSupported() {
+    return mockBilling;
+  },
   lastStoreProblem: () => null,
 }));
-const REGULAR = { plan: 'day', productId: 'mylovecoach.pass.day', displayPrice: '₩3,900', available: true, price: 3900, currency: 'KRW' };
-const SALE = { plan: 'day', productId: 'mylovecoach.pass.day.sale', displayPrice: '₩2,900', available: true, price: 2900, currency: 'KRW', sale: true };
-let mockProducts: unknown[] | null = [REGULAR, SALE];
-jest.mock('@/hooks/use-plan-products', () => ({
-  ...jest.requireActual('@/hooks/use-plan-products'),
-  usePlanProducts: () => mockProducts,
-}));
-
 const MIN = 60 * 1000;
 const T = new Date(2026, 10, 17, 21, 0, 0).getTime();
 let now = T;
@@ -107,13 +91,9 @@ const tracked = track as jest.Mock;
 
 beforeEach(() => {
   now = T;
-  mockAuth = false;
-  mockProducts = [REGULAR, SALE];
+  mockBilling = true;
   jest.spyOn(Date, 'now').mockImplementation(() => now);
   tracked.mockClear();
-  mockRouter.replace.mockClear();
-  mockRouter.back.mockClear();
-  (purchasePlan as jest.Mock).mockReset();
   useAppStore.setState({
     usage: EMPTY_USAGE,
     wallet: EMPTY_WALLET,
@@ -163,125 +143,63 @@ describe('A/B 「처음 5분 무제한」', () => {
     }
   });
 
-  it('체험 중 상태·문구, 체험 중에는 특가를 열지 않는다', () => {
+  it('체험 중 상태·문구', () => {
     const s = quotaStatus(null, EMPTY_USAGE, T, EMPTY_WALLET, null, undefined, T + 3 * MIN);
     expect(s).toEqual({ kind: 'intro', remaining: Infinity, until: T + 3 * MIN });
     expect(quotaLabel(s)).toContain('무제한 체험 중');
-    expect(saleAudience('intro')).toBe(false);
     // 하루 이용권이 있으면 그쪽이 먼저
     expect(quotaStatus(null, EMPTY_USAGE, T, { ...EMPTY_WALLET, passUntil: T + MIN }, null, undefined, T + 3 * MIN).kind).toBe('pass');
   });
 });
 
-describe('막혔을 때 어디로 (paywall-route)', () => {
+describe('결제로 보내는 길 (paywall-route)', () => {
   const exhaust = () => useAppStore.setState({ usage: { total: 99, day: '2026-11-17', dayCount: 99 } });
 
-  it('무료를 다 써서 막혔으면 특가 팝업 — 막힌 게 아니면 결제 화면', () => {
+  it('방금 하려던 일이 막혔으면 그 자리에서 올라오는 시트 — 무엇이 막혔는지 함께 넘긴다', () => {
     exhaust();
-    expect(paywallTarget('quota')).toEqual({ pathname: '/sale', params: { reason: 'quota' } });
-    expect(paywallTarget('report').pathname).toBe('/sale');
-    expect(paywallTarget('practice').pathname).toBe('/sale');
-    expect(paywallTarget('my').pathname).toBe('/paywall');
+    for (const reason of ['quota', 'regenerate', 'report', 'practice', 'mind', 'unlock'] as const) expect(paywallTarget(reason).pathname).toBe('/unlock');
+    expect(paywallTarget('unlock', { crushId: 'c1', messageId: 'm1' })).toEqual({ pathname: '/unlock', params: { reason: 'unlock', crushId: 'c1', messageId: 'm1' } });
+  });
+
+  it('안내 줄·홈 알약은 무료를 다 쓴 사람만 시트, 무료가 남았으면 결제 화면', () => {
     expect(paywallTarget('banner').pathname).toBe('/paywall');
+    exhaust();
+    expect(paywallTarget('banner').pathname).toBe('/unlock');
+    expect(paywallTarget('upsell').pathname).toBe('/unlock');
+  });
+
+  it('구경(마이)과 곧 끝나는 이용권(renew)은 결제 화면', () => {
+    exhaust();
+    expect(paywallTarget('my').pathname).toBe('/paywall');
     expect(paywallTarget('renew').pathname).toBe('/paywall');
   });
 
-  it('아직 횟수가 남았거나, 7일 쉬는 중이면 결제 화면', () => {
-    expect(salePopupEligible()).toBe(false);
-    exhaust();
-    useAppStore.setState({ saleOfferStartedAt: T - SALE_WINDOW_MS - MIN });
-    expect(paywallTarget('quota').pathname).toBe('/paywall');
-    // 쉬는 기간이 지나면 다시 팝업
-    useAppStore.setState({ saleOfferStartedAt: T - SALE_WINDOW_MS - SALE_COOLDOWN_MS });
-    expect(paywallTarget('quota').pathname).toBe('/sale');
-    // 특가 진행 중이면 팝업(남은 시간 그대로)
-    useAppStore.setState({ saleOfferStartedAt: T - MIN });
-    expect(paywallTarget('quota').pathname).toBe('/sale');
-  });
-
-  it('가입을 쓸 수 있는 빌드의 비회원은 가입(무료 보너스)을 먼저 — 결제 화면', () => {
-    mockAuth = true;
+  it('스토어 결제가 없는 웹에서는 늘 결제 화면 — 앱 받기가 거기에 있다', () => {
+    mockBilling = false;
     exhaust();
     expect(paywallTarget('quota').pathname).toBe('/paywall');
-    useAppStore.setState({ member: { provider: 'kakao', nickname: '민준', joinedAt: 1, userId: 'u1' } as never });
-    expect(paywallTarget('quota').pathname).toBe('/sale');
   });
 });
 
-describe('타임어택 특가 팝업 (/sale)', () => {
-  let renderer: ReactTestRenderer | undefined;
-  const mount = () =>
-    act(() => {
-      renderer = create(
-        <SafeAreaProvider initialMetrics={{ frame: { x: 0, y: 0, width: 390, height: 844 }, insets: { top: 0, left: 0, right: 0, bottom: 0 } }}>
-          <SalePopup />
-        </SafeAreaProvider>,
-      );
-    });
-  const textOf = (node: ReactTestInstance): string => node.children.map((c) => (typeof c === 'string' ? c : textOf(c))).join('');
-  const screen = () => textOf(renderer!.root);
-  const cta = () => renderer!.root.findAll((n) => typeof n.props.onPress === 'function' && /바로 이어서 하기/.test(textOf(n)))[0];
-  afterEach(() => {
-    if (renderer) act(() => renderer!.unmount());
-    renderer = undefined;
+describe('결제·가입 뒤 방금 그 답을 연다 (openAsked)', () => {
+  const analysis: CoachAnalysis = { summary: '', temperature: 'neutral', interestScore: null, insights: [], replies: [], nextStep: '기다려요', warnings: [] };
+  const answer = (preview: boolean): ChatMessage => ({ id: 'm1', crushId: 'c1', role: 'coach', createdAt: T, analysis, preview });
+
+  it('횟수가 생겼으면 1회를 쓰고 연다 — 횟수가 없으면 그대로 잠겨 있다', () => {
+    useAppStore.setState({ usage: { total: 99, day: '2026-11-17', dayCount: 99 }, messages: { c1: [answer(true)] } });
+    expect(openAsked('unlock', { crushId: 'c1', messageId: 'm1' })).toBe(false);
+    useAppStore.setState({ wallet: { ...EMPTY_WALLET, credits: 10 } });
+    expect(openAsked('unlock', { crushId: 'c1', messageId: 'm1' })).toBe(true);
+    expect(useAppStore.getState().messages.c1[0].preview).toBe(false);
+    expect(useAppStore.getState().wallet.credits).toBe(9);
+    // 이미 열린 답을 다시 열어도 더 쓰지 않는다
+    expect(openAsked('unlock', { crushId: 'c1', messageId: 'm1' })).toBe(true);
+    expect(useAppStore.getState().wallet.credits).toBe(9);
   });
 
-  it('뜨는 순간 10분 특가가 시작되고 남은 시간·특가가 보인다 — 11-27 20:45 전에는 취소선 정가·할인율을 숨긴다(최근 20일 최저가 ₩2,700)', () => {
-    mount();
-    expect(useAppStore.getState().saleOfferStartedAt).toBe(T);
-    expect(tracked).toHaveBeenCalledWith('sale_offer_start', { reason: 'quota', from: 'popup' });
-    const text = screen();
-    expect(text).toContain('민준님, 무료 코칭을');
-    expect(text).toContain('10:00');
-    expect(text).toContain('2,900원');
-    expect(text).not.toContain('3,900원');
-    expect(text).not.toContain('25%');
-    expect(text).toContain('7일에 한 번, 10분만 열려요');
-  });
-
-  it('2026-11-27 20:45(KST) 부터는 취소선 정가·할인율도 보인다', () => {
-    now = SALE_ANCHOR_FROM + MIN;
-    mount();
-    const text = screen();
-    expect(text).toContain('3,900원');
-    expect(text).toContain('2,900원');
-    expect(text).toContain('25% 할인');
-  });
-
-  it('팝업에서 바로 특가 상품을 사고, 결제되면 「하루 무제한 시작!」', async () => {
-    (purchasePlan as jest.Mock).mockResolvedValue({ status: 'granted', plan: 'day' });
-    mount();
-    await act(async () => {
-      await cta().props.onPress();
-    });
-    expect(purchasePlan).toHaveBeenCalledWith(expect.objectContaining({ productId: 'mylovecoach.pass.day.sale' }));
-    expect(tracked).toHaveBeenCalledWith('purchase_start', { plan: 'day', sale: true, from: 'popup' });
-    expect(screen()).toContain('하루 무제한 시작!');
-  });
-
-  it('이미 진행 중이던 특가는 남은 시간 그대로 — 마감 뒤에 누르면 특가로 결제하지 않는다', async () => {
-    useAppStore.setState({ saleOfferStartedAt: T - SALE_WINDOW_MS + 30 * 1000 });
-    mount();
-    expect(screen()).toContain('00:30');
-    now = T + 31 * 1000;
-    await act(async () => {
-      await cta()?.props.onPress();
-    });
-    expect(purchasePlan).not.toHaveBeenCalled();
-  });
-
-  it('스토어에 특가 상품이 없으면 곧바로 결제 화면으로 바뀐다', () => {
-    mockProducts = [REGULAR];
-    mount();
-    expect(mockRouter.replace).toHaveBeenCalledWith({ pathname: '/paywall', params: { reason: 'quota' } });
-    expect(tracked).toHaveBeenCalledWith('sale_popup_skip', { reason: 'quota', why: 'no_offer' });
-    expect(useAppStore.getState().saleOfferStartedAt).toBeNull();
-  });
-
-  it('7일 쉬는 중이면 결제 화면으로', () => {
-    useAppStore.setState({ saleOfferStartedAt: T - SALE_WINDOW_MS - MIN });
-    mount();
-    expect(mockRouter.replace).toHaveBeenCalledWith({ pathname: '/paywall', params: { reason: 'quota' } });
+  it('넘겨받은 답이 없으면 아무것도 하지 않는다', () => {
+    expect(openAsked('quota', {})).toBe(false);
+    expect(openAsked('unlock', { crushId: 'c1', messageId: 'gone' })).toBe(false);
   });
 });
 

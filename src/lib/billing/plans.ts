@@ -8,10 +8,15 @@
  * - weekly / year / lifetime : 프리미엄. 스토어 구매 내역으로 상태를 판정한다 (복원 가능). lifetime 은 새로 팔지 않는다
  * - day / credits     : 소모성 상품. 살 때마다 이 기기에 충전한다 (하루 이용권 24시간, 횟수권 10회)
  * - 하루 이용권 특가(DAY_SALE_PRODUCT_ID) : 타임 세일 동안만 파는 별도 소모성 상품. 효과는 하루 이용권과 같다
+ *
+ * 2026-12-23 결제 회복(1.7.0): 하루 무제한 3,900원 → 속마음 결과서 6,900원(하루 무제한 포함) → 7일 이용권 9,900원(결과서 1건 포함)의 세 계단.
+ * 한국에서 연애 고민에 돈이 도는 단위가 「내 상황 결과서 한 건」이라(시장 조사) 결과서를 따로 팔고, 하루와 1년 사이의 빈칸을 7일로 채운다
+ * - report / pass7 : 소모성처럼 지갑에 충전한다. 결과서는 지갑(WalletState.reports)에 쌓이고, 열 때 1건씩 쓴다.
+ *   아이폰의 pass7 은 스토어 상품 종류가 「자동 갱신 없는 구독」이라 산 시각부터 7일을 센다 (iap.ts storeType)
  */
-export type PlanKey = 'weekly' | 'year' | 'lifetime' | 'day' | 'credits';
+export type PlanKey = 'weekly' | 'year' | 'lifetime' | 'day' | 'credits' | 'pass7' | 'report';
 export type PremiumPlanKey = 'weekly' | 'year' | 'lifetime';
-export type ConsumablePlanKey = 'day' | 'credits';
+export type ConsumablePlanKey = 'day' | 'credits' | 'pass7' | 'report';
 
 export const PRODUCT_IDS: Record<PlanKey, string> = {
   weekly: 'mylovecoach.premium.weekly',
@@ -21,6 +26,10 @@ export const PRODUCT_IDS: Record<PlanKey, string> = {
   lifetime: 'mylovecoach.premium.lifetime',
   day: 'mylovecoach.pass.day',
   credits: 'mylovecoach.credits.10',
+  /** 7일 이용권 — 7일 무제한 + 속마음 결과서 1건. 자동 결제 없음 */
+  pass7: 'mylovecoach.pass.7days',
+  /** 속마음 결과서 1건 + 하루 이용권 */
+  report: 'mylovecoach.report.1',
 };
 
 /** Play 구독의 기본 요금제(base plan) ID */
@@ -35,12 +44,21 @@ export const FALLBACK_PRICES: Record<PlanKey, string> = {
   year: '₩29,800',
   lifetime: '₩29,800',
   credits: '₩4,900',
+  pass7: '₩9,900',
+  report: '₩6,900',
 };
 
 /** 횟수권 한 번에 충전되는 코칭 횟수 */
 export const CREDITS_PER_PACK = 10;
 /** 하루 이용권 길이 */
 export const DAY_PASS_MS = 24 * 60 * 60 * 1000;
+/** 7일 이용권 길이 */
+export const PASS7_MS = 7 * DAY_PASS_MS;
+
+/** 소모성 상품을 사면 무제한이 얼마나 늘어나는지 (횟수권은 0) */
+export const passLengthOf = (plan: PlanKey): number => (plan === 'pass7' ? PASS7_MS : plan === 'day' || plan === 'report' ? DAY_PASS_MS : 0);
+/** 소모성 상품에 들어 있는 속마음 결과서 수 */
+export const reportsIn = (plan: PlanKey): number => (plan === 'report' || plan === 'pass7' ? 1 : 0);
 
 /**
  * 무료 횟수 제한과 프리미엄 안내를 모두 끄는 스위치. 기본은 꺼짐(= 유료 판매).
@@ -93,10 +111,10 @@ export const DEFAULT_RULES: FreeRules = { trial: FREE_TRIAL_TOTAL, daily: FREE_D
 export const freeRules = (authAvailable: boolean, member: boolean): FreeRules =>
   !authAvailable ? DEFAULT_RULES : { trial: GUEST_TRIAL_TOTAL, daily: member ? FREE_DAILY : 0 };
 
-export const isConsumablePlan = (plan: PlanKey): plan is ConsumablePlanKey => plan === 'day' || plan === 'credits';
+export const isConsumablePlan = (plan: PlanKey): plan is ConsumablePlanKey => plan === 'day' || plan === 'credits' || plan === 'pass7' || plan === 'report';
 
 /**
- * 스토어에 「구독」 종류로 묻고 사는 요금제 — 주간 구독과 1년권.
+ * 두 스토어 모두 「구독」 종류로 묻고 사는 요금제 — 주간 구독과 1년권 (아이폰에서만 구독인 7일 이용권은 iap.ts storeType).
  * 1년권은 자동 결제가 없지만 iOS 「자동 갱신 없는 구독」, Android 「선불 요금제」라 두 스토어 모두 구독(subs)으로 다룬다.
  * (expo-iap 5.6.2 가 쓰는 OpenIAP Apple 3.4.0 은 iOS 자동 갱신 없는 구독을 in-app 조회 결과에서 빼고 subs 조회 결과에 넣는다)
  */
@@ -107,7 +125,8 @@ export const isSubscriptionPlan = (plan: PlanKey): boolean => plan === 'weekly' 
  * 주간 구독(₩9,900)은 2026-11-28 부터 결제 화면에서 뺐다 — 1년권(₩29,800)이 주간 3주 값이라 고를 이유가 없고 30일 판매 0건
  * (결제 전환 검토 P2, 사장님 「바로 다 반영」). 이미 구독 중인 사람은 그대로 인정하고 해지·갱신도 스토어에서 그대로 된다
  */
-export const SELLING_PLANS: readonly PlanKey[] = ['day', 'year', 'credits'];
+export const SELLING_PLANS = ['day', 'report', 'pass7', 'year', 'credits'] as const satisfies readonly PlanKey[];
+export type SellingPlan = (typeof SELLING_PLANS)[number];
 
 /**
  * 1년권이 끝나는 시각 — 결제한 시각에서 달력으로 1년 뒤 같은 날짜·시각 (UTC 기준).

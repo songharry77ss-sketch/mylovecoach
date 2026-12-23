@@ -35,6 +35,8 @@ export const PLAN_LABELS: Record<PlanKey, string> = {
   year: '1년권',
   lifetime: '평생권',
   credits: '횟수권 10회',
+  pass7: '7일 이용권',
+  report: '속마음 결과서',
 };
 
 /**

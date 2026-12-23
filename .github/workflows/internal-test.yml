@@ -144,10 +144,9 @@ jobs:
           cache: npm
       - run: '[ -n "$VERCEL_TOKEN" ] || { echo "::error::VERCEL_TOKEN 시크릿이 없습니다"; exit 1; }'
       - run: npm ci
-      - name: 웹 데모 빌드 (예시 답변 · 결제 화면 미리보기)
+      - name: 웹 데모 빌드 (예시 답변)
         env:
           EXPO_PUBLIC_DEMO_MODE: '1'
-          EXPO_PUBLIC_PAYWALL_PREVIEW: ios
         run: |
           npx expo export --platform web --output-dir preview
           # Vercel CLI 는 올릴 때 node_modules 폴더를 뺀다 → 아이콘 글꼴(assets/node_modules/@expo/vector-icons/…)이 사라져 아이콘이 네모로 보였다.

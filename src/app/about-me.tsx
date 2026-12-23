@@ -215,7 +215,7 @@ export default function AboutMe() {
         about: user?.about,
         vibes: answers.vibes ?? user?.vibes ?? [],
         goal: answers.goal ?? user?.goal,
-        emoji: user?.emoji ?? 'on',
+        emoji: user?.emoji ?? 'auto',
         createdAt: user?.createdAt ?? Date.now(),
       });
     }

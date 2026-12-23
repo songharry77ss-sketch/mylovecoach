@@ -4,7 +4,8 @@
  * (기본 jest 실행은 한국어라, 한국어판 기대값을 쓰는 다른 테스트는 그대로다).
  */
 import { CoachAnalysisReadSchema, CoachRequestSchema } from '@/lib/coach-schema';
-import { CrushReportSchema, MindReadingSchema, PracticeReplySchema } from '@/lib/ai-schemas';
+import { MindReadingSchema, PracticeReplySchema } from '@/lib/ai-schemas';
+import { DeepReportSchema } from '@/lib/deep-report';
 import type { Gender, Relationship } from '@/lib/types';
 
 type Mods = {
@@ -197,10 +198,10 @@ describe('데모 결과 (스토어 스크린샷) 영어판', () => {
     expect(unnamed.replies.every((r) => !/\p{Extended_Pictographic}/u.test(r.text))).toBe(true);
   });
 
-  it('보고서·속마음·연습 — 서버 응답 형식을 지키고 한글이 없다', async () => {
+  it('결과서·속마음·연습 — 서버 응답 형식을 지키고 한글이 없다', async () => {
     const crush = { name: 'Jake', gender: 'male' as const, relationship: 'talking' as const, style: [], notes: '', heat: 20 };
-    const report = await settle(en.demo.demoReport({ mode: 'report', crush, user: { name: '', gender: 'female', style: [] }, sessions: [], heatLog: [] } as never));
-    expect(CrushReportSchema.safeParse(report).success).toBe(true);
+    const report = await settle(en.demo.demoDeepReport({ mode: 'deep', crush, user: { name: '', gender: 'female', style: [] } } as never));
+    expect(DeepReportSchema.safeParse(report).success).toBe(true);
     expect(JSON.stringify(report)).not.toMatch(HANGUL);
 
     const mind = await settle(en.demo.demoMind({ mode: 'mind', situation: 'He left me on read.', perspective: 'male' }));

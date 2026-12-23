@@ -25,6 +25,7 @@ import { useQuota } from '@/lib/billing/gate';
 import { quotaLabel } from '@/lib/billing/quota';
 import { APP_CONFIG } from '@/lib/config';
 import { isDemoMode } from '@/lib/demo';
+import { freshCrush } from '@/lib/fresh';
 import { haptic } from '@/lib/haptics';
 import { L } from '@/lib/i18n';
 import { deleteImageQuietly, pickImage, type PickedImage } from '@/lib/images';
@@ -95,7 +96,7 @@ export default function HomeScreen() {
         : target.kind === 'secret'
           ? s.createSecretChat()
           : hasRoom
-            ? s.addCrush({ name: L('상대', 'Them'), gender: 'female', relationship: 'talking', style: [], notes: '' }).id
+            ? s.addCrush(freshCrush()).id
             : s.quickStart();
     track('home_start', { mode: image ? 'image' : 'text', target: target.kind, rooms: crushes.length });
     router.push({ pathname: '/crush/[id]', params: image ? { id, pendingImage: image.uri, pendingWidth: String(image.width) } : { id, compose: '1' } });

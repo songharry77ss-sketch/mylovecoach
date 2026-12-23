@@ -9,7 +9,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { create, type ReactTestRenderer } from 'react-test-renderer';
 
 import PracticeSessionScreen from '@/app/practice/[id]';
-import { CLOSE_GRACE_MS, paywallClosed, resetResumeSlot, RESUME_WINDOW_MS, useResumeAfterPaywall } from '@/hooks/use-resume-after-paywall';
+import { CLOSE_GRACE_MS, hasPendingResume, paywallClosed, paywallOpened, resetResumeSlot, RESUME_WINDOW_MS, useResumeAfterPaywall } from '@/hooks/use-resume-after-paywall';
 import { dayKey, EMPTY_WALLET } from '@/lib/billing/quota';
 import type { PracticePersona } from '@/lib/types';
 import { useAppStore } from '@/store/app-store';
@@ -128,6 +128,54 @@ describe('useResumeAfterPaywall', () => {
     paywallClosed(Date.now());
     await act(async () => useAppStore.setState({ wallet: { ...EMPTY_WALLET, bonus: 3 } }));
     expect(soon).toHaveBeenCalledTimes(1);
+    act(() => (tree as unknown as ReactTestRenderer).unmount());
+  });
+
+  it('시트가 「다른 이용권」에서 결제 화면으로 바뀌어도 이어 간다 — 어느 쪽이 먼저 닫히고 열리든. 나중에 다시 연 결제 화면은 옛 요청을 되살리지 않는다', async () => {
+    const T0 = Date.now();
+    let now = T0;
+    const spy = jest.spyOn(Date, 'now').mockImplementation(() => now);
+    let tree: ReactTestRenderer | null = null;
+    await act(async () => {
+      tree = create(<Probe />);
+    });
+    const buyLater = async (run: jest.Mock) => {
+      now += 60_000;
+      await act(async () => useAppStore.setState({ wallet: { ...EMPTY_WALLET, credits: 10 } }));
+      const calls = run.mock.calls.length;
+      await act(async () => useAppStore.setState({ usage: exhausted(), wallet: EMPTY_WALLET }));
+      resetResumeSlot();
+      return calls;
+    };
+
+    // 시트가 먼저 닫히고 0.3초 뒤 결제 화면이 열린다
+    const closedFirst = jest.fn();
+    act(() => resume?.remember(closedFirst));
+    paywallOpened();
+    paywallClosed();
+    now += 300;
+    expect(hasPendingResume()).toBe(true);
+    paywallOpened();
+    expect(await buyLater(closedFirst)).toBe(1);
+
+    // 결제 화면이 먼저 열리고 시트가 닫힌다
+    const openedFirst = jest.fn();
+    act(() => resume?.remember(openedFirst));
+    paywallOpened();
+    paywallOpened();
+    paywallClosed();
+    expect(await buyLater(openedFirst)).toBe(1);
+
+    // 결제 없이 닫고, 한참 뒤 마이에서 결제 화면을 다시 열어 샀다
+    const old = jest.fn();
+    act(() => resume?.remember(old));
+    paywallOpened();
+    paywallClosed();
+    now += 5000;
+    expect(hasPendingResume()).toBe(false);
+    paywallOpened();
+    expect(await buyLater(old)).toBe(0);
+    spy.mockRestore();
     act(() => (tree as unknown as ReactTestRenderer).unmount());
   });
 
@@ -260,7 +308,7 @@ describe('연애 연습 화면 — 결제 뒤 이어 보내기', () => {
       await flush();
     });
     // 횟수가 없어 보내지 않고 결제 화면으로
-    expect(mockPush).toHaveBeenCalledWith({ pathname: '/sale', params: { reason: 'practice' } }); // 결제 루프: 무료를 다 써서 막히면 특가 팝업 (lib/billing/paywall-route)
+    expect(mockPush).toHaveBeenCalledWith({ pathname: '/unlock', params: { reason: 'practice' } }); // 막힌 순간의 결제 시트 (lib/billing/paywall-route)
     expect(fetchMock).not.toHaveBeenCalled();
 
     // 결제 화면에서 횟수권을 샀다 — 다시 누르지 않아도 보낸다
