@@ -1,11 +1,11 @@
 /**
- * 매일 아침 운영자 리포트 — Vercel Cron 이 매일 00:05 UTC(한국 09:05)에 부른다 (vercel.json 「crons」).
- *   GET /api/daily-report  (Authorization: Bearer <CRON_SECRET> — CRON_SECRET 을 설정하면 Vercel 이 붙여 보낸다)
- * 어제(한국 날짜) 하루를 모아 운영자 텔레그램으로 보낸다:
- *   신규 회원(10명까지 닉네임·가입 방법·이메일)과 누적 회원 · 스토어 매출(실제 결제만, 스토어·상품별)·환불·해지 예약
- *   · 서비스 이용 기록이 있는 기기의 앱 실행 기기 수·코칭 결과 수·결제 화면 열람 기기 수·결제창 진입 기기 수
- *   · 이번 달·누적 매출, 어제 새 기기와 누적 회원의 아이폰/갤럭시·들어온 경로·나이·성별, 어제 세션 체류 시간 (_report-detail.ts)
- *     (1.0.4 부터는 만 14세 이상 전체, 1.0.3 까지의 앱은 이용 기록에 선택 동의한 기기만 보낸다)
+ * 매일 아침 운영자 리포트 — Cloudflare 크론이 매일 00:05 UTC(한국 09:05)에 부른다 (wrangler.jsonc 「triggers」 · cloudflare/worker.ts).
+ *   GET /api/daily-report  (Authorization: Bearer <CRON_SECRET>)
+ * 어제(한국 날짜) 하루를 모아 운영자 텔레그램으로 한 통 보낸다. 사장님이 휴대폰에서 읽으므로 위에서부터 중요한 것만 짧게:
+ *   한 줄 결론 → 새 이용자(한국어·외국어) → 첫 답 → 값을 본 사람 → 결제 버튼 → 결제 → 답장 복사·첫 답 기다린 시간 (_report-funnel.ts)
+ *   → 매출(실제 결제만, 스토어·상품별)·이번 달·누적 → 가입
+ *   나머지(기기·들어온 경로·나이·성별·머문 시간·새 회원 명단)는 눌러야 펼쳐지는 「자세히」에 접어 둔다 (_report-detail.ts)
+ *   이용 기록은 1.0.4 부터 만 14세 이상 전체, 1.0.3 까지의 앱은 선택 동의한 기기만 보낸다.
  * 응답에는 리포트 내용(이메일 등)을 싣지 않는다.
  * 알림 시험: GET /api/daily-report?test=1 — 시험 안내 + 예시 가입·결제 알림(실제 아님) + 어제 리포트를 보낸다 (.github/workflows/telegram-test.yml).
  *   인증은 CRON_SECRET 또는 서버의 TELEGRAM_BOT_TOKEN (그 토큰을 가진 사람은 원래 이 대화방에 보낼 수 있으니 새로 열리는 권한이 없다).
@@ -18,7 +18,8 @@ import type { VercelRequest, VercelResponse } from '@vercel/node';
 
 import { isSaleProduct, type PlanKey } from '../src/lib/billing/plans';
 
-import { collectDetail, detailSections, revenueTotalLines, type DetailData } from './_report-detail';
+import { collectDetail, detailLines, revenueTotals, type DetailData } from './_report-detail';
+import { funnelLines, funnelOf, readUsage, type Funnel, type Usage } from './_report-funnel';
 import { formatRevenue, planLabel, STORE_LABELS, storeAlertText, sumRevenue, type StoreName } from './_store';
 import { countRows, query, supabaseReady } from './_supabase';
 import { escapeHtml, kstDate, kstMidnight, notifyTelegram, telegramReady } from './_telegram';
@@ -26,11 +27,10 @@ import { signupMessage } from './member';
 
 export const config = { maxDuration: 30 };
 
-/** 리포트에 이름을 적는 신규 회원 수 */
+/** 리포트에 이름을 적는 새 회원 수 */
 const MEMBER_LIST_MAX = 10;
-/** 기기 수를 셀 때 한 번에 읽는 행 수 (Supabase 기본 최대 1000) · 최대 페이지 */
-const PAGE = 1000;
-const MAX_PAGES = 20;
+/** 텔레그램 한 통은 4,096자까지 — 앞에 붙는 말의 자리를 남긴다 */
+const MAX_CHARS = 3900;
 
 const digest = (s: string) => createHash('sha256').update(s).digest();
 const sameSecret = (a: string, b: string) => timingSafeEqual(digest(a), digest(b));
@@ -52,46 +52,7 @@ interface SaleRow {
   currency: string | null;
 }
 
-/** 기간 안에 기록이 있는 서로 다른 기기 수 (페이지로 나눠 읽는다). 읽지 못하면 null */
-async function distinctDevices(table: string, filter: string): Promise<number | null> {
-  const seen = new Set<string>();
-  for (let page = 0; page < MAX_PAGES; page += 1) {
-    const rows = await query<{ device_id: string | null }>(table, `select=device_id&${filter}&order=device_id.asc&limit=${PAGE}&offset=${page * PAGE}`);
-    if (!rows) return null;
-    for (const r of rows) if (r.device_id) seen.add(r.device_id);
-    if (rows.length < PAGE) break;
-  }
-  return seen.size;
-}
-
 const num = (n: number | null, unit: string) => (n == null ? '확인 못 함' : `${n}${unit}`);
-
-/** A/B 「처음 5분 무제한」(src/lib/billing/plans INTRO_FREE_MS) 시작 — 이때부터 누적해서 비교한다 */
-export const AB_FREE5_START = Date.parse('2026-11-17T00:00:00+09:00');
-
-/** 실험 한 칸의 누적 — 앱을 연 기기 · 결제한 기기 · 코칭 결과 수 (이용 기록의 props.xp 로 나눈다) */
-export interface AbArm {
-  devices: number | null;
-  buyers: number | null;
-  coaching: number | null;
-}
-
-async function abArm(arm: 'on' | 'off', untilIso: string): Promise<AbArm> {
-  const xp = `props->>xp=eq.free5:${arm}`;
-  const since = `created_at=gte.${encodeURIComponent(new Date(AB_FREE5_START).toISOString())}&created_at=lt.${encodeURIComponent(untilIso)}`;
-  const [devices, buyers, coaching] = await Promise.all([
-    distinctDevices('app_event', `name=eq.app_open&${xp}&${since}`),
-    distinctDevices('app_event', `name=in.(purchase_purchased,purchase_granted)&${xp}&${since}`),
-    countRows('app_event', `name=eq.coach_success&${xp}&${since}`),
-  ]);
-  return { devices, buyers, coaching };
-}
-
-function abLine(label: string, a: AbArm): string {
-  const rate = a.devices && a.buyers != null ? ` (${((a.buyers / a.devices) * 100).toFixed(1)}%)` : '';
-  const per = a.devices && a.coaching != null ? ` (기기당 ${(a.coaching / a.devices).toFixed(1)}건)` : '';
-  return ` · ${label}: 기기 ${num(a.devices, '대')} → 결제 ${num(a.buyers, '대')}${rate} · 코칭 ${num(a.coaching, '건')}${per}`;
-}
 
 export interface ReportData {
   day: string;
@@ -99,62 +60,115 @@ export interface ReportData {
   members: MemberRow[] | null;
   totalMembers: number | null;
   sales: SaleRow[] | null;
-  launches: number | null;
-  coaching: number | null;
-  paywall: number | null;
-  checkout: number | null;
-  /** A/B 「처음 5분 무제한」 누적 (실험 시작 전 날짜면 없음) */
-  ab?: { on: AbArm; off: AbArm } | null;
-  /** 누적 매출 · 기기 · 경로 · 나이·성별 · 체류 시간 */
-  detail?: DetailData | null;
+  /** 새 이용자가 결제까지 간 길. 이용 기록을 읽지 못했으면 null */
+  funnel: Funnel | null;
+  /** 접어 두는 「자세히」의 글 */
+  more: string[];
+  /** 이번 달·누적 매출 줄 */
+  totals: string[];
 }
 
-/** 리포트 문구 (이용자가 보낸 값은 escape) */
+const soldOf = (d: Pick<ReportData, 'sales'>) => (d.sales ?? []).filter((s) => s.kind === 'purchase' || s.kind === 'renewal');
+
+/** 맨 위 한 줄 결론 — 새로 온 사람이 첫 답을 받았는지, 어제 가장 멀리 간 곳이 어디인지 */
+export function headline(d: Pick<ReportData, 'sales' | 'funnel'>): string {
+  const sold = soldOf(d);
+  const money = sold.length ? `결제는 ${sold.length}건(${formatRevenue(sumRevenue(sold))})이에요.` : null;
+  if (!d.funnel) return `이용 기록을 읽지 못했어요.${money ? ` ${money}` : ''}`;
+  const { fresh, back, purchases } = d.funnel;
+  const [people, answered] = [fresh.people.length, fresh.answered.length];
+  const came = !people
+    ? '새로 온 사람이 없었어요.'
+    : !answered
+      ? `새 이용자 ${people}명이 왔지만 첫 답을 받은 사람이 없어요.`
+      : answered === people
+        ? `새 이용자 ${people}명이 ${people > 1 ? '모두 ' : ''}첫 답을 받았어요.`
+        : `새 이용자 ${people}명 중 ${answered}명이 첫 답을 받았어요.`;
+  const pressed = fresh.pressed.length + back.pressed.length;
+  const seen = fresh.seen.length + back.seen.length;
+  const far = purchases
+    ? `앱에서는 결제 ${purchases}건이 있었어요.`
+    : pressed
+      ? `결제 버튼을 누른 ${pressed}명은 결제까지 가지 않았어요.`
+      : seen
+        ? `값을 본 ${seen}명은 결제 버튼을 누르지 않았어요.`
+        : '값까지 본 사람은 없어요.';
+  return `${came} ${money ?? far}`;
+}
+
+/** 어제 매출 — 스토어가 알려 준 실제 결제만 */
+function salesLines(d: ReportData): string[] {
+  if (!d.sales) return ['💰 매출 확인 못 함 (store_event 표를 읽지 못함)'];
+  const sold = soldOf(d);
+  const lines = [`💰 매출 ${formatRevenue(sumRevenue(sold))} (${sold.length}건)`];
+  const groups = new Map<string, { label: string; rows: SaleRow[] }>();
+  for (const s of sold) {
+    // 하루 이용권 특가는 plan 이 'day' 라도 정가 하루 이용권과 따로 센다
+    const key = `${s.store}|${s.plan ?? s.product_id ?? ''}${isSaleProduct(s.product_id) ? '|sale' : ''}`;
+    const group = groups.get(key) ?? { label: `${STORE_LABELS[s.store] ?? escapeHtml(s.store)} ${planLabel(s.plan, s.product_id)}`, rows: [] };
+    group.rows.push(s);
+    groups.set(key, group);
+  }
+  for (const g of groups.values()) lines.push(` · ${g.label} ${formatRevenue(sumRevenue(g.rows))} (${g.rows.length}건)`);
+  const refunds = d.sales.filter((s) => s.kind === 'refund').length;
+  const cancels = d.sales.filter((s) => s.kind === 'cancel').length;
+  if (refunds || cancels) lines.push(` · ↩️ 환불 ${refunds}건 · ⚠️ 해지 예약 ${cancels}건`);
+  const purchases = d.funnel?.purchases ?? 0;
+  if (purchases > sold.length) lines.push(` · ⚠️ 앱에서는 결제가 ${purchases}건이에요 — 시험 결제이거나 스토어 알림이 빠졌어요`);
+  return [...lines, ...d.totals];
+}
+
+/** 새 회원 명단 (이용자가 적은 값은 escape) */
+function memberLines(d: ReportData): string[] {
+  if (!d.members?.length) return [];
+  const names = d.members.map((m) => ` · ${escapeHtml(m.nickname ?? '(닉네임 없음)')} · ${m.provider ? (PROVIDER_LABELS[m.provider] ?? escapeHtml(m.provider)) : '모름'} · ${escapeHtml(m.email ?? '(이메일 없음)')}`);
+  const rest = (d.newMembers ?? 0) - d.members.length;
+  return ['🙋 새 회원', ...names, ...(rest > 0 ? [` · 외 ${rest}명`] : [])];
+}
+
+/** 눌러야 펼쳐지는 칸. 한 통에 다 안 들어가면 뒤쪽 줄부터 뺀다 — 태그가 잘리면 텔레그램이 메시지를 통째로 거절한다 */
+function folded(lines: string[], room: number): string {
+  const kept = ['<b>자세히</b>'];
+  let left = room - '<blockquote expandable></blockquote>'.length - kept[0].length;
+  for (const line of lines) {
+    left -= line.length + 1;
+    if (left < 0) break;
+    kept.push(line);
+  }
+  return `<blockquote expandable>${kept.join('\n')}</blockquote>`;
+}
+
+/** 그런 날에만 결론 바로 아래에 적는 것 — 고장은 숫자들 사이에 묻히지 않게 */
+function warnings(f: Funnel | null): string[] {
+  const failed = f?.failures ?? [];
+  const total = failed.reduce((n, x) => n + x.n, 0);
+  // 「⚠️ AI 답 실패 44번 (코칭 13 · 연습 31 · 받은 답 77번)」
+  return [...(total ? [`⚠️ AI 답 실패 ${total}번 (${failed.map((x) => `${x.label} ${x.n}`).join(' · ')} · 받은 답 ${f?.answers}번)`] : []), ...(f?.errors ? [`⚠️ 결제 오류 ${f.errors}번`] : [])];
+}
+
+/** 리포트 글 */
 export function reportMessage(d: ReportData): string {
-  const lines = [`📊 어제 리포트 (${d.day})`, ''];
+  const head = [
+    `📊 어제 리포트 (${d.day})`,
+    `<b>${headline(d)}</b>`,
+    ...warnings(d.funnel),
+    '',
+    ...(d.funnel ? [...funnelLines(d.funnel), ''] : []),
+    ...salesLines(d),
+    `🙋 가입 ${num(d.newMembers, '명')} · 누적 ${num(d.totalMembers, '명')}`,
+  ].join('\n');
+  const more = [...d.more, ...memberLines(d)];
+  return more.length ? `${head}\n\n${folded(more, MAX_CHARS - head.length - 2)}` : head;
+}
 
-  lines.push(`👥 신규 회원 ${num(d.newMembers, '명')} · 누적 ${num(d.totalMembers, '명')}`);
-  for (const m of d.members ?? []) {
-    const provider = m.provider ? (PROVIDER_LABELS[m.provider] ?? escapeHtml(m.provider)) : '모름';
-    lines.push(` · ${escapeHtml(m.nickname ?? '(닉네임 없음)')} · ${provider} · ${escapeHtml(m.email ?? '(이메일 없음)')}`);
-  }
-  if (d.newMembers != null && d.members && d.newMembers > d.members.length) lines.push(` · 외 ${d.newMembers - d.members.length}명`);
-
-  lines.push('');
-  if (!d.sales) {
-    lines.push('💰 매출 확인 못 함 (store_event 표를 읽지 못함)');
-  } else {
-    const paid = d.sales.filter((s) => s.kind === 'purchase' || s.kind === 'renewal');
-    const revenue = sumRevenue(paid);
-    lines.push(`💰 매출 ${formatRevenue(revenue)} (${revenue.count}건)`);
-    const groups = new Map<string, { label: string; rows: SaleRow[] }>();
-    for (const s of paid) {
-      // 하루 이용권 특가는 plan 이 'day' 라도 정가 하루 이용권과 따로 센다
-      const key = `${s.store}|${s.plan ?? s.product_id ?? ''}${isSaleProduct(s.product_id) ? '|sale' : ''}`;
-      const group = groups.get(key) ?? { label: `${STORE_LABELS[s.store] ?? escapeHtml(s.store)} ${planLabel(s.plan, s.product_id)}`, rows: [] };
-      group.rows.push(s);
-      groups.set(key, group);
-    }
-    for (const g of groups.values()) lines.push(` · ${g.label} ${formatRevenue(sumRevenue(g.rows))} (${g.rows.length}건)`);
-    const refunds = d.sales.filter((s) => s.kind === 'refund').length;
-    const cancels = d.sales.filter((s) => s.kind === 'cancel').length;
-    lines.push(` · ↩️ 환불 ${refunds}건 · ⚠️ 해지 예약 ${cancels}건`);
-  }
-  if (d.detail) lines.push(...revenueTotalLines(d.detail));
-
-  lines.push('');
-  lines.push('📱 이용 (이용 기록이 있는 기기)');
-  lines.push(` · 앱 실행 기기 ${num(d.launches, '대')}`);
-  lines.push(` · 코칭 결과 ${num(d.coaching, '건')}`);
-  lines.push(` · 결제 화면 열람 ${num(d.paywall, '대')} → 결제창 진입 ${num(d.checkout, '대')}`);
-  if (d.ab) {
-    lines.push('');
-    lines.push('🧪 A/B 처음 5분 무제한 (11/17부터 누적 · 새 기기 절반씩)');
-    lines.push(abLine('5분 체험', d.ab.on));
-    lines.push(abLine('지금 규칙', d.ab.off));
-  }
-  if (d.detail) lines.push(...detailSections(d.detail));
-  return lines.join('\n');
+/** 접어 두는 칸에 넣을 글 */
+function moreLines(usage: Usage, funnel: Funnel, detail: DetailData, start: Date, end: Date): string[] {
+  const yesterday = usage.devices.filter((r) => Date.parse(r.first_seen_at) >= +start && Date.parse(r.first_seen_at) < +end);
+  return [
+    `🤖 코칭 답 — ${funnel.answers}번`,
+    ...detailLines(detail, yesterday, usage.sessions),
+    'ℹ️ 사람은 기기 수예요 (앱만, 팀원·점검 기기 제외). 「어림」은 1.6 이하 앱이라 결제 화면을 연 것으로 센 수예요.',
+  ];
 }
 
 /** 어제(한국 날짜) 하루치 데이터를 모은다 */
@@ -163,23 +177,28 @@ export async function collectReport(now = Date.now()): Promise<ReportData> {
   const end = kstMidnight(now, 0);
   const between = (col: string) => `${col}=gte.${encodeURIComponent(start.toISOString())}&${col}=lt.${encodeURIComponent(end.toISOString())}`;
   const joined = 'provider=not.is.null';
-  const [newMembers, members, totalMembers, sales, launches, coaching, paywall, checkout] = await Promise.all([
+  // 이번 달 = 어제가 속한 달(한국 시간) 1일 0시부터
+  const kst = new Date(start.getTime() + 9 * 60 * 60 * 1000);
+  const monthStart = new Date(Date.UTC(kst.getUTCFullYear(), kst.getUTCMonth(), 1) - 9 * 60 * 60 * 1000);
+  const [newMembers, members, totalMembers, sales, usage, detail] = await Promise.all([
     countRows('member', `${joined}&${between('created_at')}`),
     query<MemberRow>('member', `select=nickname,provider,email&${joined}&${between('created_at')}&order=created_at.asc&limit=${MEMBER_LIST_MAX}`),
     countRows('member', joined),
     query<SaleRow>('store_event', `select=store,kind,plan,product_id,amount,currency&environment=eq.Production&kind=in.(purchase,renewal,refund,cancel)&${between('created_at')}&limit=1000`), // Supabase 한 번에 최대 1000행 — 하루 결제가 그보다 많아지면 집계 함수로 바꿀 것
-    distinctDevices('app_session', between('started_at')),
-    // 코칭 결과는 기본 이용 기록의 coach_success 로 센다 (coach_log 는 「코칭 내용 저장」에 동의한 기기만 있어 적게 나온다)
-    countRows('app_event', `name=eq.coach_success&${between('created_at')}`),
-    distinctDevices('app_event', `name=eq.paywall_open&${between('created_at')}`),
-    distinctDevices('app_event', `name=eq.purchase_start&${between('created_at')}`),
+    readUsage(start, end),
+    collectDetail(end, monthStart),
   ]);
-  const ab = end.getTime() > AB_FREE5_START ? { on: await abArm('on', end.toISOString()), off: await abArm('off', end.toISOString()) } : null;
-  // 이번 달 = 어제가 속한 달(한국 시간) 1일 0시부터
-  const kst = new Date(start.getTime() + 9 * 60 * 60 * 1000);
-  const monthStart = new Date(Date.UTC(kst.getUTCFullYear(), kst.getUTCMonth(), 1) - 9 * 60 * 60 * 1000);
-  const detail = await collectDetail(start, end, monthStart).catch(() => null);
-  return { day: kstDate(start), newMembers, members, totalMembers, sales, launches, coaching, paywall, checkout, ab, detail };
+  const funnel = usage && funnelOf(usage, start, end);
+  return {
+    day: kstDate(start),
+    newMembers,
+    members,
+    totalMembers,
+    sales,
+    funnel,
+    more: usage && funnel ? moreLines(usage, funnel, detail, start, end) : [],
+    totals: revenueTotals(detail),
+  };
 }
 
 /** 알림 시험 문구 — 예시는 실제 가입·결제가 아니라고 분명히 적는다 */

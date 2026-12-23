@@ -17,13 +17,14 @@ export function AppleAuthenticationButton({ buttonStyle, cornerRadius, style }: 
   const label = L('Apple로 계속하기', 'Continue with Apple');
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={label} style={[style, styles.button, { borderRadius: cornerRadius, backgroundColor: white ? '#FFFFFF' : '#000000' }]}>
-      <Ionicons name="logo-apple" size={20} color={ink} />
+      <Ionicons name="logo-apple" size={17} color={ink} style={styles.logo} />
       <Text style={[styles.label, { color: ink }]}>{label}</Text>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  button: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
+  button: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5 },
+  logo: { marginTop: -2 },
   label: { fontSize: 20, fontWeight: '500' },
 });

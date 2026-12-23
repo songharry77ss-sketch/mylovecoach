@@ -146,10 +146,9 @@ it('어제 리포트는 정가 하루 이용권과 특가를 따로 센다', () 
       { store: 'google', kind: 'purchase', plan: 'day', product_id: PRODUCT_IDS.day, amount: 2700, currency: 'KRW' },
       { store: 'google', kind: 'purchase', plan: 'day', product_id: DAY_SALE_PRODUCT_ID, amount: 1900, currency: 'KRW' },
     ],
-    launches: 1,
-    coaching: 1,
-    paywall: 1,
-    checkout: 1,
+    totals: [],
+    funnel: null,
+    more: [],
   });
   expect(text).toContain(' · Android 하루 이용권 ₩2,700 (1건)');
   expect(text).toContain(' · Android 하루 이용권 특가 ₩1,900 (1건)');
@@ -166,6 +165,7 @@ describe('금액을 모르는 결제 (가격을 정하기 전의 Android 특가)
     expect(formatRevenue(r)).toBe('₩2,700 + 금액 미정 2건');
     expect(formatRevenue(sumRevenue([{ amount: null, currency: null }]))).toBe('금액 미정');
     expect(formatRevenue(sumRevenue([{ amount: '9900', currency: 'KRW' }, { amount: 1.99, currency: 'USD' }]))).toBe('₩9,900 + USD 1.99');
+    expect(formatRevenue(sumRevenue([{ amount: 0.99, currency: 'USD' }]))).toBe('USD 0.99');
     expect(formatRevenue(sumRevenue([]))).toBe('₩0');
   });
 
@@ -179,10 +179,9 @@ describe('금액을 모르는 결제 (가격을 정하기 전의 Android 특가)
         { store: 'google', kind: 'purchase', plan: 'day', product_id: PRODUCT_IDS.day, amount: 2700, currency: 'KRW' },
         { store: 'google', kind: 'purchase', plan: 'day', product_id: DAY_SALE_PRODUCT_ID, amount: null, currency: null },
       ],
-      launches: 1,
-      coaching: 1,
-      paywall: 1,
-      checkout: 1,
+      totals: [],
+      funnel: null,
+      more: [],
     });
     expect(text).toContain('💰 매출 ₩2,700 + 금액 미정 1건 (2건)');
     expect(text).toContain(' · Android 하루 이용권 특가 금액 미정 (1건)');

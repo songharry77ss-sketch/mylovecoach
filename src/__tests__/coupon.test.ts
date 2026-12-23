@@ -65,6 +65,11 @@ describe('서버 — 쿠폰 코드 확인', () => {
     expect(checkCoupon('FINISH', NOW)).toEqual({ ok: true, code: 'FINISH', days: 3 });
   });
 
+  it('FINISH 는 알린 기간(2027-02-19 한국 시간 24시)까지만', () => {
+    expect(checkCoupon('FINISH', Date.parse('2027-02-19T23:59:59+09:00'))).toMatchObject({ ok: true });
+    expect(checkCoupon('FINISH', Date.parse('2027-02-20T00:00:00+09:00'))).toEqual({ ok: false, reason: 'expired' });
+  });
+
   it('소문자·앞뒤 빈칸·띄어쓰기·하이픈·전각 글자도 같은 코드로 본다', () => {
     for (const typed of [' finish ', 'Finish', 'FIN-ISH', 'fin ish', 'ＦＩＮＩＳＨ']) expect(checkCoupon(typed, NOW)).toMatchObject({ ok: true, code: 'FINISH' });
     expect(normalizeCoupon(42)).toBe('');

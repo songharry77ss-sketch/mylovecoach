@@ -11,13 +11,26 @@ import { PressableScale } from '@/components/ui/pressable-scale';
 import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { relativeTime } from '@/lib/format';
+import { freshCrush } from '@/lib/fresh';
 import { L } from '@/lib/i18n';
 import { josa } from '@/lib/kkti';
 import { relationshipLabel } from '@/lib/labels';
 import type { Crush } from '@/lib/types';
+import { useAppStore } from '@/store/app-store';
 
 /** 고른 상대 — 채팅방 id, 새로운 사람, 비밀 상담 */
 export type WhoTarget = { kind: 'crush'; id: string } | { kind: 'new' } | { kind: 'secret' };
+
+/**
+ * 고른 상대의 채팅방 id (없으면 만든다). 「새로운 사람」은 늘 새 방 —
+ * quickStart 는 이미 방이 있으면 가장 오래된 방을 돌려주므로 방이 하나도 없을 때만 쓴다
+ */
+export function roomIdFor(target: WhoTarget): string {
+  const s = useAppStore.getState();
+  if (target.kind === 'crush') return target.id;
+  if (target.kind === 'secret') return s.createSecretChat();
+  return Object.values(s.crushes).some((c) => !c.secret) ? s.addCrush(freshCrush()).id : s.quickStart();
+}
 
 interface WhoSheetProps {
   visible: boolean;
@@ -32,7 +45,7 @@ interface WhoSheetProps {
 }
 
 /**
- * 「누구와의 대화예요?」 — 홈에서 캡처를 고르거나 상황을 적으려 할 때 어느 채팅방으로 보낼지 한 번에 고른다.
+ * 「누구와의 대화예요?」 — 홈(이미 쓰던 사람이면 첫 화면도)에서 캡처를 고르거나 상황을 적으려 할 때 어느 채팅방으로 보낼지 한 번에 고른다.
  * 맨 위가 가장 최근 대화라 대부분은 첫 줄을 누르면 끝. 처음 보는 사람이면 「새로운 사람」, 흔적 없이 물으려면 「비밀 상담」.
  */
 export function WhoSheet({ visible, crushes, imageUri, onPick, onClose, subtitle }: WhoSheetProps) {
@@ -79,7 +92,7 @@ export function WhoSheet({ visible, crushes, imageUri, onPick, onClose, subtitle
                       {c.lastMessageAt ? ` · ${relativeTime(c.lastMessageAt)}` : L(' · 새 채팅방', ' · New chat')}
                     </AppText>
                   </View>
-                  <Text style={[styles.heat, { color: heat >= 50 ? theme.accent : theme.primary }]}>{heat}°</Text>
+                  <Text style={[styles.heat, { color: theme.heart }]}>{heat}°</Text>
                 </PressableScale>
               </Animated.View>
             );

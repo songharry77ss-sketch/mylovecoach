@@ -50,14 +50,12 @@ function ensureDir(name: string): Directory {
   return dir;
 }
 
-/** 갤러리에서 이미지를 고르고 앱 저장소로 복사합니다. 취소하면 null. */
+/**
+ * 갤러리에서 이미지를 고르고 앱 저장소로 복사합니다. 취소하면 null.
+ * 사진 접근 권한은 묻지 않는다 — 두 스토어의 시스템 사진 고르기 창은 고른 사진만 앱에 건네므로 권한이 필요 없다.
+ * 1.6 까지는 먼저 물어서, 아이폰에서 「허용 안 함」을 한 번 누른 사람은 캡처를 영영 올리지 못했다.
+ */
 export async function pickImage(kind: 'screenshot' | 'photo'): Promise<PickedImage | null> {
-  const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
-  if (!permission.granted && permission.canAskAgain === false) {
-    throw new Error(L('사진 접근 권한이 필요해요. 설정에서 권한을 허용해주세요.', 'Photo access is needed. Please allow it in Settings.'));
-  }
-  if (!permission.granted) return null;
-
   const result = await ImagePicker.launchImageLibraryAsync({
     mediaTypes: ['images'],
     allowsMultipleSelection: false,

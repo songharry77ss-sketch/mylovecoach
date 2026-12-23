@@ -70,7 +70,8 @@ jest.mock('expo-image-manipulator', () => ({
     },
   },
 }));
-jest.mock('expo-image-picker', () => ({}));
+const mockPicker = { launchImageLibraryAsync: jest.fn(), requestMediaLibraryPermissionsAsync: jest.fn() };
+jest.mock('expo-image-picker', () => mockPicker);
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const images = require('@/lib/images') as typeof import('@/lib/images');
@@ -80,6 +81,23 @@ beforeEach(() => {
   mockFiles.clear();
   mockCopyDelay = 5;
   mockManipulateFails = false;
+});
+
+describe('pickImage', () => {
+  it('사진 접근 권한을 묻지 않고 고르기 창을 바로 연다 — 예전에 「허용 안 함」을 누른 사람도 캡처를 올릴 수 있게', async () => {
+    mockPicker.requestMediaLibraryPermissionsAsync.mockResolvedValue({ granted: false, canAskAgain: false });
+    mockFiles.set('file:///cache/ImagePicker/cap.png', { size: 900 });
+    mockPicker.launchImageLibraryAsync.mockResolvedValueOnce({ canceled: false, assets: [{ uri: 'file:///cache/ImagePicker/cap.png', width: 1080, height: 2340 }] });
+    const picked = await images.pickImage('screenshot');
+    expect(picked).toMatchObject({ width: 1080, height: 2340 });
+    expect(mockFiles.get(picked!.uri)?.size).toBe(900);
+    expect(mockPicker.requestMediaLibraryPermissionsAsync).not.toHaveBeenCalled();
+  });
+
+  it('고르지 않고 닫으면 null', async () => {
+    mockPicker.launchImageLibraryAsync.mockResolvedValueOnce({ canceled: true, assets: null });
+    await expect(images.pickImage('screenshot')).resolves.toBeNull();
+  });
 });
 
 describe('persistImage', () => {

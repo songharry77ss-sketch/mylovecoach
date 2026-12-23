@@ -107,8 +107,8 @@ function consentCopy(route: AiRoute) {
     {
       label: L('쓰는 목적', 'Why'),
       text: L(
-        '답장 추천, 대화 분석, 상대 분석 보고서, 연애 연습, 속마음 풀이 결과를 만드는 데 써요.',
-        'To create reply ideas, chat analysis, crush reports, practice chats, and read-their-mind results.',
+        '답장 추천, 대화 분석, 연애 연습, 속마음 풀이 결과를 만드는 데 써요.',
+        'To create reply ideas, chat analysis, practice chats, and read-their-mind results.',
       ),
     },
     {

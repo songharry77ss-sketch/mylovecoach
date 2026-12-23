@@ -9,9 +9,9 @@ import { L } from '@/lib/i18n';
 
 /** 서비스 이용 기록 (기본 수집 — 처리방침 4번 #analytics). 동의 항목이 아니라 알림이다 */
 export const BASIC_LOG_NOTICE = L(
-  '앱을 쓰는 동안 생기는 이용 기록(화면 이동·머문 시간, 버튼 이용, 결제 진행 단계, 처음 들어온 경로, 기기 ID, 성별·나이·MBTI)은 ' +
+  '앱을 쓰는 동안 생기는 이용 기록(화면 이동·머문 시간, 버튼 이용, 결제 진행 단계, 처음 들어온 경로, 앱 언어, 기기 ID, 성별·나이·MBTI)은 ' +
     '서비스 제공·개선, 결제 오류 확인, 부정 이용 방지를 위해 자동으로 수집돼요. 1년 보관하고, 프로필 나이를 만 14세 미만으로 입력하면 수집하지 않아요. 대화 내용·캡처는 담기지 않고, 이름(별명)은 회원가입한 경우에만 회원 정보로 보관해요.',
-  'While you use the app, usage records (screens you visit and time spent, button taps, payment steps, how you first found the app, device ID, and your gender, age, and MBTI) ' +
+  'While you use the app, usage records (screens you visit and time spent, button taps, payment steps, how you first found the app, app language, device ID, and your gender, age, and MBTI) ' +
     'are collected automatically to provide and improve the service, check payment errors, and prevent abuse. They’re kept for 1 year and aren’t collected if your profile age is under 14. Your conversations and screenshots are never included, and your name (nickname) is kept only as account info if you sign up.',
 );
 
@@ -37,12 +37,12 @@ export const CONTENT_CONSENT_DETAIL = L(
 
 /**
  * 「코치가 기억하는 이야기」 안내 — 채팅방의 기억 시트와 AI 분석 동의 시트가 쓴다.
- * 기억은 코치가 대화에서 정리한 짧은 문장이고, 기기에만 저장되며 코칭·상대 분석 보고서를 요청할 때 다른 대화 내용과 함께 AI 로 간다
+ * 기억은 코치가 대화에서 정리한 짧은 문장이고, 기기에만 저장되며 코칭·속마음 결과서를 요청할 때 다른 대화 내용과 함께 AI 로 간다
  */
 export const MEMORY_NOTICE = L(
-  '코치가 기억하는 이야기는 이 기기에만 저장돼요. 코칭이나 상대 분석 보고서를 요청할 때 다른 대화 내용과 함께 AI로 보내 지난 대화를 이어 가는 데 써요. ' +
+  '코치가 기억하는 이야기는 이 기기에만 저장돼요. 코칭을 요청할 때 다른 대화 내용과 함께 AI로 보내 지난 대화를 이어 가는 데 써요. ' +
     '언제든 지울 수 있어요. 지운 줄은 이 기기에서 다시 기억하지 않도록 걸러 내는 데만 쓰고 AI로 보내지 않아요(「다시 기억하지 않을 이야기」에서 비울 수 있어요). 비밀 상담은 기억하지 않아요.',
-  'What your coach remembers is stored only on this device. When you ask for coaching or a crush report, it’s sent to the AI along with the rest of the conversation so your coach can pick up where you left off. ' +
+  'What your coach remembers is stored only on this device. When you ask for coaching, it’s sent to the AI along with the rest of the conversation so your coach can pick up where you left off. ' +
     'You can delete it anytime. Deleted items are used only on this device to keep them from being remembered again and are never sent to the AI (you can clear them under “Won’t remember again”). Private chats are never remembered.',
 );
 
