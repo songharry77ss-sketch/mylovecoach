@@ -147,7 +147,8 @@ const drawSystemBars = (page, device, dark) =>
       // 신호 · 와이파이 · 배터리
       parts.push(`<g transform="translate(${ios ? w - 104.7 : w - 82} ${ios ? 19 : 8.5}) scale(${ios ? 1 : 0.85})"><path d="M0 8h3.3v5.3H0zm5.3-2h3.3v7.3H5.3zm5.4-3H14v10.3h-3.3zM16 0h3.3v13.3H16z"/><g fill="none" stroke="${ink}" stroke-width="2.6"><path d="M26.3 5a11.7 11.7 0 0 1 16.6 0M29.4 8.1a7.4 7.4 0 0 1 10.4 0"/></g><path d="M32 10.7a3.6 3.6 0 0 1 5.2 0l-2.6 2.6z"/><rect x="50.8" y="1.2" width="24" height="12" rx="3.8" fill="none" stroke="${ink}" stroke-opacity=".4"/><rect x="52.5" y="2.9" width="18" height="8.6" rx="2.4"/><path d="M76.3 5.2v4a2.2 2.2 0 0 0 0-4z" fill-opacity=".45"/></g>`);
       if (ios) parts.push(`<rect x="${w / 2 - 67}" y="${h - 13}" width="134" height="5" rx="2.5"/>`);
-      else parts.push(`<g fill="none" stroke="${ink}" stroke-opacity=".75" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M${w * 0.22 - 6} ${h - 31}v14m6-14v14m6-14v14"/><rect x="${w / 2 - 7}" y="${h - 31}" width="14" height="14" rx="4"/><path d="m${w * 0.78 + 4} ${h - 31}-7 7 7 7"/></g>`);
+      // 버튼 3개 뒤에는 시스템이 거의 불투명한 바탕을 깐다 — 그 아래로 지나간 글자는 옅게만 비친다
+      else parts.push(`<path d="M0 ${h - 48}h${w}v48H0z" fill="${dark ? '#13141a' : '#fff'}" fill-opacity=".9"/><g fill="none" stroke="${ink}" stroke-opacity=".75" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M${w * 0.22 - 6} ${h - 31}v14m6-14v14m6-14v14"/><rect x="${w / 2 - 7}" y="${h - 31}" width="14" height="14" rx="4"/><path d="m${w * 0.78 + 4} ${h - 31}-7 7 7 7"/></g>`);
       document.body.insertAdjacentHTML('beforeend', `<svg id="ui-shots-bars" width="${w}" height="${h}" fill="${ink}" style="position:fixed;inset:0;z-index:2147483647;pointer-events:none;font-family:system-ui">${parts.join('')}</svg>`);
     },
     { ios: device === 'ios', w: DEVICES[device].width, h: DEVICES[device].height, top: DEVICES[device].top, dark },

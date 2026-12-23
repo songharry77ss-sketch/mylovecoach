@@ -29,12 +29,12 @@ test('결제 화면·특가 팝업의 스토어 이름은 흉내 내는 기기�
   }
 });
 
-test('대화방은 「웹이면 답장을 가린다」 갈래도 앱처럼 지나간다', () => {
-  assert.doesNotMatch(look('src/app/crush/[id]/index.tsx'), /Platform\.OS/);
+test('대화방의 「웹이면 답장을 가린다」와 글자의 「웹이면 낱말을 끊지 않는다」 갈래도 앱처럼 지나간다', () => {
+  for (const file of ['src/app/crush/[id]/index.tsx', 'src/components/ui/app-text.tsx']) assert.doesNotMatch(look(file), /Platform\.OS/, file);
 });
 
 test('웹 그림을 맞추는 「웹이면」 갈래는 그대로 둔다', () => {
-  for (const file of ['src/components/ui/app-text.tsx', 'src/components/ui/switch.tsx', 'src/components/coach/composer.tsx', 'src/components/coach/reply-cards.tsx']) {
+  for (const file of ['src/components/ui/switch.tsx', 'src/components/coach/composer.tsx', 'src/components/coach/reply-cards.tsx']) {
     assert.match(look(file), /Platform\.OS === 'web'/, file);
   }
 });

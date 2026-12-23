@@ -17,7 +17,7 @@ gh workflow run ui-shots.yml --ref <가지> -f scenes='paywall-*,home' -f device
 
 ```bash
 gh run list --workflow ui-shots.yml --branch <가지> -L 3      # 실행 번호
-gh run watch <실행 번호> --exit-status                         # 끝날 때까지 (전부 약 5분, 장면 몇 개면 3분쯤)
+gh run watch <실행 번호> --exit-status                         # 끝날 때까지 (전부 약 4분, 장면 몇 개면 2분쯤)
 gh run download <실행 번호> -n ui-sheets -D <폴더>/sheets       # 모아보기만 (먼저 이것부터)
 gh run download <실행 번호> -n ui-shots -D <폴더>/shots         # 장면마다 한 장씩, 전부
 ```
@@ -62,6 +62,10 @@ gh run download <실행 번호> -n ui-shots -D <폴더>/shots         # 장면�
 
 ## 실제 앱과 다른 점
 
-- 글꼴은 비슷한 공개 글꼴이다(아이폰 Pretendard, 안드로이드 Roboto + Noto Sans KR). 삼성 기본 글꼴과는 폭이 조금 다르고, 아이폰 이모지도 구글 이모지로 나온다.
-- 아이폰의 유리(뒤가 비치는 탭 바·입력창)와 시스템 머리말 버튼은 불투명한 흰 면으로 나온다.
+2026-12-23 에 진짜 앱(1.6.4 코드)을 iOS 27 시뮬레이터와 안드로이드 15 에뮬레이터에서 같은 장면으로 찍어 나란히 놓고 맞췄다. 남은 차이:
+
+- 글꼴은 비슷한 공개 글꼴이다(아이폰 Pretendard, 안드로이드 Roboto + Noto Sans KR — 순정 안드로이드와 같다). 삼성 기본 글꼴과는 폭이 조금 다르고, 아이폰 이모지도 구글 이모지로 나온다.
+- 가려진 답장(`chat-locked`)의 흐린 글자는 사진에는 보이지만 1.6.4 아이폰 앱에서는 빈칸이다 — 글자색이 투명이라 시스템이 그림자도 그리지 않는다(`components/coach/reply-cards.tsx` 의 `veilShadow`).
+- 줄이 한 칸 차이로 넘어가는 자리는 실제와 다를 수 있다. 아이폰은 「1회」의 1과 회 사이에서도 줄을 바꾼다.
+- 위 상태 표시줄 높이는 아이폰 47·안드로이드 28 기준이다. 카메라 구멍이 큰 기기는 더 높다(픽셀 6 은 43).
 - 화면 전환·키보드·결제창·사진 고르기 같은 시스템 화면은 없다. 출시 전에는 실제 휴대폰으로 한 번 더 본다.

@@ -63,7 +63,7 @@ export function Header({ back, title, headerTitle, headerRight, headerStyle, hea
       ) : (
         <View style={styles.androidRow}>
           {backButton}
-          <View style={styles.androidTitle}>{heading}</View>
+          <View style={[styles.androidTitle, headerTitle ? null : styles.androidText]}>{heading}</View>
           {headerRight?.()}
         </View>
       )}
@@ -83,4 +83,6 @@ const styles = StyleSheet.create({
   androidRow: { height: 56, paddingRight: 16, flexDirection: 'row', alignItems: 'center' },
   androidBack: { width: 56, height: 56, alignItems: 'center', justifyContent: 'center' },
   androidTitle: { flex: 1 },
+  // 시스템이 쓰는 글자 제목은 72 에서, 앱이 그린 제목(대화방)은 단추 바로 뒤에서 시작한다
+  androidText: { paddingLeft: 16 },
 });

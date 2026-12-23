@@ -44,10 +44,8 @@ if (scenario && !ready) {
   window.location.replace(url);
 } else if (scenario) {
   if (scenario.scheme) Object.assign(Appearance, { getColorScheme: () => scenario.scheme });
-  const { style } = document.documentElement;
-  // 안드로이드는 한글을 띄어쓰기에서만 줄바꿈한다 (브라우저와 아이폰은 낱말 중간에서도 바꾼다). 아이폰은 글꼴의 띄어쓰기가 조금 넓다
-  if (device === 'android') style.wordBreak = 'keep-all';
-  else style.wordSpacing = '0.3px';
+  // 아이폰은 한글을 띄어쓰기에서 줄바꿈하고 띄어쓰기가 조금 넓다. 안드로이드는 브라우저처럼 낱말 중간에서도 바꾼다(「날짜/를」)
+  if (device === 'ios') Object.assign(document.documentElement.style, { wordBreak: 'keep-all', wordSpacing: '0.3px' });
   installServer(scenario.coach);
 }
 

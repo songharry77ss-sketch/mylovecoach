@@ -11,8 +11,11 @@ const ROOT = path.resolve(__dirname, '..', '..');
 
 /** 앱 모양을 따를 파일 — 화면·부품과, 화면에 무엇이 보일지 정하는 모듈 둘. 빼 둔 넷은 웹에 없는 기능(뒤로 가기 단추 등)을 부르거나, 위 여백을 촬영 도구가 따로 맞춘다 */
 const LOOK = /^src\/(app\/(?!_layout\.|auth\/|kkti\/)|components\/(?!ui\/screen\.|fx\/intro-splash\.)|lib\/billing\/coupon\.ts$|lib\/auth\.ts$|lab\/start\.ts$)/;
-/** 「웹이면」 갈래까지 앱 쪽으로 보낼 파일 — 웹에서만 답장을 가리거나(대화방) 줄을 더 보여 준다(계정). 다른 파일의 「웹이면」은 웹 그림을 맞추는 코드라 그대로 둔다 */
-const NOT_WEB = /^src\/app\/(crush\/\[id\]\/index|settings\/account)\.tsx$/;
+/**
+ * 「웹이면」 갈래까지 앱 쪽으로 보낼 파일 — 웹에서만 답장을 가리거나(대화방) 줄을 더 보여 주거나(계정) 낱말을 끊지 않는다(글자 부품. 기기마다 다른 줄바꿈은 src/lab/start.ts 가 정한다).
+ * 다른 파일의 「웹이면」은 웹 그림을 맞추는 코드라 그대로 둔다
+ */
+const NOT_WEB = /^src\/(app\/crush\/\[id\]\/index|app\/settings\/account|components\/ui\/app-text)\.tsx$/;
 /** expo-router 가 웹에서 화면을 쌓는 파일 — 앱의 머리말은 시스템이 그려서 높이·단추·제목 자리가 다르다. 실험실 머리말을 끼운다 */
 const STACK = /\/expo-router\/build\/react-navigation\/native-stack\/views\/NativeStackView\.js$/;
 const LAB_HEADER = path.join(ROOT, 'src/lab/native-header');
