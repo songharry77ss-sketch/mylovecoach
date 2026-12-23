@@ -27,7 +27,7 @@ on:
 
 permissions:
   contents: read
-  # 다음 회차 부르기(workflow_dispatch) — GITHUB_TOKEN 으로 부른 workflow_dispatch 는 새 실행을 만든다
+  # 다음 회차 부르기 · 자동 게시 깨우기(workflow_dispatch) — GITHUB_TOKEN 으로 부른 workflow_dispatch 는 새 실행을 만든다
   actions: write
 
 concurrency:
@@ -79,3 +79,29 @@ jobs:
           sleep 540
           gh workflow run uptime.yml --ref "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" -f chained=true
           echo "다음 회차를 불렀습니다"
+      # 게시 시각(12:30·21:00 KST)이 지나면 자동 게시(social-post.yml)를 칸마다 한 번 깨운다. GitHub 예약 실행은 하루 3~4번만 아무 때나 돌아
+      # 하루 두 칸을 다 못 쓰고 글이 4일까지 밀렸다(2026-12-23). 이 사슬은 10분마다 고르게 돌아 새 비밀값 없이 제때 부를 수 있다.
+      # 감시와 상관없는 일이라 다음 회차를 부른 뒤 맨 끝에 둔다 — 여기서 실패하거나 멈춰도 사슬은 이미 이어져 있다.
+      - name: 게시 시각이면 자동 게시 깨우기
+        if: ${{ !cancelled() && !(inputs.sample > 0) && github.ref_name == github.event.repository.default_branch }}
+        continue-on-error: true
+        timeout-minutes: 2
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          now=$(date +%s)
+          mins=$(( (now / 60 + 540) % 1440 )) # 한국 시각으로 0시부터 몇 분
+          for slot in 750 1260; do # 12:30 · 21:00 (tools/lib/social.mjs FEED_TIMES)
+            late=$(( mins - slot ))
+            if [ "$late" -lt 0 ] || [ "$late" -ge 180 ]; then continue; fi
+            # 이 칸에 이미 돈 실행(예약 실행이나 앞 회차가 깨운 것)이 있으면 다시 깨우지 않는다. 사람이 손으로 돌린 연습은 세지 않는다
+            since=$(date -u -d "@$(( now - now % 60 - late * 60 ))" +%Y-%m-%dT%H:%M:%SZ)
+            ran=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/social-post.yml/runs?per_page=20" \
+              --jq "[.workflow_runs[] | select(.created_at >= \"$since\" and (.event == \"schedule\" or .actor.login == \"github-actions[bot]\"))] | length")
+            if [ "$ran" = 0 ]; then
+              gh workflow run social-post.yml --ref "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" -f dry_run=false
+              echo "자동 게시를 불렀습니다"
+            else
+              echo "이 칸은 이미 돌았습니다"
+            fi
+          done

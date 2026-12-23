@@ -25,7 +25,7 @@ export function bankProblems(list) {
     const missing = missingEmoji(JSON.stringify({ ...it, caption: '', analysis: undefined, analysisRequest: undefined }));
     if (missing.length) say(`그림이 없는 이모지: ${missing.join(' ')} (scripts/fetch-fluent-emoji.ts 에 추가)`);
     // 캡션·종류는 게시 검사와 같은 규칙으로
-    const fake = { id: it.id, at: '2026-01-01 21:00', channel: 'instagram', kind: fmt.kind, media: fmt.kind === 'reel' ? ['x.mp4'] : Array.from({ length: fmt.slides?.(it) ?? 2 }, (_, i) => `${i}.jpg`), caption: it.caption, approved: false };
+    const fake = { id: it.id, at: '2026-01-01 21:00', channel: 'instagram', kind: fmt.kind, media: fmt.kind === 'reel' ? ['x.mp4'] : Array.from({ length: fmt.slides?.(it) ?? 2 }, (_, i) => `${i}.jpg`), caption: it.caption, approved: false, ...(it.poll === undefined ? {} : { poll: it.poll }) };
     for (const p of entryProblems(fake)) out.push(p);
     if (!String(it.caption ?? '').trim()) say('caption 이 비었어요');
   }

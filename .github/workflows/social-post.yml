@@ -3,7 +3,8 @@ name: 인스타·쓰레드 자동 게시
 # 매시간 social-queue 가지의 marketing/social/queue.json 을 읽어,
 # 허락(approved: true)받고 시간이 된 항목을 올린다. 올린 기록은 같은 가지의 posted.json 에 남긴다.
 # 매시간인 까닭: GitHub 예약 실행은 이 저장소에서 매시간으로 걸어도 하루 3~4번만, 아무 때나 돈다(2026-11).
-# 그래서 정확한 시각 대신 「오전 10시~자정에 도는 실행에서, 하루 피드 글 둘(3시간 간격)」 올린다 — 규칙은 tools/lib/social.mjs 맨 위.
+# 그것만으로는 하루 두 칸을 다 못 써서, 10분마다 도는 서비스 감시(uptime.yml)가 12:30·21:00 KST 가 지나면 이 실행을 한 번씩 깨운다(2026-12-23).
+# 「오전 10시~자정에 도는 실행에서, 하루 피드 글 둘(3시간 간격)」 올린다 — 규칙은 tools/lib/social.mjs 맨 위.
 # 손으로 돌릴 때: 「Run workflow」 → 항목 id(비우면 시간이 된 것 전부) · 연습(기본 켜짐 — 올리지 않고 검사만).
 # 필요한 시크릿: IG_ACCESS_TOKEN, THREADS_ACCESS_TOKEN (없는 채널은 건너뜀). 릴스 음원은 IG_ACCESS_TOKEN 이 페이스북 로그인 토큰일 때만. 흐름: docs/SOCIAL_AUTOPOST.md
 
@@ -72,4 +73,6 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add marketing/social/posted.json
           git commit -m "게시 기록 $(date -u +%F)"
-          git push origin HEAD:social-queue
+          # 그사이 성과 기록·새 글이 들어왔으면 그 위에 얹는다 — 기록이 빠지면 다음 실행이 스토리를 또 올린다
+          for i in 1 2 3; do git pull -q --rebase origin social-queue && git push -q origin HEAD:social-queue && exit 0; sleep 5; done
+          exit 1

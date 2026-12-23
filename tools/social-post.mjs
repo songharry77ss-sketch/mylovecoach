@@ -139,10 +139,10 @@ for (const entry of targets) {
       continue;
     }
     const cover = entry.kind === 'reel' && entry.cover ? mediaUrl(entry.cover, ref) : undefined;
-    const post = entry.channel === 'instagram' ? await igPost({ userId: acc.id, token: acc.token, kind: entry.kind, media: urls, caption: entry.caption, audio, cover }) : await thPost({ userId: acc.id, token: acc.token, kind: entry.kind, media: urls, caption: entry.caption });
+    const post = entry.channel === 'instagram' ? await igPost({ userId: acc.id, token: acc.token, kind: entry.kind, media: urls, caption: entry.caption, audio, cover, poll: entry.poll, collaborators: entry.collaborators, aiGenerated: entry.ai === true }) : await thPost({ userId: acc.id, token: acc.token, kind: entry.kind, media: urls, caption: entry.caption });
     posted.posts.push({ id: entry.id, channel: entry.channel, url: post.url, mediaId: post.id, at: new Date().toISOString(), ...(audio ? { audio: { id: audio.id, title: audio.title, artist: audio.artist } } : {}) });
     ready.add(entry.id);
-    note(`- ${entry.id}: 올림 → ${post.url}${withAudio}`);
+    note(`- ${entry.id}: 올림 → ${post.url}${withAudio}${post.missed?.length ? ` · ⚠️ 못 붙인 것: ${post.missed.join(', ')}` : ''}`);
   } catch (e) {
     failed++;
     note(`- ${entry.id}: 실패 — ${e.message}`);

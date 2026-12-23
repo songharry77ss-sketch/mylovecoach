@@ -16,6 +16,9 @@ export const SHRINK = 3;
 /** 한 주 칸 수와 한 포맷 최대 칸 */
 export const WEEK_SLOTS = 7;
 export const MAX_SLOTS = 3;
+/** 이만큼 해 봤는데 점수가 이 아래(-1 = 계정 중앙값의 절반)인 포맷은 쉰다 — 하루 두 칸뿐이라, 창고에 많이 남은 KKTI 캐러셀(조회 13~24)이 칸을 다 차지하지 않게 */
+export const REST_MIN_N = 4;
+export const REST_SCORE = -1;
 /** 스냅숏은 게시물마다 이만큼만 남긴다 */
 const KEEP_SNAPS = 12;
 
@@ -81,7 +84,7 @@ export function addSnapshot(stats, id, meta, metrics, now) {
   return post;
 }
 
-const NUMBERS = ['views', 'reach', 'saved', 'shares', 'likes', 'comments', 'follows', 'profileVisits', 'watchMs'];
+const NUMBERS = ['views', 'reach', 'saved', 'shares', 'likes', 'comments', 'follows', 'profileVisits', 'watchMs', 'skipRate'];
 function pickNumbers(m = {}) {
   const out = {};
   for (const k of NUMBERS) if (Number.isFinite(Number(m[k])) && m[k] !== null && m[k] !== undefined) out[k] = Number(m[k]);
@@ -166,7 +169,8 @@ export function learnModel(stats, { formats = [], now = new Date(), slots = WEEK
     best: ranked.slice(0, 3).map(brief),
     worst: ranked.length > 3 ? ranked.slice(-2).reverse().map(brief) : [],
   };
-  model.week = planWeek(model, formats, slots);
+  model.resting = Object.entries(fmt).filter(([, s]) => s.n >= REST_MIN_N && s.score <= REST_SCORE).map(([f]) => f);
+  model.week = planWeek(model, formats.filter((f) => !model.resting.includes(f)), slots);
   return model;
 }
 
@@ -258,7 +262,7 @@ export function reportMarkdown(model) {
   const fmts = Object.entries(model.formats).sort((a, b) => b[1].score - a[1].score);
   for (const [f, s] of fmts) {
     if (!s.n && !count(f)) continue;
-    lines.push(`| ${formatName(f)} | ${s.n} | ${s.views ?? '–'} | ${s.spread ?? '–'} | ${sign(s.score)}${s.n < 2 ? ' (시험 중)' : ''} | ${count(f) || '–'} |`);
+    lines.push(`| ${formatName(f)} | ${s.n} | ${s.views ?? '–'} | ${s.spread ?? '–'} | ${sign(s.score)}${s.n < 2 ? ' (시험 중)' : model.resting.includes(f) ? ' (쉼)' : ''} | ${count(f) || '–'} |`);
   }
   const topics = Object.entries(model.topics ?? {}).filter(([, s]) => s.n >= 2).sort((a, b) => b[1].score - a[1].score);
   if (topics.length) {
