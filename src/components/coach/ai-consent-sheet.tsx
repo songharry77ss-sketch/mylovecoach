@@ -96,8 +96,8 @@ function consentCopy(route: AiRoute) {
       label: L('받는 곳', 'Who receives it'),
       text: relay
         ? L(
-            '먼저 Anthropic PBC의 Claude API로 보내요. 답하지 못하면(한도·혼잡·오류) 같은 내용을 OpenAI, L.L.C.의 OpenAI API로, 그래도 안 되면 Google LLC의 Gemini API로 보내요. 모두 중계 서버(Vercel)를 거쳐 미국 등 해외 서버로 암호화해서 보내요(국외 이전).',
-            'First, Anthropic PBC’s Claude API. If it can’t answer (limits, traffic, errors), the same content goes to OpenAI, L.L.C.’s OpenAI API, and if that fails, Google LLC’s Gemini API. Everything passes through our relay server (Vercel) and is sent encrypted to servers in the US and other countries (international transfer).',
+            '먼저 Anthropic PBC의 Claude API로 보내요. 답하지 못하면(한도·혼잡·오류) 같은 내용을 OpenAI, L.L.C.의 OpenAI API로, 그래도 안 되면 Google LLC의 Gemini API로 보내요. 모두 우리 중계 서버(Cloudflare)와 국내 AI 중계 서비스 비즈라우터(AI3)를 거쳐 미국 등 해외 서버로 암호화해서 보내요(국외 이전).',
+            'First, Anthropic PBC’s Claude API. If it can’t answer (limits, traffic, errors), the same content goes to OpenAI, L.L.C.’s OpenAI API, and if that fails, Google LLC’s Gemini API. Everything passes through our relay server (Cloudflare) and BizRouter (AI3), a Korean AI relay service, and is sent encrypted to servers in the US and other countries (international transfer).',
           )
         : L(
             `내가 등록한 API 키의 회사(${company})예요. 중계 서버 없이 이 기기에서 미국 등 해외 서버로 바로 보내요(국외 이전).`,

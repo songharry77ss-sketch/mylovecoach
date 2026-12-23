@@ -18,9 +18,9 @@ export const BASIC_LOG_NOTICE = L(
 /** 같은 내용의 긴 안내 (개인정보 설정 화면) — 보관 기간·처리하는 회사·처리 정지 방법까지 */
 export const BASIC_LOG_DETAIL = L(
   '화면·버튼 기록과 처음 들어온 경로는 수집일로부터 1년, 기기 ID·프로필은 마지막 이용일로부터 1년이 지나면 지워요. ' +
-    '미국 회사 Vercel(중계)·Supabase(보관, 서울 리전)가 처리해요(국외 이전). 처리 정지나 삭제를 원하면 아래 메일로 요청해 주세요 — 10일 안에 처리해요.',
+    '미국 회사 Cloudflare(중계)·Supabase(보관, 서울 리전)가 처리해요(국외 이전). 처리 정지나 삭제를 원하면 아래 메일로 요청해 주세요 — 10일 안에 처리해요.',
   'Screen and button records and how you first found the app are deleted 1 year after they’re collected; your device ID and profile are deleted 1 year after your last use. ' +
-    'They’re processed by US companies Vercel (relay) and Supabase (storage, Seoul region), which is an international data transfer. To stop processing or request deletion, email us at the address below — we’ll handle it within 10 days.',
+    'They’re processed by US companies Cloudflare (relay) and Supabase (storage, Seoul region), which is an international data transfer. To stop processing or request deletion, email us at the address below — we’ll handle it within 10 days.',
 );
 
 /** 「코칭 내용 저장」(선택 동의 — 처리방침 4번 #content) */
@@ -28,10 +28,10 @@ export const CONTENT_CONSENT_TITLE = L('코칭 내용 저장', 'Save coaching da
 export const CONTENT_CONSENT_SUMMARY = L('더 나은 코칭을 위해 질문·답변을 서버에 보관해요', 'We keep your questions and answers on our server to improve coaching');
 export const CONTENT_CONSENT_DETAIL = L(
   '질문·상황 글(붙여 넣은 대화 포함), 상대 정보(별명·성별·나이·MBTI·관계), 코치 답변을 코칭 품질 개선을 위해 1년 보관해요. ' +
-    '미국 회사 Vercel(중계)·Supabase(보관, 서울 리전)가 처리해요(국외 이전). 캡처 이미지는 저장하지 않고, 만 14세 미만은 저장하지 않아요. ' +
+    '미국 회사 Cloudflare(중계)·Supabase(보관, 서울 리전)가 처리해요(국외 이전). 캡처 이미지는 저장하지 않고, 만 14세 미만은 저장하지 않아요. ' +
     '동의하지 않아도 모든 기능을 쓸 수 있고, 마이 → 개인정보에서 언제든 끌 수 있어요(끄면 저장된 내용도 지워요).',
   'Your questions and situation notes (including pasted chats), info about the other person (nickname, gender, age, MBTI, relationship), and your coach’s answers are kept for 1 year to improve coaching quality. ' +
-    'They’re processed by US companies Vercel (relay) and Supabase (storage, Seoul region), which is an international data transfer. Screenshots are never saved, and nothing is saved for users under 14. ' +
+    'They’re processed by US companies Cloudflare (relay) and Supabase (storage, Seoul region), which is an international data transfer. Screenshots are never saved, and nothing is saved for users under 14. ' +
     'You can use every feature without agreeing, and you can turn this off anytime in your profile tab → Privacy (turning it off also deletes what’s been saved).',
 );
 
