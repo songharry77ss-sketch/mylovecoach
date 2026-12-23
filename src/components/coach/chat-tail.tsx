@@ -41,10 +41,12 @@ function Panel({ children }: { children: ReactNode }) {
 }
 
 /** 막 가입한 사람 — 생긴 무료로 지금 무엇을 할 수 있는지 바로 이어 준다 */
-export function WelcomeCard({ bonus, onMore, onUpload }: { bonus: number; /** 방금 그 답의 다른 답장 (답장이 없는 답이면 없음) */ onMore?: () => void; onUpload: () => void }) {
+export function WelcomeCard({ bonus, onMore, onUpload }: { /** 남은 가입 보너스 — 잠긴 답 둘을 이어 열었으면 받은 것보다 적다 */ bonus: number; /** 방금 그 답의 다른 답장 (답장이 없는 답이면 없음) */ onMore?: () => void; onUpload: () => void }) {
   return (
     <Panel>
-      <AppText variant="bodyStrong">{L(`무료 ${bonus}회가 생겼어요`, `You’ve got ${bonus} free ${bonus === 1 ? 'session' : 'sessions'}`)}</AppText>
+      <AppText variant="bodyStrong">
+        {bonus < SIGNUP_BONUS ? L(`무료 ${bonus}회가 더 남았어요`, `${bonus} more free ${bonus === 1 ? 'session' : 'sessions'} left`) : L(`무료 ${bonus}회가 생겼어요`, `You’ve got ${bonus} free sessions`)}
+      </AppText>
       <View style={styles.row}>
         {onMore ? <Pill icon="refresh" title={L('다른 답장 보기', 'More replies')} onPress={onMore} /> : null}
         <Pill icon="images-outline" title={L('다른 대화 올리기', 'Upload another chat')} strong onPress={onUpload} />
