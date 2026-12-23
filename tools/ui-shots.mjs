@@ -154,7 +154,8 @@ async function shoot(browser, base, device, scene, iosCards) {
   const d = DEVICES[device];
   const errors = [];
   const files = [];
-  const context = await browser.newContext({ viewport: { width: d.width, height: d.height }, deviceScaleFactor: SCALE, isMobile: true, hasTouch: true, locale: scene.lang === 'en' ? 'en-US' : 'ko-KR', timezoneId: 'Asia/Seoul' });
+  // 움직임 줄이기 — 떠오르는 효과를 기다리지 않고 다 나온 모습을 바로 찍는다
+  const context = await browser.newContext({ viewport: { width: d.width, height: d.height }, deviceScaleFactor: SCALE, isMobile: true, hasTouch: true, reducedMotion: 'reduce', locale: scene.lang === 'en' ? 'en-US' : 'ko-KR', timezoneId: 'Asia/Seoul' });
   try {
     await context.route((url) => url.protocol.startsWith('http') && url.origin !== base, (route) => {
       errors.push(`밖으로 요청: ${route.request().url().slice(0, 120)}`);
@@ -169,8 +170,9 @@ async function shoot(browser, base, device, scene, iosCards) {
     const insets = (top) => cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { top, bottom: d.bottom, left: 0, right: 0 } });
     await insets(d.top);
 
-    await page.goto(`${base}/?${new URLSearchParams({ lab: scene.name, os: device, lang: scene.lang ?? 'ko' })}`, { waitUntil: 'load' });
-    await page.waitForFunction(() => document.getElementById('root')?.childElementCount > 0, null, { timeout: 15_000 });
+    // 장면을 채운 뒤 그 화면 주소로 한 번 다시 열린다 (src/lab/start.ts)
+    await page.goto(`${base}/?${new URLSearchParams({ lab: scene.name, os: device })}`, { waitUntil: 'commit' });
+    await page.waitForFunction(() => globalThis.__UI_LAB__?.ready && document.getElementById('root')?.childElementCount > 0, null, { timeout: 20_000 });
     // 로고 인트로는 누르면 건너뛴다
     const intro = page.getByRole('button', { name: /누르면 바로 시작해요|Tap to start/ });
     if (await intro.count()) {
