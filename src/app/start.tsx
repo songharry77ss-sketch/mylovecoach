@@ -125,6 +125,8 @@ export default function Start() {
   const openWriting = (from: WriteFrom) => {
     track('start_write_open', { from });
     setWriting(from);
+    // 사진 고르기를 닫아도 알려 주지 않는 옛 브라우저에서 「여는 중」에 묶여 글도 못 보내는 일이 없게
+    setBusy(false);
     // 스스로 적으려고 연 때만 키보드를 바로 올린다 — 칩은 이미 채워졌고, 사진 고르기를 취소한 사람은 안내부터 읽는다
     if (from === 'button') setTimeout(() => input.current?.focus(), 250);
   };

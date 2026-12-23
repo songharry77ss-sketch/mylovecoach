@@ -25,7 +25,7 @@ export function AppStrip({ from }: { from: 'start' | 'tabs' }) {
   return (
     <View style={[styles.strip, { backgroundColor: theme.background, borderTopColor: theme.border, paddingBottom: insets.bottom + Spacing.sm }]}>
       <AppText variant="smallStrong" style={styles.text}>
-        {L(`앱에서 가입하면 코칭 ${SIGNUP_BONUS}회 무료`, `Sign up in the app for ${SIGNUP_BONUS} free sessions`)}
+        {L(`앱에서 가입하면 코칭 ${SIGNUP_BONUS}회 무료`, `${SIGNUP_BONUS} free sessions when you sign up`)}
       </AppText>
       <Pressable
         accessibilityRole="link"
