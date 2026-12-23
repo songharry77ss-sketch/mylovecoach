@@ -4,9 +4,11 @@
 이틀 가까이 아무도 몰랐다. Vercel 이 멈추면 Vercel 안의 알림(텔레그램 일일 보고 cron)도 같이 멈추므로
 바깥(GitHub Actions)에서 확인한다.
 
-- 매번(10분마다 — uptime.yml 이 회차 끝에 다음 회차를 직접 부른다): 웹(200), 앱 버전 API(앱 토큰, 200), 실제 코칭 1번 — 지금 앱과 같은 3사 동의(google,anthropic,openai)로 보내
-  Claude → GPT → Gemini 중 누가 답했는지 남긴다 (기기 번호 없이 보내 코칭 기록·통계에 남지 않음, 1회 약 1원)
-- 매시 첫 회차(와 사람이 직접 돌린 회차·앞 회차가 실패한 회차): 예전 앱 경로(Gemini)·속마음·영어판·일본어판도 1번씩.
+- 매번(10분마다 — uptime.yml 이 회차 끝에 다음 회차를 직접 부른다): 웹(200), 앱 버전 API(앱 토큰, 200), 실제 코칭 1번 — 지금 앱과 같은 3사 동의(anthropic,openai,google).
+  서버는 이 감시(UA sendit-uptime)에 싼 모델(Claude Haiku, 1회 약 4원)로 답한다 (기기 번호 없이 보내 코칭 기록·통계에 남지 않음)
+  ⚠ 12-23 까지는 예전 앱 동의 순서(google 먼저)로 보내 Gemini 3.5 Flash(1회 20~30원)를 하루 144번 불렀다 — 이용자보다 감시가 돈을 더 써서
+  12-18 비즈라우터 키 한도(월 6만 원)가 차고 코칭이 26시간 멈췄다. 여기 부르는 횟수·순서를 늘릴 때는 하루 비용(횟수 × 1회 값)을 먼저 계산할 것
+- 매시 첫 회차(와 사람이 직접 돌린 회차·앞 회차가 실패한 회차): 속마음·영어판·일본어판도 1번씩. 예전 앱 경로(Gemini 만)는 하루 한 번(오전 10시대)과 사람이 직접 돌린 회차에만.
   12-07 사슬로 바꾼 뒤로는 모든 회차가 workflow_dispatch 라 매번 다 돌았다 — 사슬이 부른 회차는 CHAINED 로 구분한다 (12-13)
 - 서버는 답했는데(200) 답장이 비었거나 한글이 섞인 경우는 한 번 더 확인하고, 두 번 다 그러면 알린다
   (12-07~13 알림 11건이 모두 영어판에서 한 번 튄 것이었다. 서버도 이런 답은 스스로 다시 부른다 — api/coach.ts)
@@ -200,8 +202,9 @@ def main():
             'text': '어제 영화 재밌었다고 톡이 왔어. 뭐라고 답하지?',
             'remember': False,
         }
-        paths = [('AI 코칭', 'google,anthropic,openai')]
-        if full:
+        paths = [('AI 코칭', 'anthropic,openai,google')]
+        # 예전 앱 경로는 1회 20~30원이라 하루 한 번만 (한국 오전 10시대 첫 회차 = UTC 1시)
+        if manual or (full and time.gmtime().tm_hour == 1):
             paths.append(('예전 앱 AI 코칭(Gemini)', 'google'))
         for label, consent in paths:
             status, _, body, sec = call('/api/coach', 'POST', req, {'x-app-token': APP_TOKEN, 'x-ai-consent': consent}, timeout=90)

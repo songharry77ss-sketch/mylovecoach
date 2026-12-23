@@ -5,6 +5,8 @@ import { STAGE_GUIDES } from './stage';
 export interface KnowledgeInput {
   crush: { mbti?: string; age?: number; relationship: keyof typeof STAGE_GUIDES; gender: string };
   user: { mbti?: string; age?: number };
+  /** 관계를 아직 모를 때 — 관계 단계 참고를 넣지 않는다 */
+  skipStage?: boolean;
 }
 
 /**
@@ -52,7 +54,7 @@ export function retrieveKnowledge(input: KnowledgeInput): string {
   const gap = ageGapNote(input.crush.age, input.user.age);
   if (gap) sections.push(`[나이 차 참고]\n- ${gap}`);
 
-  sections.push(`[관계 단계 참고]\n- ${STAGE_GUIDES[input.crush.relationship] ?? STAGE_GUIDES.talking}`);
+  if (!input.skipStage) sections.push(`[관계 단계 참고]\n- ${STAGE_GUIDES[input.crush.relationship] ?? STAGE_GUIDES.talking}`);
 
   return sections.join('\n\n');
 }

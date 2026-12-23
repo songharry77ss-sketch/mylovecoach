@@ -42,7 +42,17 @@ export const OPENAI_DEFAULT_MODEL = 'gpt-6-luna';
  * Claude Haiku 5.5 중앙 18.9초(9번 중 1번 빈 답) → @low 6.8초(9/9 성공). 직접 Anthropic 연결도 effort 기본이 low 다.
  */
 export const BIZROUTER_DEFAULT_MODEL = 'google/gemini-3.5-flash';
-export const BIZROUTER_DEFAULT_MODELS: readonly string[] = ['anthropic/claude-haiku-5.5@low', 'openai/gpt-6-luna', BIZROUTER_DEFAULT_MODEL];
+/**
+ * 가벼운 일(연애 연습 한 마디·10분마다 도는 서비스 감시)에 쓰는 싼 모델들 — 1회 3원 안팎.
+ */
+export const BIZROUTER_LIGHT_MODELS: readonly string[] = ['anthropic/claude-haiku-5.5@low', 'openai/gpt-6-luna', BIZROUTER_DEFAULT_MODEL];
+/**
+ * 코칭·속마음·상대 분석 보고서는 Claude Sonnet 5.6 이 먼저 (2026-12-23 결제 회복). 앞 모델이 막히면 싼 모델들로 이어진다.
+ * 이름을 가리고 견준 결과(coach-eval 51226478064, 지어낸 상황 14개): Haiku@low 는 거절 뒤 또 제안·앞 캡처를 잊음·내 말과 상대 말을 뒤바꿈,
+ * Sonnet 5.6@low 는 걸린 잘못 0건이고 캡처 답도 17.6초 → 10.9초로 빨랐다. 값은 1회 약 4원 → 60원(100만 토큰당 입력 2달러·출력 10달러).
+ * 하루 코칭 13건이라 한 달 약 2만 4천 원 — 답이 별로라 아무도 안 사는 것보다 싸다
+ */
+export const BIZROUTER_DEFAULT_MODELS: readonly string[] = ['anthropic/claude-sonnet-5.6@low', ...BIZROUTER_LIGHT_MODELS];
 
 /** 'anthropic/claude-haiku-5.5@low' → { model: 'anthropic/claude-haiku-5.5', effort: 'low' } */
 export function splitBizRouterModel(spec: string): { model: string; effort?: string } {
@@ -350,7 +360,7 @@ const AI_NAMES: readonly AiProviderName[] = ['anthropic', 'openai', 'gemini', 'b
  * 단, 새 동의에 AI_PROVIDER_ORDER 를 적어 두면 그 순서가 먼저다 — 예전 동의만 BIZROUTER_FIRST 를 따른다
  * (2026-12-13: 구독에 딸린 Claude API 크레딧을 먼저 쓰고 비즈라우터는 예비로 — anthropic,bizrouter,openai,gemini).
  */
-export function aiOrder(consent: readonly string[], env: Record<string, string | undefined> = process.env): { provider: AiProviderName; key: string; model?: string }[] {
+export function aiOrder(consent: readonly string[], env: Record<string, string | undefined> = process.env, light = false): { provider: AiProviderName; key: string; model?: string }[] {
   const consented = new Set(consent);
   const wanted = (env.AI_PROVIDER_ORDER ?? '')
     .split(',')
@@ -367,7 +377,7 @@ export function aiOrder(consent: readonly string[], env: Record<string, string |
     const i = companyRank.indexOf(company);
     return i < 0 ? companyRank.length : i;
   };
-  const routed = bizrouterModels(env)
+  const routed = bizrouterModels(env, light)
     .map((model) => ({ model, company: bizrouterCompany(model) }))
     .filter((m): m is { model: string; company: string } => m.company !== null && consented.has(m.company))
     .sort((a, b) => rank(a.company) - rank(b.company));
@@ -383,9 +393,12 @@ export function aiOrder(consent: readonly string[], env: Record<string, string |
   return out;
 }
 
-/** 비즈라우터로 부를 모델 목록 — BIZROUTER_MODELS(쉼표) > BIZROUTER_MODEL(하나) > 기본(Haiku 5.5 → Luna → Gemini 3.5 Flash) */
-export function bizrouterModels(env: Record<string, string | undefined> = process.env): string[] {
-  const raw = env.BIZROUTER_MODELS || env.BIZROUTER_MODEL || '';
+/**
+ * 비즈라우터로 부를 모델 목록 — BIZROUTER_MODELS(쉼표) > BIZROUTER_MODEL(하나) > 기본(Sonnet 5.6 → Haiku 5.5 → Luna → Gemini 3.5 Flash).
+ * light 면 가벼운 일이라 BIZROUTER_LIGHT_MODELS(환경변수) > 기본(Haiku 5.5 → Luna → Gemini 3.5 Flash)
+ */
+export function bizrouterModels(env: Record<string, string | undefined> = process.env, light = false): string[] {
+  const raw = light ? env.BIZROUTER_LIGHT_MODELS || '' : env.BIZROUTER_MODELS || env.BIZROUTER_MODEL || '';
   const list = raw.split(',').map((m) => m.trim()).filter(Boolean);
-  return [...new Set(list.length ? list : BIZROUTER_DEFAULT_MODELS)];
+  return [...new Set(list.length ? list : light ? BIZROUTER_LIGHT_MODELS : BIZROUTER_DEFAULT_MODELS)];
 }
