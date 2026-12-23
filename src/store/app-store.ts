@@ -107,8 +107,6 @@ export interface AppState {
   legacyServerRecords: boolean;
   /** 「모든 데이터 삭제」 횟수 (저장하지 않음) — 삭제 전에 보낸 AI 요청의 늦은 결과를 다시 저장하지 않으려고 쓴다 */
   resetEpoch: number;
-  /** 채팅 하단의 프리미엄 안내 카드를 닫았는지 */
-  upsellDismissed: boolean;
   /** 잠금 미리보기를 마지막으로 쓴 날 (YYYY-MM-DD, 기기 현지)과 그날 쓴 횟수 (lib/billing/preview) */
   previewDay: string | null;
   previewCount: number;
@@ -239,7 +237,6 @@ export interface AppState {
   consumeQuota: () => void;
   /** 예전 이름 — consumeQuota 와 같다 */
   consumeFreeCredit: () => void;
-  dismissUpsell: () => void;
   markPreviewUsed: (day: string) => void;
   /**
    * 가린 미리보기 하나를 연다 — 무제한이면 그냥, 횟수가 남았으면 1회를 쓰고. 횟수가 없으면 false (가입·결제로 보낸다).
@@ -412,7 +409,6 @@ export const useAppStore = create<AppState>()(
       legacyDeletionChecked: false,
       legacyServerRecords: false,
       resetEpoch: 0,
-      upsellDismissed: false,
       previewDay: null,
       previewCount: 0,
       aiTrouble: null,
@@ -654,7 +650,6 @@ export const useAppStore = create<AppState>()(
         if (before == null && get().introStartedAt != null) track('intro_start', { min: INTRO_FREE_MS / 60_000 });
       },
       consumeFreeCredit: () => get().consumeQuota(),
-      dismissUpsell: () => set({ upsellDismissed: true }),
       markPreviewUsed: (previewDay) => set((s) => ({ previewDay, previewCount: s.previewDay === previewDay ? s.previewCount + 1 : 1 })),
       openPreview: (crushId, messageId, now = Date.now()) => {
         const s = get();
@@ -854,7 +849,6 @@ export const useAppStore = create<AppState>()(
           pendingDeletion: s.pendingDeletion,
           legacyDeletionChecked: s.legacyDeletionChecked,
           legacyServerRecords: s.legacyServerRecords,
-          upsellDismissed: s.upsellDismissed,
           previewDay: s.previewDay,
           previewCount: s.previewCount,
           aiTrouble: s.aiTrouble,
