@@ -22,7 +22,6 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { AppText } from '@/components/ui/app-text';
-import { APP_NAME } from '@/constants/brand';
 import { Brand, BrandShadow, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { isEn, L } from '@/lib/i18n';

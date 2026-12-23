@@ -21,7 +21,7 @@
  */
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 
-import { APP_NAME, APP_SUBTITLE } from '../src/constants/brand';
+import { APP_NAME } from '../src/constants/brand';
 import { buildTask, parseAiRequest, type AiMode, type AiTask } from '../src/lib/ai-tasks';
 import { IMAGE_TOO_LARGE_MESSAGE, MAX_IMAGE_BASE64_LENGTH, RETRY_NOTE, isImageTooLarge, salvageTruncatedCoach, weakAnswer } from '../src/lib/coach-schema';
 import { aiOrder, callAnthropicTask, callBizRouterTask, callOpenAITask, consentList, shouldFallBack, type AiProviderName, type BackupUsage } from '../src/lib/ai-backup';

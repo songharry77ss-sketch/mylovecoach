@@ -9,7 +9,7 @@ import { ListGroup } from '@/components/ui/list-group';
 import { ListRow } from '@/components/ui/list-row';
 import { SubScreen } from '@/components/ui/sub-screen';
 import { useToast } from '@/components/ui/toast';
-import { APP_NAME, APP_NAME_EN, APP_SUBTITLE } from '@/constants/brand';
+import { APP_NAME, APP_NAME_EN } from '@/constants/brand';
 import { useTheme } from '@/hooks/use-theme';
 import { openStore } from '@/lib/app-update';
 import { refreshTeam } from '@/lib/billing/team';
