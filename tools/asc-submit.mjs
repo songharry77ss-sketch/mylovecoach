@@ -4,6 +4,7 @@
 // ⚠️ 기본은 「상태 보고만」 한다. 실제로 심사에 내려면 반드시 --submit 을 붙인다.
 //    (예전에는 기본이 제출이라, 상태를 보려고 돌린 실행이나 감시 루프가 철회 직후의 낡은 빌드를
 //     그대로 다시 제출한 사고가 있었다. 상태만 볼 때는 tools/asc-status.mjs 를 쓴다)
+// --with-products <번호,번호> : 처음 내는 소모성 상품을 버전과 같은 묶음에 넣는다 (넣은 뒤에는 빼지 않는다 — 뺀 상품은 다시 못 낸다는 신고가 있다)
 // --resubmit : 일부러 심사에서 뺀 버전(DEVELOPER_REJECTED)도 다시 낸다 (--submit 과 함께)
 // 처음 내는 구독·평생권이 심사 묶음에 없으면 제출하지 않는다(웹 화면에서 골라야 함). 상품 없이 내려면 --without-products
 //
@@ -118,6 +119,27 @@ async function main() {
       // 설문 말고 다른 이유로 막혔으면 사람이 봐야 하므로 실패로 끝내 알림이 가게 한다
       process.exitCode = 1;
       return finish('blocked', `심사 묶음에 넣지 못했습니다 — ${e.message}`);
+    }
+  }
+
+  // 소모성 상품은 API 로 넣을 수 있다 (같은 종류가 한 번이라도 승인된 앱만 — 하루 이용권이 승인돼 있다)
+  const products = args.includes('--with-products') ? String(args[args.indexOf('--with-products') + 1] ?? '').split(',').filter(Boolean) : [];
+  if (products.length) {
+    const iaps = await getAll(`/v1/apps/${app.id}/inAppPurchasesV2?limit=50`);
+    for (const id of products) {
+      const iap = iaps.find((i) => i.attributes.productId === id);
+      if (iap?.attributes.state !== 'READY_TO_SUBMIT') {
+        console.log(`상품 ${id}: ${iap?.attributes.state ?? '없음'} — 넣지 않음`);
+        continue;
+      }
+      const draft = (await api('GET', `/v2/inAppPurchases/${iap.id}/versions`)).data.find((v) => v.attributes.state === 'PREPARE_FOR_SUBMISSION');
+      await api('POST', '/v1/reviewSubmissionItems', {
+        data: {
+          type: 'reviewSubmissionItems',
+          relationships: { reviewSubmission: { data: { type: 'reviewSubmissions', id: sub.id } }, inAppPurchaseVersion: { data: { type: 'inAppPurchaseVersions', id: draft.id } } },
+        },
+      });
+      console.log(`상품 ${id}: 심사 묶음에 넣음`);
     }
   }
 
