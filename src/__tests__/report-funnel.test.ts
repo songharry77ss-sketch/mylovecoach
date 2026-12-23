@@ -72,9 +72,10 @@ describe('새 이용자가 결제까지 간 길', () => {
     ]);
   });
 
-  it('결제 건수·AI 답과 실패 수 — 실패는 서버 탓인 것만', () => {
-    const f = count(usage(people, [...events, event('ko2', 'coach_error', 12, { code: 'consent' }), event('ko2', 'coach_error', 12, { code: 'network' })]));
-    expect(f).toMatchObject({ purchases: 1, answers: 4, failures: 1 });
+  it('결제 건수와 오류·AI 답과 실패 수 — AI 실패는 서버 탓인 것만', () => {
+    const more = [event('ko2', 'coach_error', 12, { code: 'consent' }), event('ko2', 'coach_error', 12, { code: 'network' }), event('old', 'purchase_error', 20.3, { plan: 'pass7', code: 'query-product' })];
+    const f = count(usage(people, [...events, ...more]));
+    expect(f).toMatchObject({ purchases: 1, errors: 1, answers: 4, failures: 1 });
   });
 
   it('아무도 오지 않은 날에도 깨지지 않는다 — 0 이 이어지는 칸과 셀 것이 없는 줄은 적지 않는다', () => {

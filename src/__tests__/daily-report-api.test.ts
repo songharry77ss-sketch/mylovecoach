@@ -221,7 +221,7 @@ const steps = (over: Partial<Record<keyof Steps, number>> = {}): Steps => {
   return { people: of('people'), answered: of('answered'), seen: of('seen'), guessed: of('guessed'), pressed: of('pressed'), paid: of('paid') };
 };
 const funnel = (fresh: Partial<Record<keyof Steps, number>>, over: Partial<Funnel> = {}): Funnel => ({
-  fresh: steps(fresh), back: steps(), week: steps(), checks: 0, purchases: 0, waitMs: null, again: [], got: [], used: [], reports: null, answers: 0, failures: 0, isKorean: new Map(), ...over,
+  fresh: steps(fresh), back: steps(), week: steps(), checks: 0, purchases: 0, errors: 0, waitMs: null, again: [], got: [], used: [], reports: null, answers: 0, failures: 0, isKorean: new Map(), ...over,
 });
 const report = (over: Partial<ReportData> = {}): ReportData => ({ day: '12/23', newMembers: 0, members: [], totalMembers: 0, sales: [], totals: [], funnel: funnel({}), more: [], ...over });
 const SALE = { store: 'apple' as const, kind: 'purchase', plan: 'day' as const, product_id: 'mylovecoach.pass.day', amount: 2900, currency: 'KRW' };
@@ -249,9 +249,9 @@ describe('맨 위 한 줄 결론', () => {
     expect(reportMessage(report({ sales: [SALE], funnel: funnel({}, { purchases: 1 }) }))).not.toContain('⚠️');
   });
 
-  it('AI 답이 실패한 날은 결론 바로 아래에 적는다', () => {
-    const lines = reportMessage(report({ funnel: funnel({ people: 2, answered: 1 }, { answers: 3, failures: 20 }) })).split('\n');
-    expect(lines[2]).toBe('⚠️ AI 답 실패 20번 (받은 답 3번)');
+  it('AI 답이 실패했거나 결제 오류가 난 날은 결론 바로 아래에 적는다', () => {
+    const lines = reportMessage(report({ funnel: funnel({ people: 2, answered: 1 }, { answers: 3, failures: 20, errors: 2 }) })).split('\n');
+    expect(lines.slice(2, 4)).toEqual(['⚠️ AI 답 실패 20번 (받은 답 3번)', '⚠️ 결제 오류 2번']);
   });
 });
 

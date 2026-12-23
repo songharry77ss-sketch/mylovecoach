@@ -138,12 +138,17 @@ function folded(lines: string[], room: number): string {
   return `<blockquote expandable>${kept.join('\n')}</blockquote>`;
 }
 
+/** 그런 날에만 결론 바로 아래에 적는 것 — 고장은 숫자들 사이에 묻히지 않게 */
+function warnings(f: Funnel | null): string[] {
+  return [...(f?.failures ? [`⚠️ AI 답 실패 ${f.failures}번 (받은 답 ${f.answers}번)`] : []), ...(f?.errors ? [`⚠️ 결제 오류 ${f.errors}번`] : [])];
+}
+
 /** 리포트 글 */
 export function reportMessage(d: ReportData): string {
   const head = [
     `📊 어제 리포트 (${d.day})`,
     `<b>${headline(d)}</b>`,
-    ...(d.funnel?.failures ? [`⚠️ AI 답 실패 ${d.funnel.failures}번 (받은 답 ${d.funnel.answers}번)`] : []),
+    ...warnings(d.funnel),
     '',
     ...(d.funnel ? [...funnelLines(d.funnel), ''] : []),
     ...salesLines(d),

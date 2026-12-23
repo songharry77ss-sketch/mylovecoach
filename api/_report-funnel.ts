@@ -27,7 +27,7 @@ const BLOCKED_REASONS = new Set(['quota', 'regenerate', 'report', 'practice', 'm
 /** AI 를 쓴 기록 (막히거나 실패한 것도) */
 const TRIES = ['coach_success', 'coach_error', 'coach_blocked', 'ai_blocked', 'capture_unreadable', 'mind_success', 'mind_error', 'practice_success', 'practice_error', 'report_success', 'deep_make'];
 const PAID = ['purchase_granted', 'purchase_purchased'];
-const EVENTS = [...TRIES, ...PAID, 'app_open', 'start', 'home_start', 'offer_seen', 'paywall_open', 'sale_popup_view', 'purchase_start', 'signup', 'login', 'reply_copy', 'reply_share', 'deep_ready', 'deep_open'];
+const EVENTS = [...TRIES, ...PAID, 'app_open', 'start', 'home_start', 'offer_seen', 'paywall_open', 'sale_popup_view', 'purchase_start', 'purchase_error', 'signup', 'login', 'reply_copy', 'reply_share', 'deep_ready', 'deep_open'];
 
 export interface EventRow {
   device_id: string;
@@ -76,8 +76,9 @@ export interface Funnel {
   back: Steps;
   week: Steps;
   checks: number;
-  /** 어제 앱이 알린 결제 건수 */
+  /** 어제 앱이 알린 결제 건수와 결제 오류 수 */
   purchases: number;
+  errors: number;
   /** 첫 답을 기다린 시간의 가운데값 */
   waitMs: number | null;
   /** 첫 답 뒤 1시간 안에 다시 쓴 사람 */
@@ -187,6 +188,7 @@ export function funnelOf(usage: Usage, start: Date, end: Date): Funnel {
     week: steps(apps.filter((d) => cameSince(d, from)), from),
     checks: usage.checks,
     purchases: PAID.reduce((n, name) => n + count(everyone, name), 0),
+    errors: count(everyone, 'purchase_error'),
     waitMs: median(waits),
     again,
     got,
