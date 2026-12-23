@@ -86,8 +86,8 @@ export function DeepCard({ crushId }: { crushId: string }) {
       ) : null}
       <AppText variant="small" color="textSecondary">
         {deep
-          ? L(`근거 ${deep.data.evidence.length - 1}개 더 · 지금 보낼 말 ${deep.data.messages.length}개 · 하지 말 것 · 2주 계획`, `${deep.data.evidence.length - 1} more clues · ${deep.data.messages.length} texts to send · What not to do · 2-week plan`)
-          : L('그렇게 본 근거 · 지금 보낼 말 3개 · 하지 말 것 · 2주 계획', 'The clues · 3 texts to send · What not to do · 2-week plan')}
+          ? L(`근거 ${deep.data.evidence.length - 1}개 더 · 보낼 말 ${deep.data.messages.length}개 · 하지 말 것 · 2주 계획`, `${deep.data.evidence.length - 1} more clues · ${deep.data.messages.length} texts to send · What to avoid · Your next 2 weeks`)
+          : L('근거 · 지금 보낼 말 3개 · 하지 말 것 · 2주 계획', 'The clues · 3 texts to send · What to avoid · Your next 2 weeks')}
       </AppText>
       <View style={styles.foot}>
         <PressableScale accessibilityLabel={L('속마음 결과서 보기', 'See the deep report')} feedback="tap" onPress={open} style={[styles.button, { backgroundColor: theme.surface }]}>

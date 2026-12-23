@@ -20,8 +20,8 @@ const CONTENTS = L(
   ],
   [
     ['The clues', 'Real lines from your chat, not just a vibe'],
-    ['What they’re feeling', 'What’s changed, and what they might be thinking'],
-    ['What’s easy to miss', 'One thing you only see when you line up the dates'],
+    ['What they’re feeling', 'What’s changed, and what’s on their mind'],
+    ['What’s easy to miss', 'What shows up when you line up the dates'],
     ['3 texts to send', 'In your own style, with when to send each'],
     ['What not to do + a 2-week plan', 'Including when to stop if they go quiet'],
   ],
@@ -44,7 +44,7 @@ export function ReportIntro({ title, materials, chat }: { title: string; materia
           {title}
         </AppText>
         <AppText style={styles.lead} color="textSecondary">
-          {L('대화를 처음부터 다시 읽고, 실제로 한 말을 짚어 가며 한 편으로 써 드려요.', 'I reread your chat from the start and write it all up, pointing to what they actually said.')}
+          {L('대화를 처음부터 다시 읽고,\n실제로 나온 말을 짚어 가며 써 드려요.', 'I reread your chat from the start and write it all up, pointing to what they actually said.')}
         </AppText>
       </View>
 

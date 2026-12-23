@@ -20,7 +20,7 @@ export function LockedReport({ preview: p, eyebrow }: { preview: DeepPreview; ey
   const rest = [
     p.changes ? L(`처음과 지금, 달라진 것 ${p.changes}가지`, `${p.changes} things that changed since the start`) : null,
     p.moments ? L(`다가온 순간과 물러난 순간 ${p.moments}개`, `${p.moments} moments they leaned in or pulled back`) : null,
-    p.donts ? L(`하지 말 것 ${p.donts}가지와 대신 할 것`, `${p.donts} things not to do, and what to do instead`) : null,
+    p.donts ? L(`하지 말 것 ${p.donts}가지와 대신 할 것`, `${p.donts} don’ts, and what to do instead`) : null,
     p.plan ? L(`앞으로 2주 계획 ${p.plan}단계`, `A ${p.plan}-step plan for the next 2 weeks`) : null,
     L('답이 없을 때 언제 멈출지', 'When to stop if they go quiet'),
   ].filter((x): x is string => x != null);

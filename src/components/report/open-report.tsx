@@ -18,7 +18,8 @@ import { L } from '@/lib/i18n';
 export function OpenReport({ report: r, eyebrow }: { report: DeepReport; eyebrow: string }) {
   return (
     <View>
-      <ReportHead eyebrow={eyebrow} headline={r.headline} confidence={r.confidence} confidenceNote={r.confidenceNote} score={r.score} clues={r.evidence.length} refusal={r.refusal} />
+      {/* 거절이라고 읽었으면 숫자를 붙이지 않는다 — 10% 라도 남은 가능성처럼 읽힌다 */}
+      <ReportHead eyebrow={eyebrow} headline={r.headline} confidence={r.confidence} confidenceNote={r.confidenceNote} score={r.refusal ? null : r.score} clues={r.evidence.length} />
 
       <Chapter title={L(`그렇게 본 근거 ${r.evidence.length}개`, `${r.evidence.length} clues behind this`)}>
         <View style={styles.evidence}>

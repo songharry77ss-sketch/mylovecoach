@@ -454,6 +454,8 @@ describe('열린 결과서', () => {
     save(normalizeDeepReport({ ...RAW, refusal: true, headline: '분명한 거절이에요' }));
     mount();
     expect(screen()).toContain('분명한 거절이에요');
+    // 「관심 있을 가능성 10%」도 붙이지 않는다 — 남은 가능성처럼 읽힌다
+    expect(screen()).not.toContain('%');
     expect(screen()).toContain('마지막으로 보낼 말');
     expect(screen()).toContain(DEEP.ifSilent);
     expect(screen()).not.toContain('6,900원');
@@ -488,7 +490,7 @@ describe('대화방 카드', () => {
     save();
     card();
     expect(screen()).toContain(DEEP.headline);
-    expect(screen()).toContain('근거 2개 더 · 지금 보낼 말 2개');
+    expect(screen()).toContain('근거 2개 더 · 보낼 말 2개');
     act(() => {
       useAppStore.setState({ wallet: { ...EMPTY_WALLET, reports: 1 } });
       store().openDeepReport(ID);

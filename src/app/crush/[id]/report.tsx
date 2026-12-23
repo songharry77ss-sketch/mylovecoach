@@ -198,7 +198,7 @@ function Report({ crush, user }: { crush: Crush; user: UserProfile }) {
                 </View>
               ) : null}
               <AppText variant="caption" color="textSecondary" align="center">
-                {L('AI가 대화만 보고 쓴 추측이에요. 실제 마음과 다를 수 있으니 참고로만 봐 주세요.', 'This is an AI guess based only on your chat. It may not match how they really feel, so take it as a second opinion.')}
+                {L('AI가 대화만 보고 쓴 추측이에요.\n실제 마음과 다를 수 있으니 참고로만 봐 주세요.', 'This is an AI guess based only on your chat. It may not match how they really feel, so take it as a second opinion.')}
               </AppText>
               <AiReportLink mode="deep" report={shown.data} open={phase === 'open'} label={L('이 결과서 신고', 'Report this AI report')} />
             </View>

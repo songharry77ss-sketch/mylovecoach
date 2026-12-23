@@ -95,12 +95,11 @@ const CONFIDENCE: Record<DeepReport['confidence'], { level: number; label: strin
 
 /**
  * 결과서 첫머리 — 누구의 언제 결과서인지, 한마디 결론, 관심도, 무엇을 보고 썼는지.
- * score 가 'veiled' 면 숫자가 나왔지만 가려 둔 것, null 이면 셀 근거가 없는 것
+ * score 가 'veiled' 면 숫자가 나왔지만 가려 둔 것, null 이면 그리지 않는다 (셀 근거가 없거나 상대가 거절했다)
  */
-export function ReportHead({ eyebrow, headline, confidence, confidenceNote, score, clues, refusal }: { eyebrow: string; headline: string; confidence: DeepReport['confidence']; confidenceNote: string; score: number | 'veiled' | null; clues: number; refusal?: boolean }) {
+export function ReportHead({ eyebrow, headline, confidence, confidenceNote, score, clues }: { eyebrow: string; headline: string; confidence: DeepReport['confidence']; confidenceNote: string; score: number | 'veiled' | null; clues: number }) {
   const theme = useTheme();
   const { level, label } = CONFIDENCE[confidence];
-  const color = refusal ? theme.textSecondary : theme.heart;
   const veiled = score === 'veiled';
   return (
     <View style={styles.head}>
@@ -118,8 +117,8 @@ export function ReportHead({ eyebrow, headline, confidence, confidenceNote, scor
           accessibilityLabel={veiled ? L('관심 있을 가능성, 열면 볼 수 있어요', 'Chance they’re into you, open the report to see it') : L(`관심 있을 가능성 ${score}%, 근거 ${clues}개로 셌어요`, `Chance they’re into you: ${score}%, counted from ${clues} clues`)}
           style={styles.score}>
           <View style={styles.scoreRow}>
-            <View style={[styles.heart, { backgroundColor: refusal ? theme.surface : theme.heartSoft }]}>
-              <Ionicons name={refusal ? 'heart-dislike-outline' : 'heart'} size={20} color={color} />
+            <View style={[styles.heart, { backgroundColor: theme.heartSoft }]}>
+              <Ionicons name="heart" size={20} color={theme.heart} />
             </View>
             <View style={styles.flex}>
               <AppText variant="bodyStrong">{L('관심 있을 가능성', 'Chance they’re into you')}</AppText>
@@ -130,13 +129,13 @@ export function ReportHead({ eyebrow, headline, confidence, confidenceNote, scor
             {veiled ? (
               <VeiledScore />
             ) : (
-              <Text style={[styles.number, { color }]}>
+              <Text style={[styles.number, { color: theme.heart }]}>
                 {score}
                 <Text style={styles.unit}>%</Text>
               </Text>
             )}
           </View>
-          <View style={[styles.track, { backgroundColor: theme.surface }]}>{veiled ? null : <View style={[styles.fill, { backgroundColor: color, width: `${score}%` }]} />}</View>
+          <View style={[styles.track, { backgroundColor: theme.surface }]}>{veiled ? null : <View style={[styles.fill, { backgroundColor: theme.heart, width: `${score}%` }]} />}</View>
         </View>
       ) : null}
       <View style={styles.confidence}>

@@ -43,7 +43,7 @@ export function ReportMaking({ startedAt }: { startedAt: number }) {
           {L('결과서를 쓰고 있어요', 'Writing your report')}
         </AppText>
         <AppText color="textSecondary" style={styles.lead}>
-          {L('30초쯤 걸려요. 다른 화면에 다녀와도 계속 써요.', 'About 30 seconds. You can leave this screen, it keeps going.')}
+          {L('30초쯤 걸려요.\n다른 화면에 다녀와도 계속 써요.', 'About 30 seconds.\nYou can leave this screen, it keeps going.')}
         </AppText>
       </View>
       <View accessibilityRole="progressbar" accessibilityLabel={STEPS[step]} accessibilityLiveRegion="polite" style={[styles.track, { backgroundColor: theme.surface }]}>
