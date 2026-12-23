@@ -16,20 +16,28 @@ describe('aiOrder + 비즈라우터', () => {
     expect(routes(aiOrder(['google'], env))).toEqual(['gemini', 'bizrouter:google/gemini-3.5-flash']);
   });
 
-  it('새 동의(Claude 먼저)는 비즈라우터도 Haiku 5.5(생각 줄이기) → Luna → Gemini, 맨 뒤 예비', () => {
+  it('새 동의(Claude 먼저)는 비즈라우터도 Sonnet 5.6 → Haiku 5.5(생각 줄이기) → Luna → Gemini, 맨 뒤 예비', () => {
     expect(routes(aiOrder(['anthropic', 'openai', 'google'], { ...env, ANTHROPIC_API_KEY: 'a' }))).toEqual([
       'anthropic',
       'gemini',
+      'bizrouter:anthropic/claude-sonnet-5.6@low',
       'bizrouter:anthropic/claude-haiku-5.5@low',
       'bizrouter:openai/gpt-6-luna',
       'bizrouter:google/gemini-3.5-flash',
     ]);
   });
 
+  it('가벼운 일(연애 연습·서비스 감시)은 싼 모델부터 — BIZROUTER_MODELS 를 바꿔도 따로 간다', () => {
+    const light = routes(aiOrder(['anthropic', 'openai', 'google'], { BIZROUTER_API_KEY: 'b', BIZROUTER_MODELS: 'anthropic/claude-opus-5.6' }, true));
+    expect(light).toEqual(['bizrouter:anthropic/claude-haiku-5.5@low', 'bizrouter:openai/gpt-6-luna', 'bizrouter:google/gemini-3.5-flash']);
+    expect(routes(aiOrder(['anthropic', 'openai', 'google'], { BIZROUTER_API_KEY: 'b', BIZROUTER_LIGHT_MODELS: 'openai/gpt-5.4-nano' }, true))).toEqual(['bizrouter:openai/gpt-5.4-nano']);
+  });
+
   it('AI_PROVIDER_ORDER 를 적으면 새 동의는 Claude 직접 → 비즈라우터, 예전 동의는 그대로 비즈라우터 먼저', () => {
     const both = { ...env, ANTHROPIC_API_KEY: 'a', BIZROUTER_FIRST: '1', AI_PROVIDER_ORDER: 'anthropic,bizrouter,openai,gemini' };
     expect(routes(aiOrder(['anthropic', 'openai', 'google'], both))).toEqual([
       'anthropic',
+      'bizrouter:anthropic/claude-sonnet-5.6@low',
       'bizrouter:anthropic/claude-haiku-5.5@low',
       'bizrouter:openai/gpt-6-luna',
       'bizrouter:google/gemini-3.5-flash',
@@ -37,12 +45,13 @@ describe('aiOrder + 비즈라우터', () => {
     ]);
     expect(routes(aiOrder(['google', 'anthropic', 'openai'], both))[0]).toBe('bizrouter:google/gemini-3.5-flash');
     // 값을 안 적으면 지금처럼 비즈라우터가 맨 앞
-    expect(routes(aiOrder(['anthropic', 'openai', 'google'], { ...both, AI_PROVIDER_ORDER: undefined }))[0]).toBe('bizrouter:anthropic/claude-haiku-5.5@low');
+    expect(routes(aiOrder(['anthropic', 'openai', 'google'], { ...both, AI_PROVIDER_ORDER: undefined }))[0]).toBe('bizrouter:anthropic/claude-sonnet-5.6@low');
   });
 
   it('예전 동의(google 먼저)는 비즈라우터도 Gemini 먼저, BIZROUTER_FIRST=1 이면 맨 앞', () => {
     expect(routes(aiOrder(['google', 'anthropic', 'openai'], { ...env, BIZROUTER_FIRST: '1' }))).toEqual([
       'bizrouter:google/gemini-3.5-flash',
+      'bizrouter:anthropic/claude-sonnet-5.6@low',
       'bizrouter:anthropic/claude-haiku-5.5@low',
       'bizrouter:openai/gpt-6-luna',
       'gemini',
@@ -218,6 +227,6 @@ describe('비즈라우터 예비 키 (12-18 키별 사용 한도 초과로 코�
   });
 
   it('운영 키가 없고 예비 키만 있으면 예비 키로 순서에 든다', () => {
-    expect(aiOrder(['anthropic', 'openai', 'google'], { BIZROUTER_BACKUP_API_KEY: 'spare' }).map((o) => o.key)).toEqual(['spare', 'spare', 'spare']);
+    expect(aiOrder(['anthropic', 'openai', 'google'], { BIZROUTER_BACKUP_API_KEY: 'spare' }).map((o) => o.key)).toEqual(['spare', 'spare', 'spare', 'spare']);
   });
 });

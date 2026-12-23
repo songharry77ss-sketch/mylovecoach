@@ -131,6 +131,9 @@ async function logCoach(
   await insert('coach_log', row);
 }
 
+/** 서비스 감시(uptime.yml)가 보낸 요청인지 — 답이 오는지만 보는 것이라 모델을 싼 것으로 낮춘다 (누가 흉내 내도 더 싼 답을 받을 뿐이다) */
+export const isUptimeCheck = (userAgent: string | string[] | undefined): boolean => typeof userAgent === 'string' && userAgent.startsWith('sendit-uptime');
+
 function toUuid(id: string): string {
   const hex = Array.from(id)
     .map((c) => c.charCodeAt(0).toString(16).padStart(2, '0'))
@@ -331,7 +334,8 @@ async function handle(req: VercelRequest, res: VercelResponse, send: (status: nu
   // 스위치가 꺼져 있을 때 헤더 없는 예전 앱은 그 판 처리방침이 안내한 Google 로 본다 — 지금은 그대로 받고,
   // 나중에 보낼 회사(RELAY_COMPANY)를 바꾸면 예전 앱도 새 회사로 조용히 보내지 않고 같이 거절된다
   // 동의한 회사 중 키가 있는 곳만, 동의한 순서대로 (새 동의: Claude → GPT → Gemini · 예전 동의: Gemini → Claude → GPT)
-  const order = aiOrder(consentList(consentHeader ?? LEGACY_APP_COMPANY));
+  const consent = consentList(consentHeader ?? LEGACY_APP_COMPANY);
+  let order = aiOrder(consent);
   if (!order.length) {
     // 키가 하나도 없으면 서버 설정 문제, 키는 있는데 동의한 회사가 아니면 점검 중
     if (!aiOrder(['anthropic', 'openai', 'google']).length) send(500, { error: '서버에 AI 키가 설정되지 않았어요.' }, 'no_key');
@@ -364,6 +368,8 @@ async function handle(req: VercelRequest, res: VercelResponse, send: (status: nu
     else send(400, { error: '요청 형식이 올바르지 않아요.', issues: parsed.issues.slice(0, 3) }, 'invalid');
     return;
   }
+  // 연애 연습 한 마디와 10분마다 도는 서비스 감시(tools/uptime-check.py, 하루 약 240번)는 싼 모델로 — 감시까지 좋은 모델로 돌리면 이용자보다 감시에 돈이 더 든다
+  if (parsed.mode === 'practice' || isUptimeCheck(req.headers['user-agent'])) order = aiOrder(consent, process.env, true);
   line.image = parsed.mode === 'coach' && Boolean(parsed.req.image);
   const firstTask: AiTask = buildTask(parsed);
   // 코칭만 (코칭 내용 저장에 동의한 앱에 한해) 기록한다. 보고서·속마음·연습 내용은 저장하지 않는다

@@ -128,7 +128,10 @@ describe('호칭 · 말투 · 이모지 · 누적 온도', () => {
     const text = buildUserText(req);
     expect(text).toContain('[내가 부르는 호칭] 언니 (지난 대화에서 읽음)');
     expect(text).toContain('[말투] 존댓말 (직접 정함)');
-    expect(text).toContain('[이모지: 넣기]');
+    // 앱 기본값 「넣기」는 직접 고른 게 아니면 대화에서 쓰던 만큼만 (「빼기」·이번에 고른 「넣기」는 그대로)
+    expect(text).toContain('[이모지: 자동 (대화에서 쓰던 만큼)]');
+    expect(buildUserText({ ...req, emojiChosen: true })).toContain('[이모지: 넣기] (이번에 직접 고름)');
+    expect(buildUserText({ ...req, emoji: 'off' })).toContain('[이모지: 빼기]');
     expect(text).toContain('[지금 누적 온도] 41°');
     expect(text).toContain('추구미(보이고 싶은 모습): 여유로운');
     expect(text).toContain('이 사람과의 목표: 첫 약속 잡기');
