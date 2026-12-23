@@ -364,7 +364,9 @@ function CaptureButton({ busy, onPress }: { busy: boolean; onPress: () => void }
       ) : (
         <>
           <Ionicons name="images-outline" size={19} color={Brand.onBrand} />
-          <Text style={styles.captureText}>{L('캡처 올리기', 'Upload screenshot')}</Text>
+          <Text style={styles.captureText} numberOfLines={1} maxFontSizeMultiplier={1.5}>
+            {L('캡처 올리기', 'Upload screenshot')}
+          </Text>
         </>
       )}
     </PressableScale>
@@ -458,7 +460,9 @@ function QuotaPill({ onPress }: { onPress: () => void }) {
         onPress();
       }}
       style={({ pressed }) => [styles.pill, { backgroundColor: dark ? theme.surfaceElevated : theme.surface, opacity: pressed ? 0.7 : 1 }]}>
-      <Text style={[styles.pillText, { color: theme.text }]}>{body}</Text>
+      <Text style={[styles.pillText, { color: theme.text }]} maxFontSizeMultiplier={1.5}>
+        {body}
+      </Text>
       <Ionicons name="chevron-forward" size={14} color={theme.textTertiary} />
     </Pressable>
   );
@@ -469,7 +473,8 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   shrink: { flexShrink: 1 },
   content: { paddingHorizontal: Spacing.lg, paddingBottom: Spacing.xxl, gap: Spacing.xl, width: '100%', maxWidth: MaxContentWidth, alignSelf: 'center' },
-  topRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: 44 },
+  // 글자를 아주 크게 켜면 알약이 로고 아래 줄로 내려간다
+  topRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', minHeight: 44 },
   greeting: { gap: 2, marginTop: -Spacing.sm },
   // 1.4 개편: 26pt → 24pt, 굵기 700
   title: { fontSize: 24, lineHeight: 32, fontWeight: '700', letterSpacing: -0.6 },

@@ -395,11 +395,12 @@ const styles = StyleSheet.create({
   // 위 파란 버튼(GradientButton)과 같은 높이·모서리
   write: { height: 54, borderRadius: 16, alignItems: 'center', justifyContent: 'center', paddingHorizontal: Spacing.lg },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm - 1 },
-  chip: { minHeight: 36, justifyContent: 'center', borderWidth: 1, borderRadius: Radius.pill, paddingHorizontal: Spacing.md - 1 },
+  // maxWidth — 글자를 아주 크게 켜도 화면 밖으로 넘치지 않고 칩 안에서 줄이 바뀐다
+  chip: { minHeight: 36, maxWidth: '100%', justifyContent: 'center', borderWidth: 1, borderRadius: Radius.pill, paddingHorizontal: Spacing.md - 1 },
   chipText: { fontSize: 13, lineHeight: 18 },
   bottom: { marginTop: 'auto' },
   trust: { fontSize: 13, lineHeight: 18 },
-  links: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
+  links: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center' },
   linkLine: { width: 1, height: 12 },
   link: { minHeight: 44, justifyContent: 'center', paddingHorizontal: Spacing.lg },
   how: { borderRadius: 18, padding: Spacing.lg, gap: Spacing.md, marginBottom: Spacing.sm },
