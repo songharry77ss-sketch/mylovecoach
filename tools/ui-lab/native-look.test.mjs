@@ -34,7 +34,7 @@ test('대화방은 「웹이면 답장을 가린다」 갈래도 앱처럼 지�
 });
 
 test('웹 그림을 맞추는 「웹이면」 갈래는 그대로 둔다', () => {
-  for (const file of ['src/components/ui/app-text.tsx', 'src/components/ui/switch.tsx', 'src/components/coach/composer.tsx', 'src/components/coach/reply-cards.tsx']) {
+  for (const file of ['src/components/ui/app-text.tsx', 'src/components/ui/switch.tsx', 'src/components/coach/composer.tsx', 'src/components/coach/analysis-card.tsx']) {
     assert.match(look(file), /Platform\.OS === 'web'/, file);
   }
 });
