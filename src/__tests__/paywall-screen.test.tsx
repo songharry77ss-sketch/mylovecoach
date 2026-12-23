@@ -159,7 +159,7 @@ describe('이용권 줄', () => {
     await open();
     expect(screen()).toContain('오늘 밤 그 대화,\n끝날 때까지 옆에 있을게요');
     expect(rows()).toEqual(['하루 무제한', '7일 무제한 + 결과서 1건']);
-    expect(screen()).toContain('내일 오후 3:42까지 · 답장·속마음 풀이·연습');
+    expect(screen()).toContain('내일 오후 3:42까지\n답장·속마음 풀이·연습');
     expect(screen()).toContain('하루 약 1,414원');
     expect(textOf(button('다른 이용권 보기')!)).toBe('다른 이용권 보기속마음 결과서 · 횟수권 10회 · 1년 무제한');
     expect(button('3,900원으로 하루 무제한 시작하기')).toBeDefined();

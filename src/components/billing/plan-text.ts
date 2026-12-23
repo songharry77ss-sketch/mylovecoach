@@ -23,7 +23,7 @@ export function planCaption(plan: SellingPlan, now: number, passUntil: number, {
       const end = formatPassEnd(passEndIfBoughtNow(passUntil, now), now);
       if (keepAsking) return L(`${end}까지\n몇 번이든 이어서 물어보기`, `Keep asking until ${end}`);
       // 「속마음」이라고만 적으면 들어 있지 않은 속마음 결과서로 읽힌다
-      return L(`${end}까지 · 답장·속마음 풀이·연습`, `Until ${end}`);
+      return L(`${end}까지\n답장·속마음 풀이·연습`, `Until ${end}`);
     }
     case 'pass7': {
       const end = formatDay(passEndIfBoughtNow(passUntil, now, PASS7_MS));

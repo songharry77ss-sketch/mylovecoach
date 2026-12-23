@@ -236,7 +236,7 @@ describe('회원', () => {
     // 가린 글은 화면 어디에도 없다
     expect(JSON.stringify(renderer!.toJSON())).not.toContain('마지막 화');
     expect(rows().map((r) => r.props.accessibilityLabel)).toEqual(
-      expect.arrayContaining(['하루 무제한, 특가 2,900원, 정가 3,900원, 내일 오후 9:41까지 · 답장·속마음 풀이·연습', '7일 무제한 + 결과서 1건, 9,900원, 12월 30일까지']),
+      expect.arrayContaining(['하루 무제한, 특가 2,900원, 정가 3,900원, 내일 오후 9:41까지\n답장·속마음 풀이·연습', '7일 무제한 + 결과서 1건, 9,900원, 12월 30일까지']),
     );
     expect(text).toContain('2,900원으로 지금 열기');
     expect(text).toContain('특가 10:00 남음 · 한 번만 결제 · 자동 결제 없음');
