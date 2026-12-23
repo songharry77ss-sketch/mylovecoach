@@ -1,0 +1,42 @@
+name: 속마음 결과서 품질 시험
+
+# 지어낸 상황 4건으로 결과서를 만들어 글 그대로 산출물에 남긴다 — scripts/deep-eval.ts (2026-12-23)
+# 실제 AI 를 불러 1건에 약 110원이 든다. 결과서 지시문이나 모델을 바꾸기 전에 사람이 돌리고, 결과를 읽고 고친다.
+on:
+  workflow_dispatch:
+    inputs:
+      models:
+        description: '쉼표로 구분한 모델@생각수준'
+        type: string
+        default: 'anthropic/claude-sonnet-5.6@low'
+      only:
+        description: '고른 상황만 (예: d1,d4). 비우면 넷 다'
+        type: string
+        default: ''
+
+  # 기본 가지에 없는 지시문을 시험할 때: 그 커밋을 eval-deep/<이름> 가지로 밀면 스크립트 기본 모델로 돈다
+  push:
+    branches: ['eval-deep/**']
+
+permissions:
+  contents: read
+
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22', cache: npm }
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: 결과서 만들기
+        env:
+          BIZROUTER_API_KEY: ${{ secrets.BIZROUTER_API_KEY }}
+          EVAL_MODELS: ${{ inputs.models }}
+          EVAL_ONLY: ${{ inputs.only }}
+        run: npx --yes tsx scripts/deep-eval.ts
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: deep-eval, path: 'deep-eval.*', if-no-files-found: ignore }

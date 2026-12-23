@@ -2,7 +2,7 @@
  * Vercel Serverless Function: POST /api/coach
  * 앱에서 받은 대화 캡처 + 프로필을 Gemini 에 전달하고 구조화된 코칭 결과를 돌려줍니다.
  * 요청 본문의 mode 로 다른 기능도 처리합니다 (없으면 예전 앱의 코칭 요청):
- *   coach(코칭) · report(상대 분석 보고서) · mind(속마음 풀이) · practice(연애 연습 상대역)
+ *   coach(코칭) · deep(속마음 결과서) · report(상대 분석 보고서 — 1.6.4 까지의 앱) · mind(속마음 풀이) · practice(연애 연습 상대역)
  * 앱은 x-ai-consent 로 동의한 AI 회사를 동의한 순서대로 알려 줍니다. 새 동의(anthropic,openai,google — 2026-11-26)는
  * Anthropic(Claude) → OpenAI(GPT) → Google(Gemini), 예전 동의(google,anthropic,openai — 11-20)는 동의한 대로 Gemini 먼저·막힐 때만 Claude → GPT.
  * 앞이 답하지 못하거나 답의 형식이 틀리면 다음으로 넘기고, 내용 거절은 넘기지 않습니다 (src/lib/ai-backup.ts 의 aiOrder).
@@ -24,7 +24,7 @@ import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { APP_NAME } from '../src/constants/brand';
 import { buildTask, parseAiRequest, type AiMode, type AiTask } from '../src/lib/ai-tasks';
 import { IMAGE_TOO_LARGE_MESSAGE, MAX_IMAGE_BASE64_LENGTH, RETRY_NOTE, isImageTooLarge, salvageTruncatedCoach, weakAnswer } from '../src/lib/coach-schema';
-import { aiOrder, callAnthropicTask, callBizRouterTask, callOpenAITask, consentList, shouldFallBack, type AiProviderName, type BackupUsage } from '../src/lib/ai-backup';
+import { aiOrder, callAnthropicTask, callBizRouterTask, callOpenAITask, consentList, shouldFallBack, withoutLight, type AiProviderName, type BackupUsage } from '../src/lib/ai-backup';
 import { callGeminiTask, type GeminiUsage } from '../src/lib/gemini';
 import { escapeHtml, notifyTelegram, telegramReady } from './_telegram';
 import { aiFlagsFor } from './_ai-flags';
@@ -62,6 +62,8 @@ export const REASK_BEFORE_MS = 40_000;
  */
 const RATE_WINDOW_MS = 10 * 60 * 1000;
 const RATE_MAX = 60;
+/** 속마음 결과서는 만들기가 무료인데 한 번에 코칭의 두 배쯤 들어, 한 곳에서 연달아 부르는 것은 더 일찍 막는다 */
+const DEEP_RATE_MAX = 10;
 /** 하루 전체 코칭 기록 저장량 상한 (저장할 내용의 크기 KB, 무료 DB 가 차지 않게) */
 const dailyKb = () => Number(process.env.COACH_DAILY_KB) || 5_000;
 const MIN_AGE = 14;
@@ -168,7 +170,7 @@ export interface UsageLine {
   thoughtsTokens?: number;
   cachedTokens?: number;
   totalTokens?: number;
-  /** 캡처를 붙인 코칭인지 (이미지 토큰이 더해진다) */
+  /** 캡처를 붙인 요청인지 (이미지 토큰이 더해진다) */
   image: boolean;
   ms: number;
   /** Flex(반값)를 먼저 불렀을 때: served(flex 가 답함 — 반값) 또는 fallback:<이유>(timeout·http 503 등 → 일반 등급으로 다시) */
@@ -188,7 +190,7 @@ export interface UsageLine {
 /** 본문의 mode — 아는 값만 (모르는 글자를 로그에 그대로 남기지 않는다) */
 function modeOf(body: unknown): AiMode {
   const mode = (body as { mode?: unknown } | null)?.mode;
-  return mode === 'report' || mode === 'mind' || mode === 'practice' ? mode : 'coach';
+  return mode === 'report' || mode === 'deep' || mode === 'mind' || mode === 'practice' ? mode : 'coach';
 }
 
 /** 회사 하나에 맡긴 결과 (Gemini·Claude·GPT 공통 모양) */
@@ -368,11 +370,16 @@ async function handle(req: VercelRequest, res: VercelResponse, send: (status: nu
     else send(400, { error: '요청 형식이 올바르지 않아요.', issues: parsed.issues.slice(0, 3) }, 'invalid');
     return;
   }
+  if (parsed.mode === 'deep' && rateLimited('deep', clientIp(req), DEEP_RATE_MAX, RATE_WINDOW_MS)) {
+    send(429, { error: '결과서를 너무 자주 만들고 있어요. 10분쯤 뒤에 다시 시도해주세요.' }, 'rate_limited');
+    return;
+  }
   // 연애 연습 한 마디와 10분마다 도는 서비스 감시(tools/uptime-check.py, 하루 약 240번)는 싼 모델로 — 감시까지 좋은 모델로 돌리면 이용자보다 감시에 돈이 더 든다
   if (parsed.mode === 'practice' || isUptimeCheck(req.headers['user-agent'])) order = aiOrder(consent, process.env, true);
-  line.image = parsed.mode === 'coach' && Boolean(parsed.req.image);
+  else if (parsed.mode === 'deep') order = withoutLight(order);
   const firstTask: AiTask = buildTask(parsed);
-  // 코칭만 (코칭 내용 저장에 동의한 앱에 한해) 기록한다. 보고서·속마음·연습 내용은 저장하지 않는다
+  line.image = Boolean(firstTask.images?.length);
+  // 코칭만 (코칭 내용 저장에 동의한 앱에 한해) 기록한다. 결과서·보고서·속마음·연습 내용은 저장하지 않는다
   const log = (result: { analysis?: Record<string, unknown>; provider?: string; error?: string }) =>
     parsed.mode === 'coach' ? logCoach(req, parsed.req, result, startedAt) : Promise.resolve();
   const reply = (output: unknown, usage: unknown) =>
@@ -413,7 +420,7 @@ async function handle(req: VercelRequest, res: VercelResponse, send: (status: nu
             : await callBizRouterTask(task, next.key, { model: next.model, signal: watch.signal, backupKey: process.env.BIZROUTER_BACKUP_API_KEY });
       return r.ok ? { ok: true, provider: r.provider, model: r.model, text: r.text, finishReason: r.finishReason, usage: r.usage } : { ok: false, provider: r.provider, model: r.model, code: r.code, status: r.status, message: r.message };
     };
-    /** 받은 JSON 글 → 검사한 결과 (형식이 틀리면 null) */
+    /** 받은 JSON 글 → 검사한 결과 (형식이 틀리거나 내보낼 수 없는 답이면 null) */
     const check = (text: string, finishReason?: string): unknown => {
       // 출력 상한(MAX_TOKENS)에 걸려 잘린 JSON 도 여기서 걸러진다 (로그의 finishReason 으로 구분)
       let raw: unknown;
@@ -428,7 +435,9 @@ async function handle(req: VercelRequest, res: VercelResponse, send: (status: nu
         if (raw !== undefined) line.salvaged = 'memory';
       }
       const json = raw === undefined ? null : firstTask.schema.safeParse(raw);
-      return json?.success ? firstTask.normalize(json.data) : null;
+      if (!json?.success) return null;
+      const output = firstTask.normalize(json.data);
+      return firstTask.usable?.(output) === false ? null : output;
     };
     /**
      * 형식은 맞지만 요약이 비었거나 답장이 빠졌거나 세계판에 한글이 섞인 코칭은 같은 AI 에 한 번만 다시 부탁한다 (방금 답한 AI 라 살아 있다).

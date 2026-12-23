@@ -31,7 +31,6 @@ import type {
   ChatMessage,
   CoachAnalysis,
   Crush,
-  CrushReport,
   DeepReport,
   HistoryTurn,
   KktiSaved,
@@ -187,10 +186,8 @@ export interface AppState {
   createSecretChat: () => string;
   updateCrush: (id: string, patch: Partial<Omit<Crush, 'id' | 'createdAt'>>) => void;
   removeCrush: (id: string) => void;
-  /** 보고서 저장. profileKey 는 보고서를 만들 때 보낸 프로필의 지문 (reportProfileKey) */
-  saveReport: (crushId: string, report: CrushReport, basedOn: number, profileKey?: string) => void;
-  /** 새로 만든 속마음 결과서를 잠긴 채로 저장한다 (앞부분만 보임) */
-  saveDeepReport: (crushId: string, data: DeepReport, basedOn: number, key?: string) => void;
+  /** 새로 만든 속마음 결과서를 잠긴 채로 저장한다 (앞부분만 보임). 열어 본 지난 결과서는 deepPast 에 남긴다. at 은 자료를 모은 시각 */
+  saveDeepReport: (crushId: string, data: DeepReport, basedOn: number, key?: string, at?: number) => void;
   /** 저장해 둔 속마음 결과서를 연다 — 결과서 1건을 쓴다(1년권·구독·팀원은 그냥). 이미 열렸거나 열었으면 true, 가진 것이 없으면 false */
   openDeepReport: (crushId: string, now?: number) => boolean;
   /** 카톡 대화 파일에서 센 것을 이 상대에게 붙인다 (null 이면 지움) */
@@ -295,6 +292,8 @@ const CACHE_MAX = 40;
 const MIND_CACHE_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 const MIND_CACHE_MAX = 60;
 const PRACTICE_MAX = 12;
+/** 상대마다 남겨 두는 지난 결과서 수 (1년권은 몇 번이고 새로 만들 수 있어서) */
+const DEEP_PAST_MAX = 10;
 export const HEAT_MIN = -20;
 export const HEAT_MAX = 100;
 
@@ -483,17 +482,19 @@ export const useAppStore = create<AppState>()(
           // 해시 키만 남는 재사용 사본은 방별로 역추적할 수 없으므로 함께 비운다. 다른 방 원본은 보존한다.
           return { crushes, messages, analysisCache: {} };
         }),
-      saveReport: (crushId, report, basedOn, profileKey) =>
+      saveDeepReport: (crushId, data, basedOn, key, at = Date.now()) =>
         set((s) => {
           const crush = s.crushes[crushId];
           if (!crush) return {};
-          return { crushes: { ...s.crushes, [crushId]: { ...crush, report: { data: report, at: Date.now(), basedOn, profileKey } } } };
-        }),
-      saveDeepReport: (crushId, data, basedOn, key) =>
-        set((s) => {
-          const crush = s.crushes[crushId];
-          if (!crush) return {};
-          return { crushes: { ...s.crushes, [crushId]: { ...crush, deep: { data, at: Date.now(), basedOn, opened: false, ...(key ? { key } : {}) } } } };
+          // 돈을 내고 연 결과서는 새로 만들어도 사라지지 않는다 — 「계속 볼 수 있어요」
+          const past = crush.deep?.opened ? [crush.deep, ...(crush.deepPast ?? [])].slice(0, DEEP_PAST_MAX) : crush.deepPast;
+          return {
+            crushes: {
+              ...s.crushes,
+              // 상대가 거절했다는 결과서는 잠그지 않는다 — 멈추라는 말을 돈 뒤에 숨기지 않는다
+              [crushId]: { ...crush, deep: { data, at, basedOn, opened: data.refusal, ...(key ? { key } : {}) }, ...(past ? { deepPast: past } : {}) },
+            },
+          };
         }),
       openDeepReport: (crushId, now = Date.now()) => {
         const s = get();
@@ -1102,44 +1103,12 @@ export function lastRequestAt(messages: ChatMessage[]): number | null {
   return null;
 }
 
-/** 상대 분석 보고서용 코칭 기록 (최근 15개, 오래된 순) */
-export function buildReportSessions(messages: ChatMessage[], limit = 15) {
-  const sessions: { at: number; note?: string; summary: string; insights: string[]; temperature: Temperature; chosenReply?: string }[] = [];
-  let lastNote: string | undefined;
-  for (const m of messages) {
-    if (m.role === 'user') {
-      lastNote = m.text?.startsWith('🔄') ? lastNote : m.text?.trim() || (m.imageUri ? '(대화 캡처)' : undefined);
-      continue;
-    }
-    if (!m.analysis) continue;
-    sessions.push({
-      at: m.createdAt,
-      note: lastNote?.slice(0, 400),
-      summary: m.analysis.summary.slice(0, 600),
-      insights: m.analysis.insights.slice(0, 5).map((s) => s.slice(0, 200)),
-      temperature: m.analysis.temperature,
-      chosenReply: m.selectedReplyIndex != null ? m.analysis.replies[m.selectedReplyIndex]?.text?.slice(0, 300) : undefined,
-    });
-  }
-  return sessions.slice(-limit);
-}
-
 /**
- * 마지막 보고서 뒤로 새 코칭 기록이 생겼는지 — 없으면 「다시 분석하기」를 막는다 (같은 기록으로 다시 부르면 비슷한 보고서에 1회만 쓰인다).
- * 분석 개수가 늘었거나, 채팅을 지운 뒤 다시 쌓은 경우처럼 보고서보다 늦게 생긴 분석이 있으면 새 기록으로 본다. 보고서가 없으면 언제나 true
- */
-export function hasNewSessionsSince(report: { at: number; basedOn: number } | undefined, messages: ChatMessage[]): boolean {
-  if (!report) return true;
-  const analyzed = messages.filter((m) => m.analysis);
-  return analyzed.length > report.basedOn || analyzed.some((m) => m.createdAt > report.at);
-}
-
-/**
- * 보고서 요청에 넣는 상대·내 프로필의 지문 (관계 단계·목표·MBTI·메모·호칭·말투·내 프로필·KKTI 등 보내는 그대로).
- * 누적 온도는 뺀다 — 온도는 새 코칭 기록과 함께만 바뀌어서 hasNewSessionsSince 가 따로 본다
+ * 결과서 요청에 넣는 상대·내 프로필의 지문 (관계 단계·목표·MBTI·메모·호칭·말투·내 프로필·KKTI 등 보내는 그대로).
+ * 누적 온도는 뺀다 — 온도는 새 코칭 기록과 함께만 바뀌어서 따로 본다 (lib/deep-request)
  */
 export function reportProfileKey(profile: { crush: CoachRequest['crush']; user: CoachRequest['user'] }): string {
-  // 기억도 뺀다 — 기억은 새 코칭과 함께 바뀌고(그때는 새 기록으로 열린다), 지운 것만으로 같은 보고서를 다시 부르지 않게
+  // 기억도 뺀다 — 기억은 새 코칭과 함께 바뀌고(그때는 새 기록으로 열린다), 지운 것만으로 같은 결과서를 다시 부르지 않게
   return quickHash(JSON.stringify({ crush: { ...profile.crush, heat: undefined, memory: undefined }, user: profile.user }));
 }
 
@@ -1163,20 +1132,6 @@ export function memoryAfterResult(
   const same = (a: readonly string[] = [], b: readonly string[] = []) => a.length === b.length && a.every((v, i) => v === b[i]);
   if (!same(sent, current)) return null;
   return same(next, current) ? null : next;
-}
-
-/**
- * 보고서를 (다시) 만들 수 있는 까닭 — 같은 기록·같은 프로필로 다시 부르면 비슷한 보고서에 1회만 쓰이므로 바뀐 게 없으면 null 로 막는다.
- * first: 아직 보고서가 없음 · sessions: 새 코칭 기록이 생김 · profile: 상대·내 프로필이 바뀜 ·
- * unknown: 지문이 없는 예전 보고서 (프로필이 바뀌었는지 알 수 없어 열어 둔다)
- */
-export type ReportRefresh = 'first' | 'sessions' | 'profile' | 'unknown' | null;
-
-export function reportRefresh(report: Crush['report'], messages: ChatMessage[], profileKey: string): ReportRefresh {
-  if (!report) return 'first';
-  if (hasNewSessionsSince(report, messages)) return 'sessions';
-  if (!report.profileKey) return 'unknown';
-  return report.profileKey === profileKey ? null : 'profile';
 }
 
 /** 채팅방 목록 정렬 (최근 활동순). 셀렉터 안에서 새 배열을 만들면 무한 렌더가 나므로 useMemo 로 감싸 사용 */

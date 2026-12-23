@@ -119,6 +119,12 @@ describe('Flex 먼저 스위치 (GEMINI_FLEX_MODES · GEMINI_FLEX_WAIT_MS)', () 
     expect(MODES.map((m) => flexOf(m, {}))).toEqual([undefined, 8000, 8000, 8000]);
   });
 
+  it('속마음 결과서는 길어서 Flex 로 기다리지 않고, 생각 수준은 따로 정한다', () => {
+    expect(flexOf('deep', {})).toBeUndefined();
+    expect(flexOf('deep', { GEMINI_FLEX_MODES: 'all' })).toBe(8000);
+    expect(resolveAiFlags('deep', { GEMINI_THINKING_DEEP: 'medium' }).flags.thinkingLevel).toBe('medium');
+  });
+
   it('고른 모드만 Flex 를 먼저 부른다', () => {
     const env = { GEMINI_FLEX_MODES: 'coach, practice' };
     expect(MODES.map((m) => flexOf(m, env))).toEqual([8000, undefined, undefined, 8000]);

@@ -177,16 +177,16 @@ export const CoachImageSchema = z.object({
   mediaType: z.enum(['image/jpeg', 'image/png', 'image/webp']),
 });
 
-/** 검사 결과에 캡처 크기 초과가 있는지 (서버는 413, 앱은 같은 안내를 보여 준다) */
+/** 검사 결과에 캡처 크기 초과가 있는지 (서버는 413, 앱은 같은 안내를 보여 준다) — 코칭의 image.base64, 결과서의 images.N.base64 */
 export function isImageTooLarge(issues: readonly { code?: string; path?: readonly PropertyKey[] }[]): boolean {
-  return issues.some((i) => i.code === 'too_big' && i.path?.[0] === 'image' && i.path?.[1] === 'base64');
+  return issues.some((i) => i.code === 'too_big' && i.path?.at(-1) === 'base64');
 }
 
 /**
  * 넘으면 잘라서 받는다 — 앱이 저장해 둔 지난 기록을 그대로 보내는 칸이라, 거절하면 그 채팅방의 다음 요청이 계속 막힌다.
  * 이모지처럼 두 칸짜리 글자가 반으로 잘리면 끝의 반쪽은 버린다
  */
-const clipped = (max: number) => z.string().transform((s) => (s.length > max ? s.slice(0, max).replace(/[\uD800-\uDBFF]$/, '') : s));
+export const clipped = (max: number) => z.string().transform((s) => (s.length > max ? s.slice(0, max).replace(/[\uD800-\uDBFF]$/, '') : s));
 
 const tagList = () => z.array(z.string().max(REQUEST_LIMITS.tag)).max(REQUEST_LIMITS.tags);
 
@@ -556,12 +556,15 @@ export const RETRY_NOTE: Record<WeakAnswer, string> = {
   korean: '- [다시 쓰기] 방금 답에는 한글이 섞였어요. 이번에는 JSON 값 어디에도 한글을 쓰지 마세요.',
 };
 
-/** 한국 시각 「12/23(수) 오전 10:12」 — 다음 날 아침에 밤 인사를 권하지 않게, 마지막 말 뒤로 얼마나 지났는지 셀 수 있게 */
-export function koreanNow(now: number): string {
-  const d = new Date(now + 9 * 60 * 60 * 1000);
+/** 「12/23(수) 오전 10:12」 — offsetMin 은 세계 표준시와의 차이(분). 서버 시계는 어디서 돌지 몰라 직접 더해 적는다 */
+export function stampAt(at: number, offsetMin: number): string {
+  const d = new Date(at + offsetMin * 60 * 1000);
   const h = d.getUTCHours();
   return `${d.getUTCMonth() + 1}/${d.getUTCDate()}(${'일월화수목금토'[d.getUTCDay()]}) ${h < 12 ? '오전' : '오후'} ${h % 12 || 12}:${String(d.getUTCMinutes()).padStart(2, '0')}`;
 }
+
+/** 한국 시각 — 다음 날 아침에 밤 인사를 권하지 않게, 마지막 말 뒤로 얼마나 지났는지 셀 수 있게 */
+export const koreanNow = (now: number): string => stampAt(now, 9 * 60);
 
 export function buildTaskBlock(req: CoachRequest, now = Date.now()): string {
   const lines: string[] = [];

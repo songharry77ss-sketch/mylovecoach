@@ -102,7 +102,7 @@ export async function callAnthropicTask(task: AiTask, apiKey: string, options: {
   const model = options.model || ANTHROPIC_DEFAULT_MODEL;
   const client = new Anthropic({ apiKey, maxRetries: 0 });
   const content: Anthropic.ContentBlockParam[] = [{ type: 'text', text: task.context }];
-  if (task.image) content.push({ type: 'image', source: { type: 'base64', media_type: task.image.mediaType, data: task.image.base64 } });
+  for (const image of task.images ?? []) content.push({ type: 'image', source: { type: 'base64', media_type: image.mediaType, data: image.base64 } });
   content.push({ type: 'text', text: task.task });
   const effort = (options.effort || 'low') as 'low' | 'medium' | 'high';
   const params = {
@@ -144,7 +144,7 @@ export async function callAnthropicTask(task: AiTask, apiKey: string, options: {
 export async function callOpenAITask(task: AiTask, apiKey: string, options: { model?: string; signal?: AbortSignal } = {}): Promise<BackupResult> {
   const model = options.model || OPENAI_DEFAULT_MODEL;
   const content: ({ type: 'input_text'; text: string } | { type: 'input_image'; image_url: string })[] = [{ type: 'input_text', text: task.context }];
-  if (task.image) content.push({ type: 'input_image', image_url: `data:${task.image.mediaType};base64,${task.image.base64}` });
+  for (const image of task.images ?? []) content.push({ type: 'input_image', image_url: `data:${image.mediaType};base64,${image.base64}` });
   content.push({ type: 'input_text', text: task.task });
   const payload = {
     model,
@@ -265,7 +265,7 @@ async function callBizRouterOnce(
   const model = options.model || BIZROUTER_DEFAULT_MODEL;
   const { model: apiModel, effort } = splitBizRouterModel(model);
   const content: ({ type: 'text'; text: string } | { type: 'image_url'; image_url: { url: string } })[] = [{ type: 'text', text: task.context }];
-  if (task.image) content.push({ type: 'image_url', image_url: { url: `data:${task.image.mediaType};base64,${task.image.base64}` } });
+  for (const image of task.images ?? []) content.push({ type: 'image_url', image_url: { url: `data:${image.mediaType};base64,${image.base64}` } });
   content.push({ type: 'text', text: task.task });
   const payload = {
     model: apiModel,
@@ -391,6 +391,16 @@ export function aiOrder(consent: readonly string[], env: Record<string, string |
     }
   }
   return out;
+}
+
+/**
+ * 가벼운 모델을 뺀 순서 — 돈을 받는 속마음 결과서에 쓴다. 앞 모델이 막혔다고 가벼운 모델이 대신 쓰면 거절 뒤에 또 제안하거나
+ * 말한 사람을 뒤바꾼 글(coach-eval 51226478064)을 팔게 된다. 차라리 실패하고 「다시 만들기」를 보이는 편이 낫다. 남는 것이 없는 서버(개발용)는 그대로 둔다
+ */
+export function withoutLight<T extends { provider: AiProviderName; model?: string }>(order: T[], env: Record<string, string | undefined> = process.env): T[] {
+  const direct: Partial<Record<AiProviderName, string>> = { anthropic: env.ANTHROPIC_MODEL || ANTHROPIC_DEFAULT_MODEL, openai: env.OPENAI_MODEL || OPENAI_DEFAULT_MODEL };
+  const strong = order.filter((o) => !/haiku|luna|-(lite|nano|mini)\b/.test(o.model ?? direct[o.provider] ?? ''));
+  return strong.length ? strong : order;
 }
 
 /**

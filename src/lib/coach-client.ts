@@ -1,16 +1,16 @@
 import { AppState } from 'react-native';
 
 import { ensureAiConsent, relayConsentHeader, type AiRoute } from '@/lib/ai-consent';
-import type { CrushReport, MindReading, PracticeReply } from '@/lib/ai-schemas';
+import type { MindReading, PracticeReply } from '@/lib/ai-schemas';
 import {
   buildCoachTask,
   buildTask,
   jsonSchemaOf,
   parseAiRequest,
   type AiTask,
+  type DeepRequestInput,
   type MindRequestInput,
   type PracticeRequestInput,
-  type ReportRequestInput,
 } from '@/lib/ai-tasks';
 import { BASIC_LOG_VERSION, contentLoggingEnabled, currentSessionId, track } from '@/lib/analytics';
 import { requestUpdatePrompt } from '@/lib/app-update';
@@ -25,7 +25,8 @@ import {
   type CoachRequestInput,
 } from '@/lib/coach-schema';
 import { APP_CONFIG } from '@/lib/config';
-import { demoAnalysis, demoMind, demoPractice, demoReport, isDemoMode } from '@/lib/demo';
+import type { DeepReport } from '@/lib/deep-report';
+import { demoAnalysis, demoDeepReport, demoMind, demoPractice, isDemoMode } from '@/lib/demo';
 import { callGeminiTask } from '@/lib/gemini';
 import { AI_LANG, isEn, L, T } from '@/lib/i18n';
 import type { CoachAnalysis } from '@/lib/types';
@@ -154,13 +155,13 @@ export type AiFeature = 'coach' | keyof ModeIO;
 const CONSENT_NEEDED: Record<AiFeature, string> = L(
   {
     coach: 'AI 분석에 동의해야 답장을 만들 수 있어요.',
-    report: 'AI 분석에 동의해야 보고서를 만들 수 있어요.',
+    deep: 'AI 분석에 동의해야 결과서를 만들 수 있어요.',
     mind: 'AI 분석에 동의해야 속마음을 풀어 드릴 수 있어요.',
     practice: 'AI 분석에 동의해야 연습 상대가 답장할 수 있어요.',
   },
   {
     coach: 'Please allow AI analysis to get reply ideas.',
-    report: 'Please allow AI analysis to create the report.',
+    deep: 'Please allow AI analysis to create your report.',
     mind: 'Please allow AI analysis to read their mind.',
     practice: 'Please allow AI analysis so your practice partner can reply.',
   },
@@ -232,25 +233,26 @@ export async function requestCoaching(input: CoachRequestInput, options: CoachCl
 }
 
 interface ModeIO {
-  report: { input: Omit<ReportRequestInput, 'mode'>; output: CrushReport };
+  deep: { input: Omit<DeepRequestInput, 'mode'>; output: DeepReport };
   mind: { input: Omit<MindRequestInput, 'mode'>; output: MindReading };
   practice: { input: Omit<PracticeRequestInput, 'mode'>; output: PracticeReply };
 }
 
-/** 보고서·속마음·연습 요청. 결과는 모드별 스키마로 검증해 돌려준다 */
+/** 결과서·속마음·연습 요청. 결과는 모드별 스키마로 검증해 돌려준다 */
 export async function requestAi<M extends keyof ModeIO>(mode: M, input: ModeIO[M]['input'], options: CoachClientOptions = {}): Promise<ModeIO[M]['output']> {
   const parsed = parseAiRequest(withLang({ ...input, mode }));
   if (!parsed.ok || parsed.mode === 'coach') throw new CoachError(L('요청 형식이 올바르지 않아요.', 'Something was wrong with the request.'), 'parse');
   if (isDemoMode) {
-    if (parsed.mode === 'report') return (await demoReport(parsed.req)) as ModeIO[M]['output'];
+    if (parsed.mode === 'deep') return (await demoDeepReport(parsed.req)) as ModeIO[M]['output'];
     if (parsed.mode === 'mind') return (await demoMind(parsed.req)) as ModeIO[M]['output'];
     return (await demoPractice(parsed.req)) as ModeIO[M]['output'];
   }
   const task = buildTask(parsed);
   const raw = viaServer() ? ((await postToServer(mode, parsed.req, {}, options.signal)) as { result?: unknown })?.result : parseJson(await runDirect(mode, task, options));
   const checked = task.schema.safeParse(raw);
-  if (!checked.success) throw new CoachError(L('응답 형식이 올바르지 않아요. 다시 시도해주세요.', T(EN_ERROR.parse)), 'parse');
-  return task.normalize(checked.data) as ModeIO[M]['output'];
+  const result = checked.success ? task.normalize(checked.data) : null;
+  if (result === null || task.usable?.(result) === false) throw new CoachError(L('응답 형식이 올바르지 않아요. 다시 시도해주세요.', T(EN_ERROR.parse)), 'parse');
+  return result as ModeIO[M]['output'];
 }
 
 async function postToServer(feature: AiFeature, body: unknown, extraHeaders: Record<string, string>, signal?: AbortSignal): Promise<unknown> {
@@ -325,7 +327,7 @@ async function runDirect(feature: AiFeature, task: AiTask, options: CoachClientO
 
 async function viaAnthropic(task: AiTask, apiKey: string, options: CoachClientOptions): Promise<string> {
   const content: ({ type: 'text'; text: string } | { type: 'image'; source: { type: 'base64'; media_type: string; data: string } })[] = [{ type: 'text', text: task.context }];
-  if (task.image) content.push({ type: 'image', source: { type: 'base64', media_type: task.image.mediaType, data: task.image.base64 } });
+  for (const image of task.images ?? []) content.push({ type: 'image', source: { type: 'base64', media_type: image.mediaType, data: image.base64 } });
   content.push({ type: 'text', text: task.task });
   const payload = {
     model: COACH_MODEL,

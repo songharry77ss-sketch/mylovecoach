@@ -1,7 +1,8 @@
 import { isUnnamedCrush } from '@/components/crush/crush-name';
-import type { CrushReport, MindReading, PracticeReply } from '@/lib/ai-schemas';
-import type { MindRequest, PracticeRequest, ReportRequest } from '@/lib/ai-tasks';
+import type { MindReading, PracticeReply } from '@/lib/ai-schemas';
+import type { DeepRequest, MindRequest, PracticeRequest } from '@/lib/ai-tasks';
 import { CoachAnalysisReadSchema, normalizeAnalysis, type CoachRequest } from '@/lib/coach-schema';
+import { normalizeDeepReport, type DeepReport, type DeepReportOutput } from '@/lib/deep-report';
 import { L, isEn } from '@/lib/i18n';
 import { fillThem } from '@/lib/mind-cards';
 import type { CoachAnalysis } from '@/lib/types';
@@ -108,27 +109,58 @@ function demoMemory(req: CoachRequest, remembered: string[]): string[] {
   return [...remembered, ...fresh].slice(-8);
 }
 
-export async function demoReport(req: ReportRequest): Promise<CrushReport> {
-  await wait(1800);
-  if (isEn) return demoReportEn(req);
-  const name = req.crush.name;
+export async function demoDeepReport(req: DeepRequest): Promise<DeepReport> {
+  await wait(3200);
+  return normalizeDeepReport(isEn ? demoDeepEn(req) : demoDeepKo(req));
+}
+
+function demoDeepKo(req: DeepRequest): DeepReportOutput {
+  const who = isUnnamedCrush(req.crush.name) ? '이 사람' : `${req.crush.name}님`;
+  const ga = `${who}${josa(who, '이', '가')}`;
+  const neun = `${who}${josa(who, '은', '는')}`;
+  const call = req.crush.callName?.trim() || '';
+  const lead = (t: string) => (call ? `${call} ${t}` : t);
   return {
-    headline: `천천히 데워지는 신중한 다정파`,
-    keywords: ['신중함', '리액션', '맛집러', '배려심'],
-    personality: `(데모 샘플) ${name}님은 처음엔 조심스럽지만 마음을 열면 리액션이 풍부해지는 타입이에요. 대화를 이어가려는 노력이 꾸준히 보여요.`,
-    textingStyle: '답장은 30분~1시간 텀이지만 길고 성실하게 와요. "ㅋㅋ"와 이모지를 적당히 섞어요.',
-    greenFlags: ['먼저 주말 계획을 물어봤어요.', '대화가 끊길 때 질문으로 이어 줬어요.', '내가 한 얘기를 기억하고 있었어요.'],
-    redFlags: ['밤늦은 시간엔 답장이 짧아지는 편이에요.'],
-    interests: ['카페 투어', '파스타', '전시회', '강아지'],
-    strategy: ['구체적인 날짜와 장소로 가볍게 제안하세요.', '상대가 좋아하는 맛집 얘기로 대화를 시작하세요.', '답장 텀은 상대와 비슷하게 맞추세요.'],
-    roadmap: [
-      { title: '편한 대화', action: '관심사 질문으로 하루 한 번 대화를 이어가요.' },
-      { title: '첫 약속', action: '이번 주 안에 카페 약속을 제안해요.' },
-      { title: '마음 확인', action: '두 번째 만남 뒤 솔직한 호감 표현을 해 봐요.' },
+    last: { who: 'them', quote: '사람 많겠지..?', ago: '어제 저녁이에요' },
+    changes: [
+      { what: '답장 간격', before: '첫 주엔 반나절에 한 번', now: '요즘은 10분 안팎' },
+      { what: '먼저 말 거는 쪽', before: '세 번 모두 내가 먼저', now: '최근 두 번은 그 사람이' },
+      { what: '약속 이야기', before: '「언제 한번 봐」', now: '「26일까지래」' },
     ],
-    innerThought: '이 사람이랑 얘기하면 은근 재밌는데… 먼저 만나자고 해주면 좋겠다',
-    compatibility: 76,
-    compatibilityNote: '대화 리듬과 관심사가 잘 맞고, 온도가 꾸준히 오르고 있어요.',
+    evidence: [
+      { kind: 'good', who: 'them', quote: '26일까지래', meaning: '어떤 팝업인지만 물었는데 끝나는 날까지 알려 줬어요. 예쁘다는 자랑에는 없어도 되는 말이라, 그 전에 가자는 말이 나오길 바란 것으로 보여요.', weight: 2 },
+      { kind: 'good', who: 'them', quote: '사람 많겠지..?', meaning: '안 갈 곳이라면 붐비는지 걱정할 일이 적어요. 이미 가는 장면을 떠올리면서 나는 어떤지 살핀 말에 가까워요.', weight: 2 },
+      { kind: 'good', who: 'them', quote: '저번에 말한 그 빵집 맞지?', meaning: '열흘 전에 스치듯 한 이야기를 먼저 꺼냈어요. 예의로 답하는 사이에서는 잘 나오지 않는 말이에요.', weight: 2 },
+      { kind: 'bad', who: 'them', quote: '요즘 좀 정신없긴 해 ㅋㅋ', meaning: '바쁘다는 말 뒤에 다른 날을 붙이지 않았어요. 거절은 아니지만, 약속을 직접 정하는 건 아직 망설이는 모습이에요.', weight: 1 },
+      { kind: 'bad', who: 'event', quote: '둘이 가자는 말은 아직 한 번도 없었음', meaning: '가고 싶다는 마음은 여러 번 내비쳤지만 「같이」라는 낱말은 빠져 있어요. 먼저 말했다가 어색해질까 조심하는 것일 수 있어요.', weight: 1 },
+    ],
+    refusal: false,
+    headline: '호감은 분명한데, 먼저 가자고 말하기는 망설이는 쪽이에요',
+    confidence: 'mid',
+    confidenceNote: '(데모 샘플) 열흘 동안의 대화를 봤어요. 날짜를 넣어 물었을 때의 대답이 하나 더 있으면 분명해져요.',
+    feelings: `${neun} 나에게 호감이 있어 보여요. 처음엔 묻는 말에만 답하던 사람이, 요즘은 먼저 말을 걸고 지난 이야기까지 이어 가고 있어요.\n그런데 약속 앞에서는 한 발 멈춰요. 심심하다는 말, 가고 싶은 곳, 끝나는 날까지 차례로 꺼내 놓고 정작 「같이 가자」는 비워 둬요. 마음이 없어서라기보다, 그 한마디는 내가 해 주길 기다리는 모습에 가까워요.`,
+    missed: `26일은 토요일이에요. 지금부터 둘이 갈 수 있는 날은 사흘뿐이라, ${ga} 말한 끝나는 날은 곧 약속의 마감일이기도 해요. 팝업이 어떤지 더 묻기보다 날짜를 먼저 내놓을 때예요.`,
+    innerVoice: '트리 진짜 예쁘던데 ㅎㅎ 같이 가자고 하면 바로 간다고 할 텐데',
+    warmsUp: ['내가 「나도 심심해」라고 하자 1분 만에 가 보고 싶은 곳을 꺼냈어요', '빵집 이야기를 기억해 주자 「ㅋㅋㅋ」가 두 배로 늘었어요'],
+    coolsDown: ['바쁜 평일 낮에 연달아 물으면 답이 짧아졌어요'],
+    stageNow: '서로 가고 싶은 곳은 나왔지만 날짜만 없는 썸이에요.',
+    stageNext: '날짜를 정해 둘이 한 번 만나 보는 것이 필요해요.',
+    messages: [
+      { when: '오늘 저녁 8시쯤', text: lead('사람 많아도 트리는 봐야지 ㅋㅋ 토요일에 같이 갈래?'), why: '걱정에 답하면서 날짜를 정해요' },
+      { when: '좋다고 하면 바로', text: '좋아 그럼 2시에 성수역 3번 출구에서 보자 ㅎㅎ', why: '시간과 장소까지 있어야 약속이 돼요' },
+      { when: '토요일이 안 된다고 하면', text: '그럼 금요일 저녁은? 트리는 밤에 더 예쁠 듯 ㅋㅋ', why: '끝나기 전 다른 날을 열어 둬요' },
+    ],
+    donts: [
+      { dont: '「사람 많겠지」에 「많겠지」로만 맞장구치기', instead: '갈 날을 하나 넣어 같이 가자고 하기' },
+      { dont: '평일 낮에 연달아 묻기', instead: '저녁에 한 번, 답하기 쉬운 말로 묻기' },
+    ],
+    plan: [
+      { when: '오늘', action: '첫 번째 말을 보내고, 좋다고 하는지 다른 날을 말하는지 봐요.' },
+      { when: '내일까지', action: '시간과 만날 곳까지 정해요.' },
+      { when: '토요일', action: '만나면서 다음에 하고 싶은 것을 먼저 꺼내는지 들어 봐요.' },
+      { when: '그다음 주', action: '만난 날 이야기로 두 번째 약속을 하나 제안해요.' },
+    ],
+    ifSilent: '이틀 동안 답이 없으면 팝업 이야기는 접고 새 이야기를 한 번만 건네요. 그래도 조용하면 먼저 연락하기를 멈춰요.',
   };
 }
 
@@ -252,26 +284,51 @@ function demoMemoryEn(req: CoachRequest, remembered: string[]): string[] {
   return [...remembered, ...fresh].slice(-8);
 }
 
-function demoReportEn(req: ReportRequest): CrushReport {
+function demoDeepEn(req: DeepRequest): DeepReportOutput {
   const g = req.crush.gender;
-  const who = unnamedEn(req.crush.name) ? 'This person' : req.crush.name;
+  const who = unnamedEn(req.crush.name) ? 'They' : req.crush.name;
+  const verb = who === 'They' ? 'like' : 'likes';
   return {
-    headline: 'Slow to warm up, sweet once they do',
-    keywords: ['Thoughtful', 'Expressive', 'Foodie', 'Caring'],
-    personality: fillThem(`${who} is a little careful at first, but gets really expressive once {they} open{s} up. {They} consistently put{s} in effort to keep the conversation going.`, g),
-    textingStyle: fillThem('Replies take 30 minutes to an hour, but they\'re long and thoughtful. {They} mix{es} in "haha" and emoji just enough.', g),
-    greenFlags: ['Asked about your weekend plans first.', 'Kept the convo going with questions when it slowed down.', 'Remembered things you told them.'],
-    redFlags: ['Replies get shorter late at night.'],
-    interests: ['Coffee shops', 'Tacos', 'Art exhibits', 'Dogs'],
-    strategy: ['Suggest something light with a specific day and place.', 'Open with their favorite food spots.', 'Match their reply pace.'],
-    roadmap: [
-      { title: 'Easy convo', action: 'Keep a daily chat going with questions about their interests.' },
-      { title: 'First date', action: 'Suggest coffee sometime this week.' },
-      { title: 'Make it clear', action: "After the second date, let them know you're into them." },
+    last: { who: 'them', quote: "it's gonna be packed huh", ago: 'Last night' },
+    changes: [
+      { what: 'Reply time', before: 'Half a day in week one', now: 'About 10 minutes' },
+      { what: 'Who texts first', before: 'You, three times', now: fillThem('{They}, last two times', g) },
+      { what: 'Making plans', before: '"we should hang sometime"', now: '"it ends on the 26th"' },
     ],
-    innerThought: 'Talking to them is honestly so fun… I kinda hope they ask me out first',
-    compatibility: 76,
-    compatibilityNote: 'Your texting rhythm and interests line up, and the heat keeps climbing.',
+    evidence: [
+      { kind: 'good', who: 'them', quote: "it ends on the 26th btw", meaning: 'You only asked what the pop-up was. Adding the end date is what people do when they want to go before it closes.', weight: 2 },
+      { kind: 'good', who: 'them', quote: "it's gonna be packed huh", meaning: "Nobody worries about crowds at a place they're not going to. That's a soft check on whether you're in.", weight: 2 },
+      { kind: 'good', who: 'them', quote: 'wait is that the bakery you told me about', meaning: 'You mentioned it once, ten days ago. Remembering small stuff goes past being polite.', weight: 2 },
+      { kind: 'bad', who: 'them', quote: "this week's kinda crazy lol", meaning: 'Busy, but no other day offered. Not a no, just hesitation about being the one to set the plan.', weight: 1 },
+      { kind: 'bad', who: 'event', quote: '"Together" hasn\'t come up once', meaning: 'Plenty of hints about wanting to go, never the actual ask. Probably scared of making it weird.', weight: 1 },
+    ],
+    refusal: false,
+    headline: `${who} clearly ${verb} you, but won't be the one to ask first`,
+    confidence: 'mid',
+    confidenceNote: 'Based on ten days of texts. One answer to a specific day would clear up a lot.',
+    feelings: `${who} ${verb} you. In the first week you got answers and not much else. Now you get first texts, callbacks to things you said, and little openings to hang out.\nThe hesitation shows up right before a real plan. The boredom, the pop-up, the end date, the crowd are all there, just not the words "wanna go?" That gap looks like waiting for you to say it, not a lack of interest.`,
+    missed: "The 26th is a Saturday, so there are only three days left to go together. That end date is really a deadline for asking. Skip more questions about the pop-up and offer a day.",
+    innerVoice: "if they just ask me to go i'm saying yes so fast",
+    warmsUp: ['When you said you were bored too, the pop-up came up a minute later.', 'When you remembered the bakery story, the "haha"s doubled.'],
+    coolsDown: ['Several questions in a row on a workday got one-word replies.'],
+    stageNow: "You both know where you want to go. There's just no day yet.",
+    stageNext: 'You need one specific day, just the two of you.',
+    messages: [
+      { when: 'Tonight around 8', text: "crowds or not we gotta see that tree. saturday?", why: 'Answers the worry and picks a day' },
+      { when: 'If the answer is yes', text: 'ok 2pm, meet you by the entrance', why: 'A time and place make it real' },
+      { when: "If Saturday doesn't work", text: "friday night then? it's better with the lights on anyway", why: 'Keeps another day open before it ends' },
+    ],
+    donts: [
+      { dont: 'Just agreeing that it\'ll be packed', instead: 'Offer a day to go together' },
+      { dont: 'Firing off questions during work hours', instead: 'One easy text in the evening' },
+    ],
+    plan: [
+      { when: 'Today', action: 'Send the first text and see if you get a yes or another day.' },
+      { when: 'By tomorrow', action: 'Lock in the time and where to meet.' },
+      { when: 'Saturday', action: 'Notice whether something for next time comes up without you asking.' },
+      { when: 'Next week', action: 'Use something from that day to suggest date two.' },
+    ],
+    ifSilent: "If two days go by with nothing, drop the pop-up and send one new, easy text. If it's still quiet, stop reaching out first.",
   };
 }
 
