@@ -33,7 +33,7 @@ export function Header({ back, title, headerTitle, headerRight, headerStyle, hea
   const backButton = back && !(ios && isIosCard(window.location.pathname)) ? (
     <Pressable accessibilityRole="button" accessibilityLabel="뒤로" onPress={() => navigation.goBack()} style={ios ? styles.iosBack : styles.androidBack}>
       {ios ? <GlassView style={[StyleSheet.absoluteFill, styles.glass]} /> : null}
-      <svg width={24} height={24} viewBox="0 0 24 24" fill="none" stroke={theme.text} strokeWidth={ios ? 2.9 : 2} strokeLinecap={ios ? 'round' : 'butt'} strokeLinejoin={ios ? 'round' : 'miter'}>
+      <svg style={{ position: 'relative' }} width={24} height={24} viewBox="0 0 24 24" fill="none" stroke={theme.text} strokeWidth={ios ? 2.9 : 2} strokeLinecap={ios ? 'round' : 'butt'} strokeLinejoin={ios ? 'round' : 'miter'}>
         <path d={ios ? 'M15.4 4 7.4 12l8 8' : 'M20 12H5.5M12 4.7 4.7 12l7.3 7.3'} />
       </svg>
     </Pressable>
