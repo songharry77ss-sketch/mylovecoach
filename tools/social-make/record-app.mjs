@@ -9,6 +9,7 @@
 // - 글꼴: 앱의 웹 글꼴(system-ui)은 PC·CI 마다 달라서 저장소의 Pretendard 로 바꿔 그린다 (아이폰 기본 글꼴과 비슷). 이모지는 시스템 글꼴.
 import { Buffer } from 'node:buffer';
 import { execFileSync, spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import os from 'node:os';
@@ -289,6 +290,8 @@ async function smoothScrollTo(page, { selector, text, align = 'top', top = 122, 
  * 돌려줌: { frames: [{ t (녹화 시작부터 초), jpg }], marks: { 장면 이름: t }, duration, request (앱이 실제로 만든 코칭 요청) }
  */
 export async function recordApp(sc) {
+  const saved = savedRecording(sc);
+  if (saved) return saved;
   const { browser, base } = await openApp();
   const ctx = await browser.newContext({
     viewport: { width: VIEW.width, height: VIEW.height },
@@ -345,6 +348,7 @@ export async function recordApp(sc) {
     await press(page.locator('textarea:visible').first(), { after: 250 });
     await page.keyboard.type(sc.text, { delay: 55 });
     mark('typed');
+    const rects = { composer: await rectOf(page.locator('textarea:visible').first()) };
     await sleep(page, 450);
     await press(page.getByRole('button', { name: '코치에게 보내기' }));
     mark('sent');
@@ -363,11 +367,15 @@ export async function recordApp(sc) {
     mark('scroll');
     await smoothScrollTo(page, { text: '이렇게 답장해 봐요', ms: 1100 });
     mark('replies');
+    // 답장 카드 자리 — 영상이 카드 하나하나를 화면 폭 가득 다가가 보여 준다
+    rects.replies = await page.$$eval('[aria-label^="답장 "]', (els) => els.filter((e) => /^답장 [1-3], /.test(e.getAttribute('aria-label')) && e.getClientRects().length).map((e) => { const r = e.getBoundingClientRect(); return { n: Number(e.getAttribute('aria-label')[3]), x: r.x, y: r.y, w: r.width, h: r.height }; }));
     await sleep(page, 1600);
     const pick = Math.max(0, Math.min(2, sc.pick ?? 0));
     const copyBtn = page.getByRole('button', { name: `답장 ${pick + 1} 복사하기` });
     if (await smoothScrollTo(page, { selector: `[aria-label="답장 ${pick + 1} 복사하기"]`, align: 'into', ms: 600 })) await sleep(page, 300);
     mark('pick');
+    rects.copy = await rectOf(copyBtn);
+    rects.picked = await rectOf(page.locator(`[aria-label^="답장 ${pick + 1},"]:visible`).first());
     await press(copyBtn, { before: 220, after: 1600 });
     mark('end');
     const raw = await rec.stop();
@@ -378,10 +386,34 @@ export async function recordApp(sc) {
     const lag = raw.map((f) => f.recv - f.ts).sort((x, y) => x - y)[raw.length >> 1];
     const fix = Math.abs(lag) > 1 ? lag : 0;
     const frames = raw.map((f) => ({ t: Math.max(0, f.ts + fix - t0), jpg: f.jpg }));
-    return { frames, marks, taps, duration: marks.end, request, errors };
+    const out = { frames, marks, taps, rects, duration: marks.end, request, errors };
+    saveRecording(sc, out);
+    return out;
   } finally {
     await ctx.close().catch(() => {});
   }
+}
+
+const rectOf = async (loc) => {
+  const b = await loc.boundingBox().catch(() => null);
+  return b ? { x: b.x, y: b.y, w: b.width, h: b.height } : null;
+};
+
+// APP_REC_DIR=<폴더>: 찍은 화면을 남겨 두고 같은 장면이면 다시 쓴다 (편집만 고칠 때 — 웹 빌드·브라우저 없이)
+const recDir = (sc) => (process.env.APP_REC_DIR ? path.join(path.resolve(process.env.APP_REC_DIR), createHash('sha256').update(JSON.stringify([sc.name, sc.gender, sc.relationship, sc.text, sc.pick, sc.analysis])).digest('hex').slice(0, 12)) : null);
+function saveRecording(sc, rec) {
+  const dir = recDir(sc);
+  if (!dir) return;
+  rmSync(dir, { recursive: true, force: true });
+  mkdirSync(dir, { recursive: true });
+  rec.frames.forEach((f, i) => writeFileSync(path.join(dir, `${i}.jpg`), f.jpg));
+  writeFileSync(path.join(dir, 'rec.json'), JSON.stringify({ ...rec, frames: rec.frames.map((f) => f.t) }));
+}
+function savedRecording(sc) {
+  const dir = recDir(sc);
+  if (!dir || !existsSync(path.join(dir, 'rec.json'))) return null;
+  const rec = JSON.parse(readFileSync(path.join(dir, 'rec.json'), 'utf8'));
+  return { ...rec, frames: rec.frames.map((t, i) => ({ t, jpg: readFileSync(path.join(dir, `${i}.jpg`)) })) };
 }
 
 /** 디버그: 프레임을 폴더에 jpg 로 */

@@ -16,7 +16,7 @@ import path from 'node:path';
 
 import { learnModel, rankItems, reportMarkdown, topicsOf } from '../lib/learn.mjs';
 import { FEED_TIMES, kstDay } from '../lib/social.mjs';
-import { bankProblems } from './bank.mjs';
+import { bankProblems, withAiNote } from './bank.mjs';
 import { FORMATS, closeFormats } from './formats/index.mjs';
 import { makeFeedStory } from './formats/story.mjs';
 import { WEEK, freeSlots, nextDay, pickForDays } from './plan.mjs';
@@ -63,10 +63,12 @@ async function build(it, dir, relTo) {
     kind: fmt.kind,
     media: made.media.map(rel),
     ...(made.cover ? { cover: rel(made.cover) } : {}),
-    caption: it.caption.trim(),
+    caption: made.ai ? withAiNote(it.caption) : it.caption.trim(),
     ...(fmt.kind === 'reel' ? { audio: reelAudio(it, made, sound) } : {}),
     approved: false,
     note: `자동 생산 · ${it.format}${it.ref ? ` · 참고 ${it.ref}` : ''}`,
+    // 첫 장면이 AI 인물이면 인스타 AI 표시도 (게시 도구가 읽는 칸)
+    ...(made.ai ? { ai: true } : {}),
     ...(story ? { story: rel(story) } : {}),
   };
 }

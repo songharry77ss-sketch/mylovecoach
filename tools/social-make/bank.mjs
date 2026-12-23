@@ -32,3 +32,10 @@ export function bankProblems(list) {
   return out;
 }
 
+/** AI 인물이 나오는 글은 캡션에서도 밝힌다 — 해시태그 바로 앞에 한 줄 (이미 써 있으면 그대로) */
+export function withAiNote(caption, note = '(첫 장면은 AI로 만들었고 대화는 연출이에요)') {
+  const c = String(caption).trim();
+  if (/AI\s*로\s*만/.test(c)) return c;
+  const m = /\n\n(#\S+(?:\s+#\S+)*)$/.exec(c);
+  return m ? `${c.slice(0, m.index)}\n\n${note}\n\n${m[1]}` : `${c}\n\n${note}`;
+}

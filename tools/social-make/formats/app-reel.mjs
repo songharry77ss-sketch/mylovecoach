@@ -1,4 +1,5 @@
-// 「실제 앱 사용 릴스」 — 받은 카톡(훅) → 폰 틀 안의 실제 앱 녹화(진짜 AI 답장 3개) → 고른 답장을 보내면(예상 반응) → 「나만의 연애코치」 검색.
+// 「실제 앱 사용 릴스」 — 카톡을 받은 얼굴(AI 인물) + 훅 → 받은 카톡이 화면 가득 → 실제 앱 화면을 화면 폭 가득(진짜 AI 답장 카드를 하나씩 다가가 보여 줌) → 고른 답장을 보내면(예상 반응) → 질문.
+//   (2026-12-23 「크고 꽉 찬 화면」 — 예전의 폰 틀 속 작은 앱 화면·번호 단계·큰 로고 끝 카드는 이 포맷에서 뺐다. 아래 makeAppReel 은 ai-reel·drama-reel 이 앱 장면을 만들 때 쓴다)
 // 레퍼런스: 해외 AI 연애 앱(RIZZ 등)이 「막힌 순간의 해결사」로 앱 화면을 그대로 보여 주는 영상.
 // 정직: 앱 부분은 실제 앱(데모 웹 빌드) 화면과 운영 코치 서버의 실제 결과(coach-call.mjs)다. 받은 카톡·상대 반응은 지어낸 장면이라 「연출」·「예상 반응」을 붙인다.
 //
@@ -6,19 +7,24 @@
 // { id, format: 'app-reel', label?, hook: '"주말에 뭐해?"\n이렇게 답하면', hookEm?, name: '민준', avatar: '🐶', gender: 'male' | 'female',
 //   relationship?: 'talking'(썸·기본) | 'crush' | 'blind_date' | 'friend' | 'dating' | 'ex', myGender?,
 //   messages: [{ from: 'them' | 'me', text, time? }] (마지막은 상대 말), typed? (앱 입력창에 칠 글 — 없으면 messages 를 「이름: 말」 줄로),
-//   pick? (고를 답장 0~2 — 없으면 성공 확률이 가장 높은 것), steps? (자막 4개), result?: { title }, end?: { ask }, caption,
+//   pick? (고를 답장 0~2 — 없으면 성공 확률이 가장 높은 것), steps?·result? (ai-reel·drama-reel 만), end?: { ask }, caption, face? (chat-reel 과 같음),
 //   analysis? (실제 결과를 고정해 둘 때 — 보통은 비워 두고 <폴더>/analysis.json 에 받아 둔다) }
 import { Buffer } from 'node:buffer';
-import { readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { readFileSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { Resvg } from '@resvg/resvg-js';
 
 import { analysisProblems, coachRequestOf, demoUser, realAnalysis, requestMismatch, typedText } from '../coach-call.mjs';
-import { C, body, box, chat, col, emoji, headline, missingEmoji, row, saveJpg, signature, tag, text } from '../kit.mjs';
+import { C, body, box, chat, col, emoji, ffmpegPath, headline, missingEmoji, row, signature, tag, text } from '../kit.mjs';
 import { VIEW, recordApp } from '../record-app.mjs';
+import { avatarUri, faceProblems, markUsed } from '../faces.mjs';
+import { clamp, easeInOut as smooth, easeOut, mix, openClip, renderShots, saveFrame } from '../stage.mjs';
 import { FPS, saveMp4 } from '../video.mjs';
+import { bigText, chatShot, chatSounds, coverFrame, endShot, faceShot, labelSprite, planChat, planEnd } from './big-screen.mjs';
+import { introOf } from './chat-reel.mjs';
 
 const W = 1080;
 const H = 1920;
@@ -349,18 +355,146 @@ export async function makeAppReel(it, analysis, rec, file, { split, total = 19.5
   return saveMp4(frames, W, H, file);
 }
 
-/** 표지 — 훅 + 답장 3개가 보이는 실제 앱 화면 (프로필 격자(가운데 4:5)에 훅과 답장이 들어오게) */
-export async function makeAppReelCover(it, rec, file) {
-  const idx = frameAt(rec.frames, rec.marks.replies + 0.6);
-  const src = `data:image/jpeg;base64,${rec.frames[idx].jpg.toString('base64')}`;
-  const z = 0.92;
-  const tree = box(
-    { width: W, height: H, backgroundColor: C.canvas, fontFamily: 'Pretendard', overflow: 'hidden' },
-    col({ position: 'absolute', left: 50, top: 330, right: 50 }, tag(it.label ?? '연애코치 실사용', { size: 30 }), headline(it.hook, { size: 84, em: it.hookEm ?? [], style: { marginTop: 22 } })),
-    phone(src, { z, fy: 0, y: 770 }),
-    box({ position: 'absolute', right: 44, top: 700 }, realTag()),
-  );
-  await saveJpg(tree, W, H, file);
+// ───────────── 화면 폭 가득 앱 (app-reel) ─────────────
+
+/** 앱 장면의 순서 — 녹화 구간을 영상 몇 초에 걸쳐 보여 줄지, 어디로 다가갈지 */
+export function planApp(rec, pick) {
+  const m = rec.marks;
+  const cards = (rec.rects?.replies ?? []).filter((r) => r.n >= 1 && r.n <= 3).sort((a, b) => a.n - b.n);
+  const seen = cards.filter((r) => r.y + r.h < VIEW.height - 40 && r.y > 60);
+  const steps = [
+    { k: 'typing', a: m.typing, b: m.sent, seconds: 1.35, focus: rec.rects?.composer, say: 'ask' },
+    { k: 'wait', a: m.sent, b: m.scroll, seconds: 0.75, focus: null, say: 'ask' },
+    { k: 'scroll', a: m.scroll, b: m.replies, seconds: 0.4, focus: seen[0], say: 'three' },
+    // 카드 하나씩 — 읽을 만큼 (답장 글이 화면 폭 가득)
+    ...seen.map((r) => ({ k: `card${r.n}`, a: m.replies + 0.1, b: m.replies + 0.2, seconds: 1.15, focus: r, spot: true, say: 'three' })),
+    { k: 'pick', a: m.pick, b: m.end, seconds: 1.25, focus: rec.rects?.picked ?? seen[pick], spot: true, say: 'send' },
+  ];
+  let t = 0;
+  for (const s of steps) {
+    s.at = t;
+    t += s.seconds;
+  }
+  return { steps, seconds: t };
+}
+
+const SRC = VIEW.scale; // 녹화 1pt = 3px
+const APP_W = VIEW.width * SRC;
+const APP_H = VIEW.height * SRC;
+/** 그 자리가 화면 가운데 위쪽(자막 위)에 오게 하는 확대·위치. 글씨가 가장 작아도 36px 가 되게 카드가 화면 폭을 채운다 */
+function appCamera(focus) {
+  const s = focus ? Math.min(1.06, Math.max(W / APP_W, (W * 0.985) / (focus.w * SRC))) : W / APP_W;
+  const cx = (focus ? focus.x + focus.w / 2 : VIEW.width / 2) * SRC * s;
+  const cy = (focus ? focus.y + focus.h / 2 : VIEW.height * 0.4) * SRC * s;
+  return { s, x: Math.min(0, Math.max(W - APP_W * s, W / 2 - cx)), y: Math.min(0, Math.max(H - APP_H * s, 770 - cy)) };
+}
+
+/** 녹화 → 영상 순서대로 이은 앱 화면 토막 (1170×2532 · 30fps) */
+function appStrip(rec, plan, file) {
+  const n = Math.round(plan.seconds * FPS);
+  const jpgs = [];
+  for (let i = 0; i < n; i++) {
+    const t = i / FPS;
+    const s = plan.steps.findLast((x) => x.at <= t + 1e-6);
+    jpgs.push(rec.frames[frameAt(rec.frames, s.a + clamp((t - s.at) / s.seconds) * (s.b - s.a))].jpg);
+  }
+  const r = spawnSync(ffmpegPath(), ['-hide_banner', '-loglevel', 'error', '-y', '-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', String(FPS), '-i', '-', '-vf', `scale=${APP_W}:${APP_H}`, '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '10', '-pix_fmt', 'yuv420p', file], { input: Buffer.concat(jpgs), maxBuffer: 1 << 26 });
+  if (r.status !== 0) throw new Error(`앱 화면을 못 이었어요: ${String(r.stderr).slice(-300)}`);
+}
+
+async function appShot({ rec, plan, tmp }) {
+  appStrip(rec, plan, tmp);
+  const cap = {
+    ask: await bigText(['연애코치한테', '*그대로 물어봤다*'], { size: [92, 108], bottom: 1430 }),
+    three: await bigText(['답장 *3개*를', '골라 준다'], { size: [92, 108], bottom: 1430 }),
+    send: await bigText(['이걸로 *보내 봄*'], { size: [96, 124], bottom: 1400 }),
+  };
+  const lab = await labelSprite('실제 앱 화면 · 실제 추천 답장');
+  let clip;
+  let before;
+  return {
+    kind: 'app',
+    seconds: plan.seconds,
+    plan,
+    texts: Object.values(cap),
+    open(f) {
+      before = { w: W, h: H, px: f.px.slice() };
+      clip = openClip(tmp, { frames: Math.round(plan.seconds * FPS), w: APP_W, h: APP_H });
+    },
+    async draw(f, i) {
+      const t = i / FPS;
+      const k = plan.steps.findLastIndex((x) => x.at <= t + 1e-6);
+      const s = plan.steps[k];
+      const to = appCamera(s.focus);
+      const from = appCamera(plan.steps[k - 1]?.focus ?? s.focus);
+      const u = smooth((t - s.at) / 0.38);
+      const c = { s: mix(from.s, to.s, u), x: mix(from.x, to.x, u), y: mix(from.y, to.y, u) };
+      const px = await clip.next();
+      f.px.fill(0xffffffff);
+      f.draw({ w: APP_W, h: APP_H, px }, c.x, c.y, { scale: c.s });
+      // 보고 있는 답장 카드만 밝게
+      if (s.spot) {
+        const a = plan.steps[k - 1]?.spot ? 1 : easeOut((t - s.at) / 0.25);
+        const box0 = plan.steps[k - 1]?.spot ? plan.steps[k - 1].focus : s.focus;
+        const top = Math.round(c.y + mix(box0.y, s.focus.y, u) * SRC * c.s) - 14;
+        const bot = Math.round(c.y + mix(box0.y + box0.h, s.focus.y + s.focus.h, u) * SRC * c.s) + 14;
+        f.dim(1 - 0.45 * a, { h: Math.max(0, top) }).dim(1 - 0.45 * a, { y: bot, h: H - bot });
+      }
+      f.shade(0.86, 940, 1210);
+      const say = cap[s.say];
+      const first = plan.steps.find((x) => x.say === s.say);
+      const last = plan.steps.findLast((x) => x.say === s.say);
+      const a = clamp((t - first.at) / 0.16) * clamp((last.at + last.seconds - t) / 0.1);
+      f.draw(say.s, say.x, say.y + (1 - clamp((t - first.at) / 0.2)) * 30, { alpha: a });
+      f.draw(lab.s, lab.x, 1450);
+      if (i < 7) f.draw(before, 0, 0, { alpha: 1 - (i + 1) / 7 });
+    },
+    async close() {
+      await clip.close();
+      rmSync(tmp, { force: true });
+    },
+  };
+}
+
+const FACE_SECONDS = 1.4;
+
+/** 앱 사용 릴스 한 편 — 얼굴 → 받은 카톡 → 실제 앱 → 보내면(예상 반응) → 질문 */
+export async function makeAppBigReel(it, analysis, rec, file, cover) {
+  const pick = pickIndex(it, analysis);
+  const chosen = analysis.replies[pick];
+  const { face, hook, em, partner } = introOf(it);
+  const look = { name: it.name, title: it.name, names: { them: it.name }, avatarSrc: partner ? avatarUri(partner) : null, avatar: it.avatar };
+  const got = planChat(it.messages, { pace: 0.85, tail: 0.1 });
+  const app = planApp(rec, pick);
+  // 보내면? — 마지막 장의 대화만 이어서 (3일 전 말은 빼고)
+  const lastDay = it.messages.findLastIndex((m) => m.day);
+  const room = it.messages.slice(lastDay >= 0 && got.chapters ? lastDay + 1 : 0).map(({ note: _n, ...m }) => m);
+  const time = room.at(-1)?.time;
+  const sentRoom = [...room, { from: 'me', text: safe(chosen.text), time }, { from: 'them', text: safe(chosen.expectedReaction), time, note: 'AI가 예상한 반응' }];
+  const sent = planChat(sentRoom, { pace: 0.92, skip: room.length, tail: 0.15 });
+  const ask = planEnd({ ask: it.end?.ask ?? '너라면 뭐라고 보낼래?' });
+  const tmp = `${file}.app.mp4`;
+  const shots = [
+    await faceShot({ face, hook, em, seconds: FACE_SECONDS }),
+    await chatShot({ chat: { ...look, messages: it.messages }, plan: got, backdrop: face.clip }),
+    await appShot({ rec, plan: app, tmp }),
+    await chatShot({ chat: { ...look, messages: sentRoom, tag: '연출한 대화' }, plan: sent, backdrop: face.clip, slideIn: false }),
+    await endShot({ face, plan: ask }),
+  ];
+  const seconds = await renderShots(shots, file);
+  if (cover) await saveFrame(await coverFrame({ face, hook, em }), cover);
+  markUsed(face);
+  const at = [];
+  shots.reduce((t, s, i) => ((at[i] = t), t + Math.max(1, Math.round(s.seconds * FPS)) / FPS), 0);
+  const cues = [
+    { at: at[1], sfx: 'whoosh', volume: 0.5 },
+    ...chatSounds(got).map((c) => ({ ...c, at: c.at + at[1] })),
+    { at: at[2], sfx: 'typing', volume: 0.35 },
+    ...app.steps.filter((s) => s.spot).map((s) => ({ at: at[2] + s.at, sfx: 'pop', volume: 0.6 })),
+    ...chatSounds(sent).map((c) => ({ ...c, at: c.at + at[3] })),
+    { at: at[4], sfx: 'whoosh', volume: 0.5 },
+  ].map((c) => ({ ...c, at: Math.round(c.at * 1000) / 1000 }));
+  return { seconds, cues, face: face.id };
 }
 
 // ───────────── 검사 · 만들기 (formats/index.mjs 가 부름) ─────────────
@@ -390,6 +524,7 @@ export function checkAppReel(it, msgProblems) {
   if (it.result?.title !== undefined && (!str(it.result.title) || it.result.title.split('\n').some((l) => [...l].length > 12))) out.push('result.title 한 줄은 12자까지');
   if (it.end?.ask !== undefined && (!str(it.end.ask) || [...it.end.ask].length > 20)) out.push('end.ask(끝 질문)는 1~20자');
   if (it.analysis !== undefined) out.push(...analysisProblems(it.analysis).map((p) => `analysis: ${p}`));
+  if (it.format === 'app-reel') out.push(...faceProblems(it));
   return out;
 }
 
@@ -412,7 +547,5 @@ export async function makeAppReelItem(it, dir) {
   if (rec.errors.length) console.warn(`  ${it.id}: 앱 오류 ${rec.errors.length}개 — ${rec.errors[0]}`);
   const file = path.join(dir, 'reel.mp4');
   const cover = path.join(dir, 'cover.jpg');
-  const seconds = await makeAppReel(it, real.analysis, rec, file);
-  await makeAppReelCover(it, rec, cover);
-  return { media: [file], cover, seconds };
+  return { media: [file], cover, ...(await makeAppBigReel(it, real.analysis, rec, file, cover)), videoVolume: 25, ai: true };
 }

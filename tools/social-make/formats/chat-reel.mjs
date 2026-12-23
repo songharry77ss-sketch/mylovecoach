@@ -1,98 +1,73 @@
-// 「카톡 재현 릴스」 — 위에 훅 한 줄, 아래 대화가 한 줄씩 올라오고(상대는 「입력 중…」 뒤에), 해설 꼬리표가 붙고, 마지막에 판정 카드.
+// 「카톡 재현 릴스」 — 받은 카톡을 보는 얼굴(AI 인물) + 훅 → 휴대폰 화면을 꽉 채운 대화(해설은 큰 자막) → 어두워진 얼굴 위 결론 + 큰 답장.
+// 화면은 big-screen.mjs 가 그린다 (2026-12-23 「크고 꽉 찬 화면」 — 예전의 제목 + 작은 카톡 상자 + 하얀 판정 카드는 없앴다).
 // 항목 모양 (bank.json):
-// { id, format: 'chat-reel', hook: '썸남 답장이\n갑자기 단답이 됐다', hookEm: ['단답'], name: '민준', avatar: '🐶',
-//   messages: [{ from: 'them'|'me', text, time?, unread?, note?, hl? } | { day }],
-//   end: { title: '식은 걸까?', body: '…', ask: '너라면 뭐라고 답해? 댓글로 👇' }, caption, audio? }
-import { C, body, box, chat, col, headline, row, saveJpg, signature, tag, text } from '../kit.mjs';
-import { saveMp4 } from '../video.mjs';
+// { id, format: 'chat-reel', hook: '썸남 답장이\n갑자기 단답이 됐다', hookEm: ['단답'], name: '민준',
+//   messages: [{ from: 'them'|'me', text, time?, note?(해설 — 자막으로), hl? } | { day }] (day 가 둘 이상이면 「1개월 vs 2년」처럼 장을 나눈다),
+//   cast?: { me, them } (대비형 이름), end: { title(두 줄), body?, reply? | ask? }, caption, audio?,
+//   face?: '<얼굴 창고 id>' | { id, hook?(첫 장면 자막을 따로), partner?(상대 프로필 얼굴) } (없으면 성별·기분에 맞춰 고름 — faces.mjs) }
+import { avatarUri, markUsed, partnerFace, pickFace } from '../faces.mjs';
+import { renderShots, saveFrame } from '../stage.mjs';
+import { chatShot, chatSounds, coverFrame, endShot, faceShot, planChat, planEnd } from './big-screen.mjs';
 
-const W = 1080;
-const H = 1920;
-const MAX_VISIBLE = 7;
+export const FACE_SECONDS = 1.45;
+/** 이보다 길어지면 조금 빨리 넘긴다 (끝까지 보게) */
+const TARGET_SECONDS = 19;
 
-const ease = (x) => 1 - (1 - x) ** 3;
-const readTime = (s) => Math.min(2.4, Math.max(0.9, 0.55 + [...String(s ?? '')].length * 0.05));
-
-function scene(item, { shown, pop = 1, typing = 0, end = 0, cover = false }) {
-  const msgs = item.messages.slice(0, shown);
-  // 화면에 다 안 들어가면 오래된 것부터 위로 밀어낸다 (날짜 줄은 맨 앞 것만 남김)
-  const visible = msgs.length > MAX_VISIBLE ? msgs.slice(-MAX_VISIBLE) : msgs;
-  const list = visible.map((m, i) => {
-    if (i !== visible.length - 1 || pop >= 1) return m;
-    return { ...m, note: undefined, _pop: pop }; // 해설 꼬리표는 말풍선이 다 뜬 뒤에
-  });
-  if (typing) list.push({ from: 'them', typing: true, dots: typing });
-  const chatTree = chat({ name: item.name, avatar: item.avatar, messages: list.map(({ _pop, ...m }) => m), width: 980 });
-  // 마지막 말풍선만 튀어 오르게 — chat() 결과의 말풍선 목록에서 마지막 것에 효과를 준다
-  if (pop < 1) {
-    const listNode = chatTree.props.children.at(-1);
-    const last = listNode.props.children.at(-1);
-    const k = ease(pop);
-    last.props.style = { ...last.props.style, opacity: Math.min(1, k * 1.6), transform: `translate(0px, ${((1 - k) * 40).toFixed(1)}px) scale(${(0.92 + 0.08 * k).toFixed(3)})` };
-  }
-  const k = ease(end);
-  return col(
-    // 표지는 프로필 격자(가운데 4:5 = 위아래 285px 잘림) 안에 훅이 다 보이게 조금 내린다
-    { width: W, height: H, backgroundColor: C.canvas, fontFamily: 'Pretendard', padding: `${cover ? 330 : 200}px 50px 0`, overflow: 'hidden' },
-    tag(item.label ?? '썸 카톡 해석', { size: 30 }),
-    headline(item.hook, { size: 78, em: item.hookEm ?? [], style: { marginTop: 22 } }),
-    // 대비형(예: F 남친 vs T 여친)은 누가 어느 쪽인지 위에 고정
-    item.cast
-      ? row(
-          { marginTop: 22, gap: 16 },
-          ...[
-            [C.mine, item.cast.me],
-            ['#FFFFFF', item.cast.them],
-          ].map(([bg, label]) => row({ gap: 12, padding: '12px 22px 12px 14px', borderRadius: 999, backgroundColor: '#FFFFFF', boxShadow: '0 4px 14px rgba(25,31,40,0.06)' }, box({ width: 30, height: 30, borderRadius: 10, backgroundColor: bg, border: '2px solid #D1D6DB' }), text(label, { fontSize: 30, fontWeight: 800, color: C.ink }))),
-        )
-      : null,
-    col({ marginTop: item.cast ? 28 : 40 }, chatTree),
-    end > 0
-      ? col(
-          { position: 'absolute', left: 50, right: 50, bottom: 330, backgroundColor: C.card, borderRadius: 44, padding: '46px 48px', boxShadow: '0 20px 60px rgba(25,31,40,0.18)', opacity: Math.min(1, k * 1.4), transform: `translate(0px, ${((1 - k) * 80).toFixed(1)}px)` },
-          item.end.badge ? tag(item.end.badge, { size: 28, bg: item.end.tone === 'red' ? C.redSoft : item.end.tone === 'mint' ? C.mintSoft : C.blueSoft, color: item.end.tone === 'red' ? C.red : item.end.tone === 'mint' ? C.mint : C.blue }) : null,
-          headline(item.end.title, { size: 62, style: { marginTop: item.end.badge ? 18 : 0 } }),
-          item.end.body ? body(item.end.body, { size: 34, style: { marginTop: 16 } }) : null,
-          item.end.reply
-            ? col(
-                { marginTop: 24, gap: 10, alignItems: 'flex-end' },
-                text('이렇게 보내 보면?', { fontSize: 26, fontWeight: 800, color: C.faint }),
-                box({ padding: '20px 28px', borderRadius: 30, borderTopRightRadius: 8, backgroundColor: C.mine, maxWidth: 820 }, text(item.end.reply, { fontSize: 36, fontWeight: 600, color: C.ink, lineHeight: 1.4, letterSpacing: -0.5 })),
-              )
-            : null,
-          item.end.ask ? text(item.end.ask, { marginTop: 22, fontSize: 36, fontWeight: 800, color: C.blue, letterSpacing: -0.6 }) : null,
-          signature({ marginTop: 28 }),
-        )
-      : null,
-  );
+/** 첫 장면에 쓸 얼굴과 자막 */
+export function introOf(it) {
+  const face = pickFace(it);
+  const own = typeof it.face === 'object' ? it.face : {};
+  const hook = own.hook ?? it.hook;
+  const em = (it.hookEm ?? []).filter((w) => hook.includes(w));
+  // 노란 낱말이 없으면 둘째 줄을 노랗게
+  const lines = hook.split('\n');
+  return { face, hook: em.length || hook.includes('*') ? hook : [...lines.slice(0, -1), `*${lines.at(-1)}*`].join('\n'), em, partner: own.partner ?? partnerFace(it, face) };
 }
 
-/** 표지 — 훅 + 대화 전부(판정은 숨김) */
-export async function makeChatReelCover(item, file) {
-  await saveJpg(scene(item, { shown: item.messages.length, cover: true }), W, H, file);
+/** 장면 순서와 시각 (그리지 않고 계산만) */
+export function planChatReel(it) {
+  let pace = 1;
+  let chat = planChat(it.messages);
+  let end = planEnd(it.end);
+  const total = () => FACE_SECONDS + chat.seconds + end.seconds;
+  if (total() > TARGET_SECONDS) {
+    pace = Math.max(0.86, (TARGET_SECONDS - FACE_SECONDS) / (total() - FACE_SECONDS));
+    chat = planChat(it.messages, { pace });
+    end = planEnd(it.end, { pace });
+  }
+  return { pace, chat, end, seconds: total() };
 }
 
-export async function makeChatReel(item, file) {
-  const frames = [];
-  const add = (state, dur, pop = false) => frames.push({ tree: scene(item, state), dur, pop });
-  // 0: 훅만 (첫 장면이 표지 — 아무 말풍선 없이 0.9초)
-  add({ shown: 0 }, 0.9);
-  let shown = 0;
-  for (const m of item.messages) {
-    if (m.from === 'them' && !m.day) {
-      // 입력 중 … (점 세 개가 차례로)
-      for (let r = 0; r < 2; r++) for (const d of [1, 2, 3]) add({ shown, typing: d }, 0.14);
-    }
-    shown += 1;
-    if (m.day) {
-      add({ shown }, 0.25);
-      continue;
-    }
-    for (const p of [0.25, 0.55, 0.8]) add({ shown, pop: p }, 1 / 30, p === 0.25);
-    add({ shown }, readTime(m.text) + (m.note ? 0.9 : 0));
+export const chatOf = (it, partner) => ({
+  name: it.name,
+  title: it.cast?.them ?? it.name,
+  names: it.cast ? { them: it.cast.them, me: it.cast.me } : { them: it.name },
+  messages: it.messages,
+  avatarSrc: partner ? avatarUri(partner) : null,
+  avatar: it.avatar,
+});
+
+/** 장면마다의 소리 (초) — 인스타 음원 아래에 작게 깔린다 */
+export function reelSounds(chatPlan, endPlan, chatAt) {
+  const endAt = chatAt + chatPlan.seconds;
+  const out = [{ at: chatAt, sfx: 'whoosh', volume: 0.5 }, ...chatSounds(chatPlan).map((c) => ({ ...c, at: c.at + chatAt }))];
+  if (endPlan) {
+    out.push({ at: endAt, sfx: 'whoosh', volume: 0.5 });
+    for (const b of endPlan.beats) if (b.kind === 'reply' || b.kind === 'ask') out.push({ at: endAt + b.at + 0.12, sfx: 'pop' });
   }
-  add({ shown }, 0.5);
-  for (const e of [0.2, 0.45, 0.7, 0.9]) add({ shown, end: e }, 1 / 30, e === 0.2);
-  add({ shown, end: 1 }, Math.max(2.6, readTime(item.end.body) + 1.4));
-  return saveMp4(frames, W, H, file);
+  return out.map((c) => ({ ...c, at: Math.round(c.at * 1000) / 1000 }));
+}
+
+export async function makeChatReel(it, file, cover) {
+  const { face, hook, em, partner } = introOf(it);
+  const plan = planChatReel(it);
+  const shots = [
+    await faceShot({ face, hook, em, seconds: FACE_SECONDS }),
+    await chatShot({ chat: chatOf(it, partner), plan: plan.chat, backdrop: face.clip }),
+    await endShot({ face, plan: plan.end }),
+  ];
+  const seconds = await renderShots(shots, file);
+  if (cover) await saveFrame(await coverFrame({ face, hook, em }), cover);
+  markUsed(face);
+  return { seconds, cues: reelSounds(plan.chat, plan.end, FACE_SECONDS), face: face.id };
 }
