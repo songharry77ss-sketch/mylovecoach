@@ -122,13 +122,13 @@ export default function MyScreen() {
           ? { strong: yearUntil, rest: L(' · 무제한', ' · Unlimited') }
           : { strong: '', rest: premium?.plan === 'weekly' ? L('무제한 · 매주 자동 결제', 'Unlimited · Renews weekly') : L('무제한', 'Unlimited') };
   const [quotaHead, ...quotaRest] = quotaLabel(quota).split(' · ');
-  const freeDetail = [...quotaRest, reportNote, fromPrice].filter(Boolean).join(' · ');
+  const freeDetail = [...quotaRest, fromPrice].filter(Boolean).join(' · ');
   const passLabel = owned
     ? L(
         `${planValue || '프리미엄'} 이용 중, ${ownedDetail.strong}${ownedDetail.rest}${walletNote ? ` · ${walletNote}` : ''}`,
         `${planValue || 'Premium'} active, ${ownedDetail.strong}${ownedDetail.rest}${walletNote ? ` · ${walletNote}` : ''}`,
       )
-    : `${quotaHead}${freeDetail ? `, ${freeDetail}` : ''}`;
+    : [quotaHead, freeDetail, reportNote].filter(Boolean).join(', ');
   const openPaywall = () => {
     haptic.thud();
     router.push(paywallTarget('my'));
@@ -174,8 +174,13 @@ export default function MyScreen() {
                     </AppText>
                   ) : null}
                   {ownedDetail.rest}
-                  {walletNote ? ` · ${walletNote}` : ''}
                 </AppText>
+                {/* 남은 것은 제 줄에 — 이어 적으면 좁은 화면에서 「속마음 / 결과서 1건」으로 쪼개진다 */}
+                {walletNote ? (
+                  <AppText variant="small" color="textSecondary">
+                    {walletNote}
+                  </AppText>
+                ) : null}
               </View>
               {/* 이미 산 사람에게는 파란 글자 줄로 조용히 */}
               <Pressable
@@ -198,6 +203,11 @@ export default function MyScreen() {
                 {freeDetail ? (
                   <AppText variant="small" color="textSecondary">
                     {freeDetail}
+                  </AppText>
+                ) : null}
+                {reportNote ? (
+                  <AppText variant="small" color="textSecondary">
+                    {reportNote}
                   </AppText>
                 ) : null}
               </View>
