@@ -6,6 +6,7 @@
 //   - 한 번 만든 영상은 <폴더>/person.mp4 로 남겨 두고 다시 부르지 않는다
 // 키: GEMINI_VIDEO_API_KEY — 앱 코칭(GEMINI_API_KEY)과 다른 프로젝트의 키. 같은 키를 쓰면 영상 비용이 앱 코칭의 월 지출 한도를 같이 먹어
 //      앱이 멈춘다(2026-11-19 밤 ₩10,000 한도 초과로 코칭 429). 앱 키로 대신하지 않는다. (Google 주소에만 보낸다 · 기록에 남기지 않는다)
+import { Buffer } from 'node:buffer';
 import https from 'node:https';
 
 const HOST = 'generativelanguage.googleapis.com';

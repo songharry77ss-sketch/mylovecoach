@@ -13,6 +13,7 @@
 //   fx: 일레븐랩스 효과음 설명(영어가 잘 맞음) · seconds: 0.5~10
 //   sound: false 면 소리를 붙이지 않는다(기본 효과음도 뺌)
 // 설정(환경 변수): ELEVENLABS_API_KEY · ELEVENLABS_VOICE_F · ELEVENLABS_VOICE_M · ELEVENLABS_MODEL
+import { Buffer } from 'node:buffer';
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
@@ -268,6 +269,7 @@ export function reelAudio(it, made, sound) {
   if (it.audio) return it.audio;
   const minSeconds = Math.ceil(made.seconds ?? 10);
   if (sound?.voice) return { trending: true, videoVolume: 100, audioVolume: 20, minSeconds };
-  if (sound?.cues) return { trending: true, videoVolume: 60, minSeconds };
+  // made.videoVolume: 포맷이 정한 영상 소리 크기 (카톡 재현·고르기 — 음악이 앞에 들리게 작게)
+  if (sound?.cues) return { trending: true, videoVolume: made.videoVolume ?? 60, minSeconds };
   return { trending: true, videoVolume: 25, minSeconds };
 }

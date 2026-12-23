@@ -5,10 +5,11 @@ import { closeApp } from '../record-app.mjs';
 import { checkAiReel, makeAiReelItem } from './ai-reel.mjs';
 import { checkAppReel, makeAppReelItem } from './app-reel.mjs';
 import { makeListCarousel, makePickCarousel } from './carousels.mjs';
-import { makeChatReel, makeChatReelCover } from './chat-reel.mjs';
+import { faceProblems } from '../faces.mjs';
+import { makeChatReel } from './chat-reel.mjs';
 import { checkDramaReel, makeDramaReelItem } from './drama-reel.mjs';
 import { makeKktiPair } from './kkti-pair.mjs';
-import { makePickReel, makePickReelCover } from './pick-reel.mjs';
+import { makePickReel } from './pick-reel.mjs';
 
 const str = (v) => typeof v === 'string' && v.trim().length > 0;
 const msgProblems = (messages) => {
@@ -35,15 +36,14 @@ export const FORMATS = {
       if (it.cast && (!str(it.cast.me) || !str(it.cast.them))) out.push('cast 는 { me, them } 둘 다');
       if (!str(it.end?.title)) out.push('end.title(마지막 판정)이 비었어요');
       if (it.end?.reply !== undefined && (!str(it.end.reply) || [...it.end.reply].length > 50)) out.push('end.reply(추천 답장)는 1~50자');
-      if (it.end?.body && [...it.end.body].length > 60) out.push('end.body 는 60자까지 (판정 카드에 들어가게)');
+      if (it.end?.body && [...it.end.body].length > 60) out.push('end.body 는 60자까지 (큰 자막으로 읽을 수 있게)');
+      out.push(...faceProblems(it));
       return out;
     },
     async make(it, dir) {
       const file = path.join(dir, 'reel.mp4');
       const cover = path.join(dir, 'cover.jpg');
-      const seconds = await makeChatReel(it, file);
-      await makeChatReelCover(it, cover);
-      return { media: [file], cover, seconds };
+      return { media: [file], cover, ...(await makeChatReel(it, file, cover)), videoVolume: 25, ai: true };
     },
   },
 
@@ -81,15 +81,14 @@ export const FORMATS = {
       if (String(it.hook ?? '').split('\n').some((l) => [...l].length > 12)) out.push('hook 한 줄은 12자까지');
       if (!str(it.message) || [...it.message].length > 40) out.push('message(받은 카톡)는 1~40자');
       if (!Array.isArray(it.options) || it.options.length < 2 || it.options.length > 4) out.push('options 는 2~4개');
-      for (const [i, o] of (it.options ?? []).entries()) if (!str(o) || [...o].length > 24) out.push(`options[${i}] 는 1~24자 (한 줄에 들어가게)`);
+      for (const [i, o] of (it.options ?? []).entries()) if (!str(o) || [...o].length > 24) out.push(`options[${i}] 는 1~24자 (큰 말풍선에 들어가게)`);
+      out.push(...faceProblems(it));
       return out;
     },
     async make(it, dir) {
       const file = path.join(dir, 'reel.mp4');
       const cover = path.join(dir, 'cover.jpg');
-      const seconds = await makePickReel(it, file);
-      await makePickReelCover(it, cover);
-      return { media: [file], cover, seconds };
+      return { media: [file], cover, ...(await makePickReel(it, file, cover)), videoVolume: 25, ai: true };
     },
   },
 
