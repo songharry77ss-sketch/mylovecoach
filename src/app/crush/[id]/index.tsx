@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, FlatList, KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { Alert, FlatList, KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeInUp } from 'react-native-reanimated';
 
 import { useAiReport } from '@/components/coach/ai-report-sheet';
@@ -91,6 +91,7 @@ export default function CrushChat() {
   const rootRef = useRef<View>(null);
   const autoSent = useRef(false);
   const keyboardVisible = useKeyboardVisible();
+  const { height } = useWindowDimensions();
   // 목록을 올리면 머리말(과 기억 띠) 아래에 가는 선이 생긴다 — 메시지가 그 밑으로 들어가는 느낌
   const { scrolled, onScroll } = useScrolledPast(4);
   const secret = Boolean(crush?.secret);
@@ -265,10 +266,11 @@ export default function CrushChat() {
 
   // 결과가 도착했을 때·채팅방에 다시 들어왔을 때는 맨 아래가 아니라 **마지막 결과의 첫머리**에서 멈춘다 (답이 화면 위쪽 밖으로 밀려나지 않게).
   // 글로 짧게 물은 답이면 내 질문부터 보이게 — 무엇에 대한 답인지 한눈에. 기다리는 중·글을 쓰는 중(키보드)에는 맨 아래로.
+  // 화면이 짧은 기기의 잠긴 답은 답부터 — 여는 버튼과 값이 입력창 뒤로 숨지 않게
   const last = messages[messages.length - 1];
   const lastIsResult = Boolean(last?.role === 'coach' && !last.pending && last.analysis);
   const asked = messages[messages.length - 2];
-  const fromQuestion = lastIsResult && asked?.role === 'user' && !asked.imageUri && (asked.text?.length ?? 0) <= SHORT_QUESTION;
+  const fromQuestion = lastIsResult && asked?.role === 'user' && !asked.imageUri && (asked.text?.length ?? 0) <= SHORT_QUESTION && !(lastHide && height < SHORT_SCREEN);
   useEffect(() => {
     const t = setTimeout(() => {
       if (lastIsResult && !keyboardVisible) listRef.current?.scrollToIndex({ index: messages.length - (fromQuestion ? 2 : 1), viewPosition: 0, viewOffset: Spacing.sm, animated: true });
@@ -440,38 +442,33 @@ export default function CrushChat() {
     if (!item.analysis) return null;
     if (item.analysis.readable === false) return <UnreadableBubble counted={quota.enforced && !unlimited} onUpload={() => captureAndSend(wrote)} />;
     const hide = hideOf(item);
-    const newest = item.id === lastAnswer?.id;
     return (
-      <>
-        <AnalysisCard
-          analysis={item.analysis}
-          heat={item.heat}
-          // 가장 최근 결과만 처음 볼 때 숫자가 세어 올라가는 연출을 보여 준다
-          revealKey={newest && now - item.createdAt < 5 * 60 * 1000 ? item.id : undefined}
-          partnerName={secret ? undefined : crush.name}
-          selectedReplyIndex={item.selectedReplyIndex}
-          onSelectReply={(i) => selectReply(crush.id, item.id, i)}
-          // 거절당한 대화에서는 받을 횟수가 있을 때만 — 없으면 누르는 순간 결제로 가는 버튼이 된다
-          onRegenerate={item.analysis.replies.length && !(item.analysis.refusal && blocked) ? () => regenerate(item) : undefined}
-          regenerating={sending}
-          // 비밀 상담이면 신고하면 이 답변은 저장된다고 시트가 먼저 알린다
-          onReport={report.available ? (content) => report.open({ mode: 'coach', content, secret }) : undefined}
-          lock={
-            hide && {
-              id: item.id,
-              hide,
-              way: webGuest ? 'signup' : quota.remaining > 0 ? 'free' : guest ? 'signup' : 'pass',
-              guest,
-              left: quota.remaining,
-              credits: quota.kind === 'credits',
-              price,
-              onOpen: (from) => openAnswer(item, from),
-            }
+      <AnalysisCard
+        analysis={item.analysis}
+        heat={item.heat}
+        // 가장 최근 결과만 처음 볼 때 숫자가 세어 올라가는 연출을 보여 준다
+        revealKey={item.id === lastAnswer?.id && now - item.createdAt < 5 * 60 * 1000 ? item.id : undefined}
+        partnerName={secret ? undefined : crush.name}
+        selectedReplyIndex={item.selectedReplyIndex}
+        onSelectReply={(i) => selectReply(crush.id, item.id, i)}
+        // 거절당한 대화에서는 받을 횟수가 있을 때만 — 없으면 누르는 순간 결제로 가는 버튼이 된다
+        onRegenerate={item.analysis.replies.length && !(item.analysis.refusal && blocked) ? () => regenerate(item) : undefined}
+        regenerating={sending}
+        // 비밀 상담이면 신고하면 이 답변은 저장된다고 시트가 먼저 알린다
+        onReport={report.available ? (content) => report.open({ mode: 'coach', content, secret }) : undefined}
+        lock={
+          hide && {
+            id: item.id,
+            hide,
+            way: webGuest ? 'signup' : quota.remaining > 0 ? 'free' : guest ? 'signup' : 'pass',
+            guest,
+            left: quota.remaining,
+            credits: quota.kind === 'credits',
+            price,
+            onOpen: (from) => openAnswer(item, from),
           }
-        />
-        {/* 속마음 결과서 — 가장 최근 답 바로 아래. 잠긴 답에는 두지 않는다 (한 화면에서 권하는 것은 하나) */}
-        {newest && !hide ? <DeepCard crushId={crush.id} /> : null}
-      </>
+        }
+      />
     );
   };
 
@@ -494,6 +491,8 @@ export default function CrushChat() {
             {renderCoach(item, prev)}
           </Animated.View>
         )}
+        {/* 속마음 결과서 — 가장 최근 답 바로 아래. 잠긴 답에는 두지 않는다 (한 화면에서 권하는 것은 하나) */}
+        {item.id === lastAnswer?.id && !lastHide ? <DeepCard crushId={crush.id} /> : null}
       </View>
     );
   };
@@ -633,6 +632,8 @@ const EMPTY: ChatMessage[] = [];
 const AUTO_PAYWALL_DELAY_MS = 450;
 /** 이 글자 수까지의 질문은 답과 함께 한 화면에 둔다 */
 const SHORT_QUESTION = 60;
+/** 이보다 짧은 화면(360×800 갤럭시·아이폰 SE·미니)에서는 질문과 잠긴 카드가 한 화면에 다 들어가지 않는다 */
+const SHORT_SCREEN = 830;
 /** 기억이 이만큼 쌓이면 머리말 아래에 띠를 둔다 — 그 전에는 첫 답이 화면을 더 넓게 쓰게 하고, 기억은 상대 정보에서 본다 */
 const MEMORY_BAND = 3;
 

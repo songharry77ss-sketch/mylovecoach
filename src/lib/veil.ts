@@ -12,7 +12,7 @@ export interface Peek {
 }
 
 /** 흐린 낱말 그림의 가장 긴 것 (assets/images/veil) */
-export const VEIL_MAX = 7;
+const VEIL_MAX = 7;
 /** 가린 글이 아무리 길어도 이만큼만 그린다 (세 줄쯤) */
 const HIDDEN_WORDS = 16;
 /** 보여 주는 앞부분이 한 줄을 넘지 않게 (한글 글자 수) */

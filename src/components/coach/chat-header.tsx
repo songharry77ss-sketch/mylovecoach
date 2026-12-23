@@ -49,11 +49,11 @@ export function ChatTitle({ crush, stranger, onPress }: { crush: Crush; /** 아�
         <View style={styles.about}>
           {about ? (
             <AppText variant="caption" color="textSecondary" numberOfLines={1} style={styles.shrink}>
-              {`${about} · `}
+              {about}
             </AppText>
           ) : null}
           <AppText variant="caption" color="textSecondary" numberOfLines={1}>
-            {L('호감 ', 'Interest ')}
+            {about ? L('· 호감 ', '· Interest ') : L('호감 ', 'Interest ')}
             <AppText variant="caption" color="heart" weight="700">
               {crush.heat ?? 0}°
             </AppText>
@@ -97,7 +97,7 @@ export function ScrollEdge({ visible }: { visible: boolean }) {
 const styles = StyleSheet.create({
   shrink: { flexShrink: 1 },
   title: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
-  about: { flexDirection: 'row' },
+  about: { flexDirection: 'row', columnGap: 3 },
   secret: { width: 34, height: 34, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   capsule: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 2, marginRight: Platform.OS === 'web' ? Spacing.sm : 0 },
   edge: { position: 'absolute', top: 0, left: 0, right: 0, zIndex: 2 },

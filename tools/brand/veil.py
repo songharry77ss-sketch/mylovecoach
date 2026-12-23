@@ -3,7 +3,7 @@
 실제 글을 흐리게 그리지 않고, 뜻 없는 낱말을 미리 흐려 둔 그림을 길이만 맞춰 늘어놓는다(components/coach/veil.tsx).
 글자 그림자로 흐리는 방식은 아이폰에서 글자색이 투명하면 그림자도 사라질 수 있고, 화면 코드에 글이 남기도 쉽다.
 - words-light·words-dark: 한 줄 그림에 1~7글자 낱말이 차례로 들어 있다. 칸 너비 = 글자 수 × UNIT + 양옆 PAD
-- score: 관심도 숫자 자리 (마음 색)
+- score: 관심도 숫자 자리 (마음 색). 특정 숫자로 읽히면 거짓말이 되므로 00~99 를 모두 겹친 모양을 흐린다
 """
 from pathlib import Path
 
@@ -42,13 +42,17 @@ def words() -> Image.Image:
 
 
 def score() -> Image.Image:
-    mask = Image.new('L', ((60 + PAD * 2) * SCALE, (34 + PAD * 2) * SCALE))
-    ImageDraw.Draw(mask).text((mask.width / 2, mask.height / 2), '88%', font=ImageFont.truetype(BOLD, 28 * SCALE), fill=255, anchor='mm')
-    return mask
+    font = ImageFont.truetype(BOLD, 28 * SCALE)
+    mean = Image.new('L', ((60 + PAD * 2) * SCALE, (34 + PAD * 2) * SCALE))
+    for n in range(10):
+        one = Image.new('L', mean.size)
+        ImageDraw.Draw(one).text((mean.width / 2, mean.height / 2), f'{n}{n}%', font=font, fill=255, anchor='mm')
+        mean = Image.blend(mean, one, 1 / (n + 1))
+    return mean
 
 
 OUT.mkdir(parents=True, exist_ok=True)
 w = words()
 shade(w, 3.9, (0x14, 0x15, 0x18), 1.3).save(OUT / 'words-light.png', optimize=True)
 shade(w, 3.9, (0xF3, 0xF3, 0xF5), 1.3).save(OUT / 'words-dark.png', optimize=True)
-shade(score(), 5.4, (0xE8, 0x43, 0x6A), 1.25).save(OUT / 'score.png', optimize=True)
+shade(score(), 5.4, (0xE8, 0x43, 0x6A), 1.5).save(OUT / 'score.png', optimize=True)

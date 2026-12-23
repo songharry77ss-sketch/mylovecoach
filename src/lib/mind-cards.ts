@@ -264,7 +264,7 @@ export const CHAT_QUESTIONS: string[] = L(CHAT_QUESTIONS_KO, CHAT_QUESTIONS_EN);
  * 방금 받은 답에 이어 물을 만한 한마디 — 무작위 질문보다 앞에 둔다(1.7.0). 새 캡처보다 짧은 꼬리 질문을 이어 보내는 사람이 많다.
  * 대화를 읽지 않은 답(unknown)이면 null
  */
-export function followUpQuestion(temperature: Temperature | undefined): string | null {
+function followUpQuestion(temperature: Temperature | undefined): string | null {
   switch (temperature) {
     case 'hot':
     case 'warm':
