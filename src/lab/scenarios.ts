@@ -135,7 +135,7 @@ const LIST: LabScenario[] = [
   { name: 'start', title: '첫 화면', route: '/start', state: { user: null } },
   { name: 'start-write', title: '첫 화면 — 상황만 적기 펼침', route: '/start', state: { user: null }, steps: [{ tap: '캡처 없이 상황만 적기' }] },
   { name: 'start-consent', title: '첫 화면 — 약관 동의 창', route: '/start', state: { user: null, termsAgreedAt: null }, steps: [{ tap: '대화 캡처 올리기' }] },
-  { name: 'ai-consent', title: 'AI 분석 동의', route: '/crush/minsu', state: { ...emptyRoom(TALK), aiConsent: null, aiConsentProvider: null, aiConsentAt: null }, steps: ask(TALK.question) },
+  { name: 'ai-consent', title: 'AI 분석 동의', route: '/crush/minsu', state: { ...emptyRoom(TALK), aiConsent: null, aiConsentProvider: null, aiConsentAt: null }, steps: [...ask(TALK.question), { see: '대화 내용을 AI로' }] },
   { name: 'signup', title: '가입 화면', route: '/signup' },
 
   // ── 대화방 ────────────────────────────────
@@ -179,8 +179,8 @@ const LIST: LabScenario[] = [
   { name: 'home-new', title: '홈 — 처음 (비회원 무료 1회)', route: '/' },
   { name: 'home', title: '홈 — 세 사람과 상담 중', route: '/', state: { ...MEMBER, ...NAMED, ...threeRooms } },
   { name: 'home-who', title: '홈 — 누구와의 대화예요?', route: '/', state: { ...MEMBER, ...NAMED, ...threeRooms }, steps: [{ tap: '캡처 없이 상황만 적기' }] },
-  { name: 'home-update', title: '홈 — 새 버전 안내', route: '/', state: { ...MEMBER, ...NAMED, ...threeRooms, appUpdate: { latest: '1.7.0', required: false, notes: ['답장이 더 짧고 자연스러워졌어요', '대화방이 더 빨리 열려요'] } } },
-  { name: 'profile-quick', title: '가입 직후 — 나를 알려 주세요', route: '/', state: { ...MEMBER, ...threeRooms, profileAskedAt: null } },
+  { name: 'home-update', title: '홈 — 새 버전 안내', route: '/', state: { ...MEMBER, ...NAMED, ...threeRooms, appUpdate: { latest: '1.7.0', required: false, notes: ['답장이 더 짧고 자연스러워졌어요', '대화방이 더 빨리 열려요'] } }, steps: [{ see: '새로워진' }] },
+  { name: 'profile-quick', title: '가입 직후 — 나를 알려 주세요', route: '/', state: { ...MEMBER, ...threeRooms, profileAskedAt: null }, steps: [{ see: '나에게 꼭 맞는 코칭을' }] },
   { name: 'explore', title: '탐색', route: '/tips', state: { ...MEMBER, ...threeRooms } },
   { name: 'my-guest', title: '마이 — 비회원 무료 소진', route: '/my', state: { ...OUT, ...answered(TALK) } },
   { name: 'my-member', title: '마이 — 회원', route: '/my', state: { ...MEMBER, ...NAMED, ...threeRooms } },

@@ -35,7 +35,7 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: /tmp/metro-cache
-          key: ui-lab-metro-${{ hashFiles('package-lock.json', 'tools/ui-lab/*.js') }}
+          key: ui-lab-metro-${{ hashFiles('package-lock.json', 'tools/ui-lab/*.js', '.github/workflows/ui-shots.yml') }}
       - uses: actions/cache@v4
         with: { path: ~/ui-lab-fonts, key: ui-lab-fonts-1 }
       - run: npm ci --no-audit --no-fund
