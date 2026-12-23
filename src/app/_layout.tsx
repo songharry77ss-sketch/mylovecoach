@@ -1,3 +1,6 @@
+// 화면 실험실(docs/UI_LAB.md) — 저장소·언어를 읽는 다른 모듈보다 먼저. 앱과 보통 웹 빌드에서는 빈 파일이다
+import '@/lab/boot';
+
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider, usePathname } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
