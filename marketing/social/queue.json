@@ -2743,8 +2743,9 @@
       "until": "2026-12-26",
       "ai": true,
       "early": 1,
-      "approved": false,
-      "note": "새 글 · chat-reel (얼굴 먼저) · 큰 화면 판"
+      "approved": true,
+      "note": "새 글 · chat-reel (얼굴 먼저) · 큰 화면 판",
+      "approvedBy": "songharry77ss-sketch 2026-12-23T09:19:07.486Z"
     },
     {
       "id": "r-ex-xmas-night-story",
@@ -2755,9 +2756,10 @@
         "marketing/social/r-ex-xmas-night/reel.mp4"
       ],
       "ai": true,
-      "approved": false,
+      "approved": true,
       "after": "r-ex-xmas-night",
-      "note": "새 글 · chat-reel (얼굴 먼저) 스토리"
+      "note": "새 글 · chat-reel (얼굴 먼저) 스토리",
+      "approvedBy": "songharry77ss-sketch 2026-12-23T09:19:07.486Z"
     },
     {
       "id": "r-wrong-room-goal",
