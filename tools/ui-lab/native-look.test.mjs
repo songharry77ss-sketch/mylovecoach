@@ -50,16 +50,13 @@ test('화면 틀·루트 레이아웃·저장·언어 모듈은 웹 그대로', 
   for (const file of ['src/components/ui/screen.tsx', 'src/app/_layout.tsx', 'src/lib/config.ts', 'src/lib/i18n.ts', 'src/lib/images.ts']) assert.doesNotMatch(look(file), lab, file);
 });
 
-test('Apple 로그인은 그린 버튼으로 끼운다', () => {
+test('Apple 로그인과 아이폰 유리는 그린 것으로 끼운다', () => {
   assert.match(look('src/components/auth/signup-card.tsx'), /from "@\/lab\/apple-sign-in"/);
+  assert.match(look('src/components/ui/glass-surface.tsx'), /require\("@\/lab\/glass"\)/);
 });
 
-test('웹 머리말은 앱 머리말의 높이·제목 자리를 따른다 (expo-router 가 바뀌면 여기서 걸린다)', () => {
-  const header = 'node_modules/expo-router/build/react-navigation/elements/Header';
-  assert.match(look(`${header}/Header.js`), lab);
-  assert.doesNotMatch(look(`${header}/Header.js`), /EXPO_OS/);
-  assert.match(look(`${header}/Header.js`), /marginEnd: insets\.right \+ 16/);
-  assert.match(look(`${header}/Header.js`), /minWidth: "max-content"/);
-  assert.match(look(`${header}/HeaderBackButton.js`), /in map \? map\[os\] : map\.default/);
-  assert.match(look(`${header}/getDefaultHeaderHeight.js`), /headerHeight = 56;\s*\}\s*return headerHeight/);
+test('화면을 쌓는 파일은 실험실 머리말을 쓴다 (expo-router 가 바뀌면 여기서 걸린다)', () => {
+  const code = look('node_modules/expo-router/build/react-navigation/native-stack/views/NativeStackView.js');
+  assert.match(code, /jsx\)\(require\("(\.\.\/)+src\/lab\/native-header"\)\.Header, \{/);
+  assert.doesNotMatch(code, /elements_1\.Header,/);
 });

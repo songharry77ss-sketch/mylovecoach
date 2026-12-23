@@ -13,17 +13,14 @@ import { appendFileSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, 
 import { createServer } from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { pathToFileURL } from 'node:url';
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SCALE = 3;
 /** 기기마다 화면 크기와 위아래 시스템 영역. 안드로이드는 아래가 가장 좁은 버튼 3개(48) 기준 */
 const DEVICES = {
   ios: { label: '아이폰', width: 390, height: 844, top: 47, bottom: 34 },
   android: { label: '안드로이드', width: 360, height: 800, top: 28, bottom: 48 },
 };
-/** 아이폰에서 카드로 올라오는 화면은 위에서 이만큼 내려와 시작한다 */
-const IOS_CARD_TOP = 57;
 /** 웹에 기능이 없어서 나는 줄 — 화면과는 상관없다 */
 const HARMLESS = [/BackHandler is not supported on web/];
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.ico': 'image/x-icon', '.ttf': 'font/ttf', '.otf': 'font/otf' };
@@ -132,31 +129,32 @@ const scrollToText = (page, text) =>
     if (box) box.scrollTop += el.getBoundingClientRect().top - innerHeight * 0.3;
   });
 
-/** 기기의 시계·배터리와 아래 홈 막대(아이폰)·버튼 3개(안드로이드)를 그린다 — 앱이 실제로 쓸 수 있는 자리를 보여 준다. 아이폰 카드 화면은 카드 위 모양도 */
-const drawSystemBars = (page, device, { card, dark }) =>
+/**
+ * 기기의 시계·배터리와 아래 홈 막대(아이폰)·버튼 3개(안드로이드)를 그린다 — 앱이 실제로 쓸 수 있는 자리를 보여 준다.
+ * 아이폰에서 카드로 올라온 화면은 카드의 둥근 모서리와 뒤에 어둡게 가려진 화면도. 자리는 진짜 앱 화면에서 쟀다
+ */
+const drawSystemBars = (page, device, dark) =>
   page.evaluate(
-    ({ name, d, card, dark, cardTop }) => {
+    ({ ios, w, h, top, dark }) => {
       document.getElementById('ui-shots-bars')?.remove();
-      const ink = dark ? '#fff' : '#111';
-      const top = card || dark ? '#fff' : '#111';
-      const clock = new Date().toLocaleTimeString('ko-KR', { hour: 'numeric', minute: '2-digit', hour12: name === 'ios' }).replace(/^\D+/, '');
-      const icons = `<g fill="${top}"><rect y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" width="3" height="12" rx="1"/></g><rect x="26.5" y=".5" width="23" height="11" rx="3.4" fill="none" stroke="${top}" stroke-opacity=".4"/><rect x="28" y="2" width="17" height="8" rx="2" fill="${top}"/>`;
-      const w = d.width;
+      const ink = dark ? '#fff' : '#000';
       const parts = [];
-      // 카드 뒤 어두운 바탕 · 뒤 화면의 윗변 · 카드의 둥근 모서리
-      if (card) parts.push(`<path d="M0 0H${w}V${cardTop + 12}a12 12 0 0 0-12-12H12a12 12 0 0 0-12 12Z"/><path d="M16 ${cardTop}a10 10 0 0 1 10-10H${w - 26}a10 10 0 0 1 10 10Z" fill="${dark ? '#1b1b1f' : '#a7a7ac'}"/>`);
-      const y = name === 'ios' ? 33 : 19;
-      parts.push(`<text x="${name === 'ios' ? 32 : 18}" y="${y}" font-size="${name === 'ios' ? 16 : 13}" font-weight="600" fill="${top}">${clock}</text><g transform="translate(${w - (name === 'ios' ? 78 : 66)} ${y - 11})">${icons}</g>`);
-      const base = d.height;
-      if (name === 'ios') parts.push(`<rect x="${w / 2 - 67}" y="${base - 13}" width="134" height="5" rx="2.5" fill="${ink}"/>`);
-      else parts.push(`<g fill="none" stroke="${ink}" stroke-opacity=".75" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M${w * 0.22 - 6} ${base - 31}v14m6-14v14m6-14v14"/><rect x="${w / 2 - 7}" y="${base - 31}" width="14" height="14" rx="4"/><path d="m${w * 0.78 + 4} ${base - 31}-7 7 7 7"/></g>`);
-      document.body.insertAdjacentHTML('beforeend', `<svg id="ui-shots-bars" width="${w}" height="${base}" style="position:fixed;inset:0;z-index:2147483647;pointer-events:none;font-family:system-ui">${parts.join('')}</svg>`);
+      if (ios && globalThis.__UI_LAB__.isIosCard(location.pathname)) {
+        parts.push(`<path fill="${dark ? '#0b0b0d' : '#ccc'}" d="M0 0H${w}V${top + 58}c0-16.7 0-25.1-2.9-34-3.5-9.8-11.3-17.7-21.1-21.2-9-2.8-17.4-2.8-34-2.8H58C41.3 ${top} 33 ${top} 24 ${top + 2.8} 14.2 ${top + 6.4} 6.4 ${top + 14.2} 2.9 ${top + 24} 0 ${top + 33} 0 ${top + 41.4} 0 ${top + 58}Z"/>`);
+      }
+      const clock = new Date().toLocaleTimeString('ko-KR', { hour: 'numeric', minute: '2-digit', hour12: ios }).replace(/^\D+/, '');
+      parts.push(`<text x="${ios ? 45.5 : 18}" y="${ios ? 32.3 : 19}" font-size="${ios ? 17 : 13}" font-weight="600">${clock}</text>`);
+      // 신호 · 와이파이 · 배터리
+      parts.push(`<g transform="translate(${ios ? w - 104.7 : w - 82} ${ios ? 19 : 8.5}) scale(${ios ? 1 : 0.85})"><path d="M0 8h3.3v5.3H0zm5.3-2h3.3v7.3H5.3zm5.4-3H14v10.3h-3.3zM16 0h3.3v13.3H16z"/><g fill="none" stroke="${ink}" stroke-width="2.6"><path d="M26.3 5a11.7 11.7 0 0 1 16.6 0M29.4 8.1a7.4 7.4 0 0 1 10.4 0"/></g><path d="M32 10.7a3.6 3.6 0 0 1 5.2 0l-2.6 2.6z"/><rect x="50.8" y="1.2" width="24" height="12" rx="3.8" fill="none" stroke="${ink}" stroke-opacity=".4"/><rect x="52.5" y="2.9" width="18" height="8.6" rx="2.4"/><path d="M76.3 5.2v4a2.2 2.2 0 0 0 0-4z" fill-opacity=".45"/></g>`);
+      if (ios) parts.push(`<rect x="${w / 2 - 67}" y="${h - 13}" width="134" height="5" rx="2.5"/>`);
+      else parts.push(`<g fill="none" stroke="${ink}" stroke-opacity=".75" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M${w * 0.22 - 6} ${h - 31}v14m6-14v14m6-14v14"/><rect x="${w / 2 - 7}" y="${h - 31}" width="14" height="14" rx="4"/><path d="m${w * 0.78 + 4} ${h - 31}-7 7 7 7"/></g>`);
+      document.body.insertAdjacentHTML('beforeend', `<svg id="ui-shots-bars" width="${w}" height="${h}" fill="${ink}" style="position:fixed;inset:0;z-index:2147483647;pointer-events:none;font-family:system-ui">${parts.join('')}</svg>`);
     },
-    { name: device, d: DEVICES[device], card, dark, cardTop: IOS_CARD_TOP },
+    { ios: device === 'ios', w: DEVICES[device].width, h: DEVICES[device].height, top: DEVICES[device].top, dark },
   );
 
 /** 장면 하나를 찍는다 */
-async function shoot(browser, base, device, scene, iosCards) {
+async function shoot(browser, base, device, scene) {
   const d = DEVICES[device];
   const errors = [];
   const files = [];
@@ -167,14 +165,11 @@ async function shoot(browser, base, device, scene, iosCards) {
       errors.push(`밖으로 요청: ${route.request().url().slice(0, 120)}`);
       return route.abort();
     });
-    // 머리말의 뒤로 가기 그림 — 웹 빌드에는 안드로이드 화살표만 들어 있다
-    if (device === 'ios') await context.route(/\/back-icon\.\w+\.png/, (route) => route.fulfill({ path: path.join(ROOT, 'node_modules/expo-router/assets/react-navigation/elements/back-icon@4x.ios.png') }));
     const page = await context.newPage();
     page.on('pageerror', (e) => errors.push(`화면 오류: ${e.message}`));
     page.on('console', (m) => m.type() === 'error' && !HARMLESS.some((re) => re.test(m.text())) && errors.push(`콘솔 오류: ${m.text().slice(0, 300)}`));
     const cdp = await context.newCDPSession(page);
-    const insets = (top) => cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { top, bottom: d.bottom, left: 0, right: 0 } });
-    await insets(d.top);
+    await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: d.top, bottom: d.bottom, left: 0, right: 0 } });
 
     // 장면을 채운 뒤 그 화면 주소로 한 번 다시 열린다 (src/lab/start.ts)
     await page.goto(`${base}/?${new URLSearchParams({ lab: scene.name, os: device })}`, { waitUntil: 'commit' });
@@ -190,19 +185,12 @@ async function shoot(browser, base, device, scene, iosCards) {
       await act(page, step);
       await settle(page);
     }
-    // 아이폰의 카드 화면이면 위 여백을 카드 시작 자리로 바꾼다
-    const at = new URL(page.url()).pathname;
-    const card = device === 'ios' && iosCards.some((route) => new RegExp(`^/${route.replace(/\[\w+\]/g, '[^/]+')}$`).test(at));
-    if (card) {
-      await insets(IOS_CARD_TOP);
-      await settle(page);
-    }
     if (scene.scroll) {
       await scrollToText(page, scene.scroll);
       await settle(page);
     }
     const snap = async (suffix) => {
-      await drawSystemBars(page, device, { card, dark: scene.scheme === 'dark' });
+      await drawSystemBars(page, device, scene.scheme === 'dark');
       const file = `${device}/${scene.name}${suffix}.png`;
       await page.screenshot({ path: path.join(out, file) });
       files.push(file);
@@ -271,7 +259,7 @@ async function main() {
       Array.from({ length: Math.min(4, os.cpus().length) }, async () => {
         for (let job = queue.shift(); job; job = queue.shift()) {
           const [index, { scene, device }] = job;
-          results[index] = await shoot(browsers[device], base, device, scene, lab.iosCards);
+          results[index] = await shoot(browsers[device], base, device, scene);
           const { errors, files, seconds } = results[index];
           console.log(`${errors.length ? '실패' : '찍음'} ${device} ${scene.name} (${files.length}장, ${seconds}초)${errors.map((e) => `\n    ${e}`).join('')}`);
         }

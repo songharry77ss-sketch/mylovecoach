@@ -50,8 +50,10 @@ export interface LabScenario {
   scroll?: string;
 }
 
-/** 아이폰에서 카드로 올라오는 화면 (app/_layout.tsx 의 presentation: 'modal') — 촬영 도구가 카드 위 모양을 그린다 */
+/** 아이폰에서 카드로 올라오는 화면 (app/_layout.tsx 의 presentation: 'modal') */
 export const IOS_CARDS = ['crush/new', 'crush/[id]/edit', 'practice/custom', 'quick', 'paywall', 'signup'];
+/** 이 주소가 카드 화면인가 — 촬영 도구가 카드 위 모양을 그린다 */
+export const isIosCard = (path: string) => IOS_CARDS.some((route) => new RegExp(`^/${route.replace(/\[\w+\]/g, '[^/]+')}$`).test(path));
 
 const now = Date.now();
 const today = dayKey(now);
@@ -178,6 +180,7 @@ const LIST: LabScenario[] = [
   // ── 홈·탐색·마이 ───────────────────────────
   { name: 'home-new', title: '홈 — 처음 (비회원 무료 1회)', route: '/' },
   { name: 'home', title: '홈 — 세 사람과 상담 중', route: '/', state: { ...MEMBER, ...NAMED, ...threeRooms } },
+  { name: 'crush-new', title: '새 채팅방', route: '/crush/new' },
   { name: 'home-who', title: '홈 — 누구와의 대화예요?', route: '/', state: { ...MEMBER, ...NAMED, ...threeRooms }, steps: [{ tap: '캡처 없이 상황만 적기' }] },
   { name: 'home-update', title: '홈 — 새 버전 안내', route: '/', state: { ...MEMBER, ...NAMED, ...threeRooms, appUpdate: { latest: '1.7.0', required: false, notes: ['답장이 더 짧고 자연스러워졌어요', '대화방이 더 빨리 열려요'] } }, steps: [{ see: '새로워진' }] },
   { name: 'profile-quick', title: '가입 직후 — 나를 알려 주세요', route: '/', state: { ...MEMBER, ...threeRooms, profileAskedAt: null }, steps: [{ see: '나에게 꼭 맞는 코칭을' }] },

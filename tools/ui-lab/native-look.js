@@ -13,21 +13,18 @@ const ROOT = path.resolve(__dirname, '..', '..');
 const LOOK = /^src\/(app\/(?!_layout\.|auth\/|kkti\/)|components\/(?!ui\/screen\.|fx\/intro-splash\.)|lib\/billing\/coupon\.ts$|lib\/auth\.ts$|lab\/start\.ts$)/;
 /** 「웹이면」 갈래까지 앱 쪽으로 보낼 파일 — 웹에서만 답장을 가리거나(대화방) 줄을 더 보여 준다(계정). 다른 파일의 「웹이면」은 웹 그림을 맞추는 코드라 그대로 둔다 */
 const NOT_WEB = /^src\/app\/(crush\/\[id\]\/index|settings\/account)\.tsx$/;
-/** expo-router 가 웹에서 그리는 화면 머리말 — 앱은 시스템 머리말이라 높이·제목 자리·뒤로 가기 모양이 다르다 */
-const HEADER = /\/expo-router\/build\/react-navigation\/elements\/Header\/(Header|HeaderBackButton|HeaderIcon|getDefaultHeaderHeight)\.js$/;
-/** 시스템 머리말의 크기 — 안드로이드 높이(expo-router 의 웹 머리말은 64 로 짐작한다)와, 앱이 정하지 않아도 시스템이 두는 오른쪽 여백 */
-const ANDROID_HEADER = 56;
-const HEADER_END = 16;
+/** expo-router 가 웹에서 화면을 쌓는 파일 — 앱의 머리말은 시스템이 그려서 높이·단추·제목 자리가 다르다. 실험실 머리말을 끼운다 */
+const STACK = /\/expo-router\/build\/react-navigation\/native-stack\/views\/NativeStackView\.js$/;
+const LAB_HEADER = path.join(ROOT, 'src/lab/native-header');
 
 /** 웹에 없는 부품을 같은 모양으로 그린 것으로 바꾼다 */
-const STAND_INS = { 'expo-apple-authentication': '@/lab/apple-sign-in' };
+const STAND_INS = { 'expo-apple-authentication': '@/lab/apple-sign-in', 'expo-glass-effect': '@/lab/glass' };
 
 /** 지금 흉내 내는 기기 — 화면 주소가 바뀌기 전에 처음 읽는 모듈이 정해 둔다 */
 const OS = "(globalThis.__UI_LAB_OS__ ||= new URLSearchParams(location.search).get('os') || 'web')";
 
 module.exports = ({ template, types: t }) => {
   const os = template.expression(OS, { placeholderPattern: false });
-  const pick = template.expression(`((map, os) => (os in map ? map[os] : map.default))(%%choices%%, ${OS})`);
   /** Platform 이거나 (이미 바뀐 코드의) react_native_1.Platform */
   const isPlatform = (node) => t.isIdentifier(node, { name: 'Platform' }) || t.isIdentifier(node.property, { name: 'Platform' });
   const isMember = (node, name) => !node.computed && t.isIdentifier(node.property, { name });
@@ -43,12 +40,24 @@ module.exports = ({ template, types: t }) => {
     visitor: {
       // 다른 플러그인이 Platform.OS 를 'web' 으로 박아 넣기 전에 파일 전체를 먼저 훑는다
       Program(program, { filename, file }) {
-        const name = path.relative(ROOT, path.resolve(ROOT, filename)).split(path.sep).join('/');
-        const header = HEADER.test(name);
-        if (!header && !LOOK.test(name)) return;
+        const at = path.resolve(ROOT, filename);
+        const name = path.relative(ROOT, at).split(path.sep).join('/');
+        if (STACK.test(name)) {
+          const header = t.stringLiteral(path.relative(path.dirname(at), LAB_HEADER).split(path.sep).join('/'));
+          program.traverse({
+            MemberExpression({ node }) {
+              if (isMember(node, 'Header') && t.isIdentifier(node.object, { name: 'elements_1' })) node.object = t.callExpression(t.identifier('require'), [header]);
+            },
+          });
+        }
+        if (!LOOK.test(name)) return;
         program.traverse({
           ImportDeclaration({ node }) {
             if (STAND_INS[node.source.value]) node.source = t.stringLiteral(STAND_INS[node.source.value]);
+          },
+          CallExpression({ node }) {
+            const [from] = node.arguments;
+            if (t.isIdentifier(node.callee, { name: 'require' }) && STAND_INS[from?.value]) node.arguments = [t.stringLiteral(STAND_INS[from.value])];
           },
           MemberExpression(member) {
             const { node, parent } = member;
@@ -56,21 +65,7 @@ module.exports = ({ template, types: t }) => {
               const compared = t.isBinaryExpression(parent) && [parent.left, parent.right].some((side) => t.isStringLiteral(side, { value: 'web' }));
               if ((compared && !NOT_WEB.test(name)) || opensOverlay(member, file.code)) return;
               member.replaceWith(os());
-            } else if (header && isMember(node, 'EXPO_OS')) member.replaceWith(os());
-          },
-          CallExpression(call) {
-            if (name.endsWith('/HeaderBackButton.js') && t.isMemberExpression(call.node.callee) && isMember(call.node.callee, 'select') && isPlatform(call.node.callee.object)) {
-              call.replaceWith(pick({ choices: call.node.arguments[0] }));
             }
-          },
-          NumericLiteral({ node }) {
-            if (name.endsWith('/getDefaultHeaderHeight.js') && node.value === 64) node.value = ANDROID_HEADER;
-          },
-          ObjectProperty({ node }) {
-            if (!name.endsWith('/Header.js')) return;
-            if (t.isIdentifier(node.key, { name: 'marginEnd' })) node.value = t.binaryExpression('+', node.value, t.numericLiteral(HEADER_END));
-            // 긴 제목이 오른쪽 버튼을 덮지 않고 왼쪽으로 밀리게 — 양쪽 칸이 버튼 폭보다 좁아지지 않는다
-            if (t.isIdentifier(node.key, { name: 'expand' })) node.value.properties.push(t.objectProperty(t.identifier('minWidth'), t.stringLiteral('max-content')));
           },
         });
       },

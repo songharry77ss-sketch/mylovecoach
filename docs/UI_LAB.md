@@ -58,7 +58,7 @@ gh run download <실행 번호> -n ui-shots -D <폴더>/shots         # 장면�
 - **스위치**: 빌드 변수 `EXPO_PUBLIC_UI_LAB=1`. 보통 빌드에서는 비교가 번들을 만들 때 거짓으로 정해져 `src/lab` 이 통째로 빠진다 — `ui-shots.yml` 의 「보통 빌드에 실험실 코드가 없는지」가 매번 실제 번들로 확인하고, `ui-lab.test.ts` 가 다른 파일이 `src/lab` 을 불러오지 못하게 막는다.
 - **장면 열기**: 주소 `/?lab=<장면>&os=ios` 로 열면 저장소를 채우고 그 화면 주소로 한 번 다시 연다 — 앱을 껐다 켠 것과 같은 길을 지난다(`src/lab/start.ts`).
 - **앱에 끼운 자리는 둘**: `app/_layout.tsx` 첫 줄의 `@/lab/boot`(앱에서는 빈 파일)와 `lib/billing/iap.web.ts` 의 가짜 스토어.
-- **앱 모양**: 웹 빌드는 `Platform.OS` 가 `web` 이라 스토어 이름·Apple 로그인·쿠폰 줄·탭 바 높이가 앱과 다르다. 실험실 빌드만 `tools/ui-lab/native-look.js` 로 화면 코드의 값을 아이폰·안드로이드로 바꾼다. 아이폰 카드 화면(결제·가입)의 위 모양, 시계·홈 막대·버튼 3개는 `tools/ui-shots.mjs` 가 그린다.
+- **앱 모양**: 웹 빌드는 `Platform.OS` 가 `web` 이라 스토어 이름·Apple 로그인·쿠폰 줄·탭 바 높이가 앱과 다르다. 실험실 빌드만 `tools/ui-lab/native-look.js` 가 화면 코드의 값을 아이폰·안드로이드로 바꾸고, 시스템이 그리는 부품 셋(화면 머리말 `native-header.tsx`·아이폰 유리 `glass.tsx`·Apple 로그인 버튼 `apple-sign-in.tsx`)을 `src/lab` 의 것으로 끼운다. 아이폰 카드 화면(결제·가입)의 위 모양, 시계·홈 막대·버튼 3개는 `tools/ui-shots.mjs` 가 그린다.
 
 ## 실제 앱과 다른 점
 
