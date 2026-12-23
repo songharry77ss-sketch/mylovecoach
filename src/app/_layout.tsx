@@ -1,3 +1,6 @@
+// 화면 실험실(docs/UI_LAB.md) — 저장소·언어를 읽는 다른 모듈보다 먼저. 앱과 보통 웹 빌드에서는 빈 파일이다
+import '@/lab/boot';
+
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider, usePathname } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
@@ -6,6 +9,7 @@ import { AppState, Platform, StyleSheet, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { useGoodwillNotice } from '@/components/billing/use-goodwill-notice';
 import { AiConsentHost } from '@/components/coach/ai-consent-sheet';
 import { CelebrationProvider } from '@/components/fx/celebration';
 import { IntroSplash } from '@/components/fx/intro-splash';
@@ -61,8 +65,6 @@ const analyticsIdentity = (s: StoreState, ready: boolean) => ({
   contentConsent: s.contentConsent === true,
   deletionPending: isFullDeletion(s.pendingDeletion),
   contentDeletionPending: s.pendingDeletion != null,
-  // A/B 「처음 5분 무제한」 — 실험 전부터 쓰던 기기(na)는 붙이지 않는다
-  experiment: s.introArm === 'na' ? null : `free5:${s.introArm}`,
 });
 
 // 데모 웹 빌드가 임의의 경로(예: 호스팅 페이지 하위 경로)에서 열려도 라우터가 '/'에서 시작하도록 합니다.
@@ -187,8 +189,8 @@ export default function RootLayout() {
     let alive = true;
     initBilling({
       onPremium: (premium) => useAppStore.getState().setPremium(premium),
-      onConsumable: (plan, transactionId) => {
-        if (useAppStore.getState().grantConsumable(plan, transactionId)) haptic.celebrate();
+      onConsumable: (plan, transactionId, boughtAt) => {
+        if (useAppStore.getState().grantConsumable(plan, transactionId, boughtAt)) haptic.celebrate();
       },
     })
       .then((result) => {
@@ -229,6 +231,8 @@ export default function RootLayout() {
     });
     return () => listener.subscription.unsubscribe();
   }, [hydrated]);
+
+  useGoodwillNotice(hydrated && introDone);
 
   const navTheme = {
     ...(scheme === 'dark' ? DarkTheme : DefaultTheme),
@@ -271,7 +275,7 @@ export default function RootLayout() {
               <Stack.Screen name="crush/new" options={{ title: L('새 채팅방', 'New chat'), presentation: 'modal', ...ANDROID_MODAL }} />
               <Stack.Screen name="crush/[id]/index" options={{ title: '' }} />
               <Stack.Screen name="crush/[id]/edit" options={{ title: L('상대 정보 수정', 'Edit their info'), presentation: 'modal', ...ANDROID_MODAL }} />
-              <Stack.Screen name="crush/[id]/report" options={{ title: L('상대 분석 보고서', 'Crush report') }} />
+              <Stack.Screen name="crush/[id]/report" options={{ title: L('속마음 결과서', 'Deep report') }} />
               <Stack.Screen name="practice/[id]" options={{ title: '' }} />
               <Stack.Screen name="practice/custom" options={{ title: L('연습 상대 만들기', 'Create a practice match'), presentation: 'modal', ...ANDROID_MODAL }} />
               <Stack.Screen name="mind" options={{ title: L('속마음 풀이', 'Read their mind') }} />
@@ -289,8 +293,8 @@ export default function RootLayout() {
               <Stack.Screen name="settings/help" options={{ title: L('도움말·정보', 'Help & info'), headerShown: false }} />
               <Stack.Screen name="coupon" options={{ title: L('쿠폰 코드', 'Coupon code'), headerShown: false }} />
               <Stack.Screen name="paywall" options={{ headerShown: false, presentation: 'modal', ...ANDROID_MODAL }} />
-              {/* 무료를 다 써서 막힌 순간 아래에서 올라오는 타임어택 특가 시트 (lib/billing/paywall-route) */}
-              <Stack.Screen name="sale" options={{ headerShown: false, presentation: 'transparentModal', animation: 'fade', contentStyle: { backgroundColor: 'transparent' } }} />
+              {/* 막힌 순간 보던 화면 위로 올라오는 결제 시트 (lib/billing/paywall-route) */}
+              <Stack.Screen name="unlock" options={{ headerShown: false, presentation: 'transparentModal', animation: 'fade', contentStyle: { backgroundColor: 'transparent' } }} />
               <Stack.Screen name="signup" options={{ headerShown: false, presentation: 'modal', ...ANDROID_MODAL }} />
               <Stack.Screen name="auth/callback" options={{ headerShown: false }} />
               <Stack.Screen name="+not-found" options={{ title: L('페이지를 찾을 수 없어요', 'Page not found') }} />

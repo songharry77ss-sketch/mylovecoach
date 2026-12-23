@@ -1,9 +1,10 @@
+import { AppleAuthenticationButton } from 'expo-apple-authentication';
 import { act } from 'react';
 import { create, type ReactTestRenderer } from 'react-test-renderer';
-import { Linking, Platform } from 'react-native';
+import { Linking, Platform, StyleSheet } from 'react-native';
 
-import { SignupCard } from '@/components/auth/signup-card';
-import { AuthCancelled, signInWithGoogle, type LinkResult } from '@/lib/auth';
+import { SignupButtons, SignupCard, SignupStrip } from '@/components/auth/signup-card';
+import { appleSignInAvailable, AuthCancelled, signInWithGoogle, signInWithKakao, type LinkResult } from '@/lib/auth';
 import { APP_CONFIG } from '@/lib/config';
 
 jest.mock('@/lib/auth', () => ({
@@ -13,6 +14,7 @@ jest.mock('@/lib/auth', () => ({
   signInWithGoogle: jest.fn(),
   signInWithKakao: jest.fn(),
 }));
+jest.mock('expo-apple-authentication', () => ({ AppleAuthenticationButton: () => null, AppleAuthenticationButtonType: { CONTINUE: 1 }, AppleAuthenticationButtonStyle: { WHITE: 0, BLACK: 2 } }));
 jest.mock('@/lib/haptics', () => ({ haptic: { tap: jest.fn() } }));
 jest.mock('expo-font', () => ({ useFonts: () => [true, null], isLoaded: () => true, loadAsync: jest.fn() }));
 
@@ -88,4 +90,42 @@ it('웹 약관은 키보드와 새 탭 메뉴로 열 수 있는 실제 링크다
   } finally {
     Object.defineProperty(Platform, 'OS', { configurable: true, value: previous });
   }
+});
+
+describe('결제 시트·결제 화면의 가입 버튼 (1.7.0)', () => {
+  const show = async (element: React.ReactElement, apple: boolean) => {
+    (appleSignInAvailable as jest.Mock).mockResolvedValue(apple);
+    await act(async () => tree.unmount());
+    await act(async () => {
+      tree = create(element);
+    });
+  };
+  const height = (label: string) => StyleSheet.flatten(tree.root.findAll((n) => n.props.accessibilityLabel === label && n.props.style && typeof n.props.style !== 'function')[0]?.props.style)?.height;
+
+  it('한국어판 시트 — 아이폰은 Apple·카카오, 안드로이드는 Google·카카오가 같은 크기', async () => {
+    await show(<SignupButtons onDone={onDone} />, true);
+    expect(StyleSheet.flatten(tree.root.findByType(AppleAuthenticationButton).props.style).height).toBe(54);
+    expect(height('카카오로 시작하기')).toBe(54);
+    // 남는 Google 은 글자로 — 그래도 누를 수 있다
+    expect(tree.root.findAllByProps({ accessibilityLabel: 'Google로 계속하기' })).toHaveLength(0);
+    const text = tree.root.findAll((n) => typeof n.props.onPress === 'function' && n.findAll((c) => c.props.children === 'Google로 계속하기').length > 0);
+    await act(async () => text[text.length - 1].props.onPress());
+    expect(google).toHaveBeenCalledTimes(1);
+    expect(onDone).toHaveBeenCalledWith(linked);
+
+    await show(<SignupButtons onDone={onDone} />, false);
+    expect(tree.root.findAllByType(AppleAuthenticationButton)).toHaveLength(0);
+    expect(height('Google로 계속하기')).toBe(54);
+    expect(height('카카오로 시작하기')).toBe(54);
+  });
+
+  it('화면을 닫은 뒤에 가입이 끝나도 결과를 넘긴다 (시트가 답을 열어야 한다)', async () => {
+    let complete!: (value: LinkResult) => void;
+    (signInWithKakao as jest.Mock).mockImplementationOnce(() => new Promise<LinkResult>((resolve) => { complete = resolve; }));
+    await show(<SignupStrip onDone={onDone} />, false);
+    await act(async () => void tree.root.findAll((n) => n.props.accessibilityLabel === '카카오로 시작하기' && typeof n.props.onPress === 'function')[0].props.onPress());
+    await act(async () => tree.unmount());
+    await act(async () => complete(linked));
+    expect(onDone).toHaveBeenCalledWith(linked);
+  });
 });

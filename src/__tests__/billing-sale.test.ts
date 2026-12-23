@@ -9,7 +9,7 @@ import { eventLine } from '../../api/_funnel-alert';
 import { formatRevenue, listPriceKrw, planLabel, planOf, storeAlertText, sumRevenue } from '../../api/_store';
 import { DAY_PASS_MS, DAY_SALE_PRICE_KRW, DAY_SALE_PRODUCT_ID, PRODUCT_IDS, isConsumablePlan, isSaleProduct, planOfProduct, premiumPlanOfProduct } from '@/lib/billing/plans';
 import { EMPTY_WALLET, formatPassEnd, grantConsumable, passEndIfBoughtNow } from '@/lib/billing/quota';
-import { SALE_COOLDOWN_MS, SALE_WINDOW_MS, isSaleActive, priceNumber, saleAudience, saleOffer, saleWindow, shouldStartSale } from '@/lib/billing/sale';
+import { SALE_COOLDOWN_MS, SALE_WINDOW_MS, isSaleActive, priceNumber, saleOffer, saleWindow, shouldStartSale } from '@/lib/billing/sale';
 
 const MIN = 60 * 1000;
 const DAY = 24 * 60 * MIN;
@@ -48,11 +48,6 @@ describe('세일 시간 규칙', () => {
     expect(saleWindow(T, T - 10 * MIN)).toMatchObject({ phase: 'cooldown', remainingMs: 0 });
     for (const now of [T, T + 1, T + 9 * MIN]) expect(saleWindow(T, now).remainingMs).toBeLessThanOrEqual(10 * MIN);
   });
-
-  it('이미 무제한인 사람(프리미엄·팀원·하루 이용권 이용 중)에게는 세일을 열지 않는다', () => {
-    expect(['premium', 'team', 'pass'].map((k) => saleAudience(k as never))).toEqual([false, false, false]);
-    expect(['trial', 'daily', 'bonus', 'credits', 'exhausted'].map((k) => saleAudience(k as never))).toEqual([true, true, true, true, true]);
-  });
 });
 
 describe('세일 상품 묶음 — 스토어가 둘 다 확인하고 특가가 정말 쌀 때만', () => {
@@ -60,8 +55,8 @@ describe('세일 상품 묶음 — 스토어가 둘 다 확인하고 특가가 �
   const sale = { plan: 'day', productId: DAY_SALE_PRODUCT_ID, displayPrice: '₩1,900', available: true, price: 1900, currency: 'KRW', sale: true };
   const lifetime = { plan: 'lifetime', productId: PRODUCT_IDS.lifetime, displayPrice: '₩29,800', available: true };
 
-  it('둘 다 있으면 정가·특가·할인율(내림)', () => {
-    expect(saleOffer([regular, lifetime, sale])).toEqual({ regular, sale, percent: 29 });
+  it('둘 다 있으면 정가·특가', () => {
+    expect(saleOffer([regular, lifetime, sale])).toEqual({ regular, sale });
   });
 
   it('특가 상품이 스토어에 없거나 확인되지 않으면 없음', () => {
@@ -88,7 +83,7 @@ describe('세일 상품 묶음 — 스토어가 둘 다 확인하고 특가가 �
   it('숫자 가격이 없으면 원화 표시 가격에서 읽는다', () => {
     expect(priceNumber({ price: null, displayPrice: '₩2,700' })).toBe(2700);
     expect(priceNumber({ price: undefined, displayPrice: '$1.99' })).toBeNull();
-    expect(saleOffer([{ ...regular, price: null }, { ...sale, price: null }])?.percent).toBe(29);
+    expect(saleOffer([{ ...regular, price: null }, { ...sale, price: null }])).not.toBeNull();
   });
 });
 
@@ -151,10 +146,9 @@ it('어제 리포트는 정가 하루 이용권과 특가를 따로 센다', () 
       { store: 'google', kind: 'purchase', plan: 'day', product_id: PRODUCT_IDS.day, amount: 2700, currency: 'KRW' },
       { store: 'google', kind: 'purchase', plan: 'day', product_id: DAY_SALE_PRODUCT_ID, amount: 1900, currency: 'KRW' },
     ],
-    launches: 1,
-    coaching: 1,
-    paywall: 1,
-    checkout: 1,
+    totals: [],
+    funnel: null,
+    more: [],
   });
   expect(text).toContain(' · Android 하루 이용권 ₩2,700 (1건)');
   expect(text).toContain(' · Android 하루 이용권 특가 ₩1,900 (1건)');
@@ -171,6 +165,7 @@ describe('금액을 모르는 결제 (가격을 정하기 전의 Android 특가)
     expect(formatRevenue(r)).toBe('₩2,700 + 금액 미정 2건');
     expect(formatRevenue(sumRevenue([{ amount: null, currency: null }]))).toBe('금액 미정');
     expect(formatRevenue(sumRevenue([{ amount: '9900', currency: 'KRW' }, { amount: 1.99, currency: 'USD' }]))).toBe('₩9,900 + USD 1.99');
+    expect(formatRevenue(sumRevenue([{ amount: 0.99, currency: 'USD' }]))).toBe('USD 0.99');
     expect(formatRevenue(sumRevenue([]))).toBe('₩0');
   });
 
@@ -184,10 +179,9 @@ describe('금액을 모르는 결제 (가격을 정하기 전의 Android 특가)
         { store: 'google', kind: 'purchase', plan: 'day', product_id: PRODUCT_IDS.day, amount: 2700, currency: 'KRW' },
         { store: 'google', kind: 'purchase', plan: 'day', product_id: DAY_SALE_PRODUCT_ID, amount: null, currency: null },
       ],
-      launches: 1,
-      coaching: 1,
-      paywall: 1,
-      checkout: 1,
+      totals: [],
+      funnel: null,
+      more: [],
     });
     expect(text).toContain('💰 매출 ₩2,700 + 금액 미정 1건 (2건)');
     expect(text).toContain(' · Android 하루 이용권 특가 금액 미정 (1건)');

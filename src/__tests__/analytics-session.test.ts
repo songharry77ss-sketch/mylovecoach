@@ -62,6 +62,8 @@ describe('기본 이용 기록 (선택 동의 없이 만 14세 이상)', () => {
     expect(BASIC_LOG_VERSION).toBe(3);
     expect(body.consentVersion).toBe(BASIC_LOG_VERSION);
     expect(body.events.map((e) => e.name)).toEqual(expect.arrayContaining(['app_open', '/(tabs)']));
+    // 앱 언어 — 어제 리포트가 한국어·외국어 이용자를 나눠 센다 (시험은 늘 한국어)
+    expect(body.events.find((e) => e.name === 'app_open')?.props).toMatchObject({ lang: 'ko' });
     expect(body.user).toEqual({ gender: 'female', age: 25, mbti: null, defaultTone: 'natural' });
     expect(body.user).not.toHaveProperty('name');
   });
@@ -120,7 +122,7 @@ describe('세션', () => {
     expect(next.sessionId).not.toBe(sessionId);
     expect(next.sessionStartedAt).toBe(T0 + 10 * MIN + SESSION_GAP_MS + MIN);
     flushAnalytics(false);
-    expect(lastSent().events.some((e) => e.name === 'app_open' && e.props?.resume === true)).toBe(true);
+    expect(lastSent().events.some((e) => e.name === 'app_open' && e.props?.resume === true && e.props.lang === 'ko')).toBe(true);
   });
 });
 

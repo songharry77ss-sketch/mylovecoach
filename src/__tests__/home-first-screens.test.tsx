@@ -1,18 +1,23 @@
 /**
- * 첫 화면·홈 (11/12 회의 반영)
- * - 「이렇게 나와요」 예시 상대는 이용자의 이성 — 남성·모름 「민지 누나」, 여성 「준호 선배」, 기타는 호칭 없이 이름만 (1번)
+ * 첫 화면·홈
+ * - 결과 예시 카드: 실제 답에서 나올 수 있는 숫자만, 누가 봐도 맞게 호칭 없이
+ * - 「답이 왔어요?」 카드: 코칭받고 다시 온 사람에게 그 대화부터 (1.7.0)
  * - 사용법 안내 첫 장의 「이런 기능도 있어요」 연애 연습 소개 — 아직 못 본 이용자에게만 (3번)
  * - 홈의 남은 무료 표시: A/B 「처음 5분 무제한」 체험 중이면 1초마다 줄어드는 남은 시간, 끝나면 원래 남은 횟수로
  */
 import { act } from 'react';
-import { Text } from 'react-native';
+import { AppState, Text } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { create, type ReactTestInstance, type ReactTestRenderer } from 'react-test-renderer';
 
 import HomeScreen, { introClock } from '@/app/(tabs)/index';
 import Welcome from '@/app/welcome';
-import { demoPartner } from '@/components/fx/demo-reel';
+import { DEMO } from '@/components/fx/demo-reel';
+import { track } from '@/lib/analytics';
 import { INTRO_FREE_MS } from '@/lib/billing/plans';
+import { scoreFromSignals } from '@/lib/coach-schema';
+import { pickImage } from '@/lib/images';
+import type { ChatMessage } from '@/lib/types';
 import { useAppStore } from '@/store/app-store';
 
 jest.mock('@react-native-async-storage/async-storage', () => {
@@ -31,7 +36,9 @@ jest.mock('@/lib/config', () => ({
   APP_CONFIG: { apiUrl: 'https://api.example', apiSameOrigin: false, apiToken: '', supportEmail: 'contact@craving.win', privacyUrl: 'https://site.example/privacy.html', termsUrl: 'https://site.example/terms.html' },
 }));
 const mockRouter = { push: jest.fn(), replace: jest.fn(), back: jest.fn(), canGoBack: () => true };
-jest.mock('expo-router', () => ({ useRouter: () => mockRouter, useLocalSearchParams: () => ({}), useFocusEffect: () => {}, useIsFocused: () => true }));
+/** 홈이 지금 보이는 화면인지 (다른 화면이 위에 있으면 false) */
+let mockFocused = true;
+jest.mock('expo-router', () => ({ useRouter: () => mockRouter, useLocalSearchParams: () => ({}), useFocusEffect: () => {}, useIsFocused: () => mockFocused }));
 // Reanimated 는 바로 끝나는 흉내로 (consent-screens.test.tsx 와 같은 방식)
 jest.mock('react-native-reanimated', () => {
   const RN = jest.requireActual('react-native');
@@ -79,8 +86,6 @@ jest.mock('@/components/ui/button', () => {
       createElement(RNText, { accessibilityRole: 'button', accessibilityState: { disabled: Boolean(disabled) }, onPress: disabled ? undefined : onPress }, title),
   };
 });
-// 영상 자체는 그리지 않고, 상대를 고르는 demoPartner 만 그대로 쓴다
-jest.mock('@/components/fx/demo-reel', () => ({ ...jest.requireActual('@/components/fx/demo-reel'), DemoReel: () => null }));
 jest.mock('@/components/ui/toast', () => ({ useToast: () => ({ show: jest.fn() }) }));
 jest.mock('@/lib/haptics', () => ({ haptic: new Proxy({}, { get: () => () => {} }), setHapticsEnabled: () => {} }));
 jest.mock('@/lib/analytics', () => ({ track: jest.fn() }));
@@ -109,8 +114,9 @@ beforeAll(async () => {
 
 beforeEach(() => {
   jest.clearAllMocks();
+  mockFocused = true;
   useAppStore.getState().resetAll();
-  useAppStore.setState({ hydrated: true, pendingDeletion: null, user: null, crushes: {}, onboardingSeen: false, guideSeen: null, termsAgreedAt: null, privacyNoticeSeen: 99, practiceEnabled: false, practiceDotSeen: false, introArm: 'off', introStartedAt: null });
+  useAppStore.setState({ hydrated: true, pendingDeletion: null, user: null, crushes: {}, onboardingSeen: false, guideSeen: null, termsAgreedAt: null, privacyNoticeSeen: 99, practiceEnabled: false, practiceDotSeen: false, introArm: 'off', introStartedAt: null, hidePreviews: false, returnClosedFor: null });
 });
 
 afterEach(() => {
@@ -119,33 +125,132 @@ afterEach(() => {
   jest.useRealTimers();
 });
 
-describe('「이렇게 나와요」 예시 상대 — 이용자의 이성', () => {
-  const SAME_SEX_FOR_MALE = ['형', '오빠', '선배'];
-  const SAME_SEX_FOR_FEMALE = ['언니', '누나'];
+const byLabel = (t: ReactTestRenderer, label: string) => t.root.findAll((n) => n.props.accessibilityLabel === label && typeof n.props.onPress === 'function')[0];
+function pressable(t: ReactTestRenderer, label: string): ReactTestInstance {
+  const found = t.root.findAll((n) => typeof n.props.onPress === 'function' && textOf(n).includes(label));
+  if (!found.length) throw new Error(`「${label}」 버튼이 없어요`);
+  return found[found.length - 1];
+}
 
-  it('남성·아직 모름이면 여성 상대 「민지 누나」 — 호칭 「누나」·존댓말을 읽는다', () => {
-    for (const g of ['male', undefined, null] as const) {
-      const p = demoPartner(g);
-      expect(p.title).toBe('민지 누나');
-      expect(p.thinking).toContain('호칭 「누나」');
-      expect(p.replies.some((r) => r.text.includes('누나'))).toBe(true);
-      for (const w of SAME_SEX_FOR_MALE) expect([p.title, p.thinking, ...p.replies.map((r) => r.text)].join(' ')).not.toContain(w);
+describe('결과 예시 카드', () => {
+  it('관심도는 실제 답에서 나올 수 있는 값이다 — 뚜렷한 관심 신호 둘', () => {
+    const good = { kind: 'good', quote: DEMO.message, why: '먼저 주말을 물었어요', weight: 2 } as const;
+    expect(scoreFromSignals([good, good])).toBe(DEMO.score);
+  });
+
+  it('성별을 묻기 전에 보이므로 호칭 없이 — 받은 말 → 코치 한마디 → 관심도 → 추천 답장 차례로 그린다', () => {
+    const t = mount(<HomeScreen />);
+    const shown = texts(t);
+    const order = [DEMO.message, DEMO.summary, '관심 있을 가능성', '추천', DEMO.reply].map((s) => shown.indexOf(s));
+    expect(order.every((at) => at >= 0)).toBe(true);
+    expect([...order].sort((x, y) => x - y)).toEqual(order);
+    for (const w of ['누나', '언니', '선배', '오빠', '형']) expect(Object.values(DEMO).join(' ')).not.toContain(w);
+    // 화면 읽기에는 한 문장으로
+    expect(labels(t)).toContain(`결과 예시. 「${DEMO.message}」에 관심 있을 가능성 ${DEMO.score}%, 추천 답장 「${DEMO.reply}」`);
+  });
+});
+
+describe('홈 — 「답이 왔어요?」 (코칭받고 다시 온 사람)', () => {
+  const HOUR = 60 * 60 * 1000;
+  /** 이만큼 전에 코칭받은 방 하나 */
+  const coached = (name: string, ago: number) => {
+    let id = '';
+    act(() => {
+      id = useAppStore.getState().addCrush({ name, gender: 'other', relationship: 'talking', style: [], notes: '' }).id;
+      const message: ChatMessage = {
+        id: `answer-${id}`,
+        crushId: id,
+        role: 'coach',
+        createdAt: Date.now() - ago,
+        analysis: { summary: '좋은 신호예요.', temperature: 'warm', interestScore: 60, insights: [], replies: [], nextStep: '', warnings: [] },
+      };
+      useAppStore.setState((s) => ({ messages: { ...s.messages, [id]: [message] } }));
+    });
+    return id;
+  };
+
+  it('이름과 언제 코칭받았는지를 보이고, 「왔어요」는 고른 캡처를 들고 그 방으로 바로 간다 (누구와의 대화인지 다시 묻지 않는다)', async () => {
+    const minsu = coached('민수', 3 * HOUR);
+    jest.mocked(pickImage).mockResolvedValueOnce({ uri: 'file:///reply.png', width: 1080, height: 2340 });
+    const t = mount(<HomeScreen />);
+    expect(texts(t)).toContain('민수님한테 답이 왔어요?');
+    expect(texts(t)).toContain('3시간 전에 코칭받은 대화예요');
+    expect(track).toHaveBeenCalledWith('home_return', { action: 'view' });
+    await act(async () => {
+      byLabel(t, '답이 왔어요, 캡처 올리기').props.onPress();
+    });
+    expect(texts(t)).not.toContain('누구와의 대화예요?');
+    expect(mockRouter.push).toHaveBeenCalledWith({ pathname: '/crush/[id]', params: { id: minsu, pendingImage: 'file:///reply.png', pendingWidth: '1080' } });
+    expect(track).toHaveBeenCalledWith('home_return', { action: 'capture' });
+  });
+
+  it('「아직이에요」는 그 방 입력창에 물어볼 말을 채워 둔다 — 보내지는 않는다', () => {
+    const minsu = coached('민수', 3 * HOUR);
+    const t = mount(<HomeScreen />);
+    act(() => pressable(t, '아직이에요').props.onPress());
+    expect(mockRouter.push).toHaveBeenCalledWith({ pathname: '/crush/[id]', params: { id: minsu, compose: '1', draft: '답장을 보냈는데 아직 답이 없어. 기다릴까, 한마디 더 할까?' } });
+    expect(track).toHaveBeenCalledWith('home_return', { action: 'waiting' });
+  });
+
+  it('닫으면 그 코칭에 대해서는 다시 묻지 않고, 새 코칭을 받으면 다시 묻는다', () => {
+    coached('민수', 3 * HOUR);
+    const t = mount(<HomeScreen />);
+    act(() => byLabel(t, '이 질문 닫기').props.onPress());
+    expect(texts(t)).not.toContain('답이 왔어요?');
+    expect(track).toHaveBeenCalledWith('home_return', { action: 'close' });
+    act(() => tree?.unmount());
+    expect(texts(mount(<HomeScreen />))).not.toContain('답이 왔어요?');
+    act(() => tree?.unmount());
+    coached('지은', 2 * HOUR + 1000);
+    expect(texts(mount(<HomeScreen />))).toContain('지은님한테 답이 왔어요?');
+  });
+
+  it('미리보기를 숨긴 사람과 이름을 모르는 상대에게는 이름 없이 묻는다', () => {
+    coached('민수', 3 * HOUR);
+    act(() => {
+      useAppStore.setState({ hidePreviews: true });
+    });
+    expect(texts(mount(<HomeScreen />))).toContain('그 뒤로 답이 왔어요?');
+    act(() => tree?.unmount());
+    act(() => {
+      useAppStore.setState({ hidePreviews: false, crushes: {}, messages: {} });
+    });
+    coached('상대', 3 * HOUR);
+    expect(texts(mount(<HomeScreen />))).toContain('그 뒤로 답이 왔어요?');
+  });
+
+  it('방금 코칭받았으면 묻지 않는다', () => {
+    coached('민수', HOUR);
+    expect(texts(mount(<HomeScreen />))).not.toContain('답이 왔어요?');
+  });
+
+  it('본 횟수는 카드를 실제로 본 코칭마다 한 번 — 대화방에 있는 채로 앱에 돌아왔을 때는 세지 않는다', () => {
+    const T0 = 1_900_000_000_000;
+    jest.useFakeTimers({ now: T0, doNotFake: ['setImmediate', 'nextTick', 'queueMicrotask'] });
+    let comeBack = () => {};
+    const appState = jest.spyOn(AppState, 'addEventListener').mockImplementation((_event, listener) => {
+      comeBack = () => listener('active');
+      return { remove: () => {} } as ReturnType<typeof AppState.addEventListener>;
+    });
+    const views = () => jest.mocked(track).mock.calls.filter(([name, props]) => name === 'home_return' && props?.action === 'view').length;
+    coached('민수', HOUR);
+    // 코칭받은 대화방을 연 채 앱을 나갔다가 두 시간 뒤에 돌아왔다
+    mockFocused = false;
+    const t = mount(<HomeScreen />);
+    act(() => {
+      jest.setSystemTime(T0 + 2 * HOUR);
+      comeBack();
+    });
+    expect(texts(t)).toContain('민수님한테 답이 왔어요?');
+    expect(views()).toBe(0);
+    // 홈으로 나오면 그때 한 번, 다른 화면에 다녀와도 그대로 한 번
+    for (const focused of [true, false, true]) {
+      mockFocused = focused;
+      act(() => t.update(<SafeAreaProvider initialMetrics={METRICS}>{<HomeScreen />}</SafeAreaProvider>));
     }
-  });
-
-  it('여성이면 남성 상대 「준호 선배」 — 동성 호칭(언니·누나)은 나오지 않는다', () => {
-    const p = demoPartner('female');
-    expect(p.title).toBe('준호 선배');
-    expect(p.thinking).toContain('호칭 「선배」');
-    expect(p.replies.some((r) => r.text.includes('선배'))).toBe(true);
-    for (const w of SAME_SEX_FOR_FEMALE) expect([p.title, p.thinking, ...p.replies.map((r) => r.text)].join(' ')).not.toContain(w);
-  });
-
-  it('기타면 호칭 없이 이름만', () => {
-    const p = demoPartner('other');
-    expect(p.title).toBe('지우');
-    expect(p.thinking).not.toContain('호칭');
-    for (const w of ['누나', '언니', '선배', '오빠', '형']) expect([p.title, ...p.replies.map((r) => r.text)].join(' ')).not.toContain(w);
+    expect(views()).toBe(1);
+    // 원래도 흉내라 되돌리면(mockRestore) 아무것도 돌려주지 않게 된다 — 다음 시험이 쓸 빈 구독을 남긴다
+    appState.mockImplementation(() => ({ remove: () => {} }) as ReturnType<typeof AppState.addEventListener>);
   });
 });
 

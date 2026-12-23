@@ -60,23 +60,26 @@ npx tsc --noEmit && npx eslint src --max-warnings=0 && npx jest
 
 ## 구조
 
-- `src/app/` — 화면 (expo-router). 처음 실행: 사용법 안내 `welcome.tsx`(표지 + 실제 앱 화면 4장 — 그림은 `assets/images/guide/step-*.png`, 자르기·강조 좌표는 `components/guide/guide-steps.ts`. 업데이트한 기존 이용자는 `guideSeen !== GUIDE_VERSION` 이면 `?from=update` 로 한 번, 마이 → 「사용법 다시 보기」는 `?from=my`) → 약관 → 「나에 대해」 `about-me.tsx`(코치가 한 가지씩 묻는 대화, 홈·마이에서 `?from=home|my` 로 다시 열면 끝나고 돌아감) → 첫 캡처 `start.tsx`(캡처 버튼 하나에 집중, 글로 적기는 접어 둠, 「둘러보기」로 홈). 채팅은 `crush/[id]/index.tsx`
-  - 탭: 홈 `(tabs)/index`(캡처·상황 적기 → 채팅방이 있으면 `components/coach/who-sheet.tsx` 「누구와의 대화예요?」) · 탐색 `(tabs)/tips`(연애팁 백서 — 고민 8개 → `tips/[topic]` 해답 화면, 묶음표 `lib/tips.ts` WORRIES · 더 해 볼 것(연애 연습·KKTI·비밀 상담) · 속마음 카드) · 마이 `(tabs)/my`(프로필·이용권·바로 쓰기 + 큰 주제 4줄 → `settings/account·app·data·help`). 연애 연습 `(tabs)/practice` 은 기본 숨김 — 마이·탐색에서 누르면 켜고 연다, 안 본 사람에게는 빨간 점(`practiceDotSeen`)
-  - 상대 분석 보고서 `crush/[id]/report`, 연습 대화 `practice/[id]`·`practice/custom`, 속마음 풀이 `mind`, 빠른 코칭 `quick`(플로팅 버블·`mylovecoach://quick` 이 여는 곳), KKTI 테스트 `kkti/`
-- `src/components/coach/` — 결과 카드(`analysis-card.tsx`), 답장 3가지 세로 비교(`reply-cards.tsx`), 누적 온도계(`heat-gauge.tsx`), 입력창(`composer.tsx`), 「센딧이 기억하는 이야기」 시트(`memory-sheet.tsx`)
+- `src/app/` — 화면 (expo-router). 처음 실행: 사용법 안내 `welcome.tsx`(표지 + 실제 앱 화면 4장 — 그림은 `assets/images/guide/step-*.png`, 자르기·강조 좌표는 `components/guide/guide-steps.ts`. 업데이트한 기존 이용자는 `guideSeen !== GUIDE_VERSION` 이면 `?from=update` 로 한 번, 마이 → 「사용법 다시 보기」는 `?from=my`) → 약관 → 「나에 대해」 `about-me.tsx`(코치가 한 가지씩 묻는 대화, 홈·마이에서 `?from=home|my` 로 다시 열면 끝나고 돌아감) → 첫 화면 `start.tsx`(결과 예시 `components/fx/demo-reel.tsx` + 같은 크기의 캡처·글 버튼. 글칸은 같은 화면에서 열리고, 사진 고르기를 취소해도 글칸으로 간다. 「먼저 둘러보기」로 홈). 채팅은 `crush/[id]/index.tsx`
+  - 탭: 홈 `(tabs)/index`(캡처·상황 적기 → 채팅방이 있으면 `components/coach/who-sheet.tsx` 「누구와의 대화예요?」. 마지막 코칭 뒤 2시간~14일이면 `lib/return-visit.ts` 가 「답이 왔어요?」 카드를 띄운다) · 탐색 `(tabs)/tips`(연애팁 백서 — 고민 8개 → `tips/[topic]` 해답 화면, 묶음표 `lib/tips.ts` WORRIES · 더 해 볼 것(연애 연습·KKTI·비밀 상담) · 속마음 카드) · 마이 `(tabs)/my`(프로필·이용권·바로 쓰기 + 큰 주제 4줄 → `settings/account·app·data·help`). 연애 연습 `(tabs)/practice` 은 기본 숨김 — 마이·탐색에서 누르면 켜고 연다, 안 본 사람에게는 빨간 점(`practiceDotSeen`)
+  - 속마음 결과서 `crush/[id]/report`(1.6.4 까지 「상대 분석 보고서」), 막힌 순간의 결제 시트 `unlock`, 이용권 전체 `paywall`, 연습 대화 `practice/[id]`·`practice/custom`, 속마음 풀이 `mind`, 빠른 코칭 `quick`(플로팅 버블·`mylovecoach://quick` 이 여는 곳), KKTI 테스트 `kkti/`
+- `src/components/coach/` — 답 카드(`analysis-card.tsx`: 요약 → 관심도 줄 `interest-card` → 답장 `reply-cards` → 다음 단계 → 접은 설명), 목록 끝 카드(`chat-tail.tsx`), 기다리는·못 읽은 말풍선(`pending-bubble`·`chat-notes`), 누적 온도계(`heat-gauge.tsx`), 입력창(`composer.tsx`), 「센딧이 기억하는 이야기」 시트(`memory-sheet.tsx`)
+  - 대화방에 무엇을 보일지(입력창 위 안내 줄 하나·목록 끝 카드 하나)는 `src/lib/chat-guide.ts` 만 고른다. 최근 답이 잠겼거나 상대가 거절했으면 다른 것을 권하지 않는다
+  - 잠긴 답(1.7.0, `locked-card.tsx`): 요약 첫 문장·추천 답장의 앞 두 어절만 보인다. **가린 글은 화면 코드·화면 읽기 라벨에 넘기지 않는다** — `src/lib/veil.ts` 가 낱말 길이만 남기고, `veil.tsx` 가 미리 흐려 둔 뜻 없는 그림(`assets/images/veil`, 만들기 `tools/brand/veil.py`)을 늘어놓는다
 - 기억: 대화방마다 `Crush.memory.facts`(최근 8줄). 코칭 응답의 `memory` 로 갱신해 다음 요청의 `crush.memory` 로 보낸다(비밀 상담·「다른 답장」 제외, 사용자가 지울 수 있음). 프롬프트 블록은 `coach-schema.ts`
-- 결제 루프(2026-11-17): A/B 「처음 5분 무제한」(새 기기 50%, `xp: free5:on|off` 로 기록·어제 리포트에 비교) → 무료 소진 시 회원은 타임어택 특가 팝업 `/sale` → 결제 뒤 이어 하기 → 하루 이용권 끝나기 1시간 전 1년권 안내. `docs/PAYMENT_LOOP.md`
-- 타임 세일: 하루 이용권 특가 상품 `mylovecoach.pass.day.sale` 이 두 스토어에 실제로 있을 때만 10분(7일에 한 번, 1.1.1 까지는 30분) 열린다 — 규칙 `src/lib/billing/sale.ts`, 절차 `docs/DAY_PASS_SALE.md`. 가짜 할인·되풀이 타이머 금지(표시광고법)
+- 결제 루프(1.7.0, 2026-12-23): 무료를 다 쓰면 하루 3번까지 답을 만들어 **가장 좋은 것을 잠가** 보여 주고(`lib/billing/preview.ts`), 답이 오면 결제 시트 `/unlock` 이 한 번 저절로 올라온다. 비회원은 가입(무료)이 큰 버튼, 가입 없이 사는 줄도 같이. 상대가 거절한 대화·못 읽은 캡처에는 잠금도 판매도 없고, AI 가 멈춘 동안에는 팔지 않는다(`lib/billing/outage.ts`). `docs/PAYMENT_LOOP.md`
+- 타임 세일: 하루 이용권 특가 상품 `mylovecoach.pass.day.sale` 이 두 스토어에 실제로 있을 때만 10분(7일에 한 번, 1.1.1 까지는 30분) 열린다 — 규칙 `src/lib/billing/sale.ts`, 절차 `docs/DAY_PASS_SALE.md`. **회원에게 값이 그려진 순간에만** 시작한다(가입 카드 뒤에서 타 버리던 버그, 1.7.0). 가짜 할인·되풀이 타이머 금지(표시광고법)
 - `src/components/fx/celebration.tsx` — 하트·꽃가루 효과 (`useCelebrate()`), `src/lib/haptics.ts` — 진동 패턴 모음 (마이 탭에서 끌 수 있음)
 - `src/lib/coach-schema.ts` — 코칭 요청·응답 스키마와 프롬프트(호칭·존댓말·이모지·누적 온도). 앱과 서버가 같이 쓴다
 - `src/lib/ai-tasks.ts` · `ai-schemas.ts` — 모드별(coach·report·mind·practice) 요청·프롬프트·출력. 서버는 `mode` 로 나눠 처리하고, mode 가 없으면 예전 앱의 코칭 요청
 - `src/store/app-store.ts` — zustand + AsyncStorage. 비밀 상담(`crush.secret`)은 `partialize` 에서 빠져 저장되지 않는다
-- `src/lib/billing/` — 파는 요금제 4종(`SELLING_PLANS`): 하루 이용권·횟수권(소모성, 기기 지갑 `wallet` 에 충전) + 주간 구독·1년권(스토어 구매 내역으로 판정). 1년권(2026-11-07~)은 iOS 자동 갱신 없는 구독·Play 선불 요금제 `year`, 만료는 결제 시각 + 1년(`yearPassEnd`). 평생권은 판매 중지(2026-11-08 두 스토어 판매 중단 적용 — `tools/lifetime-stop.mjs`), 이미 산 사람만 인정
+- `src/lib/billing/` — 파는 것(`SELLING_PLANS`): 하루 이용권·속마음 결과서(하루 이용권 포함)·7일 이용권(결과서 1건 포함)·횟수권(안드로이드만)은 기기 지갑 `wallet` 에 충전, 1년권은 스토어 구매 내역으로 판정. 주간 구독은 판매 끝(산 사람만 인정). 스토어에 없는 상품은 화면 어디에도 말하지 않는다. 아이폰 7일권은 자동 갱신 없는 구독(산 시각부터 7일). 1년권(2026-11-07~)은 iOS 자동 갱신 없는 구독·Play 선불 요금제 `year`, 만료는 결제 시각 + 1년(`yearPassEnd`). 평생권은 판매 중지(2026-11-08 두 스토어 판매 중단 적용 — `tools/lifetime-stop.mjs`), 이미 산 사람만 인정
 - `modules/floating-bubble/` — 안드로이드 플로팅 버블 로컬 Expo 모듈 (iOS·웹은 아무것도 안 함, 스토어 빌드에서는 빠짐 — 아래 「알아둘 함정」)
 - `api/` — Vercel 서버리스 (`coach.ts` 가 Gemini 호출, `track.ts`·`admin.ts` 는 이용 기록, `team.ts` 는 관리자가 허용한 팀원 무제한 확인 — `docs/ANALYTICS_SETUP.md`, `report.ts` 는 AI 답변 신고 — 앱의 `components/coach/ai-report-sheet.tsx`, 플레이 생성형 AI 정책상 필수)
 - KKTI 공유·궁합: `src/lib/kkti.ts` 의 `kktiMatch`(둘의 궁합 — 누구를 먼저 넣어도 같은 결과), 공유 링크 `/k/내코드[-상대코드]` → `api/_kkti-share.ts`(카톡·인스타가 읽는 미리보기 태그를 준 뒤 결과 화면으로 넘김), 결과 카드 그림 `api/kkti-card.ts`·`api/_kkti-card.ts`(og·story·square, 글꼴·이모지는 `api/_assets/`). 주소창에서 복사한 앱 화면 주소(`/kkti`, `/kkti/result?a=…`)는 미리보기 수집기(user-agent)가 열 때만 `vercel.json` 의 `has` 규칙이 같은 함수로 넘긴다(`via=app`, 캐시 안 함 — 사람과 검색 엔진은 앱 화면). 앱 화면 머리말의 기본 미리보기(og)와 아이폰 앱 설치 배너는 `tools/copy-site.mjs` 가 빌드 뒤 `dist/index.html` 에 넣는다(KKTI 를 포함한 모든 한국어 쪽). 채널별 실행안은 `docs/CHANNEL_PLAYBOOK.md`
 - `tools/` — 스토어 자동화 스크립트. 워크플로가 이걸 불러 쓴다
 - `docs/TESTER_GUIDE.md` — 테스터에게 보낼 안내문과 설치 링크, `docs/MARKETING.md` — 틱톡·X·스레드 마케팅 실행안
+- 화면 사진: 화면을 고쳤으면 커밋 메시지에 `[shots]`(또는 `[shots paywall-*]`)를 넣어 올리면 GitHub 가 아이폰·안드로이드 화면을 찍어 준다. 장면은 `src/lab/scenarios.ts`, 받는 법은 `docs/UI_LAB.md`
 
 ## Cloudflare 이전 (2026-12-15~)
 

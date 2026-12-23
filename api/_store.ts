@@ -35,6 +35,8 @@ export const PLAN_LABELS: Record<PlanKey, string> = {
   year: '1년권',
   lifetime: '평생권',
   credits: '횟수권 10회',
+  pass7: '7일 이용권',
+  report: '속마음 결과서',
 };
 
 /**
@@ -104,11 +106,12 @@ export function sumRevenue(rows: { amount: number | string | null; currency: str
   return out;
 }
 
-/** 「₩12,600」 · 「₩12,600 + USD 1.99」 · 금액을 모르는 건이 섞이면 「₩2,700 + 금액 미정 1건」, 전부 모르면 「금액 미정」 */
+/** 「₩12,600」 · 「₩12,600 + USD 1.99」 · 외화뿐이면 「USD 1.99」 · 금액을 모르는 건이 섞이면 「₩2,700 + 금액 미정 1건」, 전부 모르면 「금액 미정」 */
 export function formatRevenue(r: Revenue): string {
   const unknown = r.unknown ?? 0;
   if (unknown > 0 && unknown >= r.count) return '금액 미정';
-  const known = [formatWon(r.krw), ...Object.entries(r.other).map(([c, v]) => `${escapeHtml(c)} ${Math.round(v * 100) / 100}`)];
+  const foreign = Object.entries(r.other).map(([c, v]) => `${escapeHtml(c)} ${Math.round(v * 100) / 100}`);
+  const known = [...(r.krw || !foreign.length ? [formatWon(r.krw)] : []), ...foreign];
   return [...known, ...(unknown > 0 ? [`금액 미정 ${unknown}건`] : [])].join(' + ');
 }
 

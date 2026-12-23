@@ -5,7 +5,7 @@
 import { z } from 'zod';
 
 /** 신고한 답변이 나온 기능 — api/coach.ts 의 mode 와 같다 */
-export const AI_REPORT_MODES = ['coach', 'report', 'practice', 'mind'] as const;
+export const AI_REPORT_MODES = ['coach', 'deep', 'report', 'practice', 'mind'] as const;
 export type AiReportMode = (typeof AI_REPORT_MODES)[number];
 
 export const AI_REPORT_REASONS = ['offensive', 'sexual', 'hate', 'dangerous', 'inaccurate', 'other'] as const;
@@ -13,6 +13,7 @@ export type AiReportReason = (typeof AI_REPORT_REASONS)[number];
 
 export const AI_REPORT_MODE_LABEL: Record<AiReportMode, string> = {
   coach: '답장 추천',
+  deep: '속마음 결과서',
   report: '상대 분석 보고서',
   practice: '연애 연습',
   mind: '속마음 풀이',

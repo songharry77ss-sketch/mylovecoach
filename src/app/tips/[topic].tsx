@@ -7,7 +7,7 @@ import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { GradientButton } from '@/components/brand/brand';
-import { WhoSheet, type WhoTarget } from '@/components/coach/who-sheet';
+import { roomIdFor, WhoSheet, type WhoTarget } from '@/components/coach/who-sheet';
 import { useCostNote, useDefaultPerspective, useFill } from '@/components/tips/tip-book';
 import { AppText } from '@/components/ui/app-text';
 import { EmptyState } from '@/components/ui/empty-state';
@@ -72,20 +72,9 @@ export default function WorryScreen() {
   // 영어판은 대명사(his·her·their)를 성별에 맞게
   const readMind = L('속마음 보기', fillThem('Read {their} mind', perspective));
 
-  /** 고른 채팅방으로 — 홈의 openRoom 과 같은 규칙(새로운 사람은 늘 새 방, 방이 하나도 없으면 quickStart) */
   const openRoom = (target: WhoTarget) => {
-    const s = useAppStore.getState();
-    const hasRoom = Object.values(s.crushes).some((c) => !c.secret);
-    const id =
-      target.kind === 'crush'
-        ? target.id
-        : target.kind === 'secret'
-          ? s.createSecretChat()
-          : hasRoom
-            ? s.addCrush({ name: L('상대', 'Them'), gender: 'female', relationship: 'talking', style: [], notes: '' }).id
-            : s.quickStart();
     track('tipbook_ask', { worry: worry.id, target: target.kind, rooms: rooms.length });
-    router.push({ pathname: '/crush/[id]', params: { id, pendingText: worry.ask } });
+    router.push({ pathname: '/crush/[id]', params: { id: roomIdFor(target), pendingText: worry.ask } });
   };
 
   const askSendit = () => {

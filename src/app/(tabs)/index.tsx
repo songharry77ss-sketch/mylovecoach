@@ -1,13 +1,14 @@
 import { Ionicons } from '@expo/vector-icons';
-import { useRouter } from 'expo-router';
-import { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useFocusEffect, useIsFocused, useRouter } from 'expo-router';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ActivityIndicator, AppState, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { SenditLogo } from '@/components/brand/brand';
-import { WhoSheet, type WhoTarget } from '@/components/coach/who-sheet';
+import { roomIdFor, WhoSheet, type WhoTarget } from '@/components/coach/who-sheet';
 import { CrushListItem } from '@/components/crush/crush-list-item';
+import { ReturnCard } from '@/components/crush/return-card';
 import { DemoReel } from '@/components/fx/demo-reel';
 import { AppText } from '@/components/ui/app-text';
 import { GlassHeader } from '@/components/ui/glass-header';
@@ -22,19 +23,25 @@ import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useTheme } from '@/hooks/use-theme';
 import { track } from '@/lib/analytics';
 import { useQuota } from '@/lib/billing/gate';
+import { paywallTarget } from '@/lib/billing/paywall-route';
 import { quotaLabel } from '@/lib/billing/quota';
 import { APP_CONFIG } from '@/lib/config';
 import { isDemoMode } from '@/lib/demo';
+import { errorText } from '@/lib/format';
 import { haptic } from '@/lib/haptics';
 import { L } from '@/lib/i18n';
 import { deleteImageQuietly, pickImage, type PickedImage } from '@/lib/images';
+import { returnVisit } from '@/lib/return-visit';
 import { PRIVACY_NOTICE_VERSION, sortCrushes, useAppStore } from '@/store/app-store';
 
 /** 등장 순서 — 위에서부터 50ms 간격으로 살짝 올라온다 (스프링으로 부드럽게 멈춘다, 움직임 줄이기 설정이면 바로 보인다) */
 const enter = (step: number) => FadeInDown.delay(step * 50).springify().damping(18);
 
+/** 「아직이에요」를 누르면 그 방 입력창에 채워 둘 글 — 보내는 것은 이용자가 정한다 */
+const STILL_WAITING = L('답장을 보냈는데 아직 답이 없어. 기다릴까, 한마디 더 할까?', 'I texted them but no reply yet. Should I wait or say one more thing?');
+
 /**
- * 홈 — 로고(+ 오른쪽 위 남은 무료 알약) → 인사·제목 → 회색 카드 하나(캡처 올리기) → 캡처 없이 적기 → 최근 상담.
+ * 홈 — 로고(+ 오른쪽 위 남은 무료 알약) → 인사·제목 → (코칭받고 다시 왔으면 「답이 왔어요?」) → 회색 카드 하나(캡처 올리기) → 캡처 없이 적기 → 최근 상담.
  * 1.4 「깔끔하게」 개편(11/12 회의 6·7·10번): 흰 바탕 + 무채색 회색 면, 색은 「캡처 올리기」 버튼 하나. 큰 파란 카드는 작은 회색 카드로,
  * 남은 무료 횟수는 토스 잔액 알약처럼 오른쪽 위에 — 누르면 이용권 화면(「구매 입구가 안 보인다」). 로고가 사라질 만큼 내리면 유리 머리말.
  * 새 채팅방은 탭 바 옆 「새 채팅」 구슬이 맡는다(같은 곳으로 간다) — 목록 머리의 글자 버튼은 겹쳐서 뺐다.
@@ -63,7 +70,23 @@ export default function HomeScreen() {
   const dismissPrivacyNotice = useAppStore((s) => s.dismissPrivacyNotice);
   const profileThin = !user?.about?.trim() && !user?.vibes?.length && !user?.goal;
   const name = user?.name?.trim();
-  const [busy, setBusy] = useState(false);
+  // 마지막 코칭 뒤 2시간~14일이면 그 대화부터 이어 묻는다 (닫은 코칭은 다시 묻지 않는다)
+  const now = useNowOnReturn();
+  const lastVisit = useMemo(() => returnVisit(crushes, messages, now), [crushes, messages, now]);
+  const returnClosedFor = useAppStore((s) => s.returnClosedFor);
+  const closeReturnCard = useAppStore((s) => s.closeReturnCard);
+  const visit = lastVisit?.message.id === returnClosedFor ? null : lastVisit;
+  const visitId = visit?.message.id;
+  // 카드를 실제로 본 코칭만, 한 번씩 센다 — 홈은 대화방·다른 탭 아래에서도 살아 있어 앱으로 돌아올 때마다 카드가 새로 생긴다
+  const focused = useIsFocused();
+  const viewedFor = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    if (!visitId || !focused || viewedFor.current === visitId) return;
+    viewedFor.current = visitId;
+    track('home_return', { action: 'view' });
+  }, [visitId, focused]);
+  // 사진 고르는 창을 여는 중이면 누른 버튼
+  const [busy, setBusy] = useState<'capture' | 'return' | null>(null);
   // 「누구와의 대화예요?」 시트 — 캡처를 골랐으면 그 캡처를, 상황 적기면 null 을 들고 연다
   const [who, setWho] = useState<{ image: PickedImage | null } | null>(null);
 
@@ -84,38 +107,30 @@ export default function HomeScreen() {
     if (open) router.push('/settings/privacy');
   };
 
-  /** 고른 상대의 채팅방으로 — 캡처가 있으면 들어가자마자 분석하고, 없으면 입력창을 열어 둔다 */
-  const openRoom = (target: WhoTarget, image: PickedImage | null) => {
-    const s = useAppStore.getState();
-    // 「새로운 사람」은 늘 새 방 — quickStart 는 이미 방이 있으면 가장 오래된 방을 돌려주므로 방이 하나도 없을 때만 쓴다
-    const hasRoom = Object.values(s.crushes).some((c) => !c.secret);
-    const id =
-      target.kind === 'crush'
-        ? target.id
-        : target.kind === 'secret'
-          ? s.createSecretChat()
-          : hasRoom
-            ? s.addCrush({ name: L('상대', 'Them'), gender: 'female', relationship: 'talking', style: [], notes: '' }).id
-            : s.quickStart();
+  /** 고른 상대의 채팅방으로 — 캡처가 있으면 들어가자마자 분석하고, 없으면 입력창을 열어 둔다 (draft 가 있으면 채워 둔다) */
+  const openRoom = (target: WhoTarget, image: PickedImage | null, draft?: string) => {
     track('home_start', { mode: image ? 'image' : 'text', target: target.kind, rooms: crushes.length });
-    router.push({ pathname: '/crush/[id]', params: image ? { id, pendingImage: image.uri, pendingWidth: String(image.width) } : { id, compose: '1' } });
+    const id = roomIdFor(target);
+    router.push({ pathname: '/crush/[id]', params: image ? { id, pendingImage: image.uri, pendingWidth: String(image.width) } : { id, compose: '1', ...(draft ? { draft } : {}) } });
   };
 
-  // 캡처부터 고른다 — 채팅방이 있으면 누구와의 대화인지 묻고, 없으면 바로 첫 채팅방에서 분석한다
-  const capture = async () => {
+  // 캡처부터 고른다 — 「답이 왔어요?」에서 왔으면 그 방으로, 아니면 누구와의 대화인지 묻는다 (채팅방이 없으면 바로 첫 채팅방에서 분석)
+  const capture = async (returnTo?: string) => {
     if (busy) return;
     haptic.thud();
-    track('home_capture', { rooms: crushes.length });
-    setBusy(true);
+    if (returnTo) track('home_return', { action: 'capture' });
+    else track('home_capture', { rooms: crushes.length });
+    setBusy(returnTo ? 'return' : 'capture');
     try {
       const picked = await pickImage('screenshot');
-      if (!picked) return;
-      if (crushes.length) setWho({ image: picked });
+      if (!picked) track('capture_cancel', { from: returnTo ? 'return' : 'home' });
+      else if (returnTo) openRoom({ kind: 'crush', id: returnTo }, picked);
+      else if (crushes.length) setWho({ image: picked });
       else openRoom({ kind: 'new' }, picked);
     } catch (e) {
-      toast.show(e instanceof Error ? e.message : L('사진을 불러오지 못했어요.', "Couldn't load the photo."), 'error');
+      toast.show(errorText(e, '사진을 불러오지 못했어요.', "Couldn't load the photo."), 'error');
     } finally {
-      setBusy(false);
+      setBusy(null);
     }
   };
 
@@ -150,7 +165,7 @@ export default function HomeScreen() {
         {/* 새 채팅방 + 는 탭 바 옆 「새 채팅」 구슬로 옮겼다 (2026-11-07 팀 제안 — 엄지가 닿는 자리) */}
         <Animated.View entering={enter(0)} style={styles.topRow}>
           <SenditLogo size="sm" />
-          <QuotaPill onPress={() => router.push({ pathname: '/paywall', params: { reason: 'banner' } })} />
+          <QuotaPill onPress={() => router.push(paywallTarget('banner'))} />
         </Animated.View>
 
         {/* 11/12 회의 7번 「AI 티」: 제목 옆 떠다니는 3D 아이콘을 빼고 인사·제목만 */}
@@ -163,17 +178,44 @@ export default function HomeScreen() {
           </Text>
         </Animated.View>
 
+        {/* 코칭받고 다시 온 사람 — 그 대화의 결과부터 묻는다 */}
+        {visit ? (
+          <Animated.View entering={enter(2)} style={styles.returnCard}>
+            <ReturnCard
+              visit={visit}
+              hideName={hidePreviews}
+              busy={busy === 'return'}
+              onCapture={() => capture(visit.crush.id)}
+              onWaiting={() => {
+                track('home_return', { action: 'waiting' });
+                openRoom({ kind: 'crush', id: visit.crush.id }, null, STILL_WAITING);
+              }}
+              onClose={() => {
+                track('home_return', { action: 'close' });
+                closeReturnCard(visit.message.id);
+              }}
+            />
+          </Animated.View>
+        ) : null}
+
         {/* 주인공 — 캡처 올리기. 11/12 회의 6번 「너무 크다」: 큰 파란 카드(약 300pt) → 회색 카드 + 파란 버튼 하나 */}
         <Animated.View entering={enter(2)} style={[styles.captureCard, fill]}>
-          <View style={styles.captureTexts}>
+          {visit ? (
+            // 바로 위에서 하던 대화를 물었으니 여기는 다른 대화 — 이미 써 본 사람이라 설명도 뺀다
             <AppText variant="title3" weight="700">
-              {L('카톡 캡처 한 장이면 돼요', 'All it takes is one screenshot')}
+              {L('다른 대화도 캡처 한 장이면 돼요', 'Got another chat? Upload that too')}
             </AppText>
-            <AppText variant="small" color="textSecondary">
-              {L('답장 3가지와 호감 온도를 바로 알려 줘요', 'Get 3 reply ideas and their interest level, instantly')}
-            </AppText>
-          </View>
-          <CaptureButton busy={busy} onPress={capture} />
+          ) : (
+            <View style={styles.captureTexts}>
+              <AppText variant="title3" weight="700">
+                {L('카톡 캡처 한 장이면 돼요', 'All it takes is one screenshot')}
+              </AppText>
+              <AppText variant="small" color="textSecondary">
+                {L('답장 3가지와 호감 온도를 바로 알려 줘요', 'Get 3 reply ideas and their interest level, instantly')}
+              </AppText>
+            </View>
+          )}
+          <CaptureButton busy={busy === 'capture'} onPress={() => capture()} />
         </Animated.View>
 
         {/* 캡처 없이 상황만 적기 — 회색 알약 입력칸. 누르면 보낼 채팅방을 고른 뒤 그 방 입력창에서 바로 적는다 */}
@@ -290,6 +332,19 @@ export default function HomeScreen() {
   );
 }
 
+/** 지금 시각 — 홈으로 돌아올 때마다 새로 읽는다. 앱을 켜 둔 채 몇 시간 뒤에 와도 「답이 왔어요?」가 뜨게 */
+function useNowOnReturn(): number {
+  const [now, setNow] = useState(() => Date.now());
+  useFocusEffect(useCallback(() => setNow(Date.now()), []));
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'active') setNow(Date.now());
+    });
+    return () => sub.remove();
+  }, []);
+  return now;
+}
+
 /** 「캡처 올리기」 — 홈에서 색이 있는 단 하나의 버튼(브랜드 파랑 단색) */
 function CaptureButton({ busy, onPress }: { busy: boolean; onPress: () => void }) {
   return (
@@ -299,7 +354,9 @@ function CaptureButton({ busy, onPress }: { busy: boolean; onPress: () => void }
       ) : (
         <>
           <Ionicons name="images-outline" size={19} color={Brand.onBrand} />
-          <Text style={styles.captureText}>{L('캡처 올리기', 'Upload screenshot')}</Text>
+          <Text style={styles.captureText} numberOfLines={1} maxFontSizeMultiplier={1.5}>
+            {L('캡처 올리기', 'Upload screenshot')}
+          </Text>
         </>
       )}
     </PressableScale>
@@ -393,7 +450,9 @@ function QuotaPill({ onPress }: { onPress: () => void }) {
         onPress();
       }}
       style={({ pressed }) => [styles.pill, { backgroundColor: dark ? theme.surfaceElevated : theme.surface, opacity: pressed ? 0.7 : 1 }]}>
-      <Text style={[styles.pillText, { color: theme.text }]}>{body}</Text>
+      <Text style={[styles.pillText, { color: theme.text }]} maxFontSizeMultiplier={1.5}>
+        {body}
+      </Text>
       <Ionicons name="chevron-forward" size={14} color={theme.textTertiary} />
     </Pressable>
   );
@@ -403,10 +462,13 @@ const styles = StyleSheet.create({
   root: { flex: 1 },
   flex: { flex: 1 },
   content: { paddingHorizontal: Spacing.lg, paddingBottom: Spacing.xxl, gap: Spacing.xl, width: '100%', maxWidth: MaxContentWidth, alignSelf: 'center' },
-  topRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: 44 },
+  // 글자를 아주 크게 켜면 알약이 로고 아래 줄로 내려간다
+  topRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', minHeight: 44 },
   greeting: { gap: 2, marginTop: -Spacing.sm },
   // 1.4 개편: 26pt → 24pt, 굵기 700
   title: { fontSize: 24, lineHeight: 32, fontWeight: '700', letterSpacing: -0.6 },
+  // 아래 캡처 카드와 한 묶음으로 — 화면의 큰 간격(24)보다 붙인다
+  returnCard: { marginTop: -Spacing.xs, marginBottom: -Spacing.sm },
   // 회색 카드 — 모서리 24, 안쪽 20 (피클 카드 결)
   captureCard: { borderRadius: 24, padding: Spacing.lg + 4, gap: Spacing.lg, marginTop: -Spacing.xs },
   captureTexts: { gap: 2 },

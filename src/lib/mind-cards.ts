@@ -1,5 +1,5 @@
 import { L, isKo } from '@/lib/i18n';
-import type { Gender } from '@/lib/types';
+import type { Gender, Temperature } from '@/lib/types';
 
 /**
  * 「이 상황에서 남자(여자)는 어떻게 생각할까?」 랜덤 카드.
@@ -260,6 +260,29 @@ const CHAT_QUESTIONS_EN: string[] = [
 
 export const CHAT_QUESTIONS: string[] = L(CHAT_QUESTIONS_KO, CHAT_QUESTIONS_EN);
 
+/**
+ * 방금 받은 답에 이어 물을 만한 한마디 — 무작위 질문보다 앞에 둔다(1.7.0). 새 캡처보다 짧은 꼬리 질문을 이어 보내는 사람이 많다.
+ * 대화를 읽지 않은 답(unknown)이면 null
+ */
+function followUpQuestion(temperature: Temperature | undefined): string | null {
+  switch (temperature) {
+    case 'hot':
+    case 'warm':
+      return L('만나자고 하려면 뭐라고 할까?', 'How do I ask them to hang out?');
+    case 'neutral':
+      return L('마음을 확인할 한마디는?', 'What can I say to test the waters?');
+    case 'cold':
+      return L('지금은 뭘 하지 말아야 해?', 'What should I avoid right now?');
+    default:
+      return null;
+  }
+}
+
+/**
+ * 이용자의 첫 결과 바로 뒤에 두는 꼬리 질문 셋 — 누르면 바로 보내진다. 첫 답이 끝이 아니라 이어 물을 수 있는 대화라는 것을 여기서 처음 본다
+ */
+export const FIRST_FOLLOW_UPS: string[] = L(['이거 보내면 뭐라고 올까?', '더 짧게 바꿔 줘', '만나자고 하려면?'], ['What will they say back?', 'Make it shorter', 'How do I ask to hang out?']);
+
 /** 중복 없이 count 개를 뽑아 {name} 을 상대 이름으로 바꾼다. 이름이 비어 있으면 '상대'(영어판 'my crush') */
 export function drawChatQuestions(count: number, name: string, rng: () => number = Math.random): string[] {
   const n = Math.max(0, Math.min(Math.floor(count), CHAT_QUESTIONS.length));
@@ -273,4 +296,30 @@ export function drawChatQuestions(count: number, name: string, rng: () => number
   const who = name.trim() || L('상대', 'my crush');
   // 이름에 $& 같은 문자가 있어도 그대로 들어가도록 치환 함수를 쓴다
   return pool.slice(0, n).map((q) => q.replace(/\{name\}/g, () => who));
+}
+
+/** 작은 시드 난수 — 같은 시드면 한 시간 동안 같은 질문 (화면이 다시 그려질 때마다 질문이 바뀌지 않게) */
+function seeded(seed: number): () => number {
+  let a = (seed * 2654435761 + Date.now() / 3.6e6) >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/**
+ * 입력창 위 질문 칩 — 방금 답에 이어 물을 한마디를 맨 앞에, 그 뒤로 무작위 질문 셋.
+ * name 은 이름을 모르거나 비밀 상담이면 null (한국어 「그 사람은」, 영어판 「my crush」)
+ */
+export function questionChips({ name, temperature, refusal, seed }: { name: string | null; temperature?: Temperature; /** 상대가 거절한 대화인지 */ refusal?: boolean; seed: number }): string[] {
+  const next = followUpQuestion(temperature);
+  // 거절당한 사람에게 「고백하면 받아 줄까?」 같은 질문을 띄우지 않는다
+  if (refusal) return next ? [next] : [];
+  const drawn = drawChatQuestions(3, name ?? L('§', ''), seeded(seed));
+  // 이름을 모르면 「§님은」 자리를 「그 사람은」으로 바꾼다 (「그 사람님」이 되지 않게)
+  const list = isKo ? (name ? drawn : drawn.map((q) => q.replace(/§님?/g, '그 사람'))) : drawn.map((q) => q.charAt(0).toUpperCase() + q.slice(1));
+  return next ? [next, ...list] : list;
 }

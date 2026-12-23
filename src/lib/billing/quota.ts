@@ -1,4 +1,4 @@
-import { CREDITS_PER_PACK, DAY_PASS_MS, DEFAULT_RULES, SIGNUP_BONUS, type ConsumablePlanKey, type FreeRules, type PremiumPlanKey } from '@/lib/billing/plans';
+import { CREDITS_PER_PACK, DAY_PASS_MS, DEFAULT_RULES, passLengthOf, reportsIn, SIGNUP_BONUS, type ConsumablePlanKey, type FreeRules, type PremiumPlanKey } from '@/lib/billing/plans';
 import { L, isKo } from '@/lib/i18n';
 
 /** 기기에 저장해 두는 프리미엄 상태 (스토어 조회 결과의 캐시) */
@@ -30,12 +30,16 @@ export interface UsageState {
 
 /** 소모성 상품으로 충전한 이용권 (이 기기에만 저장) */
 export interface WalletState {
-  /** 하루 이용권이 끝나는 시각(ms). 0 이면 없음 */
+  /** 하루·7일 이용권이 끝나는 시각(ms). 0 이면 없음 */
   passUntil: number;
+  /** 지금 이용권이 시작된 시각 — 멈춘 시간을 돌려줄 때 산 뒤의 시간만 세려고 (예전 지갑에는 없음) */
+  passFrom?: number;
   /** 남은 코칭 횟수권 */
   credits: number;
   /** 남은 가입 보너스 무료 횟수 (예전에 저장된 지갑에는 없음) */
   bonus?: number;
+  /** 아직 열지 않은 속마음 결과서 (예전 지갑에는 없음) */
+  reports?: number;
   /** 이미 지급한 거래 ID (같은 결제가 두 번 충전되지 않게, 최근 50개) */
   granted: string[];
 }
@@ -217,13 +221,38 @@ export function grantSignupBonus(wallet: WalletState, memberKey: string): Wallet
   return { ...wallet, bonus: bonusOf(wallet) + SIGNUP_BONUS, granted: [...wallet.granted, key].slice(-50) };
 }
 
-/** 소모성 상품 결제 1건을 지갑에 충전한다. 이미 충전한 거래면 null */
-export function grantConsumable(wallet: WalletState, plan: ConsumablePlanKey, transactionId: string, now: number): WalletState | null {
+/**
+ * 소모성 상품 결제 1건을 지갑에 충전한다. 이미 충전한 거래면 null.
+ * boughtAt 이 있으면(아이폰 7일 이용권) 지금이 아니라 산 시각부터 세고, 이미 다 지난 거래는 버린다 —
+ * 자동 갱신 없는 구독은 앱을 다시 깔아도 스토어가 옛 거래를 계속 돌려주므로, 그때마다 새 7일이 생기지 않게
+ */
+export function grantConsumable(wallet: WalletState, plan: ConsumablePlanKey, transactionId: string, now: number, boughtAt?: number): WalletState | null {
   if (transactionId && wallet.granted.includes(transactionId)) return null;
+  const pass = passLengthOf(plan);
+  const from = Math.min(boughtAt ?? now, now);
+  if (boughtAt != null && from + pass <= now) return null;
   const granted = transactionId ? [...wallet.granted, transactionId].slice(-50) : wallet.granted;
-  if (plan === 'day') return { ...wallet, passUntil: passEndIfBoughtNow(wallet.passUntil, now), granted };
-  return { ...wallet, credits: wallet.credits + CREDITS_PER_PACK, granted };
+  const reports = reportsIn(plan);
+  return {
+    ...wallet,
+    ...(pass ? extendPass(wallet, pass, from) : { credits: wallet.credits + CREDITS_PER_PACK }),
+    ...(reports ? { reports: reportsLeft(wallet) + reports } : {}),
+    granted,
+  };
 }
+
+/** 무제한을 ms 만큼 늘린다 — 이미 이용 중이면 남은 시간 뒤로 이어 붙인다 */
+const extendPass = (wallet: WalletState, ms: number, now: number): Pick<WalletState, 'passUntil' | 'passFrom'> => ({
+  passUntil: passEndIfBoughtNow(wallet.passUntil, now, ms),
+  passFrom: wallet.passUntil > now ? (wallet.passFrom ?? now) : now,
+});
+
+/** 지갑에 남은 속마음 결과서 수 */
+export const reportsLeft = (wallet: WalletState): number => Math.max(0, wallet.reports ?? 0);
+
+/** 속마음 결과서를 열 수 있는 수 — 구독·1년권·평생권·팀원은 무제한(「모든 기능 무제한」), 나머지는 산 만큼 */
+export const reportsOpenable = (premium: PremiumState | null | undefined, team: TeamState | null | undefined, wallet: WalletState, now: number): number =>
+  isPremiumActive(premium, now) || isTeamActive(team, now) ? Infinity : reportsLeft(wallet);
 
 /** 쿠폰을 이 기기에서 받았다는 표시 (지갑 granted 칸) */
 export const couponKey = (code: string) => `coupon:${code}`;
@@ -237,14 +266,14 @@ export const couponUsed = (wallet: WalletState, code: string) => wallet.granted.
  */
 export function grantCoupon(wallet: WalletState, code: string, days: number, now: number): WalletState | null {
   if (!code || !(days > 0) || couponUsed(wallet, code)) return null;
-  return { ...wallet, passUntil: Math.max(now, wallet.passUntil) + days * DAY_MS, granted: [...wallet.granted, couponKey(code)].slice(-50) };
+  return { ...wallet, ...extendPass(wallet, days * DAY_MS, now), granted: [...wallet.granted, couponKey(code)].slice(-50) };
 }
 
 /**
- * 지금 하루 이용권을 사면 언제까지 무제한인지 — 충전(grantConsumable)과 같은 계산.
- * 이미 이용 중이면 남은 시간 뒤에 24시간이 이어 붙는다.
+ * 지금 이용권을 사면 언제까지 무제한인지 — 충전(grantConsumable)과 같은 계산.
+ * 이미 이용 중이면 남은 시간 뒤에 이어 붙는다. ms 는 이용권 길이(passLengthOf, 없으면 하루)
  */
-export const passEndIfBoughtNow = (passUntil: number, now: number): number => Math.max(now, passUntil) + DAY_PASS_MS;
+export const passEndIfBoughtNow = (passUntil: number, now: number, ms = DAY_PASS_MS): number => Math.max(now, passUntil) + ms;
 
 /** 「오후 3:42」 · 영어판 「3:42 PM」 */
 const clock = (at: number) => {
@@ -255,9 +284,14 @@ const clock = (at: number) => {
   return `${h < 12 ? '오전' : '오후'} ${hm}`;
 };
 
+/** 「11월 22일」 · 영어판 「Nov 22」 (기기 현지 날짜) */
+export const formatDay = (at: number) => {
+  const d = new Date(at);
+  return isKo ? `${d.getMonth() + 1}월 ${d.getDate()}일` : `${MONTHS_EN[d.getMonth()]} ${d.getDate()}`;
+};
+
 /** 「11월 22일 오후 3:42」 · 영어판 「Nov 22, 3:42 PM」 (기기 현지 시간) */
-export const dateClock = (at: number) =>
-  isKo ? `${new Date(at).getMonth() + 1}월 ${new Date(at).getDate()}일 ${clock(at)}` : `${MONTHS_EN[new Date(at).getMonth()]} ${new Date(at).getDate()}, ${clock(at)}`;
+export const dateClock = (at: number) => `${formatDay(at)}${isKo ? '' : ','} ${clock(at)}`;
 
 /** 「오늘 오후 3:42」 · 「내일 오후 3:42」 · 「모레 …」 · 그 뒤는 「11월 9일 오후 3:42」 (기기 현지 시간) */
 export function formatPassEnd(at: number, now: number): string {
@@ -266,10 +300,9 @@ export function formatPassEnd(at: number, now: number): string {
     return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
   };
   const diff = Math.round((day(at) - day(now)) / DAY_MS);
-  const d = new Date(at);
   // 영어판: 「3:42 PM today」 · 「3:42 PM tomorrow」 · 그 뒤는 「Nov 9, 3:42 PM」
   if (!isKo) return diff === 0 ? `${clock(at)} today` : diff === 1 ? `${clock(at)} tomorrow` : dateClock(at);
-  const label = diff === 0 ? '오늘' : diff === 1 ? '내일' : diff === 2 ? '모레' : `${d.getMonth() + 1}월 ${d.getDate()}일`;
+  const label = diff === 0 ? '오늘' : diff === 1 ? '내일' : diff === 2 ? '모레' : formatDay(at);
   return `${label} ${clock(at)}`;
 }
 

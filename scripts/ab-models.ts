@@ -99,7 +99,7 @@ function maxCostOf(model: string, task: AiTask): number | null {
   if (!p) return null;
   const body = buildGeminiTaskBody(task);
   const text = JSON.stringify({ ...body, contents: body.contents.map((c) => ({ ...c, parts: c.parts.filter((part) => !('inlineData' in part)) })) });
-  return ((text.length + (task.image ? IMAGE_TOKENS : 0)) * p.input + task.maxOutputTokens * p.output) / 1e6;
+  return ((text.length + (task.images?.length ?? 0) * IMAGE_TOKENS) * p.input + task.maxOutputTokens * p.output) / 1e6;
 }
 
 // ── 지어낸 예시 입력 ────────────────────────────────────────
@@ -460,7 +460,7 @@ async function main() {
   );
   for (const m of models) if (!PRICES[m]) console.warn(`가격표에 없는 모델이라 비용은 ? 로 적어요: ${m}`);
   /** 캡처가 없는 예시는 해상도가 결과에 영향이 없으니 첫 해상도만 돈다 */
-  const runsFor = (k: Case) => combos.filter((c) => tasks.get(k.id)!.image || c.media === media[0]);
+  const runsFor = (k: Case) => combos.filter((c) => tasks.get(k.id)!.images?.length || c.media === media[0]);
   const total = cases.reduce((s, k) => s + runsFor(k).length, 0) * repeat;
   const estimate = cases.reduce((sum, k) => sum + runsFor(k).reduce((s, c) => s + (maxCostOf(c.model, tasks.get(k.id)!) ?? 0) * (c.tier === 'flex' ? 0.5 : 1), 0) * repeat, 0);
   console.log(`조합 ${combos.length}개(모델 ${models.length} × 등급 ${tiers.length} × 캡처 ${media.length} × 생각 ${thinking.length} × temperature ${temps.length}) · 예시 ${cases.length}개 · 반복 ${repeat}번 = ${total}번 부릅니다`);

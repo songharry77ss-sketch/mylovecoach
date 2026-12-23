@@ -32,6 +32,8 @@ export default function EditCrush() {
   // 기억은 없어도 지운 이야기 목록이 남아 있으면 시트를 열어 비울 수 있게 한다
   const showMemory = !crush.secret && (memoryCount > 0 || Boolean(crush.memoryForgotten?.length));
 
+  // 열어 본 결과서는 이 기기에만 있어 채팅방과 함께 사라진다 — 돈을 낸 것일 수 있어 지우기 전에 알린다
+  const losesReport = crush.deep?.opened || Boolean(crush.deepPast?.length);
   const confirmDelete = () => {
     const run = () => {
       messages?.forEach((m) => deleteImageQuietly(m.imageUri));
@@ -40,13 +42,19 @@ export default function EditCrush() {
       toast.show(L('채팅방을 삭제했어요.', 'Chat deleted.'));
       router.dismissTo?.('/(tabs)');
     };
+    const question = [
+      L(`${crush.name} 채팅방과 모든 캡처를 삭제할까요?`, `Delete your chat with ${crushDisplayName(crush.name)} and all screenshots?`),
+      losesReport ? L('열어 본 속마음 결과서도 함께 지워져요.', 'The deep reports you’ve opened will be deleted too.') : null,
+    ]
+      .filter(Boolean)
+      .join(' ');
     if (Platform.OS === 'web') {
-      if (globalThis.confirm?.(L(`${crush.name} 채팅방과 모든 캡처를 삭제할까요?`, `Delete your chat with ${crushDisplayName(crush.name)} and all screenshots?`))) run();
+      if (globalThis.confirm?.(question)) run();
       return;
     }
     Alert.alert(
       L('채팅방 삭제', 'Delete chat'),
-      L(`${crush.name} 채팅방과 모든 캡처를 삭제할까요? 되돌릴 수 없어요.`, `Delete your chat with ${crushDisplayName(crush.name)} and all screenshots? This can’t be undone.`),
+      `${question} ${L('되돌릴 수 없어요.', 'This can’t be undone.')}`,
       [
         { text: L('취소', 'Cancel'), style: 'cancel' },
         { text: L('삭제', 'Delete'), style: 'destructive', onPress: run },

@@ -31,7 +31,8 @@ jest.mock('expo-router', () => ({
   useLocalSearchParams: () => ({ reason: 'quota' }),
   useIsFocused: () => true,
 }));
-// Reanimated(네이티브 worklets)는 테스트 환경에서 띄울 수 없어서 바로 끝나는 흉내로 바꾼다 (paywall-tracking.test.tsx 와 같은 방식)
+jest.mock('expo-router/react-navigation', () => ({ usePreventRemove: () => {} }));
+// Reanimated(네이티브 worklets)는 테스트 환경에서 띄울 수 없어서 바로 끝나는 흉내로 바꾼다 (unlock-sheet.test.tsx 와 같은 방식)
 jest.mock('react-native-reanimated', () => {
   const RN = jest.requireActual('react-native');
   const { useRef } = jest.requireActual('react');
@@ -71,9 +72,10 @@ jest.mock('@/lib/haptics', () => ({ haptic: { thud: jest.fn(), tap: jest.fn(), s
 jest.mock('@/lib/billing/iap', () => ({
   billingSupported: false,
   purchasePlan: jest.fn(),
-  restorePremium: jest.fn(),
+  restoreFromStore: jest.fn(),
+  lastStoreProblem: () => null,
 }));
-jest.mock('@/hooks/use-plan-products', () => ({ usePlanProducts: () => undefined, onSalePrice: () => null }));
+jest.mock('@/hooks/use-plan-products', () => ({ usePlanProducts: () => null }));
 
 const UA = {
   iphone: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1',

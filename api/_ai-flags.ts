@@ -1,11 +1,11 @@
 /**
  * 서버 전용 AI 비용 스위치 (Vercel 환경변수). 모두 비워 두면 지금 동작 그대로다.
- *   GEMINI_MODEL                코칭·보고서 모델 (기본 gemini-3.5-flash)
+ *   GEMINI_MODEL                코칭·결과서·보고서 모델 (기본 gemini-3.5-flash)
  *   GEMINI_MODEL_LIGHT          속마음·연습 모델 (기본: GEMINI_MODEL 과 같음)
- *   GEMINI_THINKING_COACH · GEMINI_THINKING_REPORT · GEMINI_THINKING_MIND · GEMINI_THINKING_PRACTICE
+ *   GEMINI_THINKING_COACH · GEMINI_THINKING_REPORT · GEMINI_THINKING_DEEP · GEMINI_THINKING_MIND · GEMINI_THINKING_PRACTICE
  *                               모드별 생각 수준 minimal | low | medium | high (기본 low). 3.7·3.8 Flash 는 minimal 이 없다
  *   GEMINI_OMIT_TEMPERATURE=1   temperature 를 보내지 않고 모델 기본값을 쓴다 (기본: 모드마다 정한 값을 보냄)
- *   GEMINI_FLEX_MODES           Flex(같은 모델 반값)를 먼저 부를 모드 — coach,report,mind,practice 중 쉼표로, 또는 all · none
+ *   GEMINI_FLEX_MODES           Flex(같은 모델 반값)를 먼저 부를 모드 — coach,report,deep,mind,practice 중 쉼표로, 또는 all · none
  *                               (기본: DEFAULT_FLEX_MODES). 문제가 생기면 none 으로 바로 끈다
  *   GEMINI_FLEX_WAIT_MS         Flex 를 기다리는 최대 시간(ms, 2000~30000, 기본 DEFAULT_FLEX_WAIT_MS). 넘으면 일반 등급으로 다시 부른다
  * 잘못된 값은 무시하고 기본값을 쓰며, 인스턴스마다 한 번 경고를 남긴다 (값은 남기지 않는다 — 키를 잘못 넣었을 수 있어서).
@@ -27,7 +27,7 @@ export interface AiModeFlags {
   flexFirstMs?: number;
 }
 
-const ALL_MODES: readonly AiMode[] = ['coach', 'report', 'mind', 'practice'];
+const ALL_MODES: readonly AiMode[] = ['coach', 'report', 'deep', 'mind', 'practice'];
 /**
  * GEMINI_FLEX_MODES 가 없을 때 Flex 를 먼저 부르는 모드. 근거: docs/AI_COST.md 의 2026-10-10 실측 —
  * 짧은 요청(속마음·연습·보고서)은 3.6 Flash Flex 가 대부분 일반과 같은 몇 초 안에 답했고, 긴 코칭은 대부분 밀려나(503) 기다림만 늘어 뺐다
@@ -44,6 +44,7 @@ const MODEL_NAME = /^gemini-[a-z0-9.-]{1,60}$/;
 const THINKING_ENV: Record<AiMode, string> = {
   coach: 'GEMINI_THINKING_COACH',
   report: 'GEMINI_THINKING_REPORT',
+  deep: 'GEMINI_THINKING_DEEP',
   mind: 'GEMINI_THINKING_MIND',
   practice: 'GEMINI_THINKING_PRACTICE',
 };
@@ -92,7 +93,7 @@ export function resolveAiFlags(mode: AiMode, env: Env = process.env): { flags: A
     else {
       const list = flexValue.split(',').map((m) => m.trim()).filter(Boolean);
       if (list.every((m) => (ALL_MODES as readonly string[]).includes(m))) flexModes = list as AiMode[];
-      else warnings.push(`${ignored('GEMINI_FLEX_MODES', flexValue)} — coach,report,mind,practice 중 쉼표로, 또는 all·none. 기본값으로 씁니다`);
+      else warnings.push(`${ignored('GEMINI_FLEX_MODES', flexValue)} — ${ALL_MODES.join(',')} 중 쉼표로, 또는 all·none. 기본값으로 씁니다`);
     }
   }
   const waitValue = env.GEMINI_FLEX_WAIT_MS?.trim();

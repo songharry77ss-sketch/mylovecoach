@@ -8,7 +8,7 @@
 코치 요청 ──(「코칭 내용 저장」 동의한 경우만)──▶  api/coach   ─┘
 ```
 
-- **서비스 이용 기록**(화면·체류·세션·버튼/흐름 이벤트·유입·기기 ID·성별/나이/MBTI/톤)은 1.0.4 앱·웹부터 만 14세 이상에게 동의 없이 보냅니다
+- **서비스 이용 기록**(화면·체류·세션·버튼/흐름 이벤트·앱 언어·유입·기기 ID·성별/나이/MBTI/톤)은 1.0.4 앱·웹부터 만 14세 이상에게 동의 없이 보냅니다
   (처리방침 4번에 알리고 서비스 제공·개선, 결제 흐름 분석, 부정 이용 방지 목적으로 처리 — `src/lib/analytics.ts`, 수집 기준의 판 `consentVersion` 3).
   이름은 보내지 않습니다. 1.0.3 이하 앱은 예전처럼 「이용 기록 수집」에 선택 동의한 경우에만 보냅니다(판 2 — 서버가 계속 받음).
 - **코칭 내용**(`coach_log` — 질문·상황 글·상대 정보·답변)은 「코칭 내용 저장」(선택)에 동의한 경우에만 남습니다(`x-content-consent: 1`, 1.0.3 이하 앱은 판 2 동의).
@@ -71,6 +71,11 @@ node tools/set-analytics-env.mjs --deploy
     **이용 기록이 있는 기기만** 들어 있다(1.0.4 앱·웹은 만 14세 이상 전체, 1.0.3 이하 앱은 동의한 기기만) — 전체 매출·구매 수는 App Store Connect·Play Console 에서 본다.
   - 상품 고름(`paywall_plan`)·결제 없이 닫음(`paywall_close`)·구매 복원(`restore_start`·`restore_result`)은 1.0.4 앱부터 쌓인다.
     웹 결제 화면의 앱 받기 버튼(`app_download_click`, `store`=ios·android · `reason`)은 웹 배포 즉시 쌓인다.
+  - 1.7.0 앱부터 쌓이는 것 — 어제 리포트(`api/_report-funnel.ts`)가 이 이름으로 센다. 대화 내용·이름은 넣지 않고, 속성은 이벤트마다 8개·문자열 100자까지만 남는다:
+    `app_open { lang }` 앱 언어 · `offer_seen { surface, reason, guest, plans, sale }` 값이 화면에 그려짐 · `lock_seen`·`lock_tap` 잠긴 답을 봄·누름 ·
+    `reply_copy { i, rank, guest, free }`·`reply_share { i }` 답장 복사·공유 · `sell_stopped { reason }` AI 가 멈춰 팔지 않음 ·
+    `deep_make`·`deep_ready`·`deep_open` 결과서 만들기·다 됨·전체 열기.
+    `purchase_cancelled` 에는 결제창에 머문 초(`sec`), `purchase_error` 에는 스토어 오류 코드(`code`·`rc`)가 붙는다.
   - 가입자 목록 (2026-10-21 갱신): 이용 기록 여부와 상관없이 모든 회원 — 닉네임·가입 방법(로그인 기기 수)·**전체 이메일**·가입 → 최근 로그인.
     운영자만 보는 화면이라 이메일을 가리지 않는다(`admin_members` 는 service_role 만 부를 수 있음).
     이 회원과 이어진(`app_user.user_id`) 기기 중 **이용 기록이 있는 기기를 모두 합쳐** 유입(처음 기록된 기기)·실행 횟수·체류 시간·코칭 횟수·최근 이용·이용권을 보여 주고,

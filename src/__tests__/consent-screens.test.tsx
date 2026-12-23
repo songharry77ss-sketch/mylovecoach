@@ -5,7 +5,7 @@
  * 홈에서 대화 시작하기(캡처·상황 적기 → 「누구와의 대화예요?」).
  */
 import { act } from 'react';
-import { Alert, Linking, Switch, Text } from 'react-native';
+import { Alert, BackHandler, Linking, Platform, Switch, Text } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { create, type ReactTestInstance, type ReactTestRenderer } from 'react-test-renderer';
 
@@ -45,7 +45,7 @@ jest.mock('@/lib/config', () => ({
 const mockRouter = { push: jest.fn(), replace: jest.fn(), back: jest.fn(), canGoBack: () => true };
 let mockParams: Record<string, string> = {};
 jest.mock('expo-router', () => ({ useRouter: () => mockRouter, useLocalSearchParams: () => mockParams, useFocusEffect: () => {}, useIsFocused: () => true, Stack: { Screen: () => null } }));
-// Reanimated(네이티브 worklets)는 테스트 환경에서 띄울 수 없어서 바로 끝나는 흉내로 바꾼다 (paywall-tracking.test.tsx 와 같은 방식)
+// Reanimated(네이티브 worklets)는 테스트 환경에서 띄울 수 없어서 바로 끝나는 흉내로 바꾼다 (unlock-sheet.test.tsx 와 같은 방식)
 jest.mock('react-native-reanimated', () => {
   const RN = jest.requireActual('react-native');
   const { useRef } = jest.requireActual('react');
@@ -99,7 +99,7 @@ jest.mock('@/lib/images', () => ({ pickImage: jest.fn(async () => null), cleanup
 jest.mock('@/components/auth/apple-deletion-help', () => ({ useAccountDeletion: () => ({ busy: false, remove: jest.fn(), sheet: null }) }));
 jest.mock('@/components/coach/ai-report-sheet', () => ({ useAiReport: () => ({ available: false, open: jest.fn(), sheet: null }) }));
 jest.mock('@/hooks/use-plan-products', () => ({ usePlanProducts: () => [], onSalePrice: () => undefined }));
-jest.mock('@/lib/billing/iap', () => ({ billingSupported: false, openSubscriptionManagement: jest.fn(), restorePremium: jest.fn() }));
+jest.mock('@/lib/billing/iap', () => ({ billingSupported: false, openSubscriptionManagement: jest.fn(), restoreFromStore: jest.fn() }));
 jest.mock('@/lib/billing/team', () => ({ refreshTeam: jest.fn(async () => {}) }));
 jest.mock('@/lib/auth', () => ({ providerLabel: (p: string) => p, signOut: jest.fn() }));
 jest.mock('@/lib/supabase', () => ({ authAvailable: true }));
@@ -151,47 +151,92 @@ afterEach(() => {
   tree = null;
 });
 
-describe('첫 화면 — 캡처 없이 상황만 적기', () => {
+describe('첫 화면 — 캡처가 없어도 바로 시작', () => {
   const askButton = (t: ReactTestRenderer) =>
     t.root.findAll((n) => n.props.accessibilityRole === 'button' && n.props.accessibilityState && textOf(n) === '답장·조언 받기')[0];
+  const field = (t: ReactTestRenderer) => t.root.findAll((n) => n.props.accessibilityLabel === '지금 상황 적기')[0];
+  const goesTo = (params: object) => expect(mockRouter.replace).toHaveBeenCalledWith({ pathname: '/crush/[id]', params: expect.objectContaining(params) });
 
-  it('글로 적는 칸은 접혀 있다가 펼치면 나오고, 예시를 누르면 채워져 「답장·조언 받기」로 그 글을 가지고 채팅방에 들어가 바로 보낸다', () => {
+  it('글 버튼을 누르면 글칸이 열리고, 적은 글을 가지고 채팅방에 들어가 바로 보낸다', () => {
     useAppStore.setState({ termsAgreedAt: Date.now() });
     const t = mount(<Start />);
-    // 캡처 버튼에 집중하도록 처음엔 접혀 있다
-    expect(t.root.findAll((n) => n.props.accessibilityLabel === '지금 상황 적기')).toHaveLength(0);
-    act(() => pressable(t, '상황만 적어도 돼요').props.onPress());
-    expect(tracked).toHaveBeenCalledWith('start_write_open');
+    expect(field(t)).toBeUndefined();
+    act(() => pressable(t, '캡처 없이 적어서 물어보기').props.onPress());
+    expect(tracked).toHaveBeenCalledWith('start_write_open', { from: 'button' });
     // 비어 있으면 누를 수 없다
     expect(askButton(t).props.accessibilityState.disabled).toBe(true);
-    act(() => pressable(t, '소개팅 다음 날, 먼저 연락해도 될까?').props.onPress());
-    expect(t.root.findByProps({ accessibilityLabel: '지금 상황 적기' }).props.value).toBe('소개팅 다음 날, 먼저 연락해도 될까?');
-    expect(askButton(t).props.accessibilityState.disabled).toBe(false);
+    act(() => field(t).props.onChangeText('  썸남이 3시간째 답이 없어  '));
+    expect(askButton(t).props.accessibilityState.disabled).toBeFalsy();
     act(() => askButton(t).props.onPress());
-    expect(mockRouter.replace).toHaveBeenCalledWith({ pathname: '/crush/[id]', params: expect.objectContaining({ pendingText: '소개팅 다음 날, 먼저 연락해도 될까?' }) });
-    expect(tracked).toHaveBeenCalledWith('start', expect.objectContaining({ mode: 'text', typed: true, example: true }));
-  });
-
-  it('직접 적은 글은 앞뒤 공백을 빼고 보내며, 동의 창을 거쳐도 그 글을 잃지 않는다', () => {
-    const t = mount(<Start />);
-    act(() => pressable(t, '상황만 적어도 돼요').props.onPress());
-    act(() => t.root.findByProps({ accessibilityLabel: '지금 상황 적기' }).props.onChangeText('  썸남이 3시간째 답이 없어  '));
-    act(() => askButton(t).props.onPress());
-    // 처음이면 동의 창부터
-    expect(texts(t).join('\n')).toContain('시작하기 전에 확인해 주세요');
-    act(() => pressable(t, '모두 동의하고 시작').props.onPress());
-    expect(mockRouter.replace).toHaveBeenCalledWith({ pathname: '/crush/[id]', params: expect.objectContaining({ pendingText: '썸남이 3시간째 답이 없어' }) });
+    goesTo({ pendingText: '썸남이 3시간째 답이 없어' });
     expect(tracked).toHaveBeenCalledWith('start', expect.objectContaining({ mode: 'text', typed: true, example: false }));
   });
 
-  it('검색 가이드에서 ?q= 로 들어오면 그 상황이 채워져 있고, 고치지 않고 보내면 prefilled 로 남는다', () => {
+  it('상황 칩은 글칸을 열고 채우기만 한다 — 무료가 한 번뿐이라 바로 보내지 않는다', () => {
+    useAppStore.setState({ termsAgreedAt: Date.now() });
+    const t = mount(<Start />);
+    act(() => pressable(t, '먼저 연락해도 될까?').props.onPress());
+    expect(tracked).toHaveBeenCalledWith('start_demo', { i: 3 });
+    expect(tracked).toHaveBeenCalledWith('start_write_open', { from: 'example' });
+    expect(field(t).props.value).toBe('소개팅 다음 날이야. 먼저 연락해도 될까? 뭐라고 보내지?');
+    expect(mockRouter.replace).not.toHaveBeenCalled();
+    act(() => askButton(t).props.onPress());
+    goesTo({ pendingText: '소개팅 다음 날이야. 먼저 연락해도 될까? 뭐라고 보내지?' });
+    expect(tracked).toHaveBeenCalledWith('start', expect.objectContaining({ mode: 'text', example: true }));
+  });
+
+  it('직접 고친 글은 칩이 덮어쓰지 못하고, 뒤로 갔다 와도 남아 있다', () => {
+    const t = mount(<Start />);
+    act(() => pressable(t, '먼저 연락해도 될까?').props.onPress());
+    act(() => field(t).props.onChangeText('소개팅 다음 날이야. 내가 먼저 톡했는데 답이 없어'));
+    expect(texts(t)).not.toContain('먼저 연락해도 될까?');
+    act(() => t.root.findAll((n) => n.props.accessibilityLabel === '뒤로' && typeof n.props.onPress === 'function')[0].props.onPress());
+    expect(field(t)).toBeUndefined();
+    act(() => pressable(t, '캡처 없이 적어서 물어보기').props.onPress());
+    expect(field(t).props.value).toBe('소개팅 다음 날이야. 내가 먼저 톡했는데 답이 없어');
+  });
+
+  it('사진 고르기를 취소하면 그냥 돌아오지 않고 글칸이 열린다', async () => {
+    useAppStore.setState({ termsAgreedAt: Date.now() });
+    const t = mount(<Start />);
+    await act(async () => {
+      pressable(t, '대화 캡처 올리기').props.onPress();
+    });
+    expect(tracked).toHaveBeenCalledWith('capture_cancel', { from: 'start' });
+    expect(tracked).toHaveBeenCalledWith('start_write_open', { from: 'cancel' });
+    expect(texts(t)).toContain('지금 캡처가 없어도 돼요');
+    expect(field(t)).toBeDefined();
+    expect(mockRouter.replace).not.toHaveBeenCalled();
+  });
+
+  it('캡처를 고르면 첫 채팅방으로 가서 바로 분석한다', async () => {
+    useAppStore.setState({ termsAgreedAt: Date.now() });
+    jest.mocked(pickImage).mockResolvedValueOnce({ uri: 'file:///first.png', width: 1080, height: 2340 });
+    const t = mount(<Start />);
+    await act(async () => {
+      pressable(t, '대화 캡처 올리기').props.onPress();
+    });
+    goesTo({ pendingImage: 'file:///first.png', pendingWidth: '1080' });
+    expect(tracked).toHaveBeenCalledWith('start', expect.objectContaining({ mode: 'image' }));
+  });
+
+  it('동의 창을 거쳐도 적은 글을 잃지 않는다', () => {
+    const t = mount(<Start />);
+    act(() => pressable(t, '캡처 없이 적어서 물어보기').props.onPress());
+    act(() => field(t).props.onChangeText('썸남이 3시간째 답이 없어'));
+    act(() => askButton(t).props.onPress());
+    expect(texts(t)).toContain('시작하기 전에 확인해 주세요');
+    act(() => pressable(t, '모두 동의하고 시작').props.onPress());
+    goesTo({ pendingText: '썸남이 3시간째 답이 없어' });
+  });
+
+  it('검색 가이드에서 ?q= 로 들어오면 그 상황이 채워진 글칸부터 열리고, 고치지 않고 보내면 prefilled 로 남는다', () => {
     useAppStore.setState({ termsAgreedAt: Date.now() });
     mockParams = { q: '  읽씹 하루째인데 다시 선톡해도 될까? 뭐라고 보내지?  ' };
     const t = mount(<Start />);
-    // 가이드에서 채워 온 글이 있으면 펼친 채로 시작한다
-    expect(t.root.findByProps({ accessibilityLabel: '지금 상황 적기' }).props.value).toBe('읽씹 하루째인데 다시 선톡해도 될까? 뭐라고 보내지?');
+    expect(field(t).props.value).toBe('읽씹 하루째인데 다시 선톡해도 될까? 뭐라고 보내지?');
     act(() => askButton(t).props.onPress());
-    expect(mockRouter.replace).toHaveBeenCalledWith({ pathname: '/crush/[id]', params: expect.objectContaining({ pendingText: '읽씹 하루째인데 다시 선톡해도 될까? 뭐라고 보내지?' }) });
+    goesTo({ pendingText: '읽씹 하루째인데 다시 선톡해도 될까? 뭐라고 보내지?' });
     expect(tracked).toHaveBeenCalledWith('start', expect.objectContaining({ mode: 'text', typed: true, prefilled: true }));
   });
 
@@ -199,10 +244,46 @@ describe('첫 화면 — 캡처 없이 상황만 적기', () => {
     useAppStore.setState({ termsAgreedAt: Date.now() });
     mockParams = { q: '가'.repeat(500) };
     const t = mount(<Start />);
-    expect(t.root.findByProps({ accessibilityLabel: '지금 상황 적기' }).props.value).toHaveLength(200);
-    act(() => t.root.findByProps({ accessibilityLabel: '지금 상황 적기' }).props.onChangeText('내가 다시 적은 상황'));
+    expect(field(t).props.value).toHaveLength(200);
+    act(() => field(t).props.onChangeText('내가 다시 적은 상황'));
     act(() => askButton(t).props.onPress());
     expect(tracked).toHaveBeenCalledWith('start', expect.not.objectContaining({ prefilled: true }));
+  });
+
+  it('이미 쓰던 사람이 링크로 다시 열면 누구와의 대화인지 먼저 묻는다 — 옛 상대의 방에 새 이야기가 섞이지 않게', () => {
+    let minsu = '';
+    act(() => {
+      minsu = useAppStore.getState().addCrush({ name: '민수', gender: 'male', relationship: 'talking', style: [], notes: '' }).id;
+      useAppStore.setState({ termsAgreedAt: Date.now() });
+    });
+    mockParams = { q: '읽씹 하루째인데 다시 선톡해도 될까?' };
+    const t = mount(<Start />);
+    act(() => askButton(t).props.onPress());
+    expect(texts(t)).toContain('누구와의 대화예요?');
+    expect(mockRouter.replace).not.toHaveBeenCalled();
+    act(() => pressable(t, '새로운 사람').props.onPress());
+    const fresh = Object.keys(useAppStore.getState().crushes).find((id) => id !== minsu);
+    expect(fresh).toBeDefined();
+    goesTo({ id: fresh, pendingText: '읽씹 하루째인데 다시 선톡해도 될까?' });
+  });
+
+  it('안드로이드 뒤로 가기는 앱을 나가지 않고 글칸만 닫는다', () => {
+    const os = jest.replaceProperty(Platform, 'OS', 'android');
+    const handlers: (() => boolean)[] = [];
+    const back = jest.spyOn(BackHandler, 'addEventListener').mockImplementation((_e, h) => {
+      handlers.push(h as () => boolean);
+      return { remove: () => {} };
+    });
+    const t = mount(<Start />);
+    act(() => pressable(t, '캡처 없이 적어서 물어보기').props.onPress());
+    let handled = false;
+    act(() => {
+      handled = handlers[handlers.length - 1]();
+    });
+    expect(handled).toBe(true);
+    expect(field(t)).toBeUndefined();
+    back.mockRestore();
+    os.restore();
   });
 });
 

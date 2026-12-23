@@ -10,7 +10,7 @@ import { TextField } from '@/components/ui/text-field';
 import { useToast } from '@/components/ui/toast';
 import { MaxContentWidth, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { aiReportAvailable, crushReportContent, mindReportContent, sendAiReport } from '@/lib/ai-report';
+import { aiReportAvailable, crushReportContent, deepReportContent, mindReportContent, sendAiReport } from '@/lib/ai-report';
 import {
   AI_REPORT_MODE_LABEL,
   AI_REPORT_MODES,
@@ -24,11 +24,12 @@ import { APP_CONFIG } from '@/lib/config';
 import { errorText } from '@/lib/format';
 import { haptic } from '@/lib/haptics';
 import { L } from '@/lib/i18n';
-import type { CrushReport, MindReading } from '@/lib/types';
+import type { CrushReport, DeepReport, MindReading } from '@/lib/types';
 
 // ai-report-schema 는 서버도 같이 써서 L() 을 못 쓴다 — 영어 라벨은 화면 쪽에 둔다
 const MODE_LABEL_EN: Record<AiReportMode, string> = {
   coach: 'Reply ideas',
+  deep: 'Deep report',
   report: 'Crush report',
   practice: 'Practice chat',
   mind: 'Read their mind',
@@ -69,14 +70,19 @@ export function useAiReport() {
   return { available: aiReportAvailable, open, sheet: <AiReportSheet target={target} onClose={close} /> };
 }
 
-type AiReportLinkProps = { label: string } & ({ mode: 'report'; report: CrushReport } | { mode: 'mind'; situation: string; reading: MindReading });
+type AiReportLinkProps = { label: string } & (
+  | { mode: 'report'; report: CrushReport }
+  | { mode: 'deep'; report: DeepReport; /** 전체가 열려 있는지 — 잠겨 있으면 보이는 앞부분만 신고한다 */ open: boolean }
+  | { mode: 'mind'; situation: string; reading: MindReading }
+);
 
-/** 결과 화면 아래에 두는 한 줄 신고 링크 (상대 분석 보고서 · 속마음 풀이) */
+/** 결과 화면 아래에 두는 한 줄 신고 링크 (속마음 결과서 · 예전 상대 분석 보고서 · 속마음 풀이) */
 export function AiReportLink(props: AiReportLinkProps) {
   const theme = useTheme();
   const { available, open, sheet } = useAiReport();
   if (!available) return null;
-  const content = props.mode === 'report' ? crushReportContent(props.report) : mindReportContent(props.situation, props.reading);
+  const content =
+    props.mode === 'report' ? crushReportContent(props.report) : props.mode === 'deep' ? deepReportContent(props.report, props.open) : mindReportContent(props.situation, props.reading);
   return (
     <>
       <Pressable accessibilityRole="button" onPress={() => open({ mode: props.mode, content })} hitSlop={8} style={({ pressed }) => [styles.link, { opacity: pressed ? 0.6 : 1 }]}>
