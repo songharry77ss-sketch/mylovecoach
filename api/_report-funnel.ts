@@ -27,7 +27,9 @@ const BLOCKED_REASONS = new Set(['quota', 'regenerate', 'report', 'practice', 'm
 /** AI 를 쓴 기록 (막히거나 실패한 것도) */
 const TRIES = ['coach_success', 'coach_error', 'coach_blocked', 'ai_blocked', 'capture_unreadable', 'mind_success', 'mind_error', 'practice_success', 'practice_error', 'report_success', 'deep_make'];
 const PAID = ['purchase_granted', 'purchase_purchased'];
-const EVENTS = [...TRIES, ...PAID, 'app_open', 'start', 'home_start', 'offer_seen', 'paywall_open', 'sale_popup_view', 'purchase_start', 'purchase_error', 'signup', 'login', 'reply_copy', 'reply_share', 'deep_ready', 'deep_open'];
+const EVENTS = [...TRIES, ...PAID, 'app_open', 'start', 'home_start', 'offer_seen', 'paywall_open', 'sale_popup_view', 'purchase_start', 'purchase_error', 'signup', 'login', 'reply_copy', 'reply_share', 'deep_ready', 'deep_open', 'deep_fail'];
+/** AI 답이 실패한 기록과 사장님께 보일 이름 */
+const FAILS: Record<string, string> = { coach_error: '코칭', deep_fail: '결과서', practice_error: '연습', mind_error: '속마음' };
 
 export interface EventRow {
   device_id: string;
@@ -54,7 +56,8 @@ export interface Usage {
   /** 어제의 코칭 답 (시간순) */
   answers: AnswerRow[];
   /** 그중 설명이 한글인 답을 받은 기기 */
-  korean: Set<string>;
+  /** 답의 설명이 한글이던 기기. 읽지 못했으면 null */
+  korean: Set<string> | null;
   /** 어제 처음 온 스토어 점검 기기 수 */
   checks: number;
 }
@@ -90,7 +93,8 @@ export interface Funnel {
   reports: { made: number; opened: number } | null;
   /** 어제 코칭 답과 실패 수 (웹 포함) */
   answers: number;
-  failures: number;
+  /** AI 답이 실패한 수 — 기능별로, 0 인 것은 뺀다 */
+  failures: { label: string; n: number }[];
   /** 기기 ID → 한국어 화면인지. 모르면 없음 */
   isKorean: Map<string, boolean>;
 }
@@ -99,16 +103,22 @@ const at = (row: { created_at: string }) => Date.parse(row.created_at);
 /** 무료가 끝나 막힌 순간에 결제 화면(1.6 이하는 특가 창도)이 열린 기록인지 */
 const blockedOpen = (e: EventRow) => e.name === 'sale_popup_view' || (e.name === 'paywall_open' && BLOCKED_REASONS.has(String(e.props?.reason)));
 
-/** 캡처를 올려 본 기기인지 */
-const sentCapture = (events: EventRow[]) =>
-  events.some((e) => (e.name === 'coach_success' && e.props?.hasImage === true) || ((e.name === 'start' || e.name === 'home_start') && e.props?.mode === 'image'));
+/** 사람이 쓴 기기인지 — 캡처를 올렸거나(못 읽은 것도), 상황을 직접 적었거나, 결제했으면. 점검 기기는 예시를 누르기만 한다 */
+const looksHuman = (events: EventRow[]) =>
+  events.some(
+    (e) =>
+      e.name === 'capture_unreadable' ||
+      PAID.includes(e.name) ||
+      (e.name === 'coach_success' && e.props?.hasImage === true) ||
+      ((e.name === 'start' || e.name === 'home_start') && (e.props?.mode === 'image' || (e.props?.typed === true && e.props?.example !== true))),
+  );
 
 /**
- * 스토어 점검 기기인지 — 새 버전을 올리면 구글은 몇 분 뒤부터, 애플은 공개하기 전에 그 버전을 여러 대로 열어 화면을 훑는다 (캡처는 올리지 않는다).
+ * 스토어 점검 기기인지 — 새 버전을 올리면 구글은 몇 분 뒤부터, 애플은 공개하기 전에 그 버전을 여러 대로 열어 화면을 훑는다 (캡처를 올리거나 상황을 직접 적지 않는다).
  * versionSince: 그 스토어에서 그 버전이 이용 기록에 처음 보인 때. 모르면 거르지 않는다
  */
 export function isStoreCheck(device: DeviceRow, events: EventRow[], versionSince: number | undefined): boolean {
-  if (versionSince == null || sentCapture(events)) return false;
+  if (versionSince == null || looksHuman(events)) return false;
   const gap = Date.parse(device.first_seen_at) - versionSince;
   return gap >= -CLOCK_SLACK_MS && gap <= CHECK_WITHIN_MS;
 }
@@ -166,7 +176,8 @@ export function funnelOf(usage: Usage, start: Date, end: Date): Funnel {
   for (const list of usage.events.values()) {
     for (const e of list) if (e.name === 'app_open' && typeof e.props?.lang === 'string') isKorean.set(e.device_id, e.props.lang === 'ko');
   }
-  for (const a of usage.answers) if (!isKorean.has(a.device_id)) isKorean.set(a.device_id, usage.korean.has(a.device_id));
+  // 한글 답 목록을 읽지 못했으면 외국어로 몰지 않고 「언어 모름」으로 둔다
+  if (usage.korean) for (const a of usage.answers) if (!isKorean.has(a.device_id)) isKorean.set(a.device_id, usage.korean.has(a.device_id));
 
   const waits = freshSteps.answered.map((id) => Number(usage.answers.find((a) => a.device_id === id)?.latency_ms)).filter((ms) => ms > 0);
   // 다시 쓰려다 막혀 결제 화면으로 간 것도 다시 쓴 것으로 본다 — 보내기 전에 막히면 AI 기록이 남지 않는다
@@ -195,8 +206,10 @@ export function funnelOf(usage: Usage, start: Date, end: Date): Funnel {
     used: got.filter((id) => did(eventsOf(id, +start), ['reply_copy', 'reply_share'])),
     reports: measured.size ? { made: count(measured, 'deep_ready'), opened: count(measured, 'deep_open') } : null,
     answers: yesterday.filter((e) => e.name === 'coach_success').length,
-    // consent(동의 안 함)·image(못 읽은 사진)·network(이용자 인터넷)는 서버 실패가 아니다
-    failures: yesterday.filter((e) => e.name === 'coach_error' && ['server', 'rate_limit', 'parse'].includes(String(e.props?.code))).length,
+    // consent(동의 안 함)·image(못 읽은 사진)·network(대부분 이용자 인터넷)는 서버 실패로 세지 않는다
+    failures: Object.entries(FAILS)
+      .map(([name, label]) => ({ label, n: yesterday.filter((e) => e.name === name && ['server', 'rate_limit', 'parse'].includes(String(e.props?.code))).length }))
+      .filter((x) => x.n > 0),
     isKorean,
   };
 }
@@ -227,7 +240,7 @@ export function funnelLines(f: Funnel): string[] {
     );
   }
   lines.push(`🔁 다시 온 ${back.people.length}명${back.people.length ? ` · 값 ${back.seen.length} · 버튼 ${back.pressed.length} · 결제 ${back.paid.length}` : ''}`);
-  lines.push(`📅 최근 7일 새 이용자 ${week.people.length}명`, ` → 답 ${week.answered.length} → 값 ${week.seen.length} → 버튼 ${week.pressed.length} → 결제 ${week.paid.length}`);
+  lines.push(`📅 최근 7일 새 이용자 ${week.people.length}명`, ` → 답 ${week.answered.length} → 값 ${week.seen.length}${week.guessed.length ? `(어림 ${week.guessed.length})` : ''} → 버튼 ${week.pressed.length} → 결제 ${week.paid.length}`);
 
   const use: string[] = [];
   if (f.waitMs != null) use.push(`⏱ 첫 답 기다린 시간 ${fmtDuration(f.waitMs)} (가운데값)`);
@@ -280,7 +293,7 @@ export async function readUsage(start: Date, end: Date): Promise<Usage | null> {
     events,
     sessions: keep(sessions),
     answers: keep(answers),
-    korean: new Set(keep(korean).map((row) => row.device_id)),
+    korean: korean && new Set(keep(korean).map((row) => row.device_id)),
     checks: checks.filter((d) => Date.parse(d.first_seen_at) >= +start && Date.parse(d.first_seen_at) < +end).length,
   };
 }

@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
-import { useFocusEffect, useRouter } from 'expo-router';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useFocusEffect, useIsFocused, useRouter } from 'expo-router';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, AppState, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -41,7 +41,7 @@ const enter = (step: number) => FadeInDown.delay(step * 50).springify().damping(
 const STILL_WAITING = L('답장을 보냈는데 아직 답이 없어. 기다릴까, 한마디 더 할까?', 'I texted them but no reply yet. Should I wait or say one more thing?');
 
 /**
- * 홈 — 로고(+ 오른쪽 위 남은 무료 알약) → 인사·제목 → (코칭받고 다시 왔으면 「답이 왔어요?」) → 회색 카드 하나(캡처 올리기) → 캡처 없이 적기 → 카톡 대화 통째로 → 최근 상담.
+ * 홈 — 로고(+ 오른쪽 위 남은 무료 알약) → 인사·제목 → (코칭받고 다시 왔으면 「답이 왔어요?」) → 회색 카드 하나(캡처 올리기) → 캡처 없이 적기 → 최근 상담.
  * 1.4 「깔끔하게」 개편(11/12 회의 6·7·10번): 흰 바탕 + 무채색 회색 면, 색은 「캡처 올리기」 버튼 하나. 큰 파란 카드는 작은 회색 카드로,
  * 남은 무료 횟수는 토스 잔액 알약처럼 오른쪽 위에 — 누르면 이용권 화면(「구매 입구가 안 보인다」). 로고가 사라질 만큼 내리면 유리 머리말.
  * 새 채팅방은 탭 바 옆 「새 채팅」 구슬이 맡는다(같은 곳으로 간다) — 목록 머리의 글자 버튼은 겹쳐서 뺐다.
@@ -77,9 +77,14 @@ export default function HomeScreen() {
   const closeReturnCard = useAppStore((s) => s.closeReturnCard);
   const visit = lastVisit?.message.id === returnClosedFor ? null : lastVisit;
   const visitId = visit?.message.id;
+  // 카드를 실제로 본 코칭만, 한 번씩 센다 — 홈은 대화방·다른 탭 아래에서도 살아 있어 앱으로 돌아올 때마다 카드가 새로 생긴다
+  const focused = useIsFocused();
+  const viewedFor = useRef<string | undefined>(undefined);
   useEffect(() => {
-    if (visitId) track('home_return', { action: 'view' });
-  }, [visitId]);
+    if (!visitId || !focused || viewedFor.current === visitId) return;
+    viewedFor.current = visitId;
+    track('home_return', { action: 'view' });
+  }, [visitId, focused]);
   // 사진 고르는 창을 여는 중이면 누른 버튼
   const [busy, setBusy] = useState<'capture' | 'return' | null>(null);
   // 「누구와의 대화예요?」 시트 — 캡처를 골랐으면 그 캡처를, 상황 적기면 null 을 들고 연다
@@ -223,21 +228,6 @@ export default function HomeScreen() {
               <Ionicons name="arrow-up" size={18} color={theme.background} />
             </View>
           </PressableScale>
-          {/* 대화 파일이 있는 사람 — 눈에 띄는 카드 대신 한 줄로 (자세한 것은 그 화면이 말한다) */}
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => {
-              haptic.tap();
-              track('home_chat_file');
-              router.push('/kakao');
-            }}
-            style={({ pressed }) => [styles.fileRow, { opacity: pressed ? 0.6 : 1 }]}>
-            <Ionicons name="document-text-outline" size={18} color={theme.textSecondary} />
-            <AppText variant="smallStrong" color="textSecondary" style={styles.shrink}>
-              {L('카톡 대화 통째로 분석', 'Analyze a whole chat')}
-            </AppText>
-            <Ionicons name="chevron-forward" size={15} color={theme.textTertiary} />
-          </Pressable>
         </Animated.View>
 
         {privacyNoticeDue ? (
@@ -471,7 +461,6 @@ function QuotaPill({ onPress }: { onPress: () => void }) {
 const styles = StyleSheet.create({
   root: { flex: 1 },
   flex: { flex: 1 },
-  shrink: { flexShrink: 1 },
   content: { paddingHorizontal: Spacing.lg, paddingBottom: Spacing.xxl, gap: Spacing.xl, width: '100%', maxWidth: MaxContentWidth, alignSelf: 'center' },
   // 글자를 아주 크게 켜면 알약이 로고 아래 줄로 내려간다
   topRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', minHeight: 44 },
@@ -500,7 +489,6 @@ const styles = StyleSheet.create({
   section: { gap: Spacing.sm },
   sectionHeader: { marginTop: 0, marginBottom: 0, paddingHorizontal: 2 },
   writeRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm + 2, borderRadius: Radius.pill, paddingLeft: Spacing.lg + 4, paddingRight: 8, minHeight: 54, marginTop: -Spacing.sm },
-  fileRow: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', minHeight: 44, paddingHorizontal: Spacing.lg + 4, marginTop: Spacing.xs, marginBottom: -Spacing.md },
   writeArrow: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },
   listCard: { marginHorizontal: -Spacing.lg },
   listClip: { overflow: 'hidden' },

@@ -18,7 +18,7 @@ import { TEMPERATURES, toneLabel } from '@/lib/labels';
 export const DEMO = {
   name: L('지우', 'Jordan'),
   message: L('주말에 뭐 해? ㅎㅎ', 'Plans this weekend? 😄'),
-  summary: L('먼저 주말을 물었어요. 좋은 신호예요.', 'They asked first. That’s a good sign.'),
+  summary: L('먼저 물었고 웃음도 붙였어요. 좋은 신호예요.', 'They asked first, with a smile. Good sign.'),
   score: 69,
   reply: L('토요일에 그 카페 같이 갈래? ☕️', 'Wanna grab coffee Saturday? ☕️'),
 };

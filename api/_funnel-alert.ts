@@ -24,7 +24,8 @@ export interface AlertEvent {
 /** 결제 화면을 연 곳 (src/lib/billing/paywall-route.ts 의 PaywallReason) */
 const REASON_LABELS: Record<string, string> = {
   quota: '무료 횟수를 다 써서',
-  unlock: '잠긴 답을 열려고',
+  // 잠긴 답이 도착하면 시트가 저절로 한 번 올라온다 — 누른 것처럼 적지 않는다
+  unlock: '잠긴 답이 나와서',
   regenerate: '다른 답장 더 보기에서',
   my: '마이 탭에서',
   // 남은 횟수를 알려 주는 줄 — 채팅방 입력창 위와 홈
@@ -96,7 +97,7 @@ export function eventLine(e: AlertEvent): string | null {
     case 'sell_stopped':
       return '⛔ AI 답이 멈춰 있어 이용권을 팔지 않았어요';
     case 'app_download_click':
-      return `📲 앱 받기 누름 · ${p?.store === 'ios' ? 'App Store' : p?.store === 'android' ? 'Google Play' : '스토어 모름'}`;
+      return `📲 ${p?.reason === 'start' ? '첫 화면 띠에서 ' : p?.reason === 'tabs' ? '탭 아래 띠에서 ' : ''}앱 받기 누름 · ${p?.store === 'ios' ? 'App Store' : p?.store === 'android' ? 'Google Play' : '스토어 모름'}`;
     case 'purchase_start':
       return `🛒 결제창 진입 · ${planText(p)}`;
     case 'purchase_purchased':

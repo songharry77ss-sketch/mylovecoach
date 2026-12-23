@@ -63,7 +63,7 @@ describe('문구', () => {
   });
 
   it('1.7.0 — 새 상품 이름, 값을 봤는지, 결제 창에 머문 초와 오류 코드', () => {
-    expect(eventLine({ name: 'paywall_open', props: { reason: 'unlock', surface: 'unlock' } })).toBe('👀 결제 화면 열림 · 잠긴 답을 열려고');
+    expect(eventLine({ name: 'paywall_open', props: { reason: 'unlock', surface: 'unlock' } })).toBe('👀 결제 화면 열림 · 잠긴 답이 나와서');
     expect(eventLine({ name: 'offer_seen', props: { surface: 'unlock', plans: 'day+pass7', sale: true } })).toBe('🏷️ 값을 봄 · 하루 이용권, 7일 이용권 (특가)');
     expect(eventLine({ name: 'purchase_start', props: { plan: 'report' } })).toBe('🛒 결제창 진입 · 속마음 결과서');
     expect(eventLine({ name: 'purchase_cancelled', props: { plan: 'day', sale: true, sec: 12 } })).toBe('↩️ 결제 취소 · 하루 이용권 특가 · 결제 창에 12초');

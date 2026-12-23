@@ -6,7 +6,7 @@
  * - 홈의 남은 무료 표시: A/B 「처음 5분 무제한」 체험 중이면 1초마다 줄어드는 남은 시간, 끝나면 원래 남은 횟수로
  */
 import { act } from 'react';
-import { Text } from 'react-native';
+import { AppState, Text } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { create, type ReactTestInstance, type ReactTestRenderer } from 'react-test-renderer';
 
@@ -36,7 +36,9 @@ jest.mock('@/lib/config', () => ({
   APP_CONFIG: { apiUrl: 'https://api.example', apiSameOrigin: false, apiToken: '', supportEmail: 'contact@craving.win', privacyUrl: 'https://site.example/privacy.html', termsUrl: 'https://site.example/terms.html' },
 }));
 const mockRouter = { push: jest.fn(), replace: jest.fn(), back: jest.fn(), canGoBack: () => true };
-jest.mock('expo-router', () => ({ useRouter: () => mockRouter, useLocalSearchParams: () => ({}), useFocusEffect: () => {}, useIsFocused: () => true }));
+/** 홈이 지금 보이는 화면인지 (다른 화면이 위에 있으면 false) */
+let mockFocused = true;
+jest.mock('expo-router', () => ({ useRouter: () => mockRouter, useLocalSearchParams: () => ({}), useFocusEffect: () => {}, useIsFocused: () => mockFocused }));
 // Reanimated 는 바로 끝나는 흉내로 (consent-screens.test.tsx 와 같은 방식)
 jest.mock('react-native-reanimated', () => {
   const RN = jest.requireActual('react-native');
@@ -112,6 +114,7 @@ beforeAll(async () => {
 
 beforeEach(() => {
   jest.clearAllMocks();
+  mockFocused = true;
   useAppStore.getState().resetAll();
   useAppStore.setState({ hydrated: true, pendingDeletion: null, user: null, crushes: {}, onboardingSeen: false, guideSeen: null, termsAgreedAt: null, privacyNoticeSeen: 99, practiceEnabled: false, practiceDotSeen: false, introArm: 'off', introStartedAt: null, hidePreviews: false, returnClosedFor: null });
 });
@@ -221,10 +224,32 @@ describe('홈 — 「답이 왔어요?」 (코칭받고 다시 온 사람)', () 
     expect(texts(mount(<HomeScreen />))).not.toContain('답이 왔어요?');
   });
 
-  it('「카톡 대화 통째로 분석」은 그 화면을 연다', () => {
+  it('본 횟수는 카드를 실제로 본 코칭마다 한 번 — 대화방에 있는 채로 앱에 돌아왔을 때는 세지 않는다', () => {
+    const T0 = 1_900_000_000_000;
+    jest.useFakeTimers({ now: T0, doNotFake: ['setImmediate', 'nextTick', 'queueMicrotask'] });
+    let comeBack = () => {};
+    const appState = jest.spyOn(AppState, 'addEventListener').mockImplementation((_event, listener) => {
+      comeBack = () => listener('active');
+      return { remove: () => {} } as ReturnType<typeof AppState.addEventListener>;
+    });
+    const views = () => jest.mocked(track).mock.calls.filter(([name, props]) => name === 'home_return' && props?.action === 'view').length;
+    coached('민수', HOUR);
+    // 코칭받은 대화방을 연 채 앱을 나갔다가 두 시간 뒤에 돌아왔다
+    mockFocused = false;
     const t = mount(<HomeScreen />);
-    act(() => pressable(t, '카톡 대화 통째로 분석').props.onPress());
-    expect(mockRouter.push).toHaveBeenCalledWith('/kakao');
+    act(() => {
+      jest.setSystemTime(T0 + 2 * HOUR);
+      comeBack();
+    });
+    expect(texts(t)).toContain('민수님한테 답이 왔어요?');
+    expect(views()).toBe(0);
+    // 홈으로 나오면 그때 한 번, 다른 화면에 다녀와도 그대로 한 번
+    for (const focused of [true, false, true]) {
+      mockFocused = focused;
+      act(() => t.update(<SafeAreaProvider initialMetrics={METRICS}>{<HomeScreen />}</SafeAreaProvider>));
+    }
+    expect(views()).toBe(1);
+    appState.mockRestore();
   });
 });
 

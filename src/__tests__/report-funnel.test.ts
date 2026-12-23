@@ -73,9 +73,9 @@ describe('새 이용자가 결제까지 간 길', () => {
   });
 
   it('결제 건수와 오류·AI 답과 실패 수 — AI 실패는 서버 탓인 것만', () => {
-    const more = [event('ko2', 'coach_error', 12, { code: 'consent' }), event('ko2', 'coach_error', 12, { code: 'network' }), event('old', 'purchase_error', 20.3, { plan: 'pass7', code: 'query-product' })];
+    const more = [event('ko2', 'deep_fail', 12, { code: 'server' }), event('ko2', 'coach_error', 12, { code: 'consent' }), event('ko2', 'coach_error', 12, { code: 'network' }), event('old', 'purchase_error', 20.3, { plan: 'pass7', code: 'query-product' })];
     const f = count(usage(people, [...events, ...more]));
-    expect(f).toMatchObject({ purchases: 1, errors: 1, answers: 4, failures: 1 });
+    expect(f).toMatchObject({ purchases: 1, errors: 1, answers: 4, failures: [{ label: '코칭', n: 1 }, { label: '결과서', n: 1 }] });
   });
 
   it('아무도 오지 않은 날에도 깨지지 않는다 — 0 이 이어지는 칸과 셀 것이 없는 줄은 적지 않는다', () => {
@@ -119,6 +119,8 @@ describe('언어·다시 쓰기·답장 복사·결과서', () => {
     const answers: AnswerRow[] = ['a', 'b', 'c'].map((id) => ({ device_id: id, latency_ms: 9000, created_at: at(10) }));
     const f = count(usage([device('a'), device('b'), device('c'), device('d')], [open('a', 'en')], { answers, korean: new Set(['a', 'b']) }));
     expect([...f.isKorean]).toEqual([['a', false], ['b', true], ['c', false]]);
+    // 한글 답 목록을 읽지 못한 날에는 외국어로 몰지 않는다
+    expect([...count(usage([device('a'), device('b')], [open('a', 'en')], { answers, korean: null })).isKorean]).toEqual([['a', false]]);
   });
 
   it('첫 답 뒤 1시간 — 자정을 넘겨도 끝까지 보고, 1시간이 지나면 세지 않는다', () => {
@@ -156,6 +158,10 @@ describe('스토어 점검 기기', () => {
     expect(isStoreCheck(fresh(11), [event('r', 'coach_success', 11, { hasImage: true })], since)).toBe(false);
     expect(isStoreCheck(fresh(11), [event('r', 'start', 11, { mode: 'image' })], since)).toBe(false);
     expect(isStoreCheck(fresh(11), [event('r', 'start', 11, { mode: 'text' })], since)).toBe(true);
+    // 상황을 직접 적은 사람은 이용자다 — 예시만 누른 것은 점검 기기도 한다
+    expect(isStoreCheck(fresh(11), [event('r', 'start', 11, { mode: 'text', typed: true, example: false })], since)).toBe(false);
+    expect(isStoreCheck(fresh(11), [event('r', 'start', 11, { mode: 'text', typed: true, example: true })], since)).toBe(true);
+    expect(isStoreCheck(fresh(11), [event('r', 'capture_unreadable', 11)], since)).toBe(false);
     expect(isStoreCheck(fresh(-100), [], since)).toBe(false);
     expect(isStoreCheck(fresh(11), [], undefined)).toBe(false);
   });

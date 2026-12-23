@@ -74,7 +74,7 @@ node tools/set-analytics-env.mjs --deploy
   - 1.7.0 앱부터 쌓이는 것 — 어제 리포트(`api/_report-funnel.ts`)가 이 이름으로 센다. 대화 내용·이름은 넣지 않고, 속성은 이벤트마다 8개·문자열 100자까지만 남는다:
     `app_open { lang }` 앱 언어 · `offer_seen { surface, reason, guest, plans, sale }` 값이 화면에 그려짐 · `lock_seen`·`lock_tap` 잠긴 답을 봄·누름 ·
     `reply_copy { i, rank, guest, free }`·`reply_share { i }` 답장 복사·공유 · `sell_stopped { reason }` AI 가 멈춰 팔지 않음 ·
-    `deep_make`·`deep_ready`·`deep_open` 결과서 만들기·다 됨·전체 열기 · `chat_parsed { app, n }` 대화 파일(메시지 수는 천 단위).
+    `deep_make`·`deep_ready`·`deep_open` 결과서 만들기·다 됨·전체 열기.
     `purchase_cancelled` 에는 결제창에 머문 초(`sec`), `purchase_error` 에는 스토어 오류 코드(`code`·`rc`)가 붙는다.
   - 가입자 목록 (2026-10-21 갱신): 이용 기록 여부와 상관없이 모든 회원 — 닉네임·가입 방법(로그인 기기 수)·**전체 이메일**·가입 → 최근 로그인.
     운영자만 보는 화면이라 이메일을 가리지 않는다(`admin_members` 는 service_role 만 부를 수 있음).

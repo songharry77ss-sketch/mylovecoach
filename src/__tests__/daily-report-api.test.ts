@@ -221,7 +221,7 @@ const steps = (over: Partial<Record<keyof Steps, number>> = {}): Steps => {
   return { people: of('people'), answered: of('answered'), seen: of('seen'), guessed: of('guessed'), pressed: of('pressed'), paid: of('paid') };
 };
 const funnel = (fresh: Partial<Record<keyof Steps, number>>, over: Partial<Funnel> = {}): Funnel => ({
-  fresh: steps(fresh), back: steps(), week: steps(), checks: 0, purchases: 0, errors: 0, waitMs: null, again: [], got: [], used: [], reports: null, answers: 0, failures: 0, isKorean: new Map(), ...over,
+  fresh: steps(fresh), back: steps(), week: steps(), checks: 0, purchases: 0, errors: 0, waitMs: null, again: [], got: [], used: [], reports: null, answers: 0, failures: [], isKorean: new Map(), ...over,
 });
 const report = (over: Partial<ReportData> = {}): ReportData => ({ day: '12/23', newMembers: 0, members: [], totalMembers: 0, sales: [], totals: [], funnel: funnel({}), more: [], ...over });
 const SALE = { store: 'apple' as const, kind: 'purchase', plan: 'day' as const, product_id: 'mylovecoach.pass.day', amount: 2900, currency: 'KRW' };
@@ -232,6 +232,7 @@ describe('맨 위 한 줄 결론', () => {
   it('첫 답을 받은 사람과, 어제 가장 멀리 간 곳을 말한다', () => {
     expect(says(funnel({ people: 9, answered: 6 }))).toBe('새 이용자 9명 중 6명이 첫 답을 받았어요. 값까지 본 사람은 없어요.');
     expect(says(funnel({ people: 9, answered: 6, seen: 2 }, { back: steps({ people: 5, seen: 3 }) }))).toBe('새 이용자 9명 중 6명이 첫 답을 받았어요. 값을 본 5명은 결제 버튼을 누르지 않았어요.');
+    expect(says(funnel({ people: 1, answered: 1 }))).toBe('새 이용자 1명이 첫 답을 받았어요. 값까지 본 사람은 없어요.');
     expect(says(funnel({ people: 9, answered: 9, seen: 2, pressed: 1 }))).toBe('새 이용자 9명이 모두 첫 답을 받았어요. 결제 버튼을 누른 1명은 결제까지 가지 않았어요.');
     expect(says(funnel({ people: 9, answered: 6, seen: 2, pressed: 1, paid: 1 }, { purchases: 1 }), [SALE])).toBe('새 이용자 9명 중 6명이 첫 답을 받았어요. 결제는 1건(₩2,900)이에요.');
   });
@@ -250,8 +251,8 @@ describe('맨 위 한 줄 결론', () => {
   });
 
   it('AI 답이 실패했거나 결제 오류가 난 날은 결론 바로 아래에 적는다', () => {
-    const lines = reportMessage(report({ funnel: funnel({ people: 2, answered: 1 }, { answers: 3, failures: 20, errors: 2 }) })).split('\n');
-    expect(lines.slice(2, 4)).toEqual(['⚠️ AI 답 실패 20번 (받은 답 3번)', '⚠️ 결제 오류 2번']);
+    const lines = reportMessage(report({ funnel: funnel({ people: 2, answered: 1 }, { answers: 3, failures: [{ label: '코칭', n: 13 }, { label: '결과서', n: 7 }], errors: 2 }) })).split('\n');
+    expect(lines.slice(2, 4)).toEqual(['⚠️ AI 답 실패 20번 (코칭 13 · 결과서 7 · 받은 답 3번)', '⚠️ 결제 오류 2번']);
   });
 });
 

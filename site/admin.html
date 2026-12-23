@@ -285,8 +285,8 @@
   const TEMP = { hot: '🔥 뜨거움', warm: '☀️ 따뜻함', neutral: '🙂 보통', cold: '🧊 차가움', unknown: '· 알 수 없음' };
   const SCREEN = {
     '/': '홈', '/(tabs)': '홈', '/start': '첫 화면', '/my': '마이', '/practice': '연습 탭', '/tips': '팁',
-    '/crush/[id]': '채팅방', '/crush/[id]/report': '상대 분석 보고서', '/crush/[id]/edit': '상대 정보 수정', '/crush/new': '새 채팅방',
-    '/practice/[id]': '연애 연습', '/practice/custom': '연습 상대 만들기', '/paywall': '결제 화면', '/mind': '속마음 풀이',
+    '/crush/[id]': '채팅방', '/crush/[id]/report': '속마음 결과서', '/crush/[id]/edit': '상대 정보 수정', '/crush/new': '새 채팅방',
+    '/practice/[id]': '연애 연습', '/practice/custom': '연습 상대 만들기', '/paywall': '결제 화면', '/unlock': '결제 시트(막힌 순간)', '/mind': '속마음 풀이',
     '/kkti': 'KKTI 검사', '/kkti/result': 'KKTI 결과', '/quick': '빠른 코칭', '/settings/profile': '내 프로필', '/settings/api-key': 'AI 코치 연결',
   };
   const EVENT = {
@@ -295,19 +295,21 @@
     paywall_plan: '결제 화면에서 상품 고름', paywall_close: '결제 화면 닫음', restore_start: '구매 복원 누름', restore_result: '구매 복원 결과',
     purchase_purchased: '결제 완료 (구독·1년권·평생권)', purchase_granted: '결제 완료 (이용권)', purchase_cancelled: '결제 취소', purchase_pending: '결제 승인 대기', purchase_error: '결제 오류', store_unavailable: '스토어 상품을 못 불러옴',
     analytics_opt_out: '이용 기록 수집 끔(1.0.3 까지)', signup: '회원가입', login: '로그인', logout: '로그아웃', signup_open: '가입 화면 열림', kkti_start: 'KKTI 시작', kkti_complete: 'KKTI 완료', kkti_share: 'KKTI 공유', kkti_cta: 'KKTI → 코칭',
-    app_download_click: '웹 결제 화면에서 앱 받기 누름',
+    app_download_click: '웹에서 앱 받기 누름',
+    offer_seen: '값을 봄', sell_stopped: 'AI 가 멈춰 팔지 않음', goodwill: '장애 보상 받음', lock_seen: '잠긴 답을 봄', lock_tap: '잠긴 답 열기 누름', reply_copy: '답장 복사', reply_share: '답장 공유', reply_ask: '친구에게 물어보기', capture_unreadable: '못 읽은 캡처',
+    deep_card_view: '결과서 카드를 봄', deep_make: '결과서 만들기', deep_ready: '결과서 다 됨', deep_fail: '결과서 만들기 실패', deep_locked_view: '잠긴 결과서를 봄', deep_open: '결과서 전체 열기', home_return: '「답이 왔어요?」 카드', start_write_open: '첫 화면 글칸 열기', capture_cancel: '사진 고르기 취소',
   };
   const PROVIDER = { kakao: '카카오', google: 'Google', apple: 'Apple' };
   // 결제 화면 (src/app/paywall.tsx 의 reason · PlanKey 와 같은 값)
-  const PAYWALL_REASON = { quota: '무료 횟수를 다 씀', regenerate: '다른 답장 더 보기', my: '마이 탭', banner: '채팅 입력창 안내', upsell: '채팅 속 「도움이 됐나요?」 카드', report: '상대 분석 보고서', practice: '연애 연습', mind: '속마음 풀이' };
-  const PLAN = { day: '하루 이용권', weekly: '주간 구독', year: '1년권', lifetime: '평생권', credits: '횟수권' };
+  const PAYWALL_REASON = { quota: '무료 횟수를 다 씀', regenerate: '다른 답장 더 보기', my: '마이 탭', banner: '채팅 입력창 안내', upsell: '채팅 속 「도움이 됐나요?」 카드', report: '속마음 결과서', unlock: '잠긴 답이 나옴', renew: '이용권이 곧 끝남', practice: '연애 연습', mind: '속마음 풀이' };
+  const PLAN = { day: '하루 이용권', pass7: '7일 이용권', report: '속마음 결과서', weekly: '주간 구독', year: '1년권', lifetime: '평생권', credits: '횟수권' };
   const RESTORE = { restored: '복원됨', none: '복원할 내역 없음', error: '스토어 연결 실패' };
   const pct = (a, b) => (b ? `${Math.round((Number(a) / Number(b)) * 100)}%` : '-');
   const START = { image: '캡처로 시작', text: '글로 시작', secret: '비밀 상담으로 시작' };
   const CHANNEL = { ios: 'App Store 앱', android: 'Play 스토어 앱', apk: 'APK 직접 설치', web: '웹 직접 방문' };
   const GENDER = { male: '남', female: '여', other: '기타' };
   // AI 답변 신고 (src/lib/ai-report-schema.ts 와 같은 값)
-  const REPORT_MODE = { coach: '답장 추천', report: '상대 분석 보고서', practice: '연애 연습', mind: '속마음 풀이' };
+  const REPORT_MODE = { coach: '답장 추천', deep: '속마음 결과서', report: '상대 분석 보고서', practice: '연애 연습', mind: '속마음 풀이' };
   const REPORT_REASON = { offensive: '불쾌·모욕', sexual: '성적·부적절', hate: '혐오·차별', dangerous: '위험·불법 조장', inaccurate: '사실과 다름', other: '기타' };
   const screenLabel = (s) => SCREEN[s] ?? s;
   const eventLabel = (n) => EVENT[n] ?? (n.startsWith('purchase_') ? `결제 결과: ${n.slice(9)}` : n.endsWith('_success') ? `${n.slice(0, -8)} 성공` : n);

@@ -20,10 +20,11 @@ export function returnVisit(crushes: readonly Crush[], messages: Record<string, 
   let last: ReturnVisit | null = null;
   for (const crush of crushes) {
     for (const message of messages[crush.id] ?? []) {
-      if (message.analysis && (!last || message.createdAt > last.message.createdAt)) last = { crush, message };
+      // 읽지 못한 캡처는 건너뛰고 그 앞의 코칭으로 본다
+      if (message.analysis && message.analysis.readable !== false && (!last || message.createdAt > last.message.createdAt)) last = { crush, message };
     }
   }
-  if (!last || last.message.analysis?.refusal || last.message.analysis?.readable === false) return null;
+  if (!last || last.message.analysis?.refusal) return null;
   const age = now - last.message.createdAt;
   return age >= RETURN_FROM_MS && age <= RETURN_UNTIL_MS ? last : null;
 }

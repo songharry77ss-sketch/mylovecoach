@@ -82,7 +82,7 @@ export function headline(d: Pick<ReportData, 'sales' | 'funnel'>): string {
     : !answered
       ? `새 이용자 ${people}명이 왔지만 첫 답을 받은 사람이 없어요.`
       : answered === people
-        ? `새 이용자 ${people}명이 모두 첫 답을 받았어요.`
+        ? `새 이용자 ${people}명이 ${people > 1 ? '모두 ' : ''}첫 답을 받았어요.`
         : `새 이용자 ${people}명 중 ${answered}명이 첫 답을 받았어요.`;
   const pressed = fresh.pressed.length + back.pressed.length;
   const seen = fresh.seen.length + back.seen.length;
@@ -140,7 +140,10 @@ function folded(lines: string[], room: number): string {
 
 /** 그런 날에만 결론 바로 아래에 적는 것 — 고장은 숫자들 사이에 묻히지 않게 */
 function warnings(f: Funnel | null): string[] {
-  return [...(f?.failures ? [`⚠️ AI 답 실패 ${f.failures}번 (받은 답 ${f.answers}번)`] : []), ...(f?.errors ? [`⚠️ 결제 오류 ${f.errors}번`] : [])];
+  const failed = f?.failures ?? [];
+  const total = failed.reduce((n, x) => n + x.n, 0);
+  // 「⚠️ AI 답 실패 44번 (코칭 13 · 연습 31 · 받은 답 77번)」
+  return [...(total ? [`⚠️ AI 답 실패 ${total}번 (${failed.map((x) => `${x.label} ${x.n}`).join(' · ')} · 받은 답 ${f?.answers}번)`] : []), ...(f?.errors ? [`⚠️ 결제 오류 ${f.errors}번`] : [])];
 }
 
 /** 리포트 글 */

@@ -1,6 +1,6 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { BackHandler, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { BackHandler, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -49,6 +49,9 @@ const EXAMPLES = L(
   ],
 );
 
+/** 이보다 짧은 화면(360×780 등)에서는 간격을 좁힌다 — 영어는 제목·안내가 길어 맨 아래 링크가 화면 밖으로 밀린다 */
+const SHORT = 790;
+
 /** 기기마다 캡처하는 법 (아이폰 앱에는 다른 회사 기기 이름을 적지 않는다 — App Store 심사 2.3.10) */
 const CAPTURE_HOW =
   Platform.OS === 'ios'
@@ -79,6 +82,7 @@ export default function Start() {
   const theme = useTheme();
   const toast = useToast();
   const insets = useSafeAreaInsets();
+  const { height } = useWindowDimensions();
   const fill = useInsetFill();
   const { scrolled, onScroll } = useScrolledPast();
   const agreeToStart = useAppStore((s) => s.agreeToStart);
@@ -227,10 +231,12 @@ export default function Start() {
       ))}
     </View>
   );
-  const pad = { paddingTop: insets.top + Spacing.sm, paddingBottom: insets.bottom + Spacing.sm };
+  // 갤럭시의 아래 버튼 3개 자리 — 한 화면을 넘는 글이 그 뒤로 겹쳐 읽히지 않게 위에서 끊는다 (아이폰의 가는 홈 막대 뒤로는 글이 지나가도 된다)
+  const navBar = Platform.OS === 'android' ? insets.bottom : 0;
+  const pad = { paddingTop: insets.top + Spacing.sm, paddingBottom: insets.bottom - navBar + Spacing.sm };
 
   return (
-    <WashBackground>
+    <WashBackground style={{ paddingBottom: navBar }}>
       <KeyboardAvoidingView style={styles.flex} behavior="padding">
         {writing ? (
           <ScrollView key="write" contentContainerStyle={[styles.scroll, pad]} onScroll={onScroll} scrollEventThrottle={32} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
@@ -277,7 +283,7 @@ export default function Start() {
             </Animated.View>
           </ScrollView>
         ) : (
-          <ScrollView key="choose" ref={scroller} contentContainerStyle={[styles.scroll, styles.choose, pad]} onScroll={onScroll} scrollEventThrottle={32} showsVerticalScrollIndicator={false}>
+          <ScrollView key="choose" ref={scroller} contentContainerStyle={[styles.scroll, height < SHORT ? styles.chooseShort : styles.choose, pad]} onScroll={onScroll} scrollEventThrottle={32} showsVerticalScrollIndicator={false}>
             <SenditLogo size="sm" />
             <View>
               {userName ? (
@@ -303,8 +309,8 @@ export default function Start() {
 
             <View style={styles.bottom}>
               <AppText color="textSecondary" align="center" style={styles.trust}>
-                {quota.kind === 'trial' ? L('첫 답은 가입 없이 무료 · ', 'First answer free, no sign-up · ') : ''}
-                {L('캡처는 우리 서버에 남지 않아요', 'Your screenshots never stay on our server')}
+                {quota.kind === 'trial' ? L('첫 답은 가입 없이 무료 · ', 'First answer free · ') : ''}
+                {L('캡처는 우리 서버에 남지 않아요', 'We don’t keep your screenshots')}
               </AppText>
               <View style={styles.links}>
                 <TextLink title={L('캡처하는 법', 'How to screenshot')} expanded={howOpen} onPress={toggleHow} />
@@ -391,6 +397,7 @@ const styles = StyleSheet.create({
   scroll: { flexGrow: 1, width: '100%', maxWidth: 480, alignSelf: 'center', paddingHorizontal: Spacing.xl - 4 },
   // 360×800(갤럭시 버튼 3개)에서 맨 아래 안내까지 한 화면에 들어가는 간격
   choose: { gap: Spacing.md },
+  chooseShort: { gap: Spacing.sm },
   buttons: { gap: Spacing.sm + 2 },
   // 위 파란 버튼(GradientButton)과 같은 높이·모서리
   write: { height: 54, borderRadius: 16, alignItems: 'center', justifyContent: 'center', paddingHorizontal: Spacing.lg },
