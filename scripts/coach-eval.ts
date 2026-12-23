@@ -20,7 +20,7 @@ if (!KEY) {
   console.error('BIZROUTER_API_KEY 가 없어요.');
   process.exit(1);
 }
-const MODELS = (process.env.EVAL_MODELS || 'anthropic/claude-haiku-5.5@low,anthropic/claude-sonnet-5.5@low,anthropic/claude-sonnet-5.6@low,google/gemini-3.6-flash@low,google/gemini-3.8-flash@low,openai/gpt-6-luna@low').split(',').map((m) => m.trim()).filter(Boolean);
+const MODELS = (process.env.EVAL_MODELS || 'anthropic/claude-sonnet-5.6@low,anthropic/claude-haiku-5.5@low').split(',').map((m) => m.trim()).filter(Boolean);
 const ONLY = new Set((process.env.EVAL_ONLY || '').split(',').map((x) => x.trim()).filter(Boolean));
 const REPEAT = Math.max(1, Math.min(5, Number(process.env.EVAL_REPEAT || 2)));
 const OUT = process.env.EVAL_OUT || './coach-eval.json';

@@ -13,6 +13,7 @@ import {
   normalizeAnalysis,
   scoreFromSignals,
   weakAnswer,
+  type CoachAnalysisRead,
 } from '@/lib/coach-schema';
 import type { Crush } from '@/lib/types';
 
@@ -223,7 +224,7 @@ describe('붙여 넣은 대화 알아보기·다시 부를 답 고르기 (2026-1
 describe('코칭 답 품질 (2026-12-23 결제 회복)', () => {
   const FIRST = { name: '상대', gender: 'female' as const, relationship: 'talking' as const, style: [], notes: '' };
   const ask = (over: object) => CoachRequestSchema.parse({ crush: FIRST, user: { name: '', gender: 'other', style: [] }, tone: 'natural', emoji: 'on', today: '12/23(수)', history: [], ...over });
-  const answer = (over: object) => ({ callName: null, speechLevel: 'casual' as const, summary: '좋아요', temperature: 'warm' as const, interestScore: 62, heatDelta: 4, insights: [], replies: [], nextStep: '', warnings: [], ...over });
+  const answer = (over: object): CoachAnalysisRead => ({ callName: null, speechLevel: 'casual', summary: '좋아요', temperature: 'warm', interestScore: 62, heatDelta: 4, insights: [], replies: [], nextStep: '', warnings: [], ...over });
   const good = (weight: number) => ({ kind: 'good' as const, quote: '26일까지래', why: '같이 가자는 뜻이에요', weight });
   const bad = (weight: number) => ({ kind: 'bad' as const, quote: 'ㅇㅇ', why: '짧은 답이에요', weight });
   const reply = (text: string, successRate: number) => ({ tone: 'natural' as const, text, why: '', expectedReaction: '', successRate });

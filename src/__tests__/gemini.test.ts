@@ -40,8 +40,8 @@ describe('toGeminiSchema', () => {
     expect(s.properties.interestScore).toEqual(expect.objectContaining({ type: 'number', nullable: true }));
     expect(s.properties.temperature.enum).toContain('warm');
     expect(s.properties.replies.items?.type).toBe('object');
-    // 호칭·말투를 먼저 읽게 해야 답장에서도 같은 호칭·말투를 쓴다
-    expect(s.propertyOrdering.slice(0, 3)).toEqual(['callName', 'speechLevel', 'summary']);
+    // 누가 마지막에 말했는지·신호를 먼저 정하고, 호칭·말투를 읽은 뒤에 요약과 답장을 쓴다
+    expect(s.propertyOrdering.slice(0, 7)).toEqual(['lastTurn', 'readable', 'signals', 'refusal', 'callName', 'speechLevel', 'summary']);
     expect(s.properties.callName).toEqual(expect.objectContaining({ type: 'string', nullable: true }));
   });
 });

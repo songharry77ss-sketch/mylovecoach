@@ -2,7 +2,7 @@ import { EventEmitter } from 'node:events';
 
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 
-import handler, { MAX_BODY_BYTES, SERVER_DEADLINE_MS } from '../../api/coach';
+import handler, { MAX_BODY_BYTES, SERVER_DEADLINE_MS, isUptimeCheck } from '../../api/coach';
 import { MAX_REQUEST_ARRAY_LENGTH } from '@/lib/ai-tasks';
 import { IMAGE_TOO_LARGE_MESSAGE, MAX_IMAGE_BASE64_LENGTH } from '@/lib/coach-schema';
 import { callGeminiTask, GEMINI_FALLBACK_MODELS, type CallGeminiOptions } from '@/lib/gemini';
@@ -758,7 +758,7 @@ describe('답장이 빠진 코칭은 한 번 다시 부른다 (2026-12-13)', () 
   it('요약까지 빈 답은 조언 질문이어도 다시 부른다 (12-13 감시에서 잡은 모양)', async () => {
     succeed({ ...ANALYSIS, summary: '', replies: [], nextStep: '금요일 시간을 정해 보세요' });
     succeed({ ...ANALYSIS, replies: [] });
-    const res = await post({}, { ...BODY, text: '그 사람한테 고백하면 받아 줄까?' });
+    const res = await post({}, { ...BODY, text: 'INFJ는 어떤 데이트를 좋아해?' });
     expect((res.body as { analysis: { summary: string } }).analysis.summary).toBe('좋은 분위기예요');
     expect(gemini).toHaveBeenCalledTimes(2);
     expect(logLines(logSpy)[0]).toEqual(expect.objectContaining({ reask: 'blank:fixed' }));
@@ -787,7 +787,7 @@ describe('답장이 빠진 코칭은 한 번 다시 부른다 (2026-12-13)', () 
 
   it('조언만 물은 질문·말리는 답·답장이 있는 답은 다시 부르지 않는다', async () => {
     succeed({ ...ANALYSIS, temperature: 'unknown', replies: [] });
-    await post({}, { ...BODY, text: '그 사람한테 고백하면 받아 줄까?' });
+    await post({}, { ...BODY, text: 'INFJ는 어떤 데이트를 좋아해?' });
     expect(gemini).toHaveBeenCalledTimes(1);
     succeed({ ...EN_EMPTY, warnings: ['She asked you to stop. Respect that.'] });
     await post({}, CHAT);
@@ -795,6 +795,20 @@ describe('답장이 빠진 코칭은 한 번 다시 부른다 (2026-12-13)', () 
     succeed(EN);
     await post({}, CHAT);
     expect(gemini).toHaveBeenCalledTimes(3);
+  });
+
+  it('보낼 말을 물은 글에 답장이 없으면 다시 부른다 (12-23 — 「고백해도 될까」에 할 말이 0개였다)', async () => {
+    succeed({ ...ANALYSIS, replies: [] });
+    succeed(ANALYSIS);
+    const res = await post({}, { ...BODY, text: '그 사람한테 고백하면 받아 줄까?' });
+    expect(replies(res).length).toBeGreaterThan(0);
+    expect(logLines(logSpy)[0]).toEqual(expect.objectContaining({ reask: 'no_replies:fixed' }));
+  });
+
+  it('서비스 감시와 연애 연습은 싼 모델로 보낸다', async () => {
+    expect(isUptimeCheck('sendit-uptime')).toBe(true);
+    expect(isUptimeCheck('okhttp/4.12.0')).toBe(false);
+    expect(isUptimeCheck(undefined)).toBe(false);
   });
 
   it('세계판 답에 한글이 섞이면 다시 부른다 — 보낸 글에 한글이 있으면 그대로 둔다', async () => {
