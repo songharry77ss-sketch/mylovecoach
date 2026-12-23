@@ -74,16 +74,36 @@ function quoteFirst(evidence: DeepEvidence[]): DeepEvidence[] {
   return at > 0 && evidence[0].who === 'event' ? [evidence[at], ...evidence.slice(0, at), ...evidence.slice(at + 1)] : evidence;
 }
 
+/** 띄어쓰기·문장부호·ㅋㅋㅠㅠ 를 뺀 말 */
+const bare = (s: string) => s.toLowerCase().replace(/[\s.,!?~…·:;'"“”‘’「」『』()ㅋㅎㅠㅜ-]/g, '');
+/** 이보다 짧은 말(「네」「잘자」)은 다른 말 속에 들어 있어도 같은 말로 보지 않는다 */
+const SAME_LINE_MIN = 5;
+
+/** 같은 말을 옮긴 근거인지 — 한쪽을 더 길게 잘라 옮긴 것까지 (「…부담스러워요」 와 「…부담스러워요 죄송해요」) */
+function sameLine(a: DeepEvidence, b: DeepEvidence): boolean {
+  if (a.quote === b.quote) return true;
+  if (a.who !== b.who) return false;
+  const [short, long] = [bare(a.quote), bare(b.quote)].sort((x, y) => x.length - y.length);
+  return (short !== '' && short === long) || (short.length >= SAME_LINE_MIN && long.includes(short));
+}
+
+/** 한 마디를 둘로 나눠 개수를 채우지 않게 — 겹치면 더 뚜렷한 근거 하나만 남긴다 (같으면 먼저 쓴 것) */
+function distinct(evidence: DeepEvidence[]): DeepEvidence[] {
+  const out: DeepEvidence[] = [];
+  for (const e of evidence) {
+    const at = out.findIndex((kept) => sameLine(kept, e));
+    if (at < 0) out.push(e);
+    else if (e.weight > out[at].weight) out[at] = e;
+  }
+  return out;
+}
+
 /** 캡처 한 장으로 좋은 말만 넷 모이면 77% 가 나온다 — 확신이 낮다고 적으면서 숫자만 높지 않게 */
 const LOW_CONFIDENCE = 0.6;
 
 export function normalizeDeepReport(r: DeepReportOutput): DeepReport {
-  const seen = new Set<string>();
   const evidence = quoteFirst(
-    r.evidence
-      .map((e) => ({ ...e, quote: unquote(e.quote), meaning: e.meaning.trim(), weight: Math.min(3, Math.max(1, Math.round(e.weight) || 1)) }))
-      .filter((e) => e.quote && e.meaning && !seen.has(e.quote) && seen.add(e.quote))
-      .slice(0, 7),
+    distinct(r.evidence.map((e) => ({ ...e, quote: unquote(e.quote), meaning: e.meaning.trim(), weight: Math.min(3, Math.max(1, Math.round(e.weight) || 1)) })).filter((e) => e.quote && e.meaning)).slice(0, 7),
   );
   const counted = scoreFromSignals(evidence.map((e) => ({ kind: e.kind, quote: e.quote, why: e.meaning, weight: e.weight })), r.refusal);
   return {
@@ -109,3 +129,32 @@ export function normalizeDeepReport(r: DeepReportOutput): DeepReport {
 /** 돈을 받아도 되는 결과서인지 — 형식은 맞는데 결론·근거·보낼 말이 빠졌으면 서버는 다음 AI 로 넘기고, 앱은 「다시 만들기」를 보여 준다 */
 export const deepReportUsable = (r: DeepReportOutput): boolean =>
   Boolean(r.headline && r.feelings) && r.evidence.length >= (r.refusal ? 1 : 2) && (r.refusal || r.messages.length >= 2);
+
+const HANGUL = /[가-힣]/;
+/** 설명 속에 옮긴 한국어 말 — 「…」 “…” '…' */
+const QUOTED_KOREAN = /["“”'‘’「『][^"“”'‘’「」『』]*[가-힣][^"“”'‘’「」『』]*["“”'‘’」』]/g;
+
+/** 옮긴 말을 빼고도 절반 넘게 한글인 칸 — 한국어로 쓴 글이다 (이름 한둘이 섞인 것은 아니다) */
+function writtenInKorean(field: string): boolean {
+  const letters = field.replace(QUOTED_KOREAN, '').replace(/[\s\d.,!?~…·:;'"“”‘’「」『』()/%+–—-]/g, '');
+  return (letters.match(/[가-힣]/g)?.length ?? 0) * 2 > letters.length;
+}
+
+/**
+ * 세계판 결과서에 한국어 설명이 섞였는지 — 지시문과 칸 설명이 한국어라 「언제」「할 일」 같은 칸이 한국어로 나올 수 있다. 섞였으면 돈을 받을 수 없는 글이다.
+ * known 은 요청에 실린 글(이름·메모·지난 코칭). 거기에도 대화에도 한글이 없으면 한 글자도 있으면 안 되고,
+ * 한국어로 나눈 대화라면 이름과 인용이 섞이는 게 맞으므로 칸이 통째로 한국어일 때만 잡는다
+ */
+export function mixesKorean(r: DeepReportOutput, known: string): boolean {
+  const spoken = [r.last.quote, ...r.evidence.filter((e) => e.who !== 'event').map((e) => e.quote)].join(' ');
+  if (!HANGUL.test(spoken) && !HANGUL.test(known)) return HANGUL.test(JSON.stringify(r));
+  const written = [r.last.ago, r.headline, r.confidenceNote, r.feelings, r.missed, ...r.warmsUp, ...r.coolsDown, r.stageNow, r.stageNext, r.ifSilent];
+  return [
+    ...written,
+    ...r.changes.map((c) => c.what),
+    ...r.evidence.map((e) => e.meaning),
+    ...r.messages.flatMap((m) => [m.when, m.why]),
+    ...r.donts.flatMap((d) => [d.dont, d.instead]),
+    ...r.plan.flatMap((p) => [p.when, p.action]),
+  ].some(writtenInKorean);
+}

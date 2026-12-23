@@ -16,7 +16,7 @@ import path from 'node:path';
 
 import { callBizRouterTask } from '../src/lib/ai-backup';
 import { buildDeepTask, parseAiRequest, type DeepRequestInput } from '../src/lib/ai-tasks';
-import { deepReportUsable, type DeepReport } from '../src/lib/deep-report';
+import type { DeepReport } from '../src/lib/deep-report';
 
 const KEY = process.env.BIZROUTER_API_KEY?.trim();
 if (!KEY) {
@@ -276,7 +276,7 @@ async function runOne(model: string, c: Case): Promise<Run> {
     const checked = task.schema.safeParse(raw);
     if (!checked.success) return { ...meta, ok: false, why: `형식 틀림 ${checked.error.issues[0]?.path.join('.')}` };
     const report = task.normalize(checked.data) as DeepReport;
-    return { ...meta, ok: deepReportUsable(report), chars: written(report).join('').length, flags: flagsOf(c, report), report };
+    return { ...meta, ok: task.usable?.(report) !== false, chars: written(report).join('').length, flags: flagsOf(c, report), report };
   } catch (e) {
     return { ...base, ms: Date.now() - t0, ok: false, why: (e as Error).name === 'TimeoutError' ? '시간 초과' : `연결 실패 ${(e as Error).message.slice(0, 80)}` };
   }

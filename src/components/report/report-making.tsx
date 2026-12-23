@@ -12,8 +12,8 @@ import { L } from '@/lib/i18n';
 /** 단계가 바뀌는 때 (초) — 실제로는 25~35초 걸린다 (deep-eval 12건) */
 const STEP_AT = [0, 6, 13, 20, 27];
 const STEPS = L(
-  ['대화를 처음부터 한 줄씩 읽어요', '누가 먼저, 얼마 만에 답했는지 봐요', '마음이 드러난 말을 골라요', '반대로 볼 여지도 따져 봐요', '지금 보낼 말을 내 말투로 써요'],
-  ['Reading your chat line by line', 'Checking who texts first and how fast', 'Picking the lines that give it away', 'Arguing the other side too', 'Writing texts in your style'],
+  ['대화를 한 줄씩 다시 읽어요', '누가 먼저, 얼마 만에 답했는지 봐요', '마음이 드러난 말을 골라요', '반대로 볼 여지도 따져 봐요', '지금 보낼 말을 내 말투로 써요'],
+  ['Rereading your chat line by line', 'Checking who texts first and how fast', 'Picking the lines that give it away', 'Arguing the other side too', 'Writing texts in your style'],
 );
 /** 끝까지 차지 않고 점점 느려진다 — 30초에 80%, 1분에 91% */
 const progressAt = (sec: number) => 0.93 * (1 - Math.exp(-sec / 16));

@@ -1,7 +1,7 @@
 /** 속마음 결과서 요청 — 무엇을 모아 어떤 글로 AI 에 보내는지 */
 import { DEEP_CHAT_MAX, buildTask, parseAiRequest, type DeepRequestInput } from '@/lib/ai-tasks';
 import { MAX_IMAGE_BASE64_LENGTH, isImageTooLarge } from '@/lib/coach-schema';
-import { deepBody, deepMaterials, deepProfileKey, deepRefresh, hasMaterials } from '@/lib/deep-request';
+import { deepBody, deepMaterials, deepProfileKey, deepRefresh, deepUnpriced, hasMaterials } from '@/lib/deep-request';
 import { encodeForModel } from '@/lib/images';
 import type { ChatMessage, CoachAnalysis, Crush, UserProfile } from '@/lib/types';
 
@@ -106,7 +106,29 @@ describe('자료 모으기', () => {
   });
   it('캡처는 최근 세 장만, 같은 캡처로 또 물은 것은 한 장으로', () => {
     const shots = ['a', 'b', 'c', 'd', 'b'].flatMap((name, i) => [mine(i * 10, { imageUri: `${name}.jpg`, imageHash: name }), coach(i * 10 + 1)]);
-    expect(deepMaterials(shots, undefined).captures.map((c) => c.imageUri)).toEqual(['c.jpg', 'd.jpg', 'b.jpg']);
+    const m = deepMaterials(shots, undefined);
+    expect(m.captures.map((c) => c.imageUri)).toEqual(['c.jpg', 'd.jpg', 'b.jpg']);
+    // 네 장 가운데 세 장, 코칭은 다섯 번 모두
+    expect(m.trimmed).toEqual({ sessions: false, captures: true });
+    const many = Array.from({ length: 16 }, (_, i) => [mine(i * 10, { text: `질문 ${i}` }), coach(i * 10 + 1)]).flat();
+    expect(deepMaterials(many, undefined)).toEqual(expect.objectContaining({ trimmed: { sessions: true, captures: false } }));
+  });
+  it('상대가 거절한 대화인지 — 거절 뒤에 글로만 이어 물은 답은 지우지 못하고, 새 대화를 읽어야 풀린다', () => {
+    const no = [mine(1, { imageUri: 'a.jpg', imageHash: 'a' }), coach(2, { analysis: analysis({ refusal: true }) })];
+    const refused = (...more: ChatMessage[]) => deepMaterials([...no, ...more], undefined).refused;
+    expect(refused()).toBe(true);
+    expect(refused(mine(3, { text: '그래도 방법 없을까?' }), coach(4))).toBe(true);
+    expect(refused(mine(3, { text: '🔄 다른 답장 더 보기', variationOf: 'x' }), coach(4))).toBe(true);
+    expect(refused(mine(3, { imageUri: 'b.jpg', imageHash: 'b' }), coach(4))).toBe(false);
+    expect(refused(mine(3, { text: '예린: 오빠 어제 고마웠어요\n나: 나도 ㅎㅎ' }), coach(4))).toBe(false);
+    expect(deepMaterials([], undefined).refused).toBe(false);
+  });
+  it('코치나 지금 결과서가 거절로 읽었으면 값을 받지 않는다', () => {
+    const report = (refusal: boolean) => ({ data: { refusal } as never, at: 1, basedOn: 1, opened: false });
+    expect(deepUnpriced({ refused: false }, undefined)).toBe(false);
+    expect(deepUnpriced({ refused: false }, report(false))).toBe(false);
+    expect(deepUnpriced({ refused: true }, report(false))).toBe(true);
+    expect(deepUnpriced({ refused: false }, report(true))).toBe(true);
   });
   it('오래된 순으로 싣고, 사라진 캡처는 건너뛰고, 합친 크기가 넘치면 오래된 것을 뺀다', async () => {
     const messages = ['old', 'gone', 'big', 'new'].flatMap((name, i) => [mine(at(12 + i, 10), { imageUri: `${name}.jpg`, imageHash: name }), coach(at(12 + i, 10, 1))]);

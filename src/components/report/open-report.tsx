@@ -23,7 +23,7 @@ export function OpenReport({ report: r, eyebrow }: { report: DeepReport; eyebrow
       <Chapter title={L(`그렇게 본 근거 ${r.evidence.length}개`, `${r.evidence.length} clues behind this`)}>
         <View style={styles.evidence}>
           {r.evidence.map((e) => (
-            <Evidence key={e.quote} evidence={e} />
+            <Evidence key={e.quote} evidence={e} refusal={r.refusal} />
           ))}
         </View>
       </Chapter>

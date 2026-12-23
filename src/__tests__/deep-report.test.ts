@@ -1,6 +1,6 @@
 /** 속마음 결과서 — 숫자는 근거로 계산하고, 잠긴 채 저장했다가 결과서 1건을 쓰면 열린다. 한 번 연 결과서는 사라지지 않는다 */
 import { EMPTY_WALLET } from '@/lib/billing/quota';
-import { deepReportUsable, normalizeDeepReport, type DeepReportOutput } from '@/lib/deep-report';
+import { deepReportUsable, mixesKorean, normalizeDeepReport, type DeepReportOutput } from '@/lib/deep-report';
 import { useAppStore } from '@/store/app-store';
 
 jest.mock('@react-native-async-storage/async-storage', () => ({
@@ -52,6 +52,17 @@ describe('normalizeDeepReport', () => {
     expect(r.warmsUp).toEqual(['가벼운 농담에 웃었어요']);
     expect(r.changes).toHaveLength(1);
   });
+  it('같은 말을 길이만 달리 옮긴 근거는 하나로 센다 — 거절의 말이 「관심」으로 한 번 더 나오지 않게', () => {
+    const said = (quote: string, over: object = {}) => ({ kind: 'bad' as const, who: 'them' as const, quote, meaning: '뜻', weight: 2, ...over });
+    const quotes = (...evidence: ReturnType<typeof said>[]) => normalizeDeepReport(raw({ evidence })).evidence.map((e) => [e.quote, e.kind, e.weight]);
+    // 품질 시험 d4 가 실제로 낸 두 근거
+    expect(quotes(said('둘이 따로 만나는 건 좀 부담스러워요', { weight: 3 }), said('둘이 따로 만나는 건 좀 부담스러워요 죄송해요', { kind: 'good', weight: 1 }))).toEqual([['둘이 따로 만나는 건 좀 부담스러워요', 'bad', 3]]);
+    // 더 뚜렷한 쪽이 뒤에 나오면 그것을 앞자리에
+    expect(quotes(said('요즘 좀 바빠'), said('딴 말'), said('요즘 좀 바빠 ㅠㅠ 미안', { weight: 3 }))).toEqual([['요즘 좀 바빠 ㅠㅠ 미안', 'bad', 3], ['딴 말', 'bad', 2]]);
+    // 짧은 대답이 다른 말 속에 들어 있는 것, 서로 다른 사람이 한 말은 따로 센다
+    expect(quotes(said('네'), said('네 저도요! 푹 쉬세요'))).toHaveLength(2);
+    expect(quotes(said('이번 주말에 뭐해?', { who: 'me' }), said('이번 주말에 뭐해? 하고 되물음', { who: 'event' }))).toHaveLength(2);
+  });
   it('말풍선으로 그릴 글은 전체를 감싼 따옴표만 뗀다', () => {
     const r = normalizeDeepReport(raw());
     expect(r.last.quote).toBe('요즘 좀 바빠');
@@ -93,6 +104,44 @@ describe('normalizeDeepReport', () => {
   });
 });
 
+describe('세계판에 섞인 한국어', () => {
+  const EN: DeepReportOutput = {
+    ...raw(),
+    last: { who: 'me', quote: 'tacos this week?', ago: 'No reply for 50 hours' },
+    changes: [{ what: 'Reply time', before: 'minutes', now: '2 days' }],
+    evidence: [
+      { kind: 'good', who: 'them', quote: "next time i'm picking", meaning: 'He planned the next date.', weight: 3 },
+      { kind: 'bad', who: 'them', quote: 'ugh no this week got insane', meaning: 'No other day offered.', weight: 2 },
+    ],
+    headline: 'He likes you, but he stalls on dates',
+    confidenceNote: 'I read two days of chats.',
+    feelings: "He's into you.",
+    missed: 'He texts first on weekends.',
+    innerVoice: 'i should text her back',
+    warmsUp: ['He brought up ramen.'],
+    coolsDown: ['He skipped the day.'],
+    stageNow: 'Two dates in.',
+    stageNext: 'You need a third date.',
+    messages: [{ when: 'Thursday noon', text: 'ramen on sat?', why: 'One clear day' }],
+    donts: [{ dont: 'Ask why he is slow', instead: 'Bring up ramen' }],
+    plan: [{ when: '12/24', action: 'Text once.' }],
+    ifSilent: 'Stop after Sunday.',
+  };
+  it('영어로 나눈 대화면 한 칸만 한국어여도 잡는다', () => {
+    expect(mixesKorean(EN, '{"name":"Jake"}')).toBe(false);
+    expect(mixesKorean({ ...EN, plan: [{ when: '12/24', action: '한 번만 보내요.' }] }, '')).toBe(true);
+    expect(mixesKorean({ ...EN, messages: [{ ...EN.messages[0], when: '내일 점심쯤' }] }, '')).toBe(true);
+    expect(mixesKorean({ ...EN, feelings: "He's 호감 into you." }, '')).toBe(true);
+  });
+  it('한국어로 나눈 대화를 영어로 설명한 글은 이름과 인용이 섞여도 그대로 두고, 통째로 한국어인 칸만 잡는다', () => {
+    const korean = { ...EN, last: { ...EN.last, quote: '이번 주말에 뭐해?' }, headline: '지훈 likes you, but he stalls on dates', feelings: 'He wrote “다음엔 내가 아는 와인바 데려갈게” without being asked.', coolsDown: ["He said '다음 주에 보고 말해줄게' and left it there."] };
+    expect(mixesKorean(korean, '')).toBe(false);
+    expect(mixesKorean({ ...korean, ifSilent: '일요일까지 기다렸다가 멈춰요.' }, '')).toBe(true);
+    // 대화 인용은 영어여도 이름이나 메모가 한글이면 같은 기준으로 본다
+    expect(mixesKorean({ ...EN, headline: '지훈 likes you, but he stalls on dates' }, '{"name":"지훈"}')).toBe(false);
+  });
+});
+
 describe('결과서 열기', () => {
   const state = () => useAppStore.getState();
   const make = (over: Partial<DeepReportOutput> = {}) => {
@@ -127,6 +176,12 @@ describe('결과서 열기', () => {
     const id = make({ refusal: true });
     expect(deepOf(id)?.opened).toBe(true);
     expect(state().wallet.reports).toBe(1);
+  });
+  it('값을 받지 않는 대화면 결과서가 거절로 읽지 않았어도 열린 채로 저장한다', () => {
+    useAppStore.setState({ premium: null, team: null, wallet: EMPTY_WALLET });
+    const id = make();
+    state().saveDeepReport(id, normalizeDeepReport(raw()), 1, undefined, undefined, true);
+    expect(deepOf(id)?.opened).toBe(true);
   });
   it('연 결과서는 새로 만들어도 지난 결과서로 남고, 열지 않은 것은 새것으로 바뀐다', () => {
     useAppStore.setState({ premium: null, team: null, wallet: { ...EMPTY_WALLET, reports: 1 } });

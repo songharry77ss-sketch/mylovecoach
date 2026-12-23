@@ -65,10 +65,11 @@ export function Quote({ who, children }: { who: DeepEvidence['who']; children: R
 
 const STRENGTH = L(['흔한 예의일 수 있음', '뚜렷함', '아주 뚜렷함'], ['Could be politeness', 'Clear', 'Very clear']);
 
-/** 근거 하나 — 실제로 나온 말, 어느 쪽으로 얼마나 기우는지, 왜 그렇게 읽었는지 */
-export function Evidence({ evidence: e }: { evidence: DeepEvidence }) {
+/** 근거 하나 — 실제로 나온 말, 어느 쪽으로 얼마나 기우는지, 왜 그렇게 읽었는지. refusal(상대가 거절한 결과서)이면 다정한 말에도 하트를 붙이지 않는다 */
+export function Evidence({ evidence: e, refusal }: { evidence: DeepEvidence; refusal?: boolean }) {
   const theme = useTheme();
-  const good = e.kind === 'good';
+  const good = e.kind === 'good' && !refusal;
+  const polite = e.kind === 'good' && refusal;
   return (
     <View style={styles.evidence}>
       <Quote who={e.who}>
@@ -76,9 +77,9 @@ export function Evidence({ evidence: e }: { evidence: DeepEvidence }) {
       </Quote>
       <View style={styles.meaning}>
         <View style={styles.tag}>
-          <Ionicons name={good ? 'heart' : 'heart-dislike-outline'} size={14} color={good ? theme.heart : theme.textTertiary} />
+          <Ionicons name={good ? 'heart' : polite ? 'chatbubble-outline' : 'heart-dislike-outline'} size={14} color={good ? theme.heart : theme.textTertiary} />
           <AppText variant="caption" color="textSecondary" weight="600">
-            {good ? L('관심', 'Good sign') : L('걱정', 'Red flag')} · {STRENGTH[e.weight - 1]}
+            {polite ? L('예의로 한 말', 'Just being polite') : `${good ? L('관심', 'Good sign') : L('걱정', 'Red flag')} · ${STRENGTH[e.weight - 1]}`}
           </AppText>
         </View>
         <Prose text={e.meaning} />

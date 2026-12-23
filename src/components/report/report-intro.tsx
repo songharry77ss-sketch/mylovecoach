@@ -27,14 +27,29 @@ const CONTENTS = L(
   ],
 );
 
+/** 상대가 거절한 대화의 차례 — 마음을 움직일 말도 다음 약속 계획도 나오지 않는다 */
+const CONTENTS_REFUSED = [
+  ...CONTENTS.slice(0, 3),
+  ...L(
+    [
+      ['마지막으로 보낼 말', '보내고 싶다면, 받아들이는 말 하나'],
+      ['하지 말 것과 앞으로 2주', '연락을 멈추고 내 마음을 챙기는 계획'],
+    ],
+    [
+      ['One last text', 'If you want to send one, a text that takes no for an answer'],
+      ['What not to do + the next 2 weeks', 'Stepping back and looking after yourself'],
+    ],
+  ),
+];
+
 /** 아직 만들지 않은 결과서 — 무엇이 나오고 무엇을 보고 쓰는지 */
 export function ReportIntro({ title, materials, chat }: { title: string; materials: DeepMaterials; chat?: ChatDigest }) {
   const theme = useTheme();
-  const { captures, sessions } = materials;
+  const { captures, sessions, trimmed } = materials;
   const thin = !chat && sessions.length <= 1;
   const reads = [
-    captures.length ? L(`캡처 ${captures.length}장`, `${captures.length} ${captures.length === 1 ? 'screenshot' : 'screenshots'}`) : null,
-    sessions.length ? L(`코칭 ${sessions.length}번`, `${sessions.length} coaching ${sessions.length === 1 ? 'session' : 'sessions'}`) : null,
+    captures.length ? L(`${trimmed.captures ? '최근 ' : ''}캡처 ${captures.length}장`, `${trimmed.captures ? 'Latest ' : ''}${captures.length} ${captures.length === 1 ? 'screenshot' : 'screenshots'}`) : null,
+    sessions.length ? L(`${trimmed.sessions ? '최근 ' : ''}코칭 ${sessions.length}번`, `${trimmed.sessions ? 'Latest ' : ''}${sessions.length} coaching ${sessions.length === 1 ? 'session' : 'sessions'}`) : null,
     chat ? L(`카톡 대화 파일 (${chat.total.toLocaleString('ko-KR')}개)`, `Chat export (${chat.total.toLocaleString('en-US')} messages)`) : null,
   ].filter((x): x is string => x != null);
   return (
@@ -44,12 +59,14 @@ export function ReportIntro({ title, materials, chat }: { title: string; materia
           {title}
         </AppText>
         <AppText style={styles.lead} color="textSecondary">
-          {L('대화를 처음부터 다시 읽고,\n실제로 나온 말을 짚어 가며 써 드려요.', 'I reread your chat from the start and write it all up, pointing to what they actually said.')}
+          {sessions.length && !captures.length
+            ? L('지금까지 물어본 이야기를 다시 읽고,\n실제로 나온 말을 짚어 가며 써 드려요.', 'I reread what you’ve told me so far and write it all up, pointing to what they actually said.')
+            : L('최근 캡처와 코칭을 다시 읽고,\n실제로 나온 말을 짚어 가며 써 드려요.', 'I reread your latest screenshots and coaching and write it all up, pointing to what they actually said.')}
         </AppText>
       </View>
 
       <View style={styles.contents}>
-        {CONTENTS.map(([name, about], i) => (
+        {(materials.refused ? CONTENTS_REFUSED : CONTENTS).map(([name, about], i) => (
           <View key={name} style={[styles.item, { borderTopColor: theme.separator }, i ? null : styles.first]}>
             <AppText style={[styles.number, { color: theme.textTertiary }]}>{i + 1}</AppText>
             <View style={styles.flex}>

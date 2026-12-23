@@ -8,7 +8,7 @@ import { kktiLabel } from '@/hooks/use-coach';
 import { beginAiRequest } from '@/lib/ai-request-lifetime';
 import { track } from '@/lib/analytics';
 import { aiRouteOf, CoachError, requestAi, requireAiConsent } from '@/lib/coach-client';
-import { deepBody, deepProfileKey } from '@/lib/deep-request';
+import { deepBody, deepMaterials, deepProfileKey, deepUnpriced } from '@/lib/deep-request';
 import { errorText } from '@/lib/format';
 import { useAppStore } from '@/store/app-store';
 import { loadApiKey } from '@/store/storage';
@@ -44,19 +44,21 @@ export async function makeDeepReport(crushId: string, onAnswer: () => void): Pro
     const startedAt = Date.now();
     set({ startedAt });
     const source = { crush, user, kkti: kktiLabel(kkti), messages: messages[crushId] ?? [] };
+    const unpriced = deepUnpriced(deepMaterials(source.messages, crush.chat), crush.deep);
     const body = await deepBody(source, startedAt);
     track('deep_make', { captures: body.images?.length ?? 0, chat: Boolean(body.chat) });
     const report = await requestAi('deep', body, { directApiKey, signal: request.controller.signal });
     if (!request.active()) return false;
     onAnswer();
-    useAppStore.getState().saveDeepReport(crushId, report, body.sessions?.length ?? 0, deepProfileKey(source), startedAt);
+    useAppStore.getState().saveDeepReport(crushId, report, body.sessions?.length ?? 0, deepProfileKey(source), startedAt, unpriced);
     track('deep_ready', { sec: Math.round((Date.now() - startedAt) / 1000) });
     set(undefined);
     return true;
   } catch (e) {
     if (request.controller.signal.aborted) return false;
     const code = e instanceof CoachError ? e.code : 'server';
-    if (code === 'server' || code === 'rate_limit') useAppStore.getState().noteAiFailure();
+    // 너무 자주 만들어 막힌 것(rate_limit)은 AI 장애가 아니다 — 같은 와이파이의 다른 사람 몫까지 세므로, 여기서 이용권 판매를 멈추면 안 된다
+    if (code === 'server') useAppStore.getState().noteAiFailure();
     track('deep_fail', { code });
     set({ error: errorText(e, '결과서를 만들지 못했어요.', "Couldn't make your report.") });
     return false;

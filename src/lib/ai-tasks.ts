@@ -419,16 +419,18 @@ export function buildDeepTask(req: DeepRequest): AiTask<DeepReportOutput> {
   const heat = req.heatLog.length ? `[누적 호감 온도 (0°에서 시작, 코칭 때마다 앱이 잰 값)]\n${req.heatLog.map((h) => `${when(h.at)} ${h.value}°`).join(' → ')}` : '';
   const chat = req.chat ? `[카톡 대화 파일에서 센 것 — 기기가 센 사실]\n${req.chat.summary}\n\n[최근 대화 원문 — 「나」는 사용자, 「상대」는 그 사람]\n${req.chat.recent}` : '';
   const shots = req.images.length ? `[첨부한 캡처 ${req.images.length}장 — 오래된 순, 사용자가 올린 시각]\n${req.images.map((x, i) => `${i + 1}번째 ${when(x.at)}`).join(' / ')}` : '';
+  const foreign = req.lang != null && req.lang !== 'ko';
+  const known = foreign ? JSON.stringify([req.crush, req.user, req.sessions, req.chat]) : '';
   const materials = [req.images.length ? `캡처 ${req.images.length}장` : '', req.sessions.length ? `코칭 기록 ${req.sessions.length}번` : '', req.chat ? '카톡 대화 파일' : ''].filter(Boolean);
   return {
     mode: 'deep',
-    system: req.lang && req.lang !== 'ko' ? `${systemFor(DEEP_SYSTEM_PROMPT, req.lang)}\n${DEEP_OUTPUT_RULES_EN}` : DEEP_SYSTEM_PROMPT,
+    system: foreign ? `${systemFor(DEEP_SYSTEM_PROMPT, req.lang)}\n${DEEP_OUTPUT_RULES_EN}` : DEEP_SYSTEM_PROMPT,
     context: [buildProfileBlock(req), sessions, heat, chat, shots].filter(Boolean).join('\n\n'),
     images: req.images,
     task: `[이번 요청]\n- [지금] ${when(req.now)}\n- [자료] ${materials.join(' · ') || '프로필뿐 (대화를 본 적이 없으니 그렇다고 말할 것)'}\n- 위 자료를 처음부터 끝까지 읽고 속마음 결과서를 써 주세요.`,
     schema: DeepReportSchema,
     normalize: normalizeDeepReport,
-    usable: deepReportUsable,
+    usable: (r) => deepReportUsable(r) && !(foreign && mixesKorean(r, known)),
     temperature: 0.7,
     // 실제 출력은 3,000~5,000토큰 (생각 토큰도 여기 포함)
     maxOutputTokens: 10_000,

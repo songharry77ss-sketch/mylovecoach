@@ -3,7 +3,7 @@
  * 무엇을 보고 쓰는지 화면이 먼저 보여 주고(deepMaterials), 만들 때 요청으로 싣는다(deepBody).
  */
 import { DEEP_CHAT_MAX, DEEP_MAX_IMAGES, type DeepRequestInput } from '@/lib/ai-tasks';
-import { crushToRequest, MAX_IMAGE_BASE64_LENGTH, userToRequest } from '@/lib/coach-schema';
+import { crushToRequest, looksLikeChat, MAX_IMAGE_BASE64_LENGTH, userToRequest } from '@/lib/coach-schema';
 import { encodeForModel } from '@/lib/images';
 import type { ChatMessage, Crush, UserProfile } from '@/lib/types';
 import { isVariationRequest, reportProfileKey } from '@/store/app-store';
@@ -20,6 +20,10 @@ export interface DeepMaterials {
   captures: ChatMessage[];
   /** 카톡 대화 파일을 넣었는지 */
   chat: boolean;
+  /** 상한을 넘어 오래된 것을 뺐는지 — 화면이 「최근」을 붙여, 처음부터 다 읽는 것처럼 말하지 않는다 */
+  trimmed: { sessions: boolean; captures: boolean };
+  /** 상대가 거절했다고 코치가 읽은 대화. 거절 뒤에 글로만 이어 물은 답은 이것을 지우지 못하고, 새 대화를 읽어야 풀린다 */
+  refused: boolean;
 }
 
 /** 이 방에 결과서가 볼 자료가 무엇이 있는지. 읽지 못한 캡처·실패한 요청은 자료가 아니다 */
@@ -28,6 +32,7 @@ export function deepMaterials(messages: readonly ChatMessage[], chat: Crush['cha
   const captures: ChatMessage[] = [];
   let request: ChatMessage | undefined;
   let again = false;
+  let refused = false;
   for (const m of messages) {
     if (m.role === 'user') {
       // 「다른 답장 더 보기」는 같은 대화를 다시 본 것 — 새 기록으로 세지 않는다
@@ -37,6 +42,8 @@ export function deepMaterials(messages: readonly ChatMessage[], chat: Crush['cha
     }
     const a = m.analysis;
     if (!a || a.readable === false) continue;
+    if (a.refusal) refused = true;
+    else if (!again && (request?.imageUri || looksLikeChat(request?.text))) refused = false;
     const chosenReply = m.selectedReplyIndex != null ? a.replies[m.selectedReplyIndex]?.text : undefined;
     if (again) {
       if (chosenReply && sessions.length) sessions[sessions.length - 1].chosenReply = chosenReply;
@@ -59,8 +66,20 @@ export function deepMaterials(messages: readonly ChatMessage[], chat: Crush['cha
       captures.push(request);
     }
   }
-  return { sessions: sessions.slice(-MAX_SESSIONS), captures: captures.slice(-DEEP_MAX_IMAGES), chat: chat != null };
+  return {
+    sessions: sessions.slice(-MAX_SESSIONS),
+    captures: captures.slice(-DEEP_MAX_IMAGES),
+    chat: chat != null,
+    trimmed: { sessions: sessions.length > MAX_SESSIONS, captures: captures.length > DEEP_MAX_IMAGES },
+    refused,
+  };
 }
+
+/**
+ * 값을 받지 않는 대화 — 상대가 거절했다고 코치나 지금 결과서가 읽었다.
+ * 여기서 새로 쓰는 결과서는 처음부터 열어 저장하고, 화면은 값도 결제 버튼도 보이지 않는다
+ */
+export const deepUnpriced = (materials: Pick<DeepMaterials, 'refused'>, deep: Crush['deep']): boolean => materials.refused || deep?.data.refusal === true;
 
 export const hasMaterials = (m: DeepMaterials) => m.sessions.length > 0 || m.chat;
 

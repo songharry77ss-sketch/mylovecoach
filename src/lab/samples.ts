@@ -353,12 +353,13 @@ export const DEEP_EN: DeepReport = readDeep({
   ifSilent: 'If there’s nothing by tomorrow night, let the pasta plan go. Send one happy new year text, and if he still doesn’t bring up a day, stop reaching out first.',
 });
 
-/** 상대가 거절했다는 결과서 — 잠그지 않고, 관심도 막대와 보낼 말 하나만 남는다 */
+/** 상대가 거절했다는 결과서 — 잠그지 않고, 관심도 숫자 없이 보낼 말 하나만 남는다 */
 export const DEEP_REFUSED: DeepReport = readDeep({
   last: { who: 'me', quote: '한 번만 더 생각해 주면 안 돼?', ago: '어젯밤이에요' },
   changes: [],
   evidence: [
     { kind: 'bad', who: 'them', quote: '너한테 이성적인 마음은 없어 미안', meaning: '돌려 말하지 않고 마음이 없다고 했어요. 바쁘다거나 지금은 아니라는 말이 아니라서, 기다리면 바뀐다고 볼 말이 없어요.', weight: 3 },
+    { kind: 'good', who: 'them', quote: '말해 줘서 고마워', meaning: '용기 내서 한 말을 가볍게 넘기지 않았어요. 마음이 있어서라기보다 상처 주지 않으려는 배려예요.', weight: 1 },
     { kind: 'bad', who: 'them', quote: '그냥 지금처럼 편하게 지내자', meaning: '연인은 아니라는 선을 한 번 더 그은 말이에요. 사이를 끊자는 뜻은 아니에요.', weight: 3 },
   ],
   refusal: true,

@@ -3,6 +3,7 @@
  * - 만드는 것은 무료 — 횟수도 결과서도 쓰지 않고, 실패해도 잃는 것이 없다
  * - 잠긴 동안에는 가린 글이 화면 어디에도(화면 읽기 라벨까지) 없다. 사면 보던 자리에서 그대로 열린다
  * - 화면을 떠나도 이어서 만들고, 산 뒤 앱이 꺼졌다 켜져도 열 수 있다
+ * - 상대가 거절한 대화와 AI 가 멈춘 동안에는 값도 결제 버튼도 없다
  * - 스토어에 상품이 없으면(심사 중·웹) 화면·카드·메뉴 어디에도 결과서 이야기가 없다
  */
 import { act } from 'react';
@@ -237,6 +238,23 @@ describe('만들기', () => {
     expect(store().aiTrouble).toBeNull();
   });
 
+  it('너무 자주 만들어 막힌 것은 AI 장애로 적지 않는다 — 이용권 판매가 멈추지 않게', async () => {
+    mount();
+    request.mockRejectedValueOnce(Object.assign(new CoachError('결과서를 너무 자주 만들고 있어요.', 'rate_limit'), { code: 'rate_limit' }));
+    await press('결과서 만들기');
+    expect(screen()).toContain('결과서를 너무 자주 만들고 있어요.');
+    expect(store().aiTrouble).toBeNull();
+    expect(screen()).toContain('앞부분은 무료예요 · 전체 보기 6,900원');
+  });
+
+  it('자료가 상한을 넘으면 「최근」이라고 밝힌다 — 처음부터 다 읽는 것처럼 말하지 않는다', () => {
+    const many = Array.from({ length: 16 }, (_, i) => talk(T - (20 - i) * 60_000)).flat();
+    useAppStore.setState({ messages: { [ID]: many } });
+    mount();
+    expect(screen()).toContain('최근 캡처 3장 · 최근 코칭 15번');
+    expect(screen()).not.toContain('처음부터');
+  });
+
   it('화면을 떠나도 이어서 만들고, 다 되면 알린다', async () => {
     mount();
     const answer = hold();
@@ -371,6 +389,8 @@ describe('잠긴 결과서', () => {
 
   it('값을 누르면 결제 시트로 가고, 사면 보던 자리에서 그대로 열린다', async () => {
     mount();
+    // 이 기기에만 남는다는 것을 사기 전에 밝힌다
+    expect(screen()).toContain('이 기기에서 계속 볼 수 있어요');
     await press('6,900원으로 전체 보기');
     expect(mockRouter.push).toHaveBeenCalledWith({ pathname: '/unlock', params: { reason: 'report', crushId: ID } });
     // 결제 시트가 하는 일: 충전 → 열기
@@ -412,6 +432,102 @@ describe('잠긴 결과서', () => {
     expect(screen()).toContain('이제 날짜가 잡혔어요');
     // 열지 않은 옛 결과서는 남기지 않는다
     expect(store().crushes[ID].deepPast).toBeUndefined();
+  });
+});
+
+describe('상대가 거절한 대화 — 값을 받지 않는다', () => {
+  /** 어제 거절을 읽은 캡처 */
+  const no = talk(T - 60_000, { refusal: true });
+  const noPrice = () => {
+    expect(screen()).not.toContain('원으로');
+    expect(screen()).not.toContain('6,900');
+    expect(events('offer_seen')).toEqual([]);
+  };
+
+  it('만들기 전에도 값을 보이지 않고, 결과서가 거절로 읽지 않았어도 처음부터 다 열린다', async () => {
+    useAppStore.setState({ messages: { [ID]: no } });
+    mount();
+    noPrice();
+    expect(screen()).toContain('상대가 거절한 대화에는 돈을 받지 않아요');
+    expect(screen()).toContain('마지막으로 보낼 말');
+    expect(screen()).not.toContain('지금 보낼 말 3개');
+    request.mockResolvedValueOnce(DEEP);
+    await press('결과서 만들기');
+    expect(screen()).toContain(DEEP.missed);
+    expect(events('deep_locked_view')).toEqual([]);
+    noPrice();
+  });
+
+  it('거절 앞에 써 둔 잠긴 결과서는 팔지 않고, 무료로 새로 쓰게만 한다', async () => {
+    save();
+    jest.setSystemTime(T + 60_000);
+    // 가진 결과서가 있어도 쓰지 않는다
+    useAppStore.setState({ messages: { [ID]: [...talk(T - 60_000), ...talk(T + 30_000, { refusal: true })] }, wallet: { ...EMPTY_WALLET, reports: 1 } });
+    mount();
+    noPrice();
+    expect(button('결과서 1건으로 열기')).toBeUndefined();
+    request.mockResolvedValueOnce(normalizeDeepReport({ ...RAW, refusal: true, headline: '분명한 거절이에요' }));
+    await press('무료로 새로 쓰기');
+    expect(screen()).toContain('분명한 거절이에요');
+    expect(screen()).toContain(DEEP.ifSilent);
+    expect(store().wallet.reports).toBe(1);
+  });
+
+  it('거절 결과서 뒤에 새 대화가 생겨도 새 결과서에 값을 붙이지 않는다', async () => {
+    save(normalizeDeepReport({ ...RAW, refusal: true, headline: '분명한 거절이에요' }));
+    jest.setSystemTime(T + 60_000);
+    useAppStore.setState({ messages: { [ID]: [...no, ...talk(T + 30_000)] } });
+    mount();
+    expect(screen()).toContain('지금 결과서는 그대로 남아요 · 새 결과서도 무료예요');
+    noPrice();
+    request.mockResolvedValueOnce(normalizeDeepReport({ ...RAW, headline: '다시 이야기를 시작했어요' }));
+    await press('새 대화까지 넣어 다시 만들기');
+    expect(screen()).toContain('다시 이야기를 시작했어요');
+    expect(screen()).toContain(DEEP.missed);
+  });
+
+  it('다정한 말에도 하트와 「관심」을 붙이지 않는다', () => {
+    save(normalizeDeepReport({ ...RAW, refusal: true }));
+    mount();
+    expect(screen()).toContain('예의로 한 말');
+    expect(screen()).not.toContain('관심');
+  });
+});
+
+describe('AI 가 멈춘 동안', () => {
+  beforeEach(() => {
+    useAppStore.setState({ aiTrouble: { since: T - 60_000, last: T - 60_000 } });
+  });
+
+  it('잠긴 결과서에 값과 결제 버튼을 두지 않고 까닭을 알린다. 돌아오면 다시 판다', () => {
+    save();
+    mount();
+    expect(screen()).not.toContain('6,900원');
+    expect(screen()).toContain('지금 AI가 잠시 멈춰 있어요');
+    expect(events('offer_seen')).toEqual([]);
+    act(() => {
+      store().noteAiSuccess();
+    });
+    expect(button('6,900원으로 전체 보기')).toBeDefined();
+    expect(events('offer_seen')).toHaveLength(1);
+  });
+
+  it('만들기는 해 볼 수 있지만 값은 적지 않고, 대화방 카드도 같다', () => {
+    mount();
+    expect(button('결과서 만들기')).toBeDefined();
+    expect(screen()).not.toContain('6,900원');
+    act(() => renderer!.unmount());
+    mount(<DeepCard crushId={ID} />);
+    expect(screen()).toContain('앞부분 무료');
+    expect(screen()).not.toContain('6,900원');
+  });
+
+  it('가진 결과서는 그대로 열 수 있다 — 이미 써 둔 글이라 AI 가 필요 없다', async () => {
+    save();
+    useAppStore.setState({ wallet: { ...EMPTY_WALLET, reports: 1 } });
+    mount();
+    await press('결과서 1건으로 열기');
+    expect(screen()).toContain(DEEP.missed);
   });
 });
 
@@ -502,6 +618,7 @@ describe('대화방 카드', () => {
   it.each<[string, () => void]>([
     ['비밀 상담', () => useAppStore.setState({ crushes: { [ID]: { ...CRUSH, secret: true } } })],
     ['거절', () => useAppStore.setState({ messages: { [ID]: talk(T, { refusal: true }) } })],
+    ['거절 뒤에 글로 이어 물은 답', () => useAppStore.setState({ messages: { [ID]: [...talk(T, { refusal: true }), { id: 'u9', crushId: ID, role: 'user', createdAt: T + 5, text: '그래도 방법 없을까?' }, { id: 'a9', crushId: ID, role: 'coach', createdAt: T + 6, analysis: ANALYSIS }] } })],
     ['못 읽은 캡처', () => useAppStore.setState({ messages: { [ID]: talk(T, { readable: false }) } })],
     ['읽은 대화 없음', () => useAppStore.setState({ messages: { [ID]: [] } })],
     ['잠긴 답', () => useAppStore.setState({ messages: { [ID]: talk(T, { replies: [{ tone: 'natural', text: '가', why: '' }, { tone: 'cool', text: '나', why: '' }] }, { preview: true }) } })],

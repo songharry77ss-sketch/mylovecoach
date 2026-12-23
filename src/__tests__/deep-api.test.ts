@@ -119,6 +119,16 @@ describe('결과서 만들기', () => {
     expect(sent().map((r) => r.model)).toEqual(['anthropic/claude-sonnet-5.6', 'google/gemini-3.5-flash']);
   });
 
+  it('세계판인데 한국어 설명이 섞인 답도 돌려주지 않고 다음 모델로', async () => {
+    const en = JSON.parse(JSON.stringify(REPORT).replace(/"[^"]*[가-힣][^"]*"/g, '"text"')) as DeepReportOutput;
+    en.evidence.forEach((e, i) => (e.quote = `line ${i}`));
+    answers({ ...en, messages: [{ ...en.messages[0], when: '내일 점심쯤' }, en.messages[1]] }, en);
+    const res = await post(deep({ lang: 'en', crush: { ...CRUSH, name: 'Jake' }, user: { ...USER, name: 'Mia' } }));
+    expect(res.statusCode).toBe(200);
+    expect(sent()).toHaveLength(2);
+    expect(JSON.stringify(res.body)).not.toMatch(/[가-힣]/);
+  });
+
   it('모두 못 쓸 답이면 502 — 앱이 「다시 만들기」를 보여 준다', async () => {
     answers('{"headline":', { ...REPORT, feelings: ' ' });
     expect((await post(deep())).statusCode).toBe(502);

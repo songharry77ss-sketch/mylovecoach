@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
@@ -14,6 +14,7 @@ import { track } from '@/lib/analytics';
 import { previewLock } from '@/lib/billing/preview';
 import { formatDay } from '@/lib/billing/quota';
 import { useDeepJobs } from '@/lib/deep-job';
+import { deepMaterials } from '@/lib/deep-request';
 import { L } from '@/lib/i18n';
 import type { ChatMessage, CoachSignal } from '@/lib/types';
 import { useAppStore } from '@/store/app-store';
@@ -34,11 +35,12 @@ export function DeepCard({ crushId }: { crushId: string }) {
   const job = useDeepJobs((s) => s[crushId]);
   const way = useReportWay();
 
+  const { refused } = useMemo(() => deepMaterials(messages, undefined), [messages]);
   const latest = [...messages].reverse().find((m) => m.analysis && m.analysis.readable !== false);
   const analysis = latest?.analysis;
   const deep = crush?.deep;
   const making = job?.startedAt != null;
-  const visible = Boolean(crush && !crush.secret && analysis && !analysis.refusal && !previewLock(analysis, latest?.preview) && (deep || making || reportReachable(way)));
+  const visible = Boolean(crush && !crush.secret && analysis && !refused && !previewLock(analysis, latest?.preview) && (deep || making || reportReachable(way)));
   useEffect(() => {
     if (!visible || seen.has(crushId)) return;
     seen.add(crushId);

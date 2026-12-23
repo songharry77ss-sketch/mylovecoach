@@ -4,6 +4,7 @@
  *
  * 만드는 것은 무료이고 횟수도 쓰지 않는다. 여는 데 결과서 1건이 든다(1년권·구독·팀원은 그냥 열린다).
  * 사는 것은 결제 시트(/unlock) — 산 뒤 저장소의 openDeepReport 를 부르면 보고 있던 자리에서 글이 채워진다.
+ * 상대가 거절한 대화에는 값도 결제 버튼도 보이지 않는다(lib/deep-request deepUnpriced). 새로 쓰면 처음부터 다 열린다.
  * 스토어에 상품이 없으면(아직 심사 중인 스토어·웹) 새로 만들기를 꺼내지 않는다. 만들어 둔 것과 예전 보고서는 언제나 볼 수 있다.
  */
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
@@ -36,7 +37,7 @@ import { paywallTarget } from '@/lib/billing/paywall-route';
 import { formatDay } from '@/lib/billing/quota';
 import { makeDeepReport, useDeepJobs } from '@/lib/deep-job';
 import { deepPreview } from '@/lib/deep-preview';
-import { deepMaterials, deepRefresh, hasMaterials } from '@/lib/deep-request';
+import { deepMaterials, deepRefresh, deepUnpriced, hasMaterials } from '@/lib/deep-request';
 import { haptic } from '@/lib/haptics';
 import { L } from '@/lib/i18n';
 import { authAvailable } from '@/lib/supabase';
@@ -90,6 +91,7 @@ function Report({ crush, user }: { crush: Crush; user: UserProfile }) {
   const refresh = deep ? deepRefresh(deep, { crush, user, kkti: kktiLabel(kkti), messages }) : null;
   const making = job?.startedAt != null;
   const reachable = reportReachable(way);
+  const unpriced = deepUnpriced(materials, deep);
   const phase = past ? 'open' : making ? 'making' : deep ? (deep.opened || way.kind === 'free' ? 'open' : 'locked') : reachable ? 'intro' : 'closed';
 
   // ── 열기 ────────────────────────────────────
@@ -120,7 +122,7 @@ function Report({ crush, user }: { crush: Crush; user: UserProfile }) {
   useEffect(() => {
     if (phase === 'locked') track('deep_locked_view');
   }, [phase, deep?.at]);
-  const priced = way.kind === 'buy' && ((phase === 'intro' && hasMaterials(materials)) || phase === 'locked');
+  const priced = way.kind === 'buy' && !unpriced && ((phase === 'intro' && hasMaterials(materials)) || phase === 'locked');
   const seen = useRef(false);
   useEffect(() => {
     if (!priced || seen.current) return;
@@ -180,7 +182,7 @@ function Report({ crush, user }: { crush: Crush; user: UserProfile }) {
         {(phase === 'locked' || phase === 'open') && shown ? (
           <>
             {job?.error && !past ? <Failure text={job.error} /> : null}
-            {phase === 'locked' && canRemake ? <NewTalk why={refresh} onPress={make} /> : null}
+            {phase === 'locked' && canRemake && !unpriced ? <NewTalk why={refresh} onPress={make} /> : null}
             {phase === 'open' ? <OpenReport report={shown.data} eyebrow={eyebrowOf(shown.at)} /> : <LockedReport preview={deepPreview(shown.data)} eyebrow={eyebrowOf(shown.at)} />}
             <View style={styles.end}>
               {phase === 'open' ? (
@@ -190,7 +192,7 @@ function Report({ crush, user }: { crush: Crush; user: UserProfile }) {
                     <>
                       <Button variant="secondary" title={refresh === 'talk' ? L('새 대화까지 넣어 다시 만들기', 'Redo it with your new chats') : L('바뀐 정보로 다시 만들기', 'Redo it with the new info')} onPress={make} />
                       <AppText variant="caption" color="textSecondary" align="center">
-                        {remakeNote(way)}
+                        {remakeNote(way, unpriced)}
                       </AppText>
                     </>
                   ) : null}
@@ -208,7 +210,7 @@ function Report({ crush, user }: { crush: Crush; user: UserProfile }) {
       </Screen>
 
       {phase === 'intro' ? (
-        <Bar note={hasMaterials(materials) ? makeNote(way) : L('캡처를 올리면 답장 추천도 같이 받아요', 'You’ll get reply ideas for it too')}>
+        <Bar note={hasMaterials(materials) ? makeNote(way, unpriced) : L('캡처를 올리면 답장 추천도 같이 받아요', 'You’ll get reply ideas for it too')}>
           {job?.error ? <Failure text={job.error} /> : null}
           {hasMaterials(materials) ? (
             <GradientButton title={job?.error ? L('다시 만들기', 'Try again') : L('결과서 만들기', 'Write my report')} onPress={make} />
@@ -218,8 +220,11 @@ function Report({ crush, user }: { crush: Crush; user: UserProfile }) {
         </Bar>
       ) : null}
       {phase === 'locked' ? (
-        <Bar note={openNote(way)}>
-          {way.kind === 'owned' ? (
+        <Bar note={openNote(way, unpriced)}>
+          {unpriced ? (
+            // 거절 앞에 써 둔 결과서는 팔지 않는다 — 새로 쓰면 전체가 열린다
+            <GradientButton title={L('무료로 새로 쓰기', 'Rewrite for free')} onPress={make} />
+          ) : way.kind === 'owned' ? (
             <GradientButton title={L('결과서 1건으로 열기', 'Open with 1 report')} onPress={openOwned} />
           ) : way.kind === 'buy' ? (
             <GradientButton title={L(`${way.price}${way.price.endsWith('원') ? '으로' : '로'} 전체 보기`, `Read it all for ${way.price}`)} onPress={buy} />
@@ -239,22 +244,32 @@ function titleOf(name: string | null): string {
   return L(`${name}님은 지금${br}나를 어떻게 볼까`, `How does ${name}${br}really see you?`);
 }
 
-/** 만들기 버튼 아래 한 줄 — 누르기 전에 값을 먼저 밝힌다 */
-function makeNote(way: ReportWay): string {
+const NO_CHARGE = L('상대가 거절한 대화에는 돈을 받지 않아요', 'We don’t charge when they’ve said no');
+
+/** 만들기 버튼 아래 한 줄 — 누르기 전에 값을 먼저 밝힌다. unpriced: 값을 받지 않는 대화 (거절) */
+function makeNote(way: ReportWay, unpriced: boolean): string {
+  if (unpriced) return `${NO_CHARGE}\n${L('전체를 바로 볼 수 있어요', 'You’ll see all of it')}`;
+  if (way.kind === 'paused') return L('앞부분은 무료예요 · 전체 보기는 AI가 돌아오면 열려요', 'The first part is free. The full report opens once our AI is back');
   if (way.kind === 'buy') return L(`앞부분은 무료예요 · 전체 보기 ${way.price}`, `The first part is free · Full report ${way.price}`);
   if (way.kind === 'owned') return L(`가진 결과서 ${way.left}건으로 전체를 볼 수 있어요`, `You have ${way.left} ${way.left === 1 ? 'report' : 'reports'} to open it with`);
   return L('무제한 이용 중이라 전체를 바로 볼 수 있어요', 'Included in your plan, open in full');
 }
 
-/** 여는 버튼 아래 한 줄 */
-function openNote(way: ReportWay): string {
-  if (way.kind === 'owned') return L(`가진 결과서 ${way.left}건 · 열면 계속 볼 수 있어요`, `You have ${way.left} ${way.left === 1 ? 'report' : 'reports'} · Yours to keep`);
-  if (way.kind === 'buy') return L('한 번만 결제 · 계속 볼 수 있어요 · 하루 무제한 포함', 'Pay once · Yours to keep · 24h unlimited included');
+/** 결과서는 서버에 올리지 않아 이 기기에만 있다 — 앱을 지우거나 기기를 바꾸면 되찾지 못한다 */
+const KEPT_HERE = L('이 기기에서 계속 볼 수 있어요', 'Yours to keep on this device');
+
+/** 여는 버튼 아래 한두 줄 */
+function openNote(way: ReportWay, unpriced: boolean): string {
+  if (unpriced) return `${NO_CHARGE}\n${L('새로 쓰면 전체를 볼 수 있어요', 'Rewrite it to read all of it')}`;
+  if (way.kind === 'owned') return `${L(`가진 결과서 ${way.left}건`, `You have ${way.left} ${way.left === 1 ? 'report' : 'reports'}`)} · ${KEPT_HERE}`;
+  if (way.kind === 'buy') return `${L('한 번만 결제 · 하루 무제한 포함', 'Pay once · 24h unlimited included')}\n${KEPT_HERE}`;
+  if (way.kind === 'paused') return L('지금 AI가 잠시 멈춰 있어요\n고쳐지면 열 수 있어요', 'Our AI is down right now\nYou can open this once it’s back');
   return way.kind === 'loading' ? L('스토어에서 값을 확인하고 있어요', 'Checking the price in the store') : L('지금은 스토어에서 전체 보기를 열 수 없어요', 'The full report isn’t available in the store right now');
 }
 
-function remakeNote(way: ReportWay): string {
+function remakeNote(way: ReportWay, unpriced: boolean): string {
   const keep = L('지금 결과서는 그대로 남아요', 'This report stays here');
+  if (unpriced) return `${keep} · ${L('새 결과서도 무료예요', 'The new one is free too')}`;
   if (way.kind === 'buy') return `${keep} · ${L(`새 결과서 전체 보기 ${way.price}`, `New full report ${way.price}`)}`;
   return way.kind === 'owned' ? `${keep} · ${L('새 결과서는 1건을 써서 열어요', 'The new one uses 1 report')}` : keep;
 }
