@@ -2695,8 +2695,9 @@
       "from": "2026-12-25",
       "until": "2026-12-25",
       "ai": true,
-      "approved": false,
-      "note": "새 글 · pick-reel (얼굴 먼저) · 큰 화면 판"
+      "approved": true,
+      "note": "새 글 · pick-reel (얼굴 먼저) · 큰 화면 판",
+      "approvedBy": "songharry77ss-sketch 2026-12-23T09:00:43.946Z"
     },
     {
       "id": "q-xmas-morning-story",
@@ -2707,9 +2708,10 @@
         "marketing/social/q-xmas-morning/reel.mp4"
       ],
       "ai": true,
-      "approved": false,
+      "approved": true,
       "after": "q-xmas-morning",
-      "note": "새 글 · pick-reel (얼굴 먼저) 스토리"
+      "note": "새 글 · pick-reel (얼굴 먼저) 스토리",
+      "approvedBy": "songharry77ss-sketch 2026-12-23T09:00:43.946Z"
     },
     {
       "id": "r-ex-xmas-night",
@@ -2778,8 +2780,9 @@
       "until": "2027-01-04",
       "ai": true,
       "early": 1,
-      "approved": false,
-      "note": "새 글 · chat-reel (얼굴 먼저) · 큰 화면 판"
+      "approved": true,
+      "note": "새 글 · chat-reel (얼굴 먼저) · 큰 화면 판",
+      "approvedBy": "songharry77ss-sketch 2026-12-23T09:00:43.946Z"
     },
     {
       "id": "r-wrong-room-goal-story",
@@ -2790,9 +2793,10 @@
         "marketing/social/r-wrong-room-goal/reel.mp4"
       ],
       "ai": true,
-      "approved": false,
+      "approved": true,
       "after": "r-wrong-room-goal",
-      "note": "새 글 · chat-reel (얼굴 먼저) 스토리"
+      "note": "새 글 · chat-reel (얼굴 먼저) 스토리",
+      "approvedBy": "songharry77ss-sketch 2026-12-23T09:00:43.946Z"
     },
     {
       "id": "r-gift-taste",
@@ -2811,9 +2815,10 @@
         "minSeconds": 20
       },
       "until": "2026-12-24",
-      "approved": false,
+      "approved": true,
       "note": "자동 생산 · chat-reel · 큰 화면 판",
-      "ai": true
+      "ai": true,
+      "approvedBy": "songharry77ss-sketch 2026-12-23T09:00:43.946Z"
     },
     {
       "id": "r-gift-taste-story",
@@ -2823,9 +2828,10 @@
       "media": [
         "marketing/social/r-gift-taste/reel.mp4"
       ],
-      "approved": false,
+      "approved": true,
       "after": "r-gift-taste",
-      "note": "자동 생산 · chat-reel 스토리"
+      "note": "자동 생산 · chat-reel 스토리",
+      "approvedBy": "songharry77ss-sketch 2026-12-23T09:00:43.946Z"
     },
     {
       "id": "a-xmas-day-after",
@@ -2845,9 +2851,10 @@
       },
       "from": "2026-12-25",
       "until": "2026-12-29",
-      "approved": false,
+      "approved": true,
       "note": "자동 생산 · app-reel · 큰 화면 판",
-      "ai": true
+      "ai": true,
+      "approvedBy": "songharry77ss-sketch 2026-12-23T09:00:43.946Z"
     },
     {
       "id": "a-xmas-day-after-story",
@@ -2857,9 +2864,10 @@
       "media": [
         "marketing/social/a-xmas-day-after/reel.mp4"
       ],
-      "approved": false,
+      "approved": true,
       "after": "a-xmas-day-after",
-      "note": "자동 생산 · app-reel 스토리"
+      "note": "자동 생산 · app-reel 스토리",
+      "approvedBy": "songharry77ss-sketch 2026-12-23T09:00:43.946Z"
     }
   ],
   "dropped": [
