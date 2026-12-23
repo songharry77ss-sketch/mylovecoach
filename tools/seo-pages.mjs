@@ -48,7 +48,7 @@ function encodedOf(code) {
 const TYPES = Object.values(KKTI_TYPES);
 
 // ───────── 머리말 ─────────
-function headTags({ title, description, path, ogTitle = title, ogDescription = description, image = `${SITE}/og.png`, size = [1024, 500], robots, siteName = BRAND_FULL, extra = [] }) {
+function headTags({ title, description, path, ogTitle = title, ogDescription = description, image = `${SITE}/og-2.png`, size = [1024, 500], robots, siteName = BRAND_FULL, extra = [] }) {
   const url = path == null ? null : `${SITE}${path}`;
   return [
     MARK,
@@ -312,14 +312,14 @@ function guidePage(g) {
     path: guidePath(g),
     title: `${g.title} | ${BRAND}`,
     description: g.description,
-    image: `${SITE}/og.png`,
+    image: `${SITE}/og-2.png`,
     size: [1024, 500],
     siteName: BRAND,
     footer: GUIDE_FOOTER,
     script: PHONE_JS,
     jsonLd: [
       crumbs([[BRAND, '/'], ['연애 카톡 가이드', '/guide'], [g.h1, guidePath(g)]]),
-      { '@context': 'https://schema.org', '@type': 'Article', headline: g.h1, description: g.description, inLanguage: 'ko-KR', mainEntityOfPage: `${SITE}${guidePath(g)}`, image: `${SITE}/og.png`, author: ORG, publisher: ORG, ...(g.published ? { datePublished: g.published } : {}), ...(g.updated || g.published ? { dateModified: g.updated ?? g.published } : {}) },
+      { '@context': 'https://schema.org', '@type': 'Article', headline: g.h1, description: g.description, inLanguage: 'ko-KR', mainEntityOfPage: `${SITE}${guidePath(g)}`, image: `${SITE}/og-2.png`, author: ORG, publisher: ORG, ...(g.published ? { datePublished: g.published } : {}), ...(g.updated || g.published ? { dateModified: g.updated ?? g.published } : {}) },
       { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: g.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
     ],
     main: `<nav><a href="/">${BRAND}</a> › <a href="/guide">연애 카톡 가이드</a></nav>
@@ -349,7 +349,7 @@ function guidesHub() {
     path: '/guide',
     title: `연애 카톡 가이드 · 읽씹·소개팅·고백·이별 상황별 답장 예시 | ${BRAND}`,
     description: '읽씹·선톡·소개팅 첫 카톡부터 고백 멘트, 서운함·사과·이별 카톡, 장거리·곰신 연락까지. 썸·연애 카톡 고민을 상황별로 정리하고 바로 쓸 수 있는 답장 예시를 모았어요.',
-    image: `${SITE}/og.png`,
+    image: `${SITE}/og-2.png`,
     size: [1024, 500],
     siteName: BRAND,
     footer: GUIDE_FOOTER,
