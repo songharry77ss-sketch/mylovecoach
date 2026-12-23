@@ -186,11 +186,10 @@ async function shoot(browser, base, device, scene, iosCards) {
       await intro.waitFor({ state: 'detached', timeout: 10_000 });
     }
     await settle(page);
-    const steps = scene.steps ?? [];
-    for (const [i, step] of steps.entries()) {
+    for (const step of scene.steps ?? []) {
       await act(page, step);
-      // 저절로 사라지는 화면(quick)은 마지막 할 일 뒤에 기다리지 않는다
-      if (!scene.quick || i < steps.length - 1) await settle(page);
+      // 저절로 사라지는 화면(quick)은 멈추기를 기다리는 사이 없어진다
+      if (!scene.quick) await settle(page);
     }
     // 아이폰의 카드 화면이면 위 여백을 카드 시작 자리로 바꾼다
     const at = new URL(page.url()).pathname;

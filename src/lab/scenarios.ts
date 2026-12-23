@@ -50,7 +50,7 @@ export interface LabScenario {
   lang?: 'en';
   scheme?: 'dark';
   steps?: LabStep[];
-  /** 저절로 사라지는 화면 — 마지막 할 일 뒤에 움직임이 멈추기를 기다리지 않고 바로 찍는다 */
+  /** 저절로 사라지는 화면 — 할 일마다 움직임이 멈추기를 기다리지 않고 바로 이어서 찍는다 */
   quick?: boolean;
   /** 찍기 전에 이 글자가 화면 위쪽에 오게 내린다. 긴 화면의 맨 아래는 적지 않아도 한 장 더 찍는다 */
   scroll?: string;

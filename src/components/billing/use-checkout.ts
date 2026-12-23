@@ -28,7 +28,7 @@ const AUTO_RELOADS = 2;
 export const cancelHint = (os: string): string =>
   os === 'ios'
     ? L('카드가 없어도 휴대폰 요금·카카오페이로 낼 수 있어요\n(설정 › Apple 계정 › 결제 및 배송)', "You haven't been charged.")
-    : L('카드가 없어도 결제 창에서 휴대폰 요금이나 카카오페이로 낼 수 있어요', 'No card? You can also pay with your Google Play balance.');
+    : L('카드가 없어도 결제 창에서 휴대폰 요금이나 카카오페이로 낼 수 있어요', 'No card? You can also pay with your\nGoogle Play balance.');
 
 /** 지금 살 수 있는 이용권 한 줄 */
 export interface PlanOffer {
@@ -170,6 +170,8 @@ export function useCheckout({ surface, reason, plans, selling }: CheckoutOptions
   };
 
   const pick = (plan: SellingPlan) => {
+    // 결제창이 떠 있거나 승인을 기다리는 동안에는 바꾸지 않는다 — 산 것과 다른 줄이 골라져 보이지 않게
+    if (running.current || waiting) return;
     if (plan !== chosen?.plan) track('paywall_plan', { plan, reason });
     visit.current.picked = true;
     setPicked(plan);

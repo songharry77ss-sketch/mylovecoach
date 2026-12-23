@@ -193,7 +193,8 @@ function PaywallScreen() {
           </View>
         ) : null}
 
-        {guest && !active && !stopped ? billingSupported ? <SignupStrip onDone={signedUp} /> : <SignupCard onDone={signedUp} /> : null}
+        {/* 이미 무제한으로 쓰는 비회원에게 「무료 3회 먼저」는 권하지 않는다 */}
+        {guest && !isUnlimited(quota) && !stopped ? billingSupported ? <SignupStrip onDone={signedUp} /> : <SignupCard onDone={signedUp} /> : null}
 
         {selling && checkout.loading ? (
           <View style={styles.loading}>

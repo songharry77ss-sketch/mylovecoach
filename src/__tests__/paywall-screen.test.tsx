@@ -259,6 +259,15 @@ describe('누가 보느냐', () => {
     expect(events('offer_seen')).toEqual([{ surface: 'paywall', reason: 'quota', guest: true, plans: 'day+pass7', sale: false }]);
   });
 
+  it('이미 이용권을 쓰는 비회원에게는 「무료 3회 먼저」를 권하지 않는다', async () => {
+    useAppStore.setState({ member: null, usage: { total: 1, day: dayKey(T), dayCount: 0 }, wallet: { ...EMPTY_WALLET, passUntil: T + 5 * 60 * MIN } });
+    await open();
+    expect(screen()).not.toContain('가입 한 줄');
+    expect(screen()).toContain('지금: 하루 이용권 · 오후 8:42까지 무제한');
+    // 더 사면 지금 이용권 뒤로 이어 붙는다
+    expect(screen()).toContain('내일 오후 8:42까지');
+  });
+
   it('비회원이 여기서 가입하면 열려던 답을 열고 닫는다 — 그 순간 특가를 시작하지 않는다', async () => {
     const ask = { id: 'm1', crushId: 'c1', role: 'user' as const, createdAt: T - 2000, text: '뭐라고 하지?' };
     const answer = { id: 'm2', crushId: 'c1', role: 'coach' as const, createdAt: T - 1000, preview: true, analysis: { summary: '', temperature: 'neutral' as const, interestScore: null, insights: [], replies: [], nextStep: '기다려요', warnings: [] } };

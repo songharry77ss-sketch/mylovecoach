@@ -316,6 +316,9 @@ describe('회원', () => {
     expect(screen()).toContain('결제 승인을 기다리고 있어요');
     expect(button('지금 열기')).toBeUndefined();
     expect(button('알겠어요')).toBeDefined();
+    // 기다리는 동안 다른 줄로 바뀌지 않는다 — 산 것과 다른 것이 골라져 보이지 않게
+    await act(async () => rows().find((r) => textOf(r).includes('7일'))!.props.onPress());
+    expect(events('paywall_plan')).toEqual([]);
     await act(async () => void (await grants('day')()));
     expect(locked()).toBe(false);
     expect(screen()).toContain('답장을 열었어요');
