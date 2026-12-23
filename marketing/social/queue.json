@@ -2647,8 +2647,9 @@
       "caption": "결혼식 전날 밤, 3년 전에 헤어진 전남친한테 카톡이 왔다.\n「내일 식장에서 봬요, 형수님」\n\n손 떨려서 연애코치한테 그대로 털어놨는데… 그다음에 온 카톡이 진짜였음.\n\n이 결혼, 너라면 한다 vs 안 한다?\n\n※ 이야기는 지어냈고, 사람 나오는 장면은 AI로 만든 연출이에요. 앱 화면과 추천 답장은 실제 결과예요.\n\n답장 고민될 땐 앱스토어·구글플레이에서 「나만의 연애코치」\n\n#연애코치 #막장드라마 #전남친 #결혼 #연애상담",
       "ai": true,
       "early": 1,
-      "approved": false,
-      "note": "드라마 릴스 · 형수님 1편 (12-13 완성)"
+      "approved": true,
+      "note": "드라마 릴스 · 형수님 1편 (12-13 완성)",
+      "approvedBy": "songharry77ss-sketch 2026-12-23T07:23:23.975Z"
     },
     {
       "id": "drama-wedding-1-story",
@@ -2659,9 +2660,10 @@
         "marketing/social/drama-wedding-1/reel.mp4"
       ],
       "ai": true,
-      "approved": false,
+      "approved": true,
       "after": "drama-wedding-1",
-      "note": "드라마 릴스 · 형수님 1편 (12-13 완성) 스토리"
+      "note": "드라마 릴스 · 형수님 1편 (12-13 완성) 스토리",
+      "approvedBy": "songharry77ss-sketch 2026-12-23T07:23:23.975Z"
     },
     {
       "id": "q-xmas-morning",
