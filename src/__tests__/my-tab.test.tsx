@@ -93,7 +93,7 @@ jest.mock('@/components/auth/apple-deletion-help', () => ({ useAccountDeletion: 
 jest.mock('@/components/coach/ai-report-sheet', () => ({ useAiReport: () => ({ available: true, open: jest.fn(), sheet: null }) }));
 jest.mock('@/hooks/use-plan-products', () => ({ usePlanProducts: () => [], onSalePrice: () => undefined }));
 // 스토어 결제가 되는 빌드 — 「이용권·계정」
-jest.mock('@/lib/billing/iap', () => ({ billingSupported: true, openSubscriptionManagement: jest.fn(async () => {}), restorePremium: jest.fn() }));
+jest.mock('@/lib/billing/iap', () => ({ billingSupported: true, openSubscriptionManagement: jest.fn(async () => {}), restoreFromStore: jest.fn() }));
 jest.mock('@/lib/billing/team', () => ({ refreshTeam: jest.fn(async () => {}) }));
 jest.mock('@/lib/auth', () => ({ providerLabel: (p: string) => (p === 'kakao' ? '카카오' : p), signOut: jest.fn() }));
 jest.mock('@/lib/supabase', () => ({ authAvailable: true }));

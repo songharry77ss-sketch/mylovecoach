@@ -11,6 +11,7 @@ import {
   ANDROID_WEEKLY_BASE_PLAN,
   ANDROID_YEAR_BASE_PLAN,
   DAY_SALE_PRODUCT_ID,
+  PASS7_MS,
   PRODUCT_IDS,
   SELLING_PLANS,
   isConsumablePlan,
@@ -40,7 +41,7 @@ export interface PlanProduct {
   displayPrice: string;
   /** Android 구독 결제에 필요한 오퍼 토큰 */
   offerToken?: string | null;
-  /** 스토어에서 이 상품을 찾았는지 (스토어에 아직 없는 상품은 화면에서 숨긴다) */
+  /** 스토어에서 이 상품을 찾았는지 (스토어에 아직 없는 상품은 화면에서 숨긴다). 스토어의 답을 받지 못했으면 비워 둔다 */
   available?: boolean;
   /** 스토어가 준 숫자 가격과 통화 (타임 세일 할인율 계산용 — lib/billing/sale.ts) */
   price?: number | null;
@@ -68,6 +69,8 @@ interface Handlers {
 let connected = false;
 let handlers: Handlers | null = null;
 let inflight: ((outcome: PurchaseOutcome) => void) | null = null;
+/** 결제창을 연 시각 (inflight 가 있을 때만 뜻이 있다) */
+let openedAt = 0;
 let subscriptions: { remove: () => void }[] = [];
 
 const settle = (outcome: PurchaseOutcome) => {
@@ -129,6 +132,9 @@ const failure = (
   problem: StoreProblem,
   unavailable = PRODUCT_CODES.has(problem.code) && !STORE_WIDE_CODES.has(problem.responseCode ?? 0),
 ): PurchaseFailure => ({ status: 'error', message, unavailable, ...problem });
+
+/** 스토어가 결제창의 결과를 알려 주지 않은 채 이만큼 지나면 끝난 것으로 보고 다시 살 수 있게 한다 */
+export const IN_FLIGHT_MS = 5 * 60 * 1000;
 
 /** 결제 직전 조회가 잠깐의 오류로 실패했을 때 다시 묻기 전 기다리는 시간 */
 export const PURCHASE_RETRY_DELAY_MS = 2000;
@@ -296,6 +302,7 @@ async function fetchForPurchase(request: FetchRequest) {
 /**
  * 스토어에서 상품 정보(현지 통화 표시 가격)를 가져온다. 스토어에 닿지 못하면 확인 표시(available)가 없는 기본 목록을 준다.
  * 살 수 없는 상품은 available: false 로 남기고, 확인된 상품의 값은 스토어가 준 것만 쓴다 (코드에 적힌 값을 섞지 않는다).
+ * 한쪽 조회만 실패했으면 그쪽 상품은 확인 표시를 비워 둔다 — 「스토어에 없다」가 아니라 아직 모르는 것이라 다시 묻는다 (hooks/use-plan-products).
  * 하루 이용권 특가 상품은 스토어가 돌려줬을 때만 목록 끝에 붙인다 (기본 가격이 없어 확인 전에는 보여 줄 수 없다).
  * 평생권은 2026-11-07 부터 팔지 않으므로 묻지 않는다 (이미 산 사람의 판정은 queryEntitlement 가 한다).
  */
@@ -312,26 +319,25 @@ export async function loadPlanProducts(): Promise<PlanProduct[]> {
   // (OpenIAP Apple 3.4.0 은 자동 갱신 없는 구독을 in-app 조회 결과에서 빼고 subs 조회 결과에만 넣는다)
   const oneTime = [...order.filter((plan) => storeType(plan) === 'in-app').map((plan) => PRODUCT_IDS[plan]), DAY_SALE_PRODUCT_ID];
   const subs = order.filter((plan) => storeType(plan) === 'subs').map((plan) => PRODUCT_IDS[plan]);
-  const results = [
-    await fetchWithReconnect({ skus: oneTime, type: 'in-app' }).catch(() => null),
-    await fetchWithReconnect({ skus: subs, type: 'subs' }).catch(() => null),
-  ];
-  if (results.every((r) => r == null)) return fallback;
+  const answers = {
+    'in-app': await fetchWithReconnect({ skus: oneTime, type: 'in-app' }).catch(() => null),
+    subs: await fetchWithReconnect({ skus: subs, type: 'subs' }).catch(() => null),
+  };
   try {
-    const items = results.flatMap((r) => r ?? []);
-    const found = (productId: string, plan: PlanKey) => items.find((i) => i.id === productId && sellable(i, plan));
+    const found = (productId: string, plan: PlanKey) => answers[storeType(plan)]?.find((i) => i.id === productId && sellable(i, plan));
     const numeric = (item: { price?: number | null; currency?: string | null }) => ({
       price: typeof item.price === 'number' && Number.isFinite(item.price) ? item.price : null,
       currency: item.currency || null,
     });
     const list: PlanProduct[] = fallback.map((f) => {
+      if (!answers[storeType(f.plan)]) return f;
       const item = found(f.productId, f.plan);
       if (!item) return { ...f, available: false };
       const offer = androidOfferOf(item, f.plan);
       return { ...f, displayPrice: storePrice(item, f.plan), offerToken: offer?.offerTokenAndroid, available: true, ...numeric(offer ?? item) };
     });
     // 스토어가 답은 했는데 살 수 있는 상품이 하나도 없다 (스토어 로그인·국가·상품 등록이 덜 퍼짐)
-    if (!results.includes(null) && !list.some((p) => p.available)) lastProblem = { code: 'no-products' };
+    if (list.every((p) => p.available === false)) lastProblem = { code: 'no-products' };
     const sale = found(DAY_SALE_PRODUCT_ID, 'day');
     if (sale) list.push({ plan: 'day', productId: DAY_SALE_PRODUCT_ID, displayPrice: sale.displayPrice, available: true, sale: true, ...numeric(sale) });
     return list;
@@ -340,8 +346,12 @@ export async function loadPlanProducts(): Promise<PlanProduct[]> {
   }
 }
 
-/** 결제 시트를 띄우고 결과를 기다린다 (결과는 스토어 이벤트로 도착) */
-export async function purchasePlan(product: PlanProduct): Promise<PurchaseOutcome> {
+/**
+ * 결제 시트를 띄우고 결과를 기다린다 (결과는 스토어 이벤트로 도착).
+ * 상품을 다시 확인하는 몇 초 사이 화면이 닫혔으면(wanted 가 false) 결제창을 띄우지 않는다 — 닫은 뒤에 갑자기 뜨지 않게.
+ * 앞서 연 결제가 아직 끝나지 않았으면 새로 열지 않는다 — 화면을 닫았다 다시 열어 누르면 두 번 결제될 수 있다
+ */
+export async function purchasePlan(product: PlanProduct, wanted: () => boolean = () => true): Promise<PurchaseOutcome> {
   if (!IAP || !(await ensureConnected()))
     return failure(L('스토어에 연결하지 못했어요. 네트워크를 확인하고 다시 시도해주세요.', "Couldn't connect to the store. Check your connection and try again."), { code: 'not-connected' });
   const iap = IAP;
@@ -363,9 +373,13 @@ export async function purchasePlan(product: PlanProduct): Promise<PurchaseOutcom
   }
   // Android 구독은 방금 받은 요금제 오퍼 토큰을 쓴다 — 결제 화면을 열 때 조회가 실패해 기본 목록(토큰 없음)을 보고 있었어도 맞는 요금제로 결제된다
   const offerToken = androidOfferOf(item, product.plan)?.offerTokenAndroid || product.offerToken;
+  if (!wanted()) return { status: 'cancelled' };
+  if (inflight && Date.now() - openedAt < IN_FLIGHT_MS)
+    return failure(L('앞서 연 결제를 스토어가 아직 처리하고 있어요. 잠시 뒤 다시 눌러 주세요.', 'The store is still working on your last purchase. Try again in a moment.'), { code: 'in-progress' });
   settle({ status: 'cancelled' });
   return new Promise<PurchaseOutcome>((resolve) => {
     inflight = resolve;
+    openedAt = Date.now();
     const sku = product.productId;
     // 구독(subs) 흐름이면 Android 는 고른 기본 요금제(weekly·year)의 오퍼 토큰을 같이 보낸다
     const request =
@@ -382,10 +396,17 @@ export async function purchasePlan(product: PlanProduct): Promise<PurchaseOutcom
   });
 }
 
-/** 현재 구매 상태를 스토어에서 확인. 스토어에 닿지 못하면 undefined (저장된 상태 유지) */
-export async function queryEntitlement(): Promise<PremiumState | null | undefined> {
+/** 스토어에 남아 있는 구매 — 프리미엄(1년권·구독)과, 아직 끝나지 않은 아이폰 7일 이용권이 있는지 */
+export interface StoreHoldings {
+  premium: PremiumState | null;
+  pass7: boolean;
+}
+
+/** 스토어에 남은 구매를 읽어 마무리되지 않은 것을 마무리한다. 스토어에 닿지 못하면 undefined */
+async function readHoldings(): Promise<StoreHoldings | undefined> {
   if (!IAP || !connected) return undefined;
   try {
+    let pass7 = false;
     const purchases = (await IAP.getAvailablePurchases({ onlyIncludeActiveItemsIOS: true })) ?? [];
     for (const p of purchases) {
       const plan = planOfProduct(p.productId);
@@ -393,6 +414,7 @@ export async function queryEntitlement(): Promise<PremiumState | null | undefine
       // 결제 직후 앱이 종료돼 충전·소비 처리가 안 된 이용권을 마무리한다 (거래 ID 로 중복 충전 방지)
       if (isConsumablePlan(plan)) {
         await deliver(p, plan);
+        pass7 ||= storeType(plan) === 'subs' && (p.transactionDate || 0) + PASS7_MS > Date.now();
         continue;
       }
       // 결제 직후 앱이 종료돼 「지급 완료」 처리가 안 된 Android 구매를 마무리한다
@@ -400,21 +422,26 @@ export async function queryEntitlement(): Promise<PremiumState | null | undefine
         await IAP.finishTransaction({ purchase: p, isConsumable: false }).catch(() => {});
       }
     }
-    return entitlementFrom(purchases, Date.now());
+    return { premium: entitlementFrom(purchases, Date.now()), pass7 };
   } catch {
     return undefined;
   }
 }
 
+/** 현재 구매 상태를 스토어에서 확인. 스토어에 닿지 못하면 undefined (저장된 상태 유지) */
+export async function queryEntitlement(): Promise<PremiumState | null | undefined> {
+  return (await readHoldings())?.premium;
+}
+
 /** 구매 복원 (기기 변경·재설치 후) */
-export async function restorePremium(): Promise<PremiumState | null | undefined> {
+export async function restoreFromStore(): Promise<StoreHoldings | undefined> {
   if (!IAP || !(await ensureConnected())) return undefined;
   try {
     await IAP.restorePurchases();
   } catch {
     // 조회로 이어서 확인
   }
-  return queryEntitlement();
+  return readHoldings();
 }
 
 /** 스토어의 구독 관리(해지) 화면 열기 */

@@ -4,15 +4,18 @@
  * - 회원: 막혀서 값을 본 순간에만 특가 10분이 시작된다. 비회원으로 연 시트에서는 가입해 회원이 돼도 시작하지 않는다
  * - 스토어에 없는 상품은 보이지 않고, AI 가 멈춘 동안에는 팔지 않는다
  * - 결제·가입·늦은 승인으로 열 수 있게 되면 그 답(결과서)을 열고 저절로 닫힌다. 그 사이 열린 다른 화면은 닫지 않는다
+ * - 결제가 진행 중이면 닫히지 않고, 승인을 기다리는 동안에는 닫았다 다시 열어도 또 팔지 않는다
  */
 import { act } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { create, type ReactTestInstance, type ReactTestRenderer } from 'react-test-renderer';
 
 import Unlock from '@/app/unlock';
-import { cancelHint } from '@/components/billing/use-checkout';
+import { cancelHint, HOLD_MS } from '@/components/billing/use-checkout';
+import { resetResumeSlot, useResumeAfterPaywall } from '@/hooks/use-resume-after-paywall';
 import { track } from '@/lib/analytics';
 import { purchasePlan } from '@/lib/billing/iap';
+import { PENDING_MS } from '@/lib/billing/pending';
 import { dayKey, EMPTY_WALLET } from '@/lib/billing/quota';
 import { SALE_WINDOW_MS } from '@/lib/billing/sale';
 import { normalizeDeepReport } from '@/lib/deep-report';
@@ -33,6 +36,13 @@ jest.mock('expo-router', () => ({
   useRouter: () => mockRouter,
   useLocalSearchParams: () => mockParams,
   useIsFocused: () => mockFocused,
+}));
+/** 뒤로 가기·쓸어내리기를 막고 있는지 */
+let mockHeld = false;
+jest.mock('expo-router/react-navigation', () => ({
+  usePreventRemove: (hold: boolean) => {
+    mockHeld = hold;
+  },
 }));
 jest.mock('react-native-reanimated', () => {
   const RN = jest.requireActual('react-native');
@@ -81,7 +91,7 @@ jest.mock('@/components/auth/signup-card', () => {
     },
   };
 });
-jest.mock('@/lib/billing/iap', () => ({ billingSupported: true, purchasePlan: jest.fn(), restorePremium: jest.fn(), lastStoreProblem: () => null }));
+jest.mock('@/lib/billing/iap', () => ({ billingSupported: true, purchasePlan: jest.fn(), restoreFromStore: jest.fn(), lastStoreProblem: () => null }));
 let mockProducts: unknown[] | null = null;
 jest.mock('@/hooks/use-plan-products', () => ({ usePlanProducts: () => mockProducts }));
 
@@ -187,7 +197,9 @@ beforeEach(() => {
   mockFocused = true;
   mockSignedUp = null;
   mockProducts = STORE;
+  resetResumeSlot();
   useAppStore.setState({
+    pendingPurchase: null,
     member,
     premium: null,
     team: null,
@@ -200,7 +212,7 @@ beforeEach(() => {
     crushes: { c1: MINSU },
     messages: {
       c1: [
-        { id: 'm1', crushId: 'c1', role: 'user', createdAt: T - 9000, text: '한 번 더 보내도 돼?' },
+        { id: 'm1', crushId: 'c1', role: 'user', createdAt: T - 9000, imageUri: 'file:///capture.jpg' },
         { id: 'm2', crushId: 'c1', role: 'coach', createdAt: T - 5000, analysis: ANALYSIS, preview: true },
       ],
     },
@@ -231,7 +243,25 @@ describe('회원', () => {
     expect(useAppStore.getState().saleOfferStartedAt).toBe(T);
     expect(events('sale_offer_start')).toEqual([{ reason: 'unlock', surface: 'unlock' }]);
     expect(events('sale_offer_view')).toEqual([{ reason: 'unlock', surface: 'unlock', left: 600 }]);
-    expect(events('offer_seen')).toEqual([{ surface: 'unlock', reason: 'unlock', guest: false, plans: 'day+pass7', sale: true }]);
+    expect(events('offer_seen')).toEqual([{ surface: 'unlock', reason: 'unlock', guest: false, plans: 'day+pass7', sale: true, ask: 'capture' }]);
+  });
+
+  it('글로 물은 것이 막혔으면 「추천 답장」이 아니라 이어서 계속 묻기를 말한다', async () => {
+    const [ask, coach] = useAppStore.getState().messages.c1;
+    const typed = { ...ask, imageUri: undefined, text: '한 번 더 보내도 돼?' };
+    useAppStore.setState({ messages: { c1: [typed, coach] } });
+    await open();
+    expect(screen()).toContain('방금 물은 것,\n답이 나왔어요');
+    expect(screen()).not.toContain('추천 답장이 나왔어요');
+    expect(screen()).toContain('내일 오후 9:41까지\n몇 번이든 이어서 물어보기');
+    expect(screen()).toContain('12월 30일까지');
+    expect(events('offer_seen')).toEqual([expect.objectContaining({ ask: 'text' })]);
+    close();
+    // 한참 전에 물은 것이면 「방금」이라고 하지 않는다
+    useAppStore.setState({ messages: { c1: [typed, { ...coach, createdAt: T - 2 * HOUR }] } });
+    await open();
+    expect(screen()).toContain('물어본 것,\n답이 나왔어요');
+    expect(screen()).not.toContain('방금');
   });
 
   it('특가가 쉬는 중이면 정가 — 다시 시작하지 않는다', async () => {
@@ -256,7 +286,7 @@ describe('회원', () => {
     buy.mockImplementation(grants('day'));
     await open();
     await press('지금 열기');
-    expect(buy).toHaveBeenCalledWith(expect.objectContaining({ productId: 'mylovecoach.pass.day.sale' }));
+    expect(buy).toHaveBeenCalledWith(expect.objectContaining({ productId: 'mylovecoach.pass.day.sale' }), expect.any(Function));
     expect(locked()).toBe(false);
     expect(screen()).toContain('답장을 열었어요');
     expect(screen()).toContain('내일 오후 9:41까지 무제한이에요');
@@ -324,6 +354,89 @@ describe('회원', () => {
     expect(screen()).toContain('답장을 열었어요');
   });
 
+  it('승인을 기다리는 동안에는 닫았다 다시 열어도 또 팔지 않는다 — 특가가 끝나도 낸 값 그대로', async () => {
+    buy.mockResolvedValue({ status: 'pending' });
+    await open();
+    await press('지금 열기');
+    close();
+    now = T + SALE_WINDOW_MS + 60_000;
+    tracked.mockClear();
+    await open();
+    expect(screen()).toContain('결제 승인을 기다리고 있어요');
+    expect(button('지금 열기')).toBeUndefined();
+    expect(rows()[0].props.accessibilityLabel).toContain('특가 2,900원, 정가 3,900원');
+    expect(screen()).not.toContain('남음');
+    expect(events('offer_seen')).toEqual([]);
+    // 결과서는 다른 상품이라 그대로 살 수 있다
+    close();
+    await open({ reason: 'report', messageId: '' });
+    expect(screen()).toContain('6,900원으로 지금 열기');
+    close();
+
+    // 승인을 기다리지 않겠다고 하면 다시 살 수 있다
+    await open();
+    await press('다른 방법으로 결제');
+    expect(screen()).toContain('3,900원으로 지금 열기');
+    expect(screen()).not.toContain('결제 승인을 기다리고');
+  });
+
+  it('승인된 결제가 들어오거나 하루가 지나면 기다리던 표시를 지운다', async () => {
+    const pending = { plan: 'day' as const, price: '3,900원', regular: null, at: T };
+    useAppStore.setState({ pendingPurchase: pending });
+    useAppStore.getState().grantConsumable('credits', 'tx-other');
+    expect(useAppStore.getState().pendingPurchase).toBe(pending);
+    useAppStore.getState().grantConsumable('day', 'tx-day');
+    expect(useAppStore.getState().pendingPurchase).toBeNull();
+
+    // 승인되지 않고 끝난 것은 스토어가 알려 주지 않는다
+    now = T + PENDING_MS + 1000;
+    useAppStore.setState({ pendingPurchase: pending, wallet: EMPTY_WALLET, usage: { total: 5, day: dayKey(now), dayCount: 1 } });
+    await open();
+    expect(button('지금 열기')).toBeDefined();
+  });
+
+  it('결제가 진행 중이면 막·X·뒤로 가기로 닫히지 않는다 — 스토어가 끝내 답하지 않으면 풀어 준다', async () => {
+    buy.mockImplementation(() => new Promise(() => {}));
+    await open();
+    await press('지금 열기');
+    const closers = () => renderer!.root.findAll((n) => n.props.accessibilityLabel === '닫기' && typeof n.props.onPress === 'function');
+    expect(mockHeld).toBe(true);
+    await act(async () => closers().forEach((n) => n.props.onPress()));
+    await press(/^다른 이용권$/);
+    expect(mockRouter.back).not.toHaveBeenCalled();
+    expect(mockRouter.replace).not.toHaveBeenCalled();
+    await act(async () => void jest.advanceTimersByTime(HOLD_MS));
+    expect(mockHeld).toBe(false);
+    await act(async () => closers()[0].props.onPress());
+    expect(mockRouter.back).toHaveBeenCalledTimes(1);
+    // 닫힌 뒤에는 결제창을 띄우지 않는다
+    const wanted = buy.mock.calls[0][1] as () => boolean;
+    expect(wanted()).toBe(true);
+    close();
+    expect(wanted()).toBe(false);
+  });
+
+  it('결제가 늦게 끝나 시트가 먼저 닫혔어도 막혔던 요청이 이어진다 — 15초를 결제가 끝난 때부터 센다', async () => {
+    let pay: (outcome: unknown) => void = () => {};
+    buy.mockImplementation(() => new Promise((resolve) => (pay = resolve)));
+    const run = jest.fn();
+    let resume: ReturnType<typeof useResumeAfterPaywall> | null = null;
+    function Room() {
+      resume = useResumeAfterPaywall('coach');
+      return null;
+    }
+    let room!: ReactTestRenderer;
+    await act(async () => void (room = create(<Room />)));
+    act(() => resume?.remember(run));
+    await open({ reason: 'quota', crushId: '', messageId: '' });
+    await press('바로 이어 하기');
+    close();
+    now += 60_000;
+    await act(async () => pay(await grants('day')()));
+    expect(run).toHaveBeenCalledTimes(1);
+    act(() => room.unmount());
+  });
+
   it('특가가 보이던 채로 눌렀는데 그 사이 마감되면 결제창을 열지 않고 정가로 바꾼다', async () => {
     useAppStore.setState({ saleOfferStartedAt: T - SALE_WINDOW_MS + 1500 });
     await open();
@@ -363,9 +476,10 @@ describe('회원', () => {
 
   it('「다른 답장」으로 받은 답이면 새 답장이라고 한다', async () => {
     const [ask, coach] = useAppStore.getState().messages.c1;
-    useAppStore.setState({ messages: { c1: [{ ...ask, text: '🔄 다른 답장 더 보기', variationOf: 'm0' }, coach] } });
+    useAppStore.setState({ messages: { c1: [{ ...ask, imageUri: undefined, text: '🔄 다른 답장 더 보기', variationOf: 'm0' }, coach] } });
     await open({ reason: 'regenerate' });
     expect(screen()).toContain('새 답장 3개를\n더 골라 뒀어요');
+    expect(events('offer_seen')).toEqual([expect.objectContaining({ ask: 'more' })]);
   });
 
   it('조언형 답은 다음에 할 일을 가려 보여 준다', async () => {
@@ -414,7 +528,7 @@ describe('비회원', () => {
     expect(text).toContain('3,900원');
     expect(text).not.toContain('2,900원');
     expect(button('지금 열기')).toBeUndefined();
-    expect(events('offer_seen')).toEqual([{ surface: 'unlock', reason: 'unlock', guest: true, plans: 'day', sale: false }]);
+    expect(events('offer_seen')).toEqual([{ surface: 'unlock', reason: 'unlock', guest: true, plans: 'day', sale: false, ask: 'capture' }]);
     // 「가입 없이」 — 같은 시트가 결제로 바뀐다. 정가 그대로
     await press('가입 없이 · 자동 결제 없음');
     expect(screen()).toContain('3,900원으로 지금 열기');

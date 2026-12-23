@@ -14,6 +14,7 @@ import Animated, { FadeInDown, ZoomIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { SignupCard, SignupStrip } from '@/components/auth/signup-card';
+import { askedOf, type Asked } from '@/components/billing/locked-answer';
 import { buyTitle, finePrint, PLAN_NAMES, planCaption, planNote, planTerms } from '@/components/billing/plan-text';
 import { PlanRow } from '@/components/billing/plan-row';
 import { useCheckout } from '@/components/billing/use-checkout';
@@ -37,8 +38,9 @@ import { couponSupported } from '@/lib/billing/coupon';
 import { isUnlimited, useQuota } from '@/lib/billing/gate';
 import { billingSupported, type PlanProduct } from '@/lib/billing/iap';
 import { openAsked, type PaywallContext, type PaywallReason } from '@/lib/billing/paywall-route';
+import { pendingOf } from '@/lib/billing/pending';
 import { CREDITS_PER_PACK, SIGNUP_BONUS, type SellingPlan } from '@/lib/billing/plans';
-import { formatPassEnd, PREMIUM_PLAN_NAMES, premiumUntilSentence, quotaLabel } from '@/lib/billing/quota';
+import { formatPassEnd, PREMIUM_PLAN_NAMES, premiumUntilSentence, quotaLabel, reportsLeft } from '@/lib/billing/quota';
 import { priceNumber } from '@/lib/billing/sale';
 import { APP_CONFIG } from '@/lib/config';
 import { haptic } from '@/lib/haptics';
@@ -48,8 +50,8 @@ import { useAppStore } from '@/store/app-store';
 
 /** 이용권으로 얻는 것 — 하루·7일 이용권에 모두 들어 있는 것만 (속마음 결과서는 줄에 따로 적는다) */
 const BENEFITS = L(
-  ['마음에 들 때까지 답장 새로 받기', '캡처마다 관심도와 그렇게 본 근거', '속마음 카드·연애 연습도 횟수 걱정 없이'],
-  ['New replies until one feels right', 'Interest level with the clues behind it', 'Mind reads and practice chats, no limits'],
+  ['이 대화가 끝날 때까지 몇 번이든 물어보기', '캡처마다 관심도와 그렇게 본 근거', '속마음 카드·연애 연습도 횟수 걱정 없이'],
+  ['Keep asking until this chat is sorted', 'Interest level with the clues behind it', 'Mind reads and practice chats, no limits'],
 );
 
 /** 앞에 보이는 두 줄과 「다른 이용권」 뒤에 접어 두는 것 */
@@ -77,27 +79,32 @@ function PaywallScreen() {
   const celebrate = useCelebrate();
   const params = useLocalSearchParams<{ reason?: string; more?: string } & PaywallContext>();
   const reason = (params.reason ?? 'my') as PaywallReason;
-  const asked = { crushId: params.crushId, messageId: params.messageId };
+  const target = { crushId: params.crushId, messageId: params.messageId };
 
   const premium = useAppStore((s) => s.premium);
   const passUntil = useAppStore((s) => s.wallet.passUntil);
+  const ownsReport = useAppStore((s) => reportsLeft(s.wallet) > 0);
+  const [asked] = useState<Asked>(() => (reason === 'report' || !target.crushId ? 'none' : askedOf(useAppStore.getState().messages[target.crushId], target.messageId)));
   const used = useAppStore((s) => s.usage.total > 0);
   const guest = useAppStore((s) => authAvailable && s.member == null);
   const quota = useQuota();
   const active = quota.kind === 'premium' && premium != null;
   // 막혀서 온 요청이 기다리고 있으면 결제·가입하는 순간 저절로 이어진다 (use-resume-after-paywall)
   const [resumes] = useState(() => hasPendingResume());
-  const [expanded, setExpanded] = useState(params.more === '1');
-  const [done, setDone] = useState<SellingPlan | null>(null);
-  const { close } = useCloseSelf();
+  const { main, more } = plansFor(reason);
+  // 접힌 것 가운데 결제 승인을 기다리는 것이 있으면 펼쳐 둔다 — 못 보고 또 사지 않게
+  const [expanded, setExpanded] = useState(() => {
+    const pending = pendingOf(useAppStore.getState().pendingPurchase, Date.now());
+    return params.more === '1' || (pending != null && more.includes(pending.plan));
+  });
+  const [done, setDone] = useState<{ plan: SellingPlan; opened: boolean } | null>(null);
 
   const products = usePlanProducts();
-  const { main, more } = plansFor(reason);
-  const extras = more.filter((plan) => productOf(products, plan));
-  // 앞의 두 줄이 모두 스토어에 없으면 남은 것을 바로 보여 준다
-  const open = expanded || !main.some((plan) => productOf(products, plan));
-  const checkout = useCheckout({ surface: 'paywall', reason, plans: open ? [...main, ...more] : main, selling: billingSupported && !active && !done });
-  const { offers, chosen, waiting, approved } = checkout;
+  const checkout = useCheckout({ surface: 'paywall', reason, asked, plans: expanded ? [...main, ...more] : main, more: expanded ? [] : more, selling: billingSupported && !active && !done });
+  const { offers, folded, chosen, waiting, approved, saleLeft } = checkout;
+  // 결제가 진행 중일 때 닫으면 결제창이 뒤늦게 뜨거나, 다시 열어 두 번 사게 된다
+  const held = checkout.holding && !done;
+  const { close } = useCloseSelf(held);
   // 웹에는 파는 것이 없으니 「팔지 않을게요」도 하지 않는다
   const stopped = billingSupported && checkout.stopped;
   // 무료를 한 번도 안 써 본 사람에게는 써 보기를 먼저 — 줄을 직접 고르면 결제 버튼으로 바뀐다
@@ -105,11 +112,12 @@ function PaywallScreen() {
 
   const finish = (plan: SellingPlan) => {
     checkout.settle('bought');
-    openAsked(reason, asked);
+    const owned = reportsLeft(useAppStore.getState().wallet);
+    openAsked(reason, target);
     // 1년권 말고는 충전되는 순간 앱 전체의 결제 이벤트(app/_layout.tsx)가 진동을 냈다
     if (plan === 'year') haptic.celebrate();
     celebrate({ kind: 'confetti', count: 32, haptic: false });
-    setDone(plan);
+    setDone({ plan, opened: reportsLeft(useAppStore.getState().wallet) < owned });
   };
   const buy = async () => {
     const plan = await checkout.buy();
@@ -126,7 +134,7 @@ function PaywallScreen() {
 
   const signedUp = (result: LinkResult) => {
     checkout.settle('signup');
-    openAsked(reason, asked);
+    openAsked(reason, target);
     haptic.celebrate();
     close();
     toast.show(result.bonus ? L(`가입 완료! 무료 코칭 ${SIGNUP_BONUS}회를 받았어요`, `You're in! ${SIGNUP_BONUS} free sessions added`) : L('로그인했어요.', 'Signed in.'), 'success');
@@ -135,16 +143,18 @@ function PaywallScreen() {
   const restore = async () => {
     if (!(await checkout.restore())) return;
     checkout.settle('bought');
-    openAsked(reason, asked);
+    openAsked(reason, target);
     toast.show(L('구매 내역을 복원했어요.', 'Purchases restored.'), 'success');
     close();
   };
 
-  if (done) return <PurchaseDone plan={done} onClose={close} />;
+  if (done) return <PurchaseDone {...done} onClose={close} />;
 
   const now = Date.now();
   const extending = passUntil > now;
   const selling = billingSupported && !active && !stopped;
+  // 결과서를 팔지 않는 스토어에서는 아직 본 적 없는 상품 이름을 꺼내지 않는다
+  const reports = ownsReport || productOf(products, 'report') != null || productOf(products, 'pass7') != null;
   const head = active
     ? {
         title: L('프리미엄 이용 중이에요', "You're on Premium"),
@@ -155,7 +165,7 @@ function PaywallScreen() {
   return (
     <View style={[styles.flex, { backgroundColor: theme.background }]}>
       <Screen sheet safeTop safeBottom={false} contentStyle={styles.content}>
-        <Pressable accessibilityRole="button" accessibilityLabel={L('닫기', 'Close')} onPress={close} hitSlop={8} style={[styles.close, { backgroundColor: theme.surface }]}>
+        <Pressable accessibilityRole="button" accessibilityLabel={L('닫기', 'Close')} disabled={held} onPress={close} hitSlop={8} style={[styles.close, { backgroundColor: theme.surface, opacity: held ? 0.4 : 1 }]}>
           <Ionicons name="close" size={20} color={theme.textSecondary} />
         </Pressable>
 
@@ -209,7 +219,7 @@ function PaywallScreen() {
                 offer={offer}
                 title={PLAN_NAMES[offer.plan]}
                 caption={planCaption(offer.plan, now, passUntil)}
-                note={planNote(offer.plan, offer.product)}
+                note={planNote(offer.plan, offer.product, { reports })}
                 selected={!tryFirst && offer.plan === chosen?.plan}
                 onPress={() => {
                   haptic.select();
@@ -217,7 +227,7 @@ function PaywallScreen() {
                 }}
               />
             ))}
-            {!open && extras.length ? (
+            {folded.length ? (
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel={L('다른 이용권 보기', 'See other passes')}
@@ -232,7 +242,7 @@ function PaywallScreen() {
                     {L('다른 이용권 보기', 'See other passes')}
                   </AppText>
                   <AppText variant="caption" color="textTertiary">
-                    {extras.map((plan) => PLAN_NAMES[plan]).join(' · ')}
+                    {folded.map((offer) => PLAN_NAMES[offer.plan]).join(' · ')}
                   </AppText>
                 </View>
                 <Ionicons name="chevron-down" size={16} color={theme.textTertiary} />
@@ -243,7 +253,7 @@ function PaywallScreen() {
 
         {selling && chosen && !tryFirst ? (
           <AppText variant="caption" color="textSecondary" style={styles.fine}>
-            {finePrint(chosen.plan, chosen.price, chosen.regular != null)}
+            {finePrint(chosen.plan, chosen.price, { onSale: chosen.regular != null, reports })}
             {chosen.plan === 'year' ? (
               <Text accessibilityRole="link" onPress={() => void Linking.openURL(`${APP_CONFIG.termsUrl}#year`).catch(() => {})} style={styles.underline}>
                 {L(' 1년권 약관 전문 보기', ' Read the full 1-year pass terms')}
@@ -279,7 +289,12 @@ function PaywallScreen() {
           ) : stopped ? (
             <GradientButton title={L('닫기', 'Close')} onPress={close} />
           ) : waiting ? (
-            <Button variant="secondary" title={L('알겠어요', 'Got it')} onPress={close} />
+            <>
+              <Button variant="secondary" title={L('알겠어요', 'Got it')} onPress={close} />
+              <View style={styles.links}>
+                <FootLink title={L('다른 방법으로 결제', 'Pay another way')} onPress={checkout.stopWaiting} />
+              </View>
+            </>
           ) : tryFirst ? (
             <>
               <GradientButton title={L('먼저 무료로 받아 보기', 'Try it free first')} onPress={() => router.replace('/start')} />
@@ -292,8 +307,8 @@ function PaywallScreen() {
               {/* 화면에서 색이 찬 버튼은 이것 하나 — 무엇을 얼마에 사는지 버튼이 말한다 */}
               <GradientButton title={buyTitle(chosen.plan, chosen.price)} onPress={() => void buy()} loading={checkout.busy === 'purchase'} disabled={checkout.busy != null} />
               <AppText variant="caption" color="textSecondary" align="center">
-                {chosen.regular ? <Text style={[styles.clock, { color: theme.heart }]}>{L(`특가 ${formatClock(checkout.saleLeft)} 남음`, `Deal ends in ${formatClock(checkout.saleLeft)}`)}</Text> : null}
-                {chosen.regular ? ' · ' : null}
+                {saleLeft != null ? <Text style={[styles.clock, { color: theme.heart }]}>{L(`특가 ${formatClock(saleLeft)} 남음`, `Deal ends in ${formatClock(saleLeft)}`)}</Text> : null}
+                {saleLeft != null ? ' · ' : null}
                 {planTerms(chosen.plan, { onSale: chosen.regular != null, extending })}
               </AppText>
             </>
@@ -354,8 +369,8 @@ function FootLink({ title, link, disabled, onPress }: { title: string; link?: bo
   );
 }
 
-/** 결제 완료 — 무엇이 시작됐는지 */
-function PurchaseDone({ plan, onClose }: { plan: SellingPlan; onClose: () => void }) {
+/** 결제 완료 — 무엇이 시작됐는지. opened: 산 결과서 1건으로 보려던 결과서를 이미 열었는지 */
+function PurchaseDone({ plan, opened, onClose }: { plan: SellingPlan; opened: boolean; onClose: () => void }) {
   const insets = useSafeAreaInsets();
   const theme = useTheme();
   const top = useScreenTopInset(true);
@@ -365,15 +380,15 @@ function PurchaseDone({ plan, onClose }: { plan: SellingPlan; onClose: () => voi
   const text: Record<SellingPlan, { title: string; body: string }> = L(
     {
       day: { title: '하루 무제한 시작!', body: `${until}까지 마음껏 물어봐요.` },
-      pass7: { title: '7일 무제한 시작!', body: `${until}까지 마음껏 물어봐요. 속마음 결과서 1건도 넣어 뒀어요.` },
-      report: { title: '속마음 결과서를 넣어 뒀어요', body: '오늘 하루는 코칭도 무제한이에요.' },
+      pass7: { title: '7일 무제한 시작!', body: opened ? `${until}까지 마음껏 물어봐요. 속마음 결과서도 열었어요.` : `${until}까지 마음껏 물어봐요. 속마음 결과서 1건도 넣어 뒀어요.` },
+      report: { title: opened ? '결과서를 열었어요' : '속마음 결과서 1건을\n넣어 뒀어요', body: '오늘 하루는 코칭도 무제한이에요.' },
       year: { title: '1년 무제한 시작!', body: '이제 횟수 걱정 없이 마음껏 물어봐요.' },
       credits: { title: `횟수권 ${CREDITS_PER_PACK}회 충전!`, body: '필요할 때 한 번씩 꺼내 써요.' },
     },
     {
       day: { title: 'Your 24 hours start now!', body: `Ask away until ${until}.` },
-      pass7: { title: 'Your 7 days start now!', body: `Ask away until ${until}. 1 deep report is included.` },
-      report: { title: 'Your deep report is ready', body: 'Coaching is unlimited for 24 hours too.' },
+      pass7: { title: 'Your 7 days start now!', body: opened ? `Ask away until ${until}. Your deep report is open too.` : `Ask away until ${until}. We added 1 deep report too.` },
+      report: { title: opened ? 'Your report is open' : '1 deep report added', body: 'Coaching is unlimited for 24 hours too.' },
       year: { title: 'Your year starts now!', body: 'No more limits. Ask away.' },
       credits: { title: `${CREDITS_PER_PACK} credits added!`, body: 'Use them whenever you need.' },
     },

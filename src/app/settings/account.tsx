@@ -55,13 +55,8 @@ export default function AccountSettings() {
   });
 
   const restore = async () => {
-    const result = await restorePurchases();
-    if (result === 'restored') toast.show(L('구매 내역을 복원했어요.', 'Purchases restored.'), 'success');
-    else
-      toast.show(
-        result === 'none' ? L('복원할 구매 내역이 없어요.', 'No purchases to restore.') : L('스토어에 연결하지 못했어요. 잠시 후 다시 시도해주세요.', "Couldn't connect to the store. Try again in a moment."),
-        result === 'none' ? 'default' : 'error',
-      );
+    const { result, text } = await restorePurchases();
+    toast.show(text, result === 'restored' ? 'success' : result === 'error' ? 'error' : 'default');
   };
 
   const confirm = (title: string, message: string, action: string, run: () => void) => {

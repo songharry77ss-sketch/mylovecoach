@@ -11,7 +11,7 @@ import { create, type ReactTestInstance, type ReactTestRenderer } from 'react-te
 
 import Paywall from '@/app/paywall';
 import { track } from '@/lib/analytics';
-import { purchasePlan, restorePremium } from '@/lib/billing/iap';
+import { purchasePlan, restoreFromStore } from '@/lib/billing/iap';
 import { dayKey, EMPTY_USAGE, EMPTY_WALLET } from '@/lib/billing/quota';
 import { SALE_COOLDOWN_MS, SALE_WINDOW_MS } from '@/lib/billing/sale';
 import { useAppStore } from '@/store/app-store';
@@ -30,6 +30,7 @@ jest.mock('expo-router', () => ({
   useLocalSearchParams: () => mockParams,
   useIsFocused: () => true,
 }));
+jest.mock('expo-router/react-navigation', () => ({ usePreventRemove: () => {} }));
 // Reanimated(네이티브 worklets)는 테스트 환경에서 띄울 수 없어서 바로 끝나는 흉내로 바꾼다
 jest.mock('react-native-reanimated', () => {
   const RN = jest.requireActual('react-native');
@@ -68,7 +69,7 @@ jest.mock('@/components/auth/signup-card', () => {
   };
 });
 let mockProblem: { code: string; responseCode?: number } | null = null;
-jest.mock('@/lib/billing/iap', () => ({ billingSupported: true, purchasePlan: jest.fn(), restorePremium: jest.fn(), lastStoreProblem: () => mockProblem }));
+jest.mock('@/lib/billing/iap', () => ({ billingSupported: true, purchasePlan: jest.fn(), restoreFromStore: jest.fn(), lastStoreProblem: () => mockProblem }));
 let mockProducts: unknown[] | null = null;
 const mockAttempts: number[] = [];
 jest.mock('@/hooks/use-plan-products', () => ({
@@ -137,7 +138,7 @@ beforeEach(() => {
   jest.spyOn(Date, 'now').mockImplementation(() => now);
   tracked.mockClear();
   buy.mockReset();
-  (restorePremium as jest.Mock).mockReset();
+  (restoreFromStore as jest.Mock).mockReset();
   mockToast.mockClear();
   mockRouter.back.mockClear();
   mockRouter.replace.mockClear();
@@ -145,7 +146,7 @@ beforeEach(() => {
   mockProblem = null;
   mockProducts = STORE;
   mockSignedUp = null;
-  useAppStore.setState({ member, premium: null, team: null, wallet: EMPTY_WALLET, usage: { total: 1, day: '', dayCount: 0 }, saleOfferStartedAt: null, aiTrouble: null, introArm: 'off', introStartedAt: null, crushes: {}, messages: {} });
+  useAppStore.setState({ member, pendingPurchase: null, premium: null, team: null, wallet: EMPTY_WALLET, usage: { total: 1, day: '', dayCount: 0 }, saleOfferStartedAt: null, aiTrouble: null, introArm: 'off', introStartedAt: null, crushes: {}, messages: {} });
 });
 afterEach(() => {
   close();
@@ -172,7 +173,7 @@ describe('이용권 줄', () => {
 
   it('하루 이용권의 혜택에 속마음 결과서를 넣지 않는다', async () => {
     await open();
-    expect(screen()).toContain('마음에 들 때까지 답장 새로 받기');
+    expect(screen()).toContain('이 대화가 끝날 때까지 몇 번이든 물어보기');
     expect(screen()).toContain('캡처마다 관심도와 그렇게 본 근거');
     expect(screen()).toContain('속마음 카드·연애 연습도 횟수 걱정 없이');
     expect(screen()).toContain('속마음 결과서는 들어 있지 않아요');
@@ -184,6 +185,36 @@ describe('이용권 줄', () => {
     expect(rows()).toEqual(['하루 무제한']);
     expect(textOf(button('다른 이용권 보기')!)).toBe('다른 이용권 보기1년 무제한');
     expect(screen()).not.toContain('횟수권');
+  });
+
+  it('결과서를 팔지 않는 스토어(아이폰 첫 출시)에서는 어느 줄을 골라도 결과서 이야기가 없다 — 가진 결과서가 있으면 한다', async () => {
+    mockProducts = [DAY, YEAR];
+    await open();
+    expect(screen()).toContain('24시간이 이어서 늘어나요');
+    expect(screen()).not.toContain('결과서');
+    await press('다른 이용권 보기');
+    await act(async () => row('1년 무제한').props.onPress());
+    expect(screen()).toContain('하루 약 82원');
+    expect(screen()).toContain('코칭·속마음·연습이 모두 무제한이에요');
+    expect(screen()).not.toContain('결과서');
+    await act(async () => useAppStore.setState({ wallet: { ...EMPTY_WALLET, reports: 1 } }));
+    expect(screen()).toContain('결과서도 무제한');
+  });
+
+  it('하루 이용권만 스토어에서 열리지 않으면 접혀 있던 1년권을 바로 판다 — 「다시 불러오기」를 누르면 돌아온다', async () => {
+    buy.mockResolvedValue({ status: 'error', message: '스토어 오류', unavailable: true, code: 'item-unavailable' });
+    mockProducts = [DAY, YEAR];
+    await open();
+    await press('3,900원으로 하루 무제한 시작하기');
+    expect(rows()).toEqual(['1년 무제한']);
+    expect(screen()).toContain('다른 이용권은 살 수 있어요');
+    await press('29,800원으로 1년 무제한 시작하기');
+    // 모두 열리지 않으면 막다른 길이 되지 않게 다시 불러온다
+    expect(rows()).toEqual([]);
+    expect(screen()).toContain('잠시 뒤 다시 시도해 주세요');
+    await press('이용권 다시 불러오기');
+    expect(rows()).toEqual(['하루 무제한']);
+    expect(button('3,900원으로 하루 무제한 시작하기')).toBeDefined();
   });
 
   it('하루·7일이 모두 없으면 남은 이용권을 바로 보여 준다', async () => {
@@ -198,7 +229,7 @@ describe('이용권 줄', () => {
     await open({ reason: 'unlock', more: '1' });
     expect(rows()).toHaveLength(5);
     expect(screen()).toContain('필요한 만큼만 골라요');
-    expect(screen()).not.toContain('마음에 들 때까지 답장 새로 받기');
+    expect(screen()).not.toContain('몇 번이든 물어보기');
   });
 
   it('곧 끝나는 이용권(renew)이면 7일 이용권이 먼저 — 끝나는 시각과 하루권과 견준 값', async () => {
@@ -222,11 +253,12 @@ describe('이용권 줄', () => {
     expect(screen()).toContain('2027년 12월 23일까지');
     expect(screen()).toContain('결과서도 무제한 · 하루 약 82원');
     expect(screen()).toContain('1년권은 29,800원 1회 결제로 결제한 날부터 1년 동안');
+    expect(screen()).toContain('속마음 결과서도 무제한이에요.');
     expect(screen()).toContain('자동으로 갱신되거나 다시 결제되지 않아요');
     expect(screen()).toContain('같은 App Store 계정이면 기기를 바꿔도 「구매 복원」으로 다시 쓸 수 있어요');
     expect(screen()).not.toMatch(/Google ?Play/);
     await press('29,800원으로 1년 무제한 시작하기');
-    expect(buy).toHaveBeenCalledWith(expect.objectContaining({ productId: 'mylovecoach.pass.year' }));
+    expect(buy).toHaveBeenCalledWith(expect.objectContaining({ productId: 'mylovecoach.pass.year' }), expect.any(Function));
   });
 
   it('아이폰의 7일 이용권은 스토어 계정에 남는다고 안내한다', async () => {
@@ -256,7 +288,7 @@ describe('누가 보느냐', () => {
     expect(button('3,900원으로 하루 무제한 시작하기')).toBeDefined();
     expect(screen()).not.toContain('2,900원');
     expect(events('sale_offer_start')).toEqual([]);
-    expect(events('offer_seen')).toEqual([{ surface: 'paywall', reason: 'quota', guest: true, plans: 'day+pass7', sale: false }]);
+    expect(events('offer_seen')).toEqual([{ surface: 'paywall', reason: 'quota', guest: true, plans: 'day+pass7', sale: false, ask: 'none' }]);
   });
 
   it('이미 이용권을 쓰는 비회원에게는 「무료 3회 먼저」를 권하지 않는다', async () => {
@@ -375,6 +407,39 @@ describe('사기·복원', () => {
     expect(events('paywall_close')).toEqual([]);
   });
 
+  it('결과서를 사면 — 보려던 결과서를 이미 열었는지, 지갑에 넣어 뒀는지 갈라 말한다', async () => {
+    const sells = (plan: 'report' | 'pass7', tx: string) =>
+      buy.mockImplementation(async () => {
+        useAppStore.getState().grantConsumable(plan, tx);
+        return { status: 'granted', plan };
+      });
+    // 만든 결과서 없이 구경하다 샀다
+    sells('report', 'tx-1');
+    await open({ more: '1' });
+    await act(async () => row('속마음 결과서').props.onPress());
+    await press('6,900원으로 결과서 받기');
+    expect(screen()).toContain('속마음 결과서 1건을\n넣어 뒀어요');
+    expect(useAppStore.getState().wallet.reports).toBe(1);
+    close();
+
+    // 잠긴 결과서를 보려다 결제 화면까지 왔다
+    const locked = { id: 'c1', name: '민수', gender: 'male' as const, relationship: 'talking' as const, style: [], notes: '', createdAt: 1, updatedAt: 1, deep: { data: {} as never, at: T, basedOn: 1, opened: false } };
+    useAppStore.setState({ wallet: EMPTY_WALLET, crushes: { c1: locked } });
+    sells('report', 'tx-2');
+    await open({ reason: 'report', more: '1', crushId: 'c1' });
+    await press('6,900원으로 결과서 받기');
+    expect(screen()).toContain('결과서를 열었어요');
+    expect(useAppStore.getState().wallet.reports).toBe(0);
+    close();
+
+    useAppStore.setState({ wallet: EMPTY_WALLET, crushes: { c1: locked } });
+    sells('pass7', 'tx-3');
+    await open({ reason: 'report', more: '1', crushId: 'c1' });
+    await act(async () => row('7일 무제한').props.onPress());
+    await press('9,900원으로 7일 무제한 시작하기');
+    expect(screen()).toContain('마음껏 물어봐요. 속마음 결과서도 열었어요.');
+  });
+
   it('이용 중에 더 사도 승인을 기다리는 동안에는 끝났다고 하지 않고, 승인되면 마무리한다', async () => {
     useAppStore.setState({ wallet: { ...EMPTY_WALLET, passUntil: T + 40 * MIN } });
     buy.mockResolvedValue({ status: 'pending' });
@@ -382,6 +447,11 @@ describe('사기·복원', () => {
     await press('9,900원으로 7일 무제한 시작하기');
     expect(screen()).toContain('결제 승인을 기다리고 있어요');
     expect(screen()).not.toContain('7일 무제한 시작!');
+    expect(button('시작하기')).toBeUndefined();
+    // 다시 열어도 또 팔지 않는다
+    close();
+    await open({ reason: 'renew' });
+    expect(screen()).toContain('결제 승인을 기다리고 있어요');
     expect(button('시작하기')).toBeUndefined();
     await act(async () => void useAppStore.getState().grantConsumable('pass7', 'tx-late'));
     expect(screen()).toContain('7일 무제한 시작!');
@@ -398,19 +468,29 @@ describe('사기·복원', () => {
   });
 
   it('구매 복원 — 없으면 버튼 위에 알리고, 되살아나면 닫는다 (아이폰 7일 이용권은 지갑으로 들어온다)', async () => {
-    (restorePremium as jest.Mock).mockResolvedValue(null);
+    (restoreFromStore as jest.Mock).mockResolvedValue({ premium: null, pass7: false });
     await open();
     await press('구매 복원');
     expect(screen()).toContain('복원할 구매 내역이 없어요.');
     expect(events('restore_result')).toEqual([{ result: 'none' }]);
 
-    (restorePremium as jest.Mock).mockImplementation(async () => {
+    (restoreFromStore as jest.Mock).mockImplementation(async () => {
       useAppStore.getState().grantConsumable('pass7', 'tx-old', T - 24 * 60 * MIN);
-      return null;
+      return { premium: null, pass7: true };
     });
     await press('구매 복원');
     expect(mockToast).toHaveBeenCalledWith('구매 내역을 복원했어요.', 'success');
     expect(mockRouter.back).toHaveBeenCalledTimes(1);
+
+    // 앱을 켤 때 이미 들어온 것이면 「복원할 내역이 없다」고 하지 않는다
+    await press('구매 복원');
+    expect(screen()).toContain('7일 이용권을 쓰고 있어요 · 12월 29일까지');
+    expect(screen()).not.toContain('복원할 구매 내역이 없어요');
+    expect(events('restore_result')).toEqual([{ result: 'none' }, { result: 'restored' }, { result: 'using' }]);
+
+    (restoreFromStore as jest.Mock).mockResolvedValue(undefined);
+    await press('구매 복원');
+    expect(screen()).toContain('스토어에 연결하지 못했어요');
   });
 });
 
@@ -439,10 +519,13 @@ describe('스토어에 닿지 못할 때', () => {
     expect(screen()).not.toContain('Google Play');
   });
 
-  it('하루 이용권만 빠졌으면 다른 이용권을 팔면서 뒤에서 다시 묻는다', async () => {
-    mockProducts = [{ ...DAY, available: false }, WEEK, YEAR];
+  it.each([
+    ['하루 이용권이 빠졌으면', [{ ...DAY, available: false }, WEEK, YEAR], '9,900원으로 7일 무제한 시작하기'],
+    ['구독 쪽 조회만 답을 받지 못했으면', [DAY, { ...WEEK, available: undefined }, { ...YEAR, available: undefined }], '3,900원으로 하루 무제한 시작하기'],
+  ])('%s 확인된 것을 팔면서 뒤에서 다시 묻는다', async (_name, products, title) => {
+    mockProducts = products;
     await open();
-    expect(button('9,900원으로 7일 무제한 시작하기')).toBeDefined();
+    expect(button(title)).toBeDefined();
     await act(async () => void jest.advanceTimersByTime(1500));
     expect(events('store_retry')).toEqual([{ reason: 'my', attempt: 1 }]);
     expect(events('store_unavailable')).toEqual([]);

@@ -1,13 +1,13 @@
 import { useEffect, useSyncExternalStore } from 'react';
 
-import { productOf } from '@/lib/billing/catalog';
+import { fullyLoaded, productOf } from '@/lib/billing/catalog';
 import { loadPlanProducts, type PlanProduct } from '@/lib/billing/iap';
 import type { PlanKey } from '@/lib/billing/plans';
 
 /**
  * 스토어 상품 목록 (현지 표시 가격 + 지금 살 수 있는지). 모든 화면이 한 목록을 본다 —
  * 결제 시트가 다시 물어 하루 이용권을 찾으면, 뒤에 있는 대화방의 잠긴 카드에도 값이 함께 채워진다.
- * 하루 이용권까지 확인된 목록만 앱이 켜져 있는 동안 그대로 쓴다. 1년권만 확인된 목록을 굳히면 앱을 껐다 켤 때까지 1년권만 보인다.
+ * 다 받은 목록(fullyLoaded)만 앱이 켜져 있는 동안 그대로 쓴다. 덜 받은 것을 굳히면 앱을 껐다 켤 때까지 빠진 이용권을 살 수 없다.
  */
 let products: PlanProduct[] | null = null;
 let pending: Promise<void> | null = null;
@@ -25,18 +25,31 @@ function subscribe(listener: () => void) {
 
 const current = () => products;
 
-/** 하루 이용권이 아직 확인되지 않았으면 스토어에 묻는다. 확인된 다른 상품은 묻는 동안에도 그대로 두고, 하나도 없으면 「불러오는 중」으로 */
+/** 이번에 답을 받지 못한 상품은 앞서 확인한 것을 그대로 둔다 — 다시 묻다 끊겨도 보이던 줄이 사라지지 않게 */
+function keepKnown(next: PlanProduct[]): PlanProduct[] {
+  if (!products) return next;
+  const known = products;
+  const list = next.map((p) => (p.available == null ? (known.find((k) => k.productId === p.productId) ?? p) : p));
+  // 특가 상품은 확인됐을 때만 목록에 있다 — 하루 이용권과 함께 묻는 것이라 그쪽 답이 없었으면 이것도 모르는 것이다
+  const deal = known.find((k) => k.sale);
+  return deal && next.some((p) => p.plan === 'day' && p.available == null) ? [...list, deal] : list;
+}
+
+/** 덜 받은 목록이면 스토어에 (다시) 묻는다. 확인된 상품은 묻는 동안에도 그대로 두고, 하나도 없으면 「불러오는 중」으로 */
 function load() {
-  if (productOf(products, 'day')) return;
+  if (fullyLoaded(products)) return;
   if (products && !products.some((p) => p.available === true)) publish(null);
   pending ??= loadPlanProducts()
-    .then(publish, () => publish([]))
+    .then(
+      (next) => publish(keepKnown(next)),
+      () => publish(products ?? []),
+    )
     .finally(() => {
       pending = null;
     });
 }
 
-/** 불러오는 중이면 null. attempt 를 올리면(다시 불러오기) 하루 이용권을 찾을 때까지 스토어에 다시 묻는다 */
+/** 불러오는 중이면 null. attempt 를 올리면(다시 불러오기) 덜 받은 것을 스토어에 다시 묻는다 */
 export function usePlanProducts(attempt = 0): PlanProduct[] | null {
   useEffect(load, [attempt]);
   return useSyncExternalStore(subscribe, current, current);

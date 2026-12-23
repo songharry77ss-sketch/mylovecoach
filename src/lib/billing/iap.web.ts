@@ -54,7 +54,7 @@ export async function purchasePlan(product: PlanProduct): Promise<PurchaseOutcom
 export async function queryEntitlement(): Promise<PremiumState | null | undefined> {
   return undefined;
 }
-export async function restorePremium(): Promise<PremiumState | null | undefined> {
+export async function restoreFromStore(): Promise<{ premium: PremiumState | null; pass7: boolean } | undefined> {
   return undefined;
 }
 export async function openSubscriptionManagement(): Promise<void> {}

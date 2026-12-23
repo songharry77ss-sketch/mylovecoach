@@ -116,8 +116,8 @@ const answered = ({ crush, image, first }: Talk, at = now - 30_000) =>
     { id: 'u1', role: 'user', createdAt: at - 20_000, imageUri: image, tone: 'natural', emoji: 'on' },
     { id: 'c1', role: 'coach', createdAt: at, analysis: first, heat: { before: 8, after: 17, delta: 9 } },
   ]);
-/** 무료를 다 쓴 뒤 미리보기로 두 번째 답(c2)을 받은 방 — 요약 뒷부분·관심도·추천 답장이 가려진다 */
-const locked = (talk: Talk, analysis = talk.second, text = talk.question, preview: ChatMessage['preview'] = true): Partial<AppState> => {
+/** 무료를 다 쓴 뒤 미리보기로 두 번째 답(c2)을 받은 방 — 요약 뒷부분·관심도·추천 답장이 가려진다. text 가 null 이면 글이 아니라 캡처로 물은 것 */
+const locked = (talk: Talk, analysis = talk.second, text: string | null = talk.question, preview: ChatMessage['preview'] = true): Partial<AppState> => {
   const first = answered(talk, now - 4 * HOUR);
   const id = talk.crush.id;
   return {
@@ -125,7 +125,7 @@ const locked = (talk: Talk, analysis = talk.second, text = talk.question, previe
     messages: {
       [id]: [
         ...(first.messages?.[id] ?? []),
-        { id: 'u2', crushId: id, role: 'user', createdAt: now - 50_000, text },
+        { id: 'u2', crushId: id, role: 'user', createdAt: now - 50_000, ...(text == null ? { imageUri: talk.image } : { text }) },
         { id: 'c2', crushId: id, role: 'coach', createdAt: now - 30_000, analysis, heat: { before: 17, after: 15, delta: -2 }, preview },
       ],
     },
@@ -150,11 +150,15 @@ const withReport = (talk: Talk, data: typeof DEEP, opened = false, at = now - 20
   ...twoTalks(talk),
   crushes: { [talk.crush.id]: { ...talk.crush, deep: { data, at, basedOn: 2, opened } } },
 });
+/** 마지막 대화에서 상대가 거절했다 — 결과서에 값을 붙이지 않는다 */
+const refused = (talk: Talk): Talk => ({ ...talk, first: REFUSED });
 /** 방금 잠긴 답(c2)에서 올라온 결제 시트 */
 const SHEET = '/unlock?reason=unlock&crushId=minsu&messageId=c2';
 const SHEET_EN = '/unlock?reason=unlock&crushId=alex&messageId=c2';
 /** 회원 — 정가 (특가는 쉬는 중) */
 const BLOCKED: Partial<AppState> = { ...MEMBER, ...OUT, ...SALE_REST, ...locked(TALK) };
+/** 캡처를 올렸다가 막힌 회원 — 글로 물은 것과 제목·설명이 다르다 */
+const BLOCKED_CAPTURE: Partial<AppState> = { ...BLOCKED, ...locked(TALK, TALK.second, null) };
 /** 이름만 바꾼 방 */
 const named = (name: string): Partial<AppState> => ({ crushes: { minsu: { ...TALK.crush, name } } });
 
@@ -206,14 +210,15 @@ const LIST: LabScenario[] = [
   { name: 'unlock-member', title: '결제 시트 — 회원 특가', route: '/crush/minsu', state: { ...MEMBER, ...OUT, ...SALE_ON, ...locked(TALK) }, steps: [{ tap: '추천 답장 열기' }, { see: '지금 열기' }] },
   { name: 'unlock-guest', title: '결제 시트 — 비회원', route: '/crush/minsu', state: { ...OUT, ...locked(TALK) }, steps: [{ tap: '무료로 열기' }, { see: '무료로 열 수 있어요' }] },
   { name: 'unlock-blocked', title: '결제 시트 — 새 질문이 막힘', route: '/crush/minsu', state: { ...MEMBER, ...OUT, ...SALE_REST, ...answered(TALK, now - 4 * HOUR) }, steps: [...ask('오늘 밤에 전화해도 될까?'), { see: '바로 이어 하기' }] },
+  { name: 'unlock-capture', title: '결제 시트 — 캡처가 막힘, 특가', route: SHEET, state: { ...BLOCKED_CAPTURE, ...SALE_ON } },
   { name: 'unlock-regular', title: '결제 시트 — 회원 정가', route: SHEET, state: BLOCKED },
   { name: 'unlock-week', title: '결제 시트 — 7일 이용권 고름', route: SHEET, state: BLOCKED, steps: [{ tap: '7일 무제한' }] },
   { name: 'unlock-one', title: '결제 시트 — 하루 이용권만 있음', route: SHEET, state: BLOCKED, store: { only: ['day', 'year'] } },
   { name: 'unlock-guest-buy', title: '결제 시트 — 비회원, 가입 없이', route: SHEET, state: { ...OUT, ...locked(TALK) }, steps: [{ tap: '하루 무제한' }] },
   { name: 'unlock-guest-blocked', title: '결제 시트 — 비회원, 보여 줄 답 없음', route: '/unlock?reason=quota', state: OUT },
   { name: 'unlock-report', title: '결제 시트 — 속마음 결과서', route: '/unlock?reason=report&crushId=minsu', state: { ...MEMBER, ...OUT, ...withReport(TALK, DEEP) } },
-  { name: 'unlock-long-name', title: '결제 시트 — 긴 이름·긴 통화', route: SHEET, state: { ...BLOCKED, ...named('소개팅에서만난서준') }, store: { currency: 'idr' } },
-  { name: 'unlock-no-name', title: '결제 시트 — 이름 모름', route: SHEET, state: { ...BLOCKED, ...named('상대') } },
+  { name: 'unlock-long-name', title: '결제 시트 — 긴 이름·긴 통화', route: SHEET, state: { ...BLOCKED_CAPTURE, ...named('소개팅에서만난서준') }, store: { currency: 'idr' } },
+  { name: 'unlock-no-name', title: '결제 시트 — 이름 모름', route: SHEET, state: { ...BLOCKED_CAPTURE, ...named('상대') } },
   { name: 'unlock-stopped', title: '결제 시트 — AI 답이 멈춤', route: SHEET, state: { ...BLOCKED, ...STOPPED } },
   { name: 'unlock-loading', title: '결제 시트 — 상품 불러오는 중', route: SHEET, state: BLOCKED, store: { products: 'loading' } },
   { name: 'unlock-offline', title: '결제 시트 — 스토어에 닿지 못함', route: SHEET, state: BLOCKED, store: { products: 'error' }, steps: [{ wait: 5200 }] },
@@ -223,6 +228,8 @@ const LIST: LabScenario[] = [
   { name: 'unlock-fresh', title: '결제 시트 — 「다른 답장」으로 받은 답', route: SHEET.replace('unlock&', 'regenerate&'), state: { ...BLOCKED, ...locked(TALK, TALK.second, '🔄 다른 답장 더 보기') } },
   { name: 'unlock-done', title: '결제 시트 — 열었어요 (1.2초 뒤 저절로 닫힘)', route: SHEET, state: BLOCKED, steps: [{ tap: '지금 열기' }, { see: '답장을 열었어요' }, { wait: 450 }], quick: true },
   { name: 'unlock-pending', title: '결제 시트 — 결제 승인 대기', route: SHEET, state: BLOCKED, store: { purchase: 'pending' }, steps: [{ tap: '지금 열기' }, { see: '승인을 기다리고' }] },
+  { name: 'unlock-waiting', title: '결제 시트 — 승인을 기다리는 중에 다시 엶', route: SHEET, state: { ...BLOCKED, pendingPurchase: { plan: 'day', price: '2,900원', regular: '3,900원', at: now - 15 * MIN } } },
+  { name: 'unlock-paying', title: '결제 시트 — 결제창이 떠 있는 동안', route: SHEET, state: BLOCKED, store: { purchase: 'waiting' }, steps: [{ tap: '지금 열기' }] },
 
   // ── 결제 화면 ──────────────────────────────
   { name: 'paywall-first', title: '결제 — 무료를 아직 안 쓴 사람', route: '/paywall?reason=my' },
@@ -231,6 +238,8 @@ const LIST: LabScenario[] = [
   { name: 'paywall-sale', title: '결제 — 회원 특가 진행 중', route: '/paywall?reason=my', state: { ...MEMBER, ...OUT, ...SALE_ON } },
   { name: 'paywall-year', title: '결제 — 회원, 1년권 고름', route: '/paywall?reason=my', state: { ...MEMBER, ...OUT, ...SALE_REST }, steps: [{ tap: '다른 이용권 보기' }, { tap: '1년 무제한' }] },
   { name: 'paywall-one', title: '결제 — 7일권·결과서가 아직 없는 스토어', route: '/paywall?reason=my', state: { ...MEMBER, ...OUT, ...SALE_REST }, store: { only: ['day', 'year'] }, platform: 'ios' },
+  { name: 'paywall-day-failed', title: '결제 — 하루 이용권이 안 열려 1년권을 대신 폄', route: '/paywall?reason=my', state: { ...MEMBER, ...OUT, ...SALE_REST }, store: { only: ['day', 'year'], purchase: 'missing' }, steps: [{ tap: '하루 무제한 시작하기' }, { see: '다른 이용권은 살 수 있어요' }] },
+  { name: 'paywall-waiting', title: '결제 — 승인을 기다리는 중에 다시 엶', route: '/paywall?reason=my', state: { ...MEMBER, ...OUT, ...SALE_REST, pendingPurchase: { plan: 'day', price: '3,900원', regular: null, at: now - 15 * MIN } } },
   { name: 'paywall-pass', title: '결제 — 비회원, 하루 이용권 쓰는 중', route: '/paywall?reason=my', state: { ...USED, wallet: { passUntil: now + 9 * HOUR, credits: 0, granted: [] } } },
   { name: 'paywall-renew', title: '결제 — 하루 이용권 곧 끝남', route: '/paywall?reason=renew', state: { ...MEMBER, ...USED, ...PASS_ENDING } },
   { name: 'paywall-active', title: '결제 — 1년권 이용 중', route: '/paywall?reason=my', state: { ...MEMBER, premium: { plan: 'year', productId: PRODUCT_IDS.year, expiresAt: now + 300 * DAY, verifiedAt: now } } },
@@ -241,6 +250,7 @@ const LIST: LabScenario[] = [
   { name: 'paywall-old-store', title: '결제 — 스토어 앱이 오래됨', route: '/paywall?reason=my', state: { ...MEMBER, ...OUT, ...SALE_REST }, store: { products: 'error', responseCode: -2 }, steps: [{ wait: 5200 }], platform: 'android' },
   { name: 'paywall-paying', title: '결제 — 결제창이 떠 있는 동안', route: '/paywall?reason=my', state: { ...MEMBER, ...OUT, ...SALE_REST }, store: { purchase: 'waiting' }, steps: [{ tap: '하루 무제한 시작하기' }] },
   { name: 'paywall-done', title: '결제 — 결제 완료', route: '/paywall?reason=my', state: { ...MEMBER, ...OUT, ...SALE_REST }, steps: [{ tap: '7일 무제한' }, { tap: '7일 무제한 시작하기' }, { see: '7일 무제한 시작!' }, { wait: 2500 }] },
+  { name: 'paywall-report-done', title: '결제 — 결과서 1건을 사 둠', route: '/paywall?reason=my&more=1', state: { ...MEMBER, ...OUT, ...SALE_REST }, steps: [{ tap: '속마음 결과서' }, { tap: '결과서 받기' }, { see: '넣어 뒀어요' }, { wait: 2500 }] },
   { name: 'paywall-failed', title: '결제 — 결제 오류', route: '/paywall?reason=my', state: { ...MEMBER, ...OUT, ...SALE_REST }, store: { purchase: 'error' }, steps: [{ tap: '하루 무제한 시작하기' }, { see: '결제를 완료하지 못했어요' }] },
   { name: 'coupon', title: '쿠폰 코드', route: '/coupon', state: MEMBER, platform: 'android' },
 
@@ -274,6 +284,9 @@ const LIST: LabScenario[] = [
   { name: 'deep-locked-mind', title: '결과서 — 잠김, 마음부터', route: '/crush/minsu/report', state: { ...MEMBER, ...NAMED, ...withReport(TALK, DEEP) }, scroll: '지금 그 사람 마음' },
   { name: 'deep-locked-owned', title: '결과서 — 가진 결과서로 열기', route: '/crush/minsu/report', state: { ...MEMBER, ...NAMED, ...withReport(TALK, DEEP), wallet: { passUntil: 0, credits: 0, reports: 1, granted: [] } } },
   { name: 'deep-locked-new', title: '결과서 — 잠김, 새 대화가 생김', route: '/crush/minsu/report', state: { ...MEMBER, ...NAMED, ...withReport(TALK, DEEP, false, now - HOUR) } },
+  { name: 'deep-locked-stopped', title: '결과서 — 잠김, AI 답이 멈춘 동안', route: '/crush/minsu/report', state: { ...MEMBER, ...NAMED, ...withReport(TALK, DEEP), ...STOPPED } },
+  { name: 'deep-locked-refused', title: '결과서 — 잠긴 뒤에 상대가 거절함', route: '/crush/minsu/report', state: { ...MEMBER, ...NAMED, ...withReport(refused(TALK), DEEP, false, now - HOUR) } },
+  { name: 'deep-intro-refused', title: '결과서 — 만들기 전, 상대가 거절한 대화', route: '/crush/minsu/report', state: { ...MEMBER, ...NAMED, ...twoTalks(refused(TALK)) } },
   { name: 'deep-bought', title: '결과서 — 결제 시트에서 사고 돌아옴', route: '/crush/minsu/report', state: { ...MEMBER, ...OUT, ...NAMED, ...withReport(TALK, DEEP) }, steps: [{ tap: '전체 보기' }, { tap: '지금 열기' }, { see: '그럼 같이 가면 되겠다' }] },
   { name: 'deep-open', title: '결과서 — 열림', route: '/crush/minsu/report', state: { ...MEMBER, ...NAMED, ...withReport(TALK, DEEP, true) } },
   { name: 'deep-open-change', title: '결과서 — 열림, 달라진 것', route: '/crush/minsu/report', state: { ...MEMBER, ...NAMED, ...withReport(TALK, DEEP, true) }, scroll: '처음과 지금, 달라진 것' },
@@ -294,12 +307,16 @@ const LIST: LabScenario[] = [
   { name: 'en-chat-who', title: '영어 대화방 — 누구랑 한 대화예요?', route: '/crush/minsu', state: { ...MEMBER, ...answered({ ...stranger, first: TALK_EN.first }) }, lang: 'en', scroll: 'Who’s this chat with' },
   { name: 'en-my-week', title: '영어 마이 — 7일 이용권 이용 중, 결과서 1건', route: '/my', state: { ...MEMBER, ...answered(TALK_EN), wallet: { passUntil: now + 6 * DAY, credits: 0, reports: 1, granted: [] } }, lang: 'en' },
   { name: 'en-unlock-member', title: '영어 결제 시트 — 회원 특가', route: SHEET_EN, state: { ...MEMBER, ...OUT, ...SALE_ON, ...locked(TALK_EN) }, lang: 'en' },
+  { name: 'en-unlock-capture', title: '영어 결제 시트 — 캡처가 막힘', route: SHEET_EN, state: { ...MEMBER, ...OUT, ...SALE_REST, ...locked(TALK_EN, TALK_EN.second, null) }, lang: 'en' },
   { name: 'en-unlock-guest', title: '영어 결제 시트 — 비회원', route: SHEET_EN, state: { ...OUT, ...locked(TALK_EN) }, lang: 'en' },
-  { name: 'en-unlock-long', title: '영어 결제 시트 — 긴 이름·긴 통화', route: SHEET_EN, state: { ...MEMBER, ...OUT, ...SALE_REST, ...locked(TALK_EN), crushes: { alex: { ...TALK_EN.crush, name: 'Maximilian from work' } } }, store: { currency: 'idr' }, lang: 'en' },
+  { name: 'en-unlock-long', title: '영어 결제 시트 — 긴 이름·긴 통화', route: SHEET_EN, state: { ...MEMBER, ...OUT, ...SALE_REST, ...locked(TALK_EN, TALK_EN.second, null), crushes: { alex: { ...TALK_EN.crush, name: 'Maximilian from work' } } }, store: { currency: 'idr' }, lang: 'en' },
   { name: 'en-unlock-report', title: '영어 결제 시트 — 속마음 결과서', route: '/unlock?reason=report&crushId=alex', state: { ...MEMBER, ...OUT, ...withReport(TALK_EN, DEEP_EN) }, lang: 'en' },
   { name: 'en-deep-card', title: '영어 대화방 — 속마음 결과서 카드', route: '/crush/alex', state: { ...MEMBER, ...answered(TALK_EN) }, lang: 'en', scroll: 'really see you' },
   { name: 'en-deep-intro', title: '영어 결과서 — 만들기 전', route: '/crush/alex/report', state: { ...MEMBER, ...twoTalks(TALK_EN) }, lang: 'en' },
   { name: 'en-deep-locked', title: '영어 결과서 — 잠김', route: '/crush/alex/report', state: { ...MEMBER, ...withReport(TALK_EN, DEEP_EN) }, lang: 'en' },
+  { name: 'en-deep-locked-stopped', title: '영어 결과서 — 잠김, AI 답이 멈춘 동안', route: '/crush/alex/report', state: { ...MEMBER, ...withReport(TALK_EN, DEEP_EN), ...STOPPED }, lang: 'en' },
+  { name: 'en-deep-locked-refused', title: '영어 결과서 — 잠긴 뒤에 상대가 거절함', route: '/crush/alex/report', state: { ...MEMBER, ...withReport(refused(TALK_EN), DEEP_EN, false, now - HOUR) }, lang: 'en' },
+  { name: 'en-deep-intro-refused', title: '영어 결과서 — 만들기 전, 상대가 거절한 대화', route: '/crush/alex/report', state: { ...MEMBER, ...twoTalks(refused(TALK_EN)) }, lang: 'en' },
   { name: 'en-deep-open', title: '영어 결과서 — 열림', route: '/crush/alex/report', state: { ...MEMBER, ...withReport(TALK_EN, DEEP_EN, true) }, lang: 'en' },
   { name: 'en-deep-open-texts', title: '영어 결과서 — 열림, 보낼 말', route: '/crush/alex/report', state: { ...MEMBER, ...withReport(TALK_EN, DEEP_EN, true) }, lang: 'en', scroll: 'texts to send' },
   { name: 'en-unlock-cancelled', title: '영어 결제 시트 — 결제창을 닫고 돌아옴', route: SHEET_EN, state: { ...MEMBER, ...OUT, ...SALE_REST, ...locked(TALK_EN) }, store: { purchase: 'cancelled' }, steps: [{ tap: 'Unlock now' }, { wait: 900 }], lang: 'en' },

@@ -2,14 +2,16 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Platform } from 'react-native';
 
 import { useRemaining } from '@/components/brand/brand';
+import type { Asked } from '@/components/billing/locked-answer';
 import { useSaleOffer } from '@/hooks/use-day-offer';
 import { usePlanProducts } from '@/hooks/use-plan-products';
 import { paywallClosed, paywallOpened } from '@/hooks/use-resume-after-paywall';
 import { track } from '@/lib/analytics';
-import { priceText, productOf } from '@/lib/billing/catalog';
+import { fullyLoaded, priceText, productOf } from '@/lib/billing/catalog';
 import { billingSupported, lastStoreProblem, purchasePlan, type PlanProduct } from '@/lib/billing/iap';
 import { aiStopped } from '@/lib/billing/outage';
 import type { PaywallReason } from '@/lib/billing/paywall-route';
+import { pendingOf } from '@/lib/billing/pending';
 import type { SellingPlan } from '@/lib/billing/plans';
 import { restorePurchases } from '@/lib/billing/restore';
 import { isSaleActive, SALE_WINDOW_MS, saleWindow, shouldStartSale } from '@/lib/billing/sale';
@@ -18,8 +20,10 @@ import { L } from '@/lib/i18n';
 import { authAvailable } from '@/lib/supabase';
 import { useAppStore } from '@/store/app-store';
 
-/** 스토어에 닿지 못했거나 하루 이용권만 빠졌을 때 저절로 다시 묻는 횟수 (그다음은 「다시 불러오기」 버튼) */
+/** 스토어에 닿지 못했거나 빠진 이용권이 있을 때 저절로 다시 묻는 횟수 (그다음은 「다시 불러오기」 버튼) */
 const AUTO_RELOADS = 2;
+/** 결제가 진행 중이면 이만큼은 화면을 닫지 못하게 한다 — 스토어가 끝내 답하지 않아도 갇히지 않게 그 뒤에는 풀어 준다 */
+export const HOLD_MS = 20 * 1000;
 
 /**
  * 결제창을 닫고 돌아왔을 때 버튼 위에 한 번 — 등록한 카드가 없어 그만두는 사람에게 다른 길을 알린다.
@@ -43,8 +47,12 @@ export interface PlanOffer {
 interface CheckoutOptions {
   surface: 'unlock' | 'paywall';
   reason: PaywallReason;
+  /** 무엇을 하려다 막혔는지 (components/billing/locked-answer) — 어떤 순간에 팔리는지 재려고 남긴다 */
+  asked: Asked;
   /** 이 화면이 파는 이용권 — 위에서부터. 처음에는 첫 줄을 고른다 */
   plans: readonly SellingPlan[];
+  /** 접어 두는 이용권 — plans 가 하나도 없거나 모두 열리지 않으면 이것을 대신 판다 */
+  more?: readonly SellingPlan[];
   /** 지금 값을 그리는지 — 이미 이용 중이면 false. false 인 동안에는 특가도 시작하지 않는다 */
   selling: boolean;
 }
@@ -53,7 +61,7 @@ interface CheckoutOptions {
  * 결제 시트(/unlock)와 결제 화면(/paywall)이 같이 쓰는 결제 한 벌 — 상품 확인과 다시 묻기, 특가 10분, 결제·취소·오류 안내, 이용 기록.
  * 화면은 무엇을 어떤 순서로 보일지만 정한다.
  */
-export function useCheckout({ surface, reason, plans, selling }: CheckoutOptions) {
+export function useCheckout({ surface, reason, asked, plans, more = [], selling }: CheckoutOptions) {
   const setPremium = useAppStore((s) => s.setPremium);
   const startSaleOffer = useAppStore((s) => s.startSaleOffer);
   const saleStartedAt = useAppStore((s) => s.saleOfferStartedAt);
@@ -67,12 +75,24 @@ export function useCheckout({ surface, reason, plans, selling }: CheckoutOptions
   const [failed, setFailed] = useState<readonly string[]>([]);
   const [picked, setPicked] = useState<SellingPlan | null>(null);
   const [busy, setBusy] = useState<'purchase' | 'restore' | null>(null);
-  /** 스토어가 결제 승인을 기다리는 중 (편의점 결제·보호자 승인 등) — 다시 누르게 하지 않는다. granted 는 그때까지 충전된 것들 */
-  const [waiting, setWaiting] = useState<{ plan: SellingPlan; granted: readonly string[] } | null>(null);
+  const [holding, setHolding] = useState(false);
+  // 스토어가 결제 승인을 기다리는 중이면 다시 누르게 하지 않는다 — 닫았다 다시 열어도 (lib/billing/pending)
+  const pending = useAppStore((s) => s.pendingPurchase);
+  const alive = pendingOf(pending, Date.now());
+  const waiting = alive && plans.includes(alive.plan) ? alive : null;
   const granted = useAppStore((s) => s.wallet.granted);
+  /** 이 화면을 보는 동안 기다린 이용권과, 그때까지 충전된 것들 */
+  const [awaited, setAwaited] = useState(() => (waiting ? { plan: waiting.plan, granted } : null));
   // 아이폰에서는 이 화면이 앱 위의 창이라 토스트가 뒤에 가려진다 — 결과는 버튼 바로 위에 적는다
   const [notice, setNotice] = useState<{ kind: 'error' | 'info'; text: string } | null>(null);
   const running = useRef(false);
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
   const hinted = useRef(false);
   /** 결제 없이 닫았을 때 남길 것 (결제 흐름 분석) */
   const visit = useRef({ openedAt: Date.now(), plan: '', picked: false, result: 'none', done: false, sale: false, seen: false });
@@ -82,9 +102,10 @@ export function useCheckout({ surface, reason, plans, selling }: CheckoutOptions
   const products = useMemo(() => loaded?.filter((p) => !failed.includes(p.productId)) ?? null, [loaded, failed]);
   /** 스토어에서 상품을 하나도 확인하지 못했다 */
   const unreachable = billingSupported && loaded != null && !loaded.some((p) => p.available === true);
-  /** 다른 상품은 확인됐는데 하루 이용권만 빠졌다 — 확인된 것은 팔면서 뒤에서 다시 묻는다 */
-  const dayMissing = billingSupported && loaded != null && !unreachable && !productOf(loaded, 'day');
-  const ask = unreachable || dayMissing;
+  /** 확인된 것이 모두 열리지 않았다 */
+  const allFailed = billingSupported && loaded != null && !unreachable && !products?.some((p) => p.available === true && !p.sale);
+  /** 하나도 없거나, 하루 이용권이 빠졌거나, 한쪽 조회가 답을 받지 못했다 — 확인된 것은 팔면서 뒤에서 다시 묻는다 */
+  const ask = billingSupported && loaded != null && !fullyLoaded(loaded);
   /** 스토어 앱이 오래됐거나 결제를 쓸 수 없는 기기면 할 일 — 다시 물어도 풀리지 않으니 바로 알린다 (lib/billing/store-hint) */
   const fixHint = unreachable ? storeFixHint(lastStoreProblem()) : null;
   const retrying = attempt < AUTO_RELOADS && !fixHint;
@@ -113,18 +134,25 @@ export function useCheckout({ surface, reason, plans, selling }: CheckoutOptions
   const deal = cameAsGuest ? null : open;
   const time = saleWindow(saleStartedAt, Date.now());
   // 1초마다 다시 그려 남은 시간을 줄인다 — 끝나면 deal 이 사라져 정가로 돌아간다
-  useRemaining(shown && deal ? time.endsAt : null);
+  useRemaining(shown && deal && !waiting ? time.endsAt : null);
 
-  const offers = plans.flatMap((plan): PlanOffer[] => {
-    const product = productOf(products, plan);
-    if (!product) return [];
-    const special = plan === 'day' ? deal : null;
-    return [{ plan, product: special?.sale ?? product, price: priceText((special?.sale ?? product).displayPrice), regular: special ? priceText(product.displayPrice) : null }];
-  });
-  const chosen = offers.find((o) => o.plan === picked) ?? offers[0] ?? null;
+  const offersOf = (list: readonly SellingPlan[]) =>
+    list.flatMap((plan): PlanOffer[] => {
+      const product = productOf(products, plan);
+      if (!product) return [];
+      // 승인을 기다리는 줄은 그때 낸 값 그대로 — 그 사이 특가가 끝나도 바뀌지 않게
+      if (plan === waiting?.plan) return [{ plan, product, price: waiting.price, regular: waiting.regular }];
+      const special = plan === 'day' ? deal : null;
+      return [{ plan, product: special?.sale ?? product, price: priceText((special?.sale ?? product).displayPrice), regular: special ? priceText(product.displayPrice) : null }];
+    });
+  const front = offersOf(plans);
+  const rest = offersOf(more);
+  const offers = front.length ? front : rest;
+  const chosen = offers.find((o) => o.plan === (waiting?.plan ?? picked)) ?? offers[0] ?? null;
 
-  // 특가 값이 화면에 그려진 순간에만 시작하고, 봤다고 적는다
-  const dealShown = shown && offers.some((o) => o.regular != null);
+  // 특가 값이 화면에 그려진 순간에만 시작하고, 봤다고 적는다. 승인을 기다리는 줄은 파는 것이 아니다
+  const priced = shown && !waiting;
+  const dealShown = priced && offers.some((o) => o.regular != null);
   useEffect(() => {
     if (!dealShown) return;
     const now = Date.now();
@@ -136,12 +164,12 @@ export function useCheckout({ surface, reason, plans, selling }: CheckoutOptions
     visit.current.sale = true;
     track('sale_offer_view', { reason, surface, left: Math.round(saleWindow(useAppStore.getState().saleOfferStartedAt, now).remainingMs / 1000) });
   }, [dealShown, reason, surface, startSaleOffer]);
-  const seen = shown ? offers.map((o) => o.plan).join('+') : '';
+  const seen = priced ? offers.map((o) => o.plan).join('+') : '';
   useEffect(() => {
     if (!seen || visit.current.seen) return;
     visit.current.seen = true;
-    track('offer_seen', { surface, reason, guest, plans: seen, sale: dealShown });
-  }, [seen, surface, reason, guest, dealShown]);
+    track('offer_seen', { surface, reason, guest, plans: seen, sale: dealShown, ask: asked });
+  }, [seen, surface, reason, guest, dealShown, asked]);
   const held = selling && stopped;
   useEffect(() => {
     if (held) track('sell_stopped', { reason });
@@ -179,13 +207,15 @@ export function useCheckout({ surface, reason, plans, selling }: CheckoutOptions
 
   const reload = () => {
     track('store_retry', { reason, attempt: attempt + 1, manual: true });
+    setFailed([]);
+    setNotice(null);
     setAttempt((n) => n + 1);
   };
 
   /** 고른 이용권을 산다. 샀으면 그 이용권, 아니면 null (까닭은 notice 에). 마무리(열기·축하·settle)는 화면이 한다 */
   const buy = async (): Promise<SellingPlan | null> => {
-    if (running.current || !chosen) return null;
-    const { plan, product, regular } = chosen;
+    if (running.current || waiting || !chosen) return null;
+    const { plan, product, price, regular } = chosen;
     // 특가가 보이던 채로 눌렀는데 그 사이 마감이 지났으면 결제창을 열지 않는다 — 알리고 정가로 바꾼다
     if (regular != null && !isSaleActive(useAppStore.getState().saleOfferStartedAt, Date.now())) {
       track('sale_offer_missed', { reason, surface });
@@ -198,8 +228,15 @@ export function useCheckout({ surface, reason, plans, selling }: CheckoutOptions
     const props = { plan, reason, surface, ...(regular != null ? { sale: true } : {}) };
     track('purchase_start', props);
     const startedAt = Date.now();
-    const outcome = await purchasePlan(product);
+    // 결제가 끝날 때까지는 화면을 닫아도 결제 화면이 떠 있는 것으로 친다 — 결제가 늦게 끝나도 막혔던 요청이 이어지게
+    paywallOpened();
+    setHolding(true);
+    const release = setTimeout(() => setHolding(false), HOLD_MS);
+    const outcome = await purchasePlan(product, () => mounted.current);
+    clearTimeout(release);
+    paywallClosed();
     running.current = false;
+    setHolding(false);
     setBusy(null);
     visit.current.result = outcome.status;
     track(`purchase_${outcome.status}`, {
@@ -215,8 +252,8 @@ export function useCheckout({ surface, reason, plans, selling }: CheckoutOptions
         // 충전은 앱 전체의 결제 이벤트(app/_layout.tsx)가 이미 했다
         return plan;
       case 'pending':
-        setWaiting({ plan, granted: useAppStore.getState().wallet.granted });
-        setNotice({ kind: 'info', text: L('결제 승인을 기다리고 있어요.\n승인되면 저절로 열려요.', "Waiting for your payment to be approved. It'll open automatically.") });
+        useAppStore.getState().setPendingPurchase({ plan, price, regular, at: Date.now() });
+        setAwaited({ plan, granted: useAppStore.getState().wallet.granted });
         return null;
       case 'cancelled':
         if (!hinted.current) setNotice({ kind: 'info', text: cancelHint(Platform.OS) });
@@ -228,12 +265,18 @@ export function useCheckout({ surface, reason, plans, selling }: CheckoutOptions
           kind: 'error',
           text: !outcome.unavailable
             ? outcome.message
-            : offers.length > 1 || regular != null
+            : regular != null || products?.some((p) => p.available === true && !p.sale && p.productId !== product.productId)
               ? L('이 상품은 지금 스토어에서 열리지 않아요.\n다른 이용권은 살 수 있어요', "This one isn't opening in the store right now. You can still get the others.")
               : L('이 상품은 지금 스토어에서 열리지 않아요.\n잠시 뒤 다시 시도해 주세요', "This one isn't opening in the store right now. Try again in a moment."),
         });
         return null;
     }
+  };
+
+  /** 승인을 기다리지 않고 다른 방법으로 산다 */
+  const stopWaiting = () => {
+    useAppStore.getState().setPendingPurchase(null);
+    setAwaited(null);
   };
 
   /** 구매 복원 — 1년권처럼 스토어에 남는 것만. 되살렸으면 true */
@@ -243,16 +286,12 @@ export function useCheckout({ surface, reason, plans, selling }: CheckoutOptions
     setBusy('restore');
     setNotice(null);
     track('restore_start');
-    const result = await restorePurchases();
+    const { result, text } = await restorePurchases();
     running.current = false;
     setBusy(null);
     track('restore_result', { result });
     if (result === 'restored') return true;
-    setNotice(
-      result === 'none'
-        ? { kind: 'info', text: L('복원할 구매 내역이 없어요.', 'No purchases to restore.') }
-        : { kind: 'error', text: L('스토어에 연결하지 못했어요. 잠시 후 다시 시도해주세요.', "Couldn't connect to the store. Try again in a moment.") },
-    );
+    setNotice({ kind: result === 'error' ? 'error' : 'info', text });
     return false;
   };
 
@@ -260,21 +299,26 @@ export function useCheckout({ surface, reason, plans, selling }: CheckoutOptions
     stopped,
     /** 스토어의 답을 기다리는 중 — 닿지 못해 저절로 다시 묻는 동안에도 「불러오는 중」으로 둔다 */
     loading: billingSupported && (loaded == null || (unreachable && retrying)),
-    /** 저절로 다시 물어도 상품을 하나도 확인하지 못했다 — 「다시 불러오기」를 권한다 */
-    unreachable: unreachable && !retrying,
+    /** 살 수 있는 상품이 하나도 없다(저절로 다시 물어도 닿지 못했거나 모두 열리지 않음) — 「다시 불러오기」를 권한다 */
+    unreachable: (unreachable && !retrying) || allFailed,
     fixHint,
     offers,
+    /** 접어 둔 이용권 가운데 살 수 있는 것. 앞줄 대신 이미 보이고 있으면 비어 있다 */
+    folded: front.length ? rest : [],
     chosen,
     /** 직접 고른 이용권 — 아직 고르지 않았으면 null */
     picked,
     pick,
-    /** 특가 남은 시간(ms) */
-    saleLeft: time.phase === 'active' ? time.remainingMs : SALE_WINDOW_MS,
+    /** 고른 줄의 특가 남은 시간(ms). 특가가 아니면 null */
+    saleLeft: chosen?.regular == null || waiting ? null : time.phase === 'active' ? time.remainingMs : SALE_WINDOW_MS,
     busy,
+    /** 결제가 진행 중이라 화면을 닫지 못하게 할지 (use-close-self) */
+    holding,
     waiting: waiting != null,
+    stopWaiting,
     /** 기다리던 결제가 이 화면을 보는 동안 승인돼 이용권이 들어왔으면 그 이용권 */
-    approved: waiting && waiting.granted !== granted ? waiting.plan : null,
-    notice,
+    approved: awaited && !pending && awaited.granted !== granted ? awaited.plan : null,
+    notice: waiting ? ({ kind: 'info', text: L('결제 승인을 기다리고 있어요.\n승인되면 저절로 열려요.', "Waiting for your payment to be approved. It'll open automatically.") } as const) : notice,
     setNotice,
     buy,
     restore,

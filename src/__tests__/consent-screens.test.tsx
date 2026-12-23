@@ -45,7 +45,7 @@ jest.mock('@/lib/config', () => ({
 const mockRouter = { push: jest.fn(), replace: jest.fn(), back: jest.fn(), canGoBack: () => true };
 let mockParams: Record<string, string> = {};
 jest.mock('expo-router', () => ({ useRouter: () => mockRouter, useLocalSearchParams: () => mockParams, useFocusEffect: () => {}, useIsFocused: () => true, Stack: { Screen: () => null } }));
-// Reanimated(네이티브 worklets)는 테스트 환경에서 띄울 수 없어서 바로 끝나는 흉내로 바꾼다 (paywall-tracking.test.tsx 와 같은 방식)
+// Reanimated(네이티브 worklets)는 테스트 환경에서 띄울 수 없어서 바로 끝나는 흉내로 바꾼다 (unlock-sheet.test.tsx 와 같은 방식)
 jest.mock('react-native-reanimated', () => {
   const RN = jest.requireActual('react-native');
   const { useRef } = jest.requireActual('react');
@@ -99,7 +99,7 @@ jest.mock('@/lib/images', () => ({ pickImage: jest.fn(async () => null), cleanup
 jest.mock('@/components/auth/apple-deletion-help', () => ({ useAccountDeletion: () => ({ busy: false, remove: jest.fn(), sheet: null }) }));
 jest.mock('@/components/coach/ai-report-sheet', () => ({ useAiReport: () => ({ available: false, open: jest.fn(), sheet: null }) }));
 jest.mock('@/hooks/use-plan-products', () => ({ usePlanProducts: () => [], onSalePrice: () => undefined }));
-jest.mock('@/lib/billing/iap', () => ({ billingSupported: false, openSubscriptionManagement: jest.fn(), restorePremium: jest.fn() }));
+jest.mock('@/lib/billing/iap', () => ({ billingSupported: false, openSubscriptionManagement: jest.fn(), restoreFromStore: jest.fn() }));
 jest.mock('@/lib/billing/team', () => ({ refreshTeam: jest.fn(async () => {}) }));
 jest.mock('@/lib/auth', () => ({ providerLabel: (p: string) => p, signOut: jest.fn() }));
 jest.mock('@/lib/supabase', () => ({ authAvailable: true }));

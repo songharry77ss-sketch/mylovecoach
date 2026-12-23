@@ -6,6 +6,7 @@ import { freeRules, INTRO_FREE_MS, INTRO_FREE_SHARE, type ConsumablePlanKey, typ
 import { track, type Acquisition } from '@/lib/analytics';
 import type { AppUpdate } from '@/lib/app-update';
 import { decemberGoodwill, lostPassMs, noteFailure, type AiTrouble } from '@/lib/billing/outage';
+import type { PendingPurchase } from '@/lib/billing/pending';
 import {
   consumeOne,
   EMPTY_USAGE,
@@ -111,6 +112,8 @@ export interface AppState {
   previewCount: number;
   /** AI 요청이 서버 오류로 멈춰 있으면 그 시작·마지막 시각. 한 번이라도 성공하면 null (lib/billing/outage) */
   aiTrouble: AiTrouble | null;
+  /** 스토어가 승인을 기다리는 결제 — 그 이용권이 들어오면 null (lib/billing/pending) */
+  pendingPurchase: PendingPurchase | null;
   /** 대화방 「가입하고 무료 코칭 더 받기」 카드를 닫은 시각 — 3일 뒤 다시 보여 준다 (signup-nudge.ts) */
   signupNudgeDismissedAt: number | null;
   /** 가입 직후 「나를 알려 주세요」(나이대·성별·연애 상태·고민)를 띄운 시각 — 저장하든 닫든 한 번만 (lib/profile-quick) */
@@ -186,8 +189,8 @@ export interface AppState {
   createSecretChat: () => string;
   updateCrush: (id: string, patch: Partial<Omit<Crush, 'id' | 'createdAt'>>) => void;
   removeCrush: (id: string) => void;
-  /** 새로 만든 속마음 결과서를 잠긴 채로 저장한다 (앞부분만 보임). 열어 본 지난 결과서는 deepPast 에 남긴다. at 은 자료를 모은 시각 */
-  saveDeepReport: (crushId: string, data: DeepReport, basedOn: number, key?: string, at?: number) => void;
+  /** 새로 만든 속마음 결과서를 잠긴 채로 저장한다 (앞부분만 보임). 열어 본 지난 결과서는 deepPast 에 남긴다. at 은 자료를 모은 시각, unpriced 는 값을 받지 않는 대화 (lib/deep-request) */
+  saveDeepReport: (crushId: string, data: DeepReport, basedOn: number, key?: string, at?: number, unpriced?: boolean) => void;
   /** 저장해 둔 속마음 결과서를 연다 — 결과서 1건을 쓴다(1년권·구독·팀원은 그냥). 이미 열렸거나 열었으면 true, 가진 것이 없으면 false */
   openDeepReport: (crushId: string, now?: number) => boolean;
   /** 카톡 대화 파일에서 센 것을 이 상대에게 붙인다 (null 이면 지움) */
@@ -216,6 +219,7 @@ export interface AppState {
   setAcquisition: (acquisition: Acquisition) => void;
   markAttributionChecked: (at: number) => void;
   setPremium: (premium: PremiumState | null) => void;
+  setPendingPurchase: (pending: PendingPurchase | null) => void;
   setTeam: (team: TeamState | null) => void;
   setMember: (member: MemberState | null) => void;
   /** 가입 보너스 지급 (같은 회원에게 한 번). 지급했으면 true */
@@ -411,6 +415,7 @@ export const useAppStore = create<AppState>()(
       previewDay: null,
       previewCount: 0,
       aiTrouble: null,
+      pendingPurchase: null,
       signupNudgeDismissedAt: null,
       profileAskedAt: null,
       appUpdate: null,
@@ -482,7 +487,7 @@ export const useAppStore = create<AppState>()(
           // 해시 키만 남는 재사용 사본은 방별로 역추적할 수 없으므로 함께 비운다. 다른 방 원본은 보존한다.
           return { crushes, messages, analysisCache: {} };
         }),
-      saveDeepReport: (crushId, data, basedOn, key, at = Date.now()) =>
+      saveDeepReport: (crushId, data, basedOn, key, at = Date.now(), unpriced = false) =>
         set((s) => {
           const crush = s.crushes[crushId];
           if (!crush) return {};
@@ -491,8 +496,8 @@ export const useAppStore = create<AppState>()(
           return {
             crushes: {
               ...s.crushes,
-              // 상대가 거절했다는 결과서는 잠그지 않는다 — 멈추라는 말을 돈 뒤에 숨기지 않는다
-              [crushId]: { ...crush, deep: { data, at, basedOn, opened: data.refusal, ...(key ? { key } : {}) }, ...(past ? { deepPast: past } : {}) },
+              // 상대가 거절했다는 결과서는 잠그지 않는다 — 멈추라는 말을 돈 뒤에 숨기지 않는다. 결과서만 거절로 읽지 않은 때(unpriced)도 같다
+              [crushId]: { ...crush, deep: { data, at, basedOn, opened: data.refusal || unpriced, ...(key ? { key } : {}) }, ...(past ? { deepPast: past } : {}) },
             },
           };
         }),
@@ -610,7 +615,8 @@ export const useAppStore = create<AppState>()(
       setAiConsent: (provider) => set({ aiConsent: provider !== null, aiConsentProvider: provider, aiConsentAt: Date.now() }),
       setAcquisition: (acquisition) => set({ acquisition }),
       markAttributionChecked: (at) => set({ attributionCheckedAt: at }),
-      setPremium: (premium) => set({ premium }),
+      setPremium: (premium) => set((s) => ({ premium, ...(premium && s.pendingPurchase?.plan === premium.plan ? { pendingPurchase: null } : {}) })),
+      setPendingPurchase: (pendingPurchase) => set({ pendingPurchase }),
       setTeam: (team) => set({ team }),
       setMember: (member) => set({ member }),
       grantSignupBonus: (userId) => {
@@ -628,7 +634,7 @@ export const useAppStore = create<AppState>()(
       grantConsumable: (plan, transactionId, boughtAt) => {
         const next = grantConsumable(get().wallet, plan, transactionId, Date.now(), boughtAt);
         if (!next) return false;
-        set({ wallet: next });
+        set((s) => ({ wallet: next, ...(s.pendingPurchase?.plan === plan ? { pendingPurchase: null } : {}) }));
         return true;
       },
       grantCoupon: (code, days) => {
@@ -853,6 +859,7 @@ export const useAppStore = create<AppState>()(
           previewDay: s.previewDay,
           previewCount: s.previewCount,
           aiTrouble: s.aiTrouble,
+          pendingPurchase: s.pendingPurchase,
           signupNudgeDismissedAt: s.signupNudgeDismissedAt,
           profileAskedAt: s.profileAskedAt,
           updateSnooze: s.updateSnooze,

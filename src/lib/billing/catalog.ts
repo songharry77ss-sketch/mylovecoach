@@ -8,6 +8,9 @@ import { isKo } from '@/lib/i18n';
 export const productOf = (products: readonly PlanProduct[] | null | undefined, plan: PlanKey): PlanProduct | null =>
   products?.find((p) => p.plan === plan && !p.sale && p.available === true) ?? null;
 
+/** 더 물을 것이 없는 목록인지 — 하루 이용권이 확인됐고, 나머지도 스토어가 있다·없다 답했다 (available 이 빈 것은 답을 받지 못한 것) */
+export const fullyLoaded = (products: readonly PlanProduct[] | null | undefined): boolean => productOf(products, 'day') != null && (products ?? []).every((p) => p.available != null);
+
 /** 「₩3,900」 → 「3,900원」. 원화가 아니거나 영어판이면 스토어가 준 그대로 */
 export function priceText(display: string): string {
   const won = isKo ? /^\s*₩\s?([\d,]+)\s*$/.exec(display) : null;

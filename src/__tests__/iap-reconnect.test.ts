@@ -5,6 +5,7 @@
  * - 일회성 상품과 구독을 따로 물어서, 한쪽이 실패해도 다른 쪽은 판다
  * - 1년권(2026-11-07): iOS 자동 갱신 없는 구독·Android 선불 요금제라 구독(subs)으로 묻고 산다. 평생권은 더 묻지 않는다
  * - 없는 상품(2026-12-23): Google Play 는 없는 상품도 빈 값과 상태로 돌려준다 — 팔지 않고, 결제 오류에는 코드를 담는다
+ * - 결제는 한 번에 하나(2026-12-23): 앞서 연 결제가 끝나기 전에는 새로 열지 않고, 화면이 닫혔으면 결제창을 띄우지 않는다
  * - 7일 이용권(2026-12-23): 아이폰은 자동 갱신 없는 구독(subs), 안드로이드는 소모성(in-app). 지급은 둘 다 지갑으로
  */
 import { yearPassEnd } from '@/lib/billing/plans';
@@ -66,7 +67,9 @@ describe('스토어 상품 조회 실패', () => {
     expect(mockIap.fetchProducts).toHaveBeenCalledWith({ skus: ['mylovecoach.pass.7days', 'mylovecoach.pass.year'], type: 'subs' });
     expect(list.find((p) => p.plan === 'day')?.available).toBe(true);
     expect(list.find((p) => p.plan === 'weekly')).toBeUndefined();
-    expect(list.find((p) => p.plan === 'year')?.available).toBe(false);
+    // 「스토어에 없다」가 아니라 아직 모르는 것 — 화면이 뒤에서 다시 묻는다 (hooks/use-plan-products)
+    expect(list.filter((p) => p.available === undefined).map((p) => p.plan)).toEqual(['pass7', 'year']);
+    expect(list.find((p) => p.plan === 'report')?.available).toBe(false);
   });
 
   it('다시 물어도 실패하면 기본 목록을 주고, 원인(오류 코드·Google Play 응답 코드)을 남긴다', async () => {
@@ -241,6 +244,32 @@ describe('결제 오류의 코드 (2026-12-23)', () => {
   });
 });
 
+describe('결제는 한 번에 하나 (2026-12-23)', () => {
+  const day = { plan: 'day' as const, productId: 'mylovecoach.pass.day', displayPrice: '₩3,900' };
+  const deal = { ...day, productId: 'mylovecoach.pass.day.sale', displayPrice: '₩2,900' };
+  beforeEach(() => mockIap.fetchProducts.mockImplementation(async ({ skus }: { skus: string[] }) => skus.map(product)));
+  afterEach(() => jest.restoreAllMocks());
+
+  it('앞서 연 결제가 끝나지 않았으면 새 결제창을 열지 않는다 — 스토어가 끝내 답하지 않으면 5분 뒤 풀린다', async () => {
+    const first = iap.purchasePlan(deal);
+    await new Promise((r) => setTimeout(r, 0));
+    expect(await iap.purchasePlan(day)).toMatchObject({ status: 'error', code: 'in-progress', unavailable: false });
+    expect(mockIap.requestPurchase).toHaveBeenCalledTimes(1);
+
+    const later = Date.now() + iap.IN_FLIGHT_MS + 1000;
+    jest.spyOn(Date, 'now').mockReturnValue(later);
+    void iap.purchasePlan(day);
+    await new Promise((r) => setTimeout(r, 0));
+    expect(mockIap.requestPurchase).toHaveBeenCalledTimes(2);
+    expect(await first).toEqual({ status: 'cancelled' });
+  });
+
+  it('상품을 확인하는 사이 화면이 닫혔으면 결제창을 띄우지 않는다', async () => {
+    expect(await iap.purchasePlan(day, () => false)).toEqual({ status: 'cancelled' });
+    expect(mockIap.requestPurchase).not.toHaveBeenCalled();
+  });
+});
+
 describe('하루 이용권 특가 (타임 세일 상품)', () => {
   it('스토어가 특가 상품을 돌려주면 숫자 가격과 함께 목록 끝에 붙인다', async () => {
     mockIap.fetchProducts.mockImplementation(async ({ type }: { type: string }) =>
@@ -320,6 +349,15 @@ describe('7일 이용권 (iOS 자동 갱신 없는 구독 · Android 소모성)'
     const onConsumable = jest.fn();
     expect(await iap.initBilling({ onPremium: jest.fn(), onConsumable })).toBeNull();
     expect(onConsumable).toHaveBeenCalledWith('pass7', 'tx-7', 1_600_000_000_000);
+  });
+
+  it('구매 복원 — 스토어에 아직 끝나지 않은 7일 이용권이 있는지 알려 준다', async () => {
+    const bought = (transactionDate: number) => ({ productId: PASS7, purchaseState: 'purchased', id: 'tx-7', store: 'apple', transactionDate });
+    await iap.initBilling({ onPremium: jest.fn(), onConsumable: jest.fn() });
+    mockIap.getAvailablePurchases.mockResolvedValueOnce([bought(Date.now() - 86_400_000)] as never);
+    expect(await iap.restoreFromStore()).toEqual({ premium: null, pass7: true });
+    mockIap.getAvailablePurchases.mockResolvedValueOnce([bought(Date.now() - 8 * 86_400_000)] as never);
+    expect(await iap.restoreFromStore()).toEqual({ premium: null, pass7: false });
   });
 
   it('안드로이드는 하루 이용권과 같은 소모성 상품', async () => {

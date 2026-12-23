@@ -18,7 +18,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { SignupButtons } from '@/components/auth/signup-card';
 import { formatClock, GradientButton } from '@/components/brand/brand';
-import { LockedAnswerCard, lockedAnswerOf, lockedReportOf, type LockedAnswer } from '@/components/billing/locked-answer';
+import { askedOf, LockedAnswerCard, lockedAnswerOf, lockedReportOf, type Asked, type LockedAnswer } from '@/components/billing/locked-answer';
 import { PLAN_NAMES, planCaption, planTerms, unlockTitle } from '@/components/billing/plan-text';
 import { PlanRow } from '@/components/billing/plan-row';
 import { useCheckout } from '@/components/billing/use-checkout';
@@ -77,6 +77,7 @@ function UnlockSheet() {
   const messages = useAppStore((s) => (crushId ? s.messages[crushId] : undefined));
   // 열고 나면 잠금 표시가 사라지므로 처음 모습을 붙들어 둔다
   const [answer] = useState(() => (report ? (crush?.deep && !crush.deep.opened ? lockedReportOf(crush.deep.data) : null) : lockedAnswerOf(messages, messageId)));
+  const [asked] = useState<Asked>(() => (report ? 'none' : askedOf(messages, messageId)));
   // 막혀서 기다리는 요청이 있으면 결제·가입하는 순간 뒤에서 저절로 이어진다 (use-resume-after-paywall)
   const [resumes] = useState(() => hasPendingResume());
   /** 비회원이 「가입 없이 바로 쓰려면」을 골랐다 */
@@ -92,12 +93,14 @@ function UnlockSheet() {
   const openable = report ? reports > 0 : quota.remaining > 0;
 
   // 가입을 권하는 동안에는 하루 이용권 한 줄만 보인다
-  const checkout = useCheckout({ surface: 'unlock', reason, plans: signup ? ['day'] : report ? ['report', 'pass7'] : ['day', 'pass7'], selling: !openable });
+  const checkout = useCheckout({ surface: 'unlock', reason, asked, plans: signup ? ['day'] : report ? ['report', 'pass7'] : ['day', 'pass7'], selling: !openable });
   const { chosen, stopped } = checkout;
   // 이미 만들어 둔 답을 여는 가입은 AI 가 멈춰 있어도 된다. 그 밖에는 팔지도 권하지도 않는다
   const paused = stopped && !(signup && answer);
 
-  const { focused, front, close } = useCloseSelf();
+  // 결제가 진행 중일 때 닫으면 결제창이 뒤늦게 뜨거나, 다시 열어 두 번 사게 된다
+  const held = checkout.holding && !done;
+  const { focused, front, close } = useCloseSelf(held);
   // 대화방에서 글을 쓰다 막혔으면 키보드가 시트를 가린다
   useEffect(() => Keyboard.dismiss(), []);
 
@@ -137,6 +140,7 @@ function UnlockSheet() {
   };
 
   const others = () => {
+    if (held) return;
     track('paywall_more', { reason });
     checkout.settle('moved');
     router.replace({ pathname: '/paywall', params: { reason, more: '1', ...(crushId ? { crushId } : {}), ...(messageId ? { messageId } : {}) } });
@@ -147,8 +151,8 @@ function UnlockSheet() {
     setSkipped(true);
   };
 
-  const head = headline({ reason, crush, answer, guest, signup, paused, resumes });
   const at = report ? crush?.deep?.at : messages?.find((m) => m.id === messageId)?.createdAt;
+  const head = headline({ reason, crush, answer, asked, fresh: at != null && isFresh(at), guest, signup, paused, resumes });
   const eyebrow = answer && at && !paused ? eyebrowText(nameOf(crush), at) : null;
   const passUntil = useAppStore((s) => s.wallet.passUntil);
   const now = Date.now();
@@ -221,7 +225,7 @@ function UnlockSheet() {
                         key={offer.plan}
                         offer={offer}
                         title={PLAN_NAMES[offer.plan]}
-                        caption={planCaption(offer.plan, now, passUntil)}
+                        caption={planCaption(offer.plan, now, passUntil, { keepAsking: asked === 'text' })}
                         selected={offer.plan === chosen?.plan}
                         onPress={
                           single
@@ -234,7 +238,7 @@ function UnlockSheet() {
                       />
                     ))}
                   </View>
-                ) : (
+                ) : checkout.notice ? null : (
                   <AppText variant="small" color="textSecondary">
                     {checkout.fixHint ?? L('스토어에서 이용권을 아직 받지 못했어요.', "Couldn't load passes from the store yet.")}
                   </AppText>
@@ -296,15 +300,15 @@ function UnlockSheet() {
                   )}
                   {chosen ? (
                     <AppText variant="caption" color="textSecondary" align="center">
-                      {chosen.regular ? (
+                      {checkout.saleLeft != null ? (
                         <Text style={[styles.clock, { color: theme.heart }]}>{L(`특가 ${formatClock(checkout.saleLeft)} 남음`, `Deal ends in ${formatClock(checkout.saleLeft)}`)}</Text>
                       ) : null}
-                      {chosen.regular ? ' · ' : null}
-                      {planTerms(chosen.plan, { onSale: chosen.regular != null })}
+                      {checkout.saleLeft != null ? ' · ' : null}
+                      {planTerms(chosen.plan, { onSale: checkout.saleLeft != null })}
                     </AppText>
                   ) : null}
                   <View style={styles.links}>
-                    <SheetLink title={L('다른 이용권', 'Other passes')} onPress={others} />
+                    {checkout.waiting ? <SheetLink title={L('다른 방법으로 결제', 'Pay another way')} onPress={checkout.stopWaiting} /> : <SheetLink title={L('다른 이용권', 'Other passes')} onPress={others} />}
                     <SheetLink title={L('약관', 'Terms')} link onPress={() => void Linking.openURL(APP_CONFIG.termsUrl).catch(() => {})} />
                     <SheetLink title={L('개인정보', 'Privacy')} link onPress={() => void Linking.openURL(APP_CONFIG.privacyUrl).catch(() => {})} />
                   </View>
@@ -312,7 +316,7 @@ function UnlockSheet() {
               )}
             </View>
 
-            <Pressable accessibilityRole="button" accessibilityLabel={L('닫기', 'Close')} onPress={close} hitSlop={10} style={[styles.close, { backgroundColor: theme.surface }]}>
+            <Pressable accessibilityRole="button" accessibilityLabel={L('닫기', 'Close')} disabled={held} onPress={close} hitSlop={10} style={[styles.close, { backgroundColor: theme.surface, opacity: held ? 0.4 : 1 }]}>
               <Ionicons name="close" size={18} color={theme.textSecondary} />
             </Pressable>
           </>
@@ -359,9 +363,10 @@ function nameOf(crush: Crush | undefined): string | null {
   return space > 1 ? chars.slice(0, space).join('') : `${chars.slice(0, NAME_MAX - 1).join('')}…`;
 }
 
+const isFresh = (at: number) => Date.now() - at < FRESH_MS;
+
 function eyebrowText(name: string | null, at: number): string {
-  const fresh = Date.now() - at < FRESH_MS;
-  const when = fresh ? L('방금 분석 끝', 'Just analyzed') : L(`${relativeTime(at)} 분석`, `Analyzed ${relativeTime(at)}`);
+  const when = isFresh(at) ? L('방금 분석 끝', 'Just analyzed') : L(`${relativeTime(at)} 분석`, `Analyzed ${relativeTime(at)}`);
   return `${name ? L(`${name}님 대화`, `Your chat with ${name}`) : L('그 사람과의 대화', 'Your chat')} · ${when}`;
 }
 
@@ -369,6 +374,9 @@ interface HeadlineInput {
   reason: PaywallReason;
   crush: Crush | undefined;
   answer: LockedAnswer | null;
+  asked: Asked;
+  /** 방금 받은 답인지 */
+  fresh: boolean;
   guest: boolean;
   signup: boolean;
   paused: boolean;
@@ -376,7 +384,7 @@ interface HeadlineInput {
 }
 
 /** 제목과 그 아래 한 줄 */
-function headline({ reason, crush, answer, guest, signup, paused, resumes }: HeadlineInput): { title: string; lead?: string } {
+function headline({ reason, crush, answer, asked, fresh, guest, signup, paused, resumes }: HeadlineInput): { title: string; lead?: string } {
   if (paused) return { title: L('지금 답장이 잠시 멈춰 있어요', 'Replies are paused right now'), lead: L('고쳐질 때까지 이용권은 팔지 않을게요.', "We won't sell passes until it's fixed.") };
   if (signup) {
     if (!answer)
@@ -394,8 +402,10 @@ function headline({ reason, crush, answer, guest, signup, paused, resumes }: Hea
   const name = nameOf(crush);
   // 이름이 길면 줄을 강제로 바꾸지 않는다 — 두 줄에 들어가게. 색을 준 말은 줄 끝에서 쪼개지지 않게 붙여 둔다(줄바꿈 없는 띄어쓰기)
   const br = name && Array.from(name).length > 8 ? ' ' : '\n';
+  // 글로 물은 사람이 사는 것은 「추천 답장」 하나가 아니라 이어서 계속 묻기다 — 방금 물은 것의 답이라고 말한다
+  if (answer && asked === 'text') return { title: L(`${fresh ? '방금 물은' : '물어본'} 것,\n**답이 나왔어요**`, 'Your **answer** is ready') };
   if (answer?.kind === 'reply') {
-    if (answer.fresh) return { title: L(`**새 답장 ${answer.fresh}개**를\n더 골라 뒀어요`, `**${answer.fresh} fresh replies**\nare ready`) };
+    if (asked === 'more') return { title: L(`**새 답장 ${answer.replies}개**를\n더 골라 뒀어요`, `**${answer.replies} fresh replies**\nare ready`) };
     return { title: name ? L(`${name}님에게 보낼${br}**추천\u00a0답장**이 나왔어요`, `Your **best reply**\nto ${name} is ready`) : L('그 사람에게 보낼\n**추천 답장**이 나왔어요', 'Your **best reply** is ready') };
   }
   if (answer?.kind === 'advice') return { title: name ? L(`${name}님 이야기,${br}답이 나왔어요`, 'Your answer is ready') : L('물어본 이야기,\n답이 나왔어요', 'Your answer is ready') };

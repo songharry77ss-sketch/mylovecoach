@@ -11,6 +11,19 @@ import type { ChatMessage, DeepReport } from '@/lib/types';
 import { hideAll, peekReply, type Peek } from '@/lib/veil';
 import { isVariationRequest } from '@/store/app-store';
 
+/** 그 답을 부른 요청 — text: 글로 물음 · capture: 대화 캡처 · more: 「다른 답장 더 보기」 · none: 넘겨받은 답이 없음(연습·속마음·결과서 등) */
+export type Asked = 'text' | 'capture' | 'more' | 'none';
+
+/** 코치 메시지 바로 앞의 사용자 메시지로 본다 */
+export function askedOf(messages: readonly ChatMessage[] | undefined, messageId: string | undefined): Asked {
+  if (!messages || !messageId) return 'none';
+  for (let i = messages.findIndex((m) => m.id === messageId) - 1; i >= 0; i--) {
+    const m = messages[i];
+    if (m.role === 'user') return isVariationRequest(m) ? 'more' : m.imageUri ? 'capture' : 'text';
+  }
+  return 'none';
+}
+
 /** 결제 시트가 보여 줄 「방금 그 답」 — 가린 글은 길이만 담는다 (lib/veil) */
 export interface LockedAnswer {
   /** reply: 추천 답장 · advice: 가릴 답장이 없는 조언형 답 · report: 속마음 결과서 */
@@ -22,20 +35,18 @@ export interface LockedAnswer {
   score: boolean;
   /** 이 답에 더 들어 있는 것 (「답장 1개 더」). 없으면 null */
   more: string | null;
-  /** 「다른 답장 더 보기」로 새로 받은 답장 수. 아니면 0 */
-  fresh: number;
+  /** 이 답에 든 답장 수 */
+  replies: number;
 }
 
 /** 대화방의 잠긴 코치 메시지에서 뽑는다. 잠겨 있지 않으면(이미 열었거나 거절·못 읽은 캡처) null */
 export function lockedAnswerOf(messages: readonly ChatMessage[] | undefined, messageId: string | undefined): LockedAnswer | null {
-  const index = messages?.findIndex((m) => m.id === messageId) ?? -1;
-  const message = messages?.[index];
+  const message = messageId ? messages?.find((m) => m.id === messageId) : undefined;
   const analysis = message?.analysis;
   const lock = analysis ? previewLock(analysis, message?.preview) : null;
   if (!analysis || !lock) return null;
   const score = analysis.interestScore != null;
-  const request = messages?.[index - 1];
-  const fresh = request && isVariationRequest(request) ? analysis.replies.length : 0;
+  const replies = analysis.replies.length;
   if (lock.advice) {
     const points = analysis.insights.length;
     return {
@@ -44,7 +55,7 @@ export function lockedAnswerOf(messages: readonly ChatMessage[] | undefined, mes
       peek: hideAll(analysis.nextStep || analysis.insights.join(' ')),
       score,
       more: points ? L(`읽어낸 포인트 ${points}개`, `${points} ${points === 1 ? 'thing' : 'things'} I noticed`) : null,
-      fresh,
+      replies,
     };
   }
   const top = analysis.replies[0];
@@ -55,7 +66,7 @@ export function lockedAnswerOf(messages: readonly ChatMessage[] | undefined, mes
     peek: peekReply(top.text),
     score,
     more: others > 0 ? L(`답장 ${others}개 더`, `${others} more ${others === 1 ? 'reply' : 'replies'}`) : null,
-    fresh,
+    replies,
   };
 }
 
@@ -69,7 +80,7 @@ export function lockedReportOf(report: DeepReport): LockedAnswer {
     peek: { show: report.headline, hidden: [] },
     score: report.score != null,
     more: L(`근거 ${clues}개 · 보낼 말 ${texts}개`, `${clues} clues · ${texts} texts to send`),
-    fresh: 0,
+    replies: 0,
   };
 }
 

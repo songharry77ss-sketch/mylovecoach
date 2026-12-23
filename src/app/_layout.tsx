@@ -277,7 +277,7 @@ export default function RootLayout() {
               <Stack.Screen name="crush/new" options={{ title: L('새 채팅방', 'New chat'), presentation: 'modal', ...ANDROID_MODAL }} />
               <Stack.Screen name="crush/[id]/index" options={{ title: '' }} />
               <Stack.Screen name="crush/[id]/edit" options={{ title: L('상대 정보 수정', 'Edit their info'), presentation: 'modal', ...ANDROID_MODAL }} />
-              <Stack.Screen name="crush/[id]/report" options={{ title: L('상대 분석 보고서', 'Crush report') }} />
+              <Stack.Screen name="crush/[id]/report" options={{ title: L('속마음 결과서', 'Deep report') }} />
               <Stack.Screen name="practice/[id]" options={{ title: '' }} />
               <Stack.Screen name="practice/custom" options={{ title: L('연습 상대 만들기', 'Create a practice match'), presentation: 'modal', ...ANDROID_MODAL }} />
               <Stack.Screen name="mind" options={{ title: L('속마음 풀이', 'Read their mind') }} />
