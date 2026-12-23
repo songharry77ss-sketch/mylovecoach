@@ -49,8 +49,8 @@ const EXAMPLES = L(
   ],
 );
 
-/** 이보다 짧은 화면(360×780 등)에서는 간격을 좁힌다 — 영어는 제목·안내가 길어 맨 아래 링크가 화면 밖으로 밀린다 */
-const SHORT = 790;
+/** 쓸 수 있는 높이(위 상태 줄·갤럭시 아래 버튼을 뺀 것)가 이보다 짧으면 간격을 좁힌다 — 맨 아래 약관 링크가 화면 밖으로 밀리지 않게 */
+const SHORT = 740;
 
 /** 기기마다 캡처하는 법 (아이폰 앱에는 다른 회사 기기 이름을 적지 않는다 — App Store 심사 2.3.10) */
 const CAPTURE_HOW =
@@ -283,7 +283,7 @@ export default function Start() {
             </Animated.View>
           </ScrollView>
         ) : (
-          <ScrollView key="choose" ref={scroller} contentContainerStyle={[styles.scroll, height < SHORT ? styles.chooseShort : styles.choose, pad]} onScroll={onScroll} scrollEventThrottle={32} showsVerticalScrollIndicator={false}>
+          <ScrollView key="choose" ref={scroller} contentContainerStyle={[styles.scroll, height - insets.top - navBar < SHORT ? styles.chooseShort : styles.choose, pad]} onScroll={onScroll} scrollEventThrottle={32} showsVerticalScrollIndicator={false}>
             <SenditLogo size="sm" />
             <View>
               {userName ? (
