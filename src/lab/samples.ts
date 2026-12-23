@@ -35,6 +35,8 @@ function capture(name: string, lines: readonly (readonly [mine: boolean, text: s
 export interface Talk {
   crush: Crush;
   image: string;
+  /** 나흘 전 캡처 — 결과서는 여러 날의 대화를 함께 읽는다 */
+  before: string;
   first: CoachAnalysis;
   question: string;
   second: CoachAnalysis;
@@ -71,6 +73,15 @@ export const TALK: Talk = {
     [false, '아 맞다 다음에 보자 ㅎㅎ', '오후 2:40'],
     [true, '오빠 많이 바쁘구나…', '오후 2:41'],
     [false, '응 다음에 꼭 보자!', '오후 3:02'],
+  ]),
+  before: capture('민수오빠', [
+    [false, '오늘 눈 온대 따뜻하게 입고 나가', '오전 9:10'],
+    [true, '헐 진짜? 고마워 ㅎㅎ', '오전 9:12'],
+    [false, '저번에 말한 파스타집 찾아봤어', '오후 8:31'],
+    [true, '오 거기 봉골레 맛있대!', '오후 8:33'],
+    [false, '그럼 같이 가면 되겠다 ㅋㅋ', '오후 8:34'],
+    [true, '좋아 나 봉골레 먹을래', '오후 8:35'],
+    [false, '난 크림 ㅎㅎ 벌써 배고프네', '오후 8:36'],
   ]),
   first: read({
     lastTurn: { who: 'them', quote: '응 다음에 꼭 보자!', waiting: '' },
@@ -132,6 +143,15 @@ export const TALK_EN: Talk = {
     [false, 'oh right, next time haha', '2:40 PM'],
     [true, 'busy week huh…', '2:41 PM'],
     [false, 'yeah next time for sure!', '3:02 PM'],
+  ]),
+  before: capture('Alex', [
+    [false, 'its gonna snow, bundle up', '9:10 AM'],
+    [true, 'wait really? ty', '9:12 AM'],
+    [false, 'looked up that pasta place', '8:31 PM'],
+    [true, 'I heard the vongole is so good', '8:33 PM'],
+    [false, 'then we should go together lol', '8:34 PM'],
+    [true, 'yes im getting the vongole', '8:35 PM'],
+    [false, 'cream for me. now im hungry', '8:36 PM'],
   ]),
   first: read({
     readable: true,
@@ -248,77 +268,120 @@ export const REPORT: CrushReport = {
 
 const readDeep = (raw: DeepReportOutput): DeepReport => normalizeDeepReport(DeepReportSchema.parse(raw));
 
-/** 민수와의 속마음 결과서 */
+/** 민수와의 속마음 결과서 — 캡처 두 장(before · image)에 실제로 나온 말만 인용한다. 길이는 품질 시험에서 나온 결과서(한국어 2,000자·영어 3,000자)와 비슷하게 */
 export const DEEP: DeepReport = readDeep({
-  last: { who: 'them', quote: '응 다음에 꼭 보자!', ago: '오늘 낮이에요' },
+  last: { who: 'them', quote: '응 다음에 꼭 보자!', ago: '오늘 오후 3시 2분이에요' },
   changes: [
-    { what: '답장 간격', before: '첫 주엔 반나절에 한 번', now: '요즘은 20분 안팎' },
-    { what: '약속 이야기', before: '「언제 한번 봐」', now: '「다음에 꼭 보자」' },
+    { what: '답장 간격', before: '12/19엔 1~2분', now: '오늘은 6~21분' },
+    { what: '파스타 약속', before: '「그럼 같이 가면 되겠다」', now: '「다음에 꼭 보자!」' },
   ],
   evidence: [
-    { kind: 'good', who: 'them', quote: '밥은 먹었어?', meaning: '용건 없이 먼저 안부를 물었어요. 대화를 이어 갈 구실을 찾는 말에 가까워요.', weight: 2 },
-    { kind: 'good', who: 'them', quote: '다음에 꼭 보자!', meaning: '미루면서도 「꼭」을 붙였어요. 만나기 싫은 사람에게는 잘 붙이지 않는 말이에요.', weight: 2 },
-    { kind: 'bad', who: 'them', quote: '아 맞다 다음에 보자 ㅎㅎ', meaning: '날짜를 물었는데 날짜로 답하지 않았어요. 같은 일이 두 번이면 망설이는 까닭이 있어요.', weight: 2 },
-    { kind: 'bad', who: 'event', quote: '약속 이야기 뒤 3시간 동안 답이 없음', meaning: '평소보다 훨씬 길어요. 약속 앞에서 멈칫하는 모습이에요.', weight: 1 },
+    { kind: 'good', who: 'them', quote: '저번에 말한 파스타집 찾아봤어', meaning: '스치듯 한 이야기를 며칠 뒤에 직접 찾아보고 왔어요. 예의로만 답하는 사이에서는 잘 하지 않는 일이에요. 지우님과 갈 곳을 고르고 있었다는 뜻에 가까워요.', weight: 3 },
+    { kind: 'good', who: 'them', quote: '그럼 같이 가면 되겠다 ㅋㅋ', meaning: '맛있다는 말을 듣고 바로 「같이」를 꺼냈어요. 이때는 둘이 가는 걸 당연하게 떠올리고 있었어요.', weight: 2 },
+    { kind: 'good', who: 'them', quote: '밥은 먹었어?', meaning: '일이 바빴던 날 먼저 건넨 안부예요. 부탁도 용건도 없으니, 말을 걸고 싶어서 고른 말로 보여요.', weight: 2 },
+    { kind: 'bad', who: 'them', quote: '아 맞다 다음에 보자 ㅎㅎ', meaning: '언제 가냐고 묻자 17분 뒤에 나온 답이에요. 「아 맞다」를 보면 오늘 머릿속 앞자리에 있던 약속은 아니었고, 날짜도 빠져 있어요.', weight: 2 },
+    { kind: 'bad', who: 'event', quote: '파스타 이야기를 세 번 했지만 날짜는 한 번도 안 나옴', meaning: '12/19에도, 오늘 두 번도 「언제」에서 말이 흐려졌어요. 마음보다 일정이 정해지지 않은 쪽일 수 있어요.', weight: 2 },
   ],
   refusal: false,
-  headline: '호감은 분명한데 먼저 다가오기를 망설이는 쪽이에요',
+  headline: '같이 가고 싶은 마음은 있는데, 날짜 앞에서 자꾸 물러나요',
   confidence: 'mid',
-  confidenceNote: '열흘 동안의 대화를 봤어요. 날짜를 넣어 물었을 때의 대답이 하나 더 있으면 분명해져요.',
-  feelings: '민수님은 나에게 호감이 있어 보여요. 용건이 없는데도 먼저 안부를 묻고, 대화가 끊길 때쯤 자기 이야기를 하나씩 더 꺼내요.\n그런데 약속 앞에서는 한 발 멈춰요. 싫어서라기보다 바쁜 일이 끝나지 않았거나, 먼저 날짜를 말했다가 어색해질까 조심하는 모습에 가까워요.',
-  missed: '약속을 미룬 날은 두 번 다 평일 저녁이었어요. 주말 낮을 물어본 적은 아직 없어요. 거절로 읽기 전에 때를 바꿔 볼 만해요.',
-  innerVoice: '보고 싶긴 한데 이번 주는 진짜 정신없네. 먼저 날 잡아 주면 갈 텐데',
-  warmsUp: ['파스타집 이야기를 꺼내자 10분 만에 자기가 먹고 싶은 것을 말했어요', '내가 바빴던 날 다음 날 먼저 「어제는 잘 끝났어?」라고 물었어요'],
-  coolsDown: ['「많이 바쁘구나…」처럼 서운함이 비치면 답이 짧아졌어요'],
-  stageNow: '서로 만나고 싶은 마음은 확인했지만 날짜만 없는 사이예요.',
-  stageNext: '짧더라도 둘이 한 번 만나는 것이 필요해요.',
+  confidenceNote: '12/19와 오늘 나눈 대화를 봤어요. 날짜를 넣어 물었을 때의 대답이 한 번 있으면 훨씬 분명해져요.',
+  feelings: '민수님은 지우님에게 호감이 있어 보여요. 먼저 안부를 묻고, 스치듯 한 파스타집 이야기를 찾아보고 왔어요. 할 말이 없어도 말을 걸고 싶은 사람에게 하는 행동이에요.\n그런데 「언제」라는 말이 나오면 한 발 물러나요. 싫어서라기보다, 바쁜 연말에 날을 못 박았다가 못 지킬까 망설이는 모습에 가까워요. 다만 같은 대답이 한 번 더 나오면 만남의 순위가 뒤로 밀렸다고 보는 편이 맞아요.',
+  missed: '「꼭」은 지우님이 「많이 바쁘구나…」라고 서운한 티를 낸 바로 뒤에 붙었어요. 앞서 보낸 「다음에 보자」에는 없던 말이에요. 서운함을 알아채고 붙잡은 것이라, 지금이 날짜를 내놓기 가장 좋은 때예요.',
+  innerVoice: '파스타 먹으러 가긴 가야 되는데… 이번 주가 어떻게 되더라',
+  warmsUp: ['봉골레가 맛있다고 하자 1분 만에 「같이 가면 되겠다」고 했어요.', '서운한 티를 내자 「꼭」을 붙여 다시 약속했어요.'],
+  coolsDown: ['「언제 가?」라고 묻자 답이 17분으로 늦어지고 날짜가 빠졌어요.'],
+  stageNow: '가고 싶은 곳까지 정했지만 날짜만 없는 썸이에요.',
+  stageNext: '다음 단계로 가려면 날짜를 하나 정해 둘이 만나야 해요.',
   messages: [
-    { when: '오늘 저녁 8시쯤', text: '오빠 그럼 토요일 점심은 어때? 파스타집 낮엔 줄 없대', why: '새로운 때를 먼저 내놔요' },
-    { when: '좋다고 하면 바로', text: '좋아 그럼 1시에 거기서 봐 ㅎㅎ', why: '시간까지 있어야 약속이 돼요' },
-    { when: '토요일이 안 된다고 하면', text: '그럼 오빠 되는 날 하나만 골라 줘 맞춰 볼게', why: '고르기 쉽게 만들어요' },
+    { when: '오늘 밤 9시쯤', text: '오빠 그럼 이번 주 토요일 어때? 파스타집 내가 예약할게 🍝', why: '날짜와 할 일을 대신 정해 줘요' },
+    { when: '좋다고 하면 바로', text: '좋아 그럼 1시에 거기서 봐 ㅎㅎ 나 봉골레 먹을 거야', why: '시간까지 있어야 약속이 돼요' },
+    { when: '토요일이 어렵다고 하면', text: '그럼 오빠 되는 날 하나만 찍어 줘 ㅋㅋ 그날 비워 둘게', why: '다음 날짜를 민수님이 고르게 해요' },
   ],
   donts: [
-    { dont: '「많이 바쁘구나…」로 서운함 비치기', instead: '되는 날을 하나 내놓기' },
-    { dont: '답이 없을 때 한 번 더 보내기', instead: '다음 날 낮에 새 이야기로' },
+    { dont: '「많이 바쁘구나…」처럼 서운한 티를 한 번 더 내기', instead: '되는 날을 하나 넣어 가볍게 묻기' },
+    { dont: '답이 오기 전에 연달아 보내기', instead: '한 번 보내고 내일 저녁까지 기다리기' },
   ],
   plan: [
     { when: '오늘', action: '첫 번째 말을 보내고, 날짜로 답하는지 봐요.' },
-    { when: '토요일까지', action: '시간과 만날 곳까지 정해요.' },
-    { when: '다음 주', action: '만난 날 이야기로 두 번째 약속을 하나 제안해요.' },
+    { when: '12/24~25', action: '연휴라 답이 늦을 수 있어요. 더 보내지 말고 기다려요.' },
+    { when: '12/26(토)', action: '약속이 잡혔으면 만나요. 다음에 하고 싶은 것을 먼저 꺼내는지 들어 봐요.' },
+    { when: '1월 첫 주', action: '날짜가 한 번도 안 나왔으면 먼저 잡는 건 멈추고, 민수님이 꺼내는지 봐요.' },
   ],
-  ifSilent: '이틀 동안 답이 없으면 약속 이야기는 접고 새 이야기를 한 번만 건네요. 그래도 조용하면 먼저 연락하기를 멈춰요.',
+  ifSilent: '내일 저녁까지 답이 없으면 파스타 이야기는 접어요. 새해 인사만 한 번 건네고, 그래도 날짜 이야기가 없으면 먼저 연락하기를 멈춰요.',
 });
 
 export const DEEP_EN: DeepReport = readDeep({
-  last: { who: 'them', quote: 'yeah next time for sure!', ago: 'earlier today' },
-  changes: [{ what: 'Reply time', before: 'Twice a day at first', now: 'Around 20 minutes now' }],
+  last: { who: 'them', quote: 'yeah next time for sure!', ago: '3:02 PM today' },
+  changes: [
+    { what: 'Reply time', before: '1–2 minutes on Dec 19', now: '6 to 21 minutes today' },
+    { what: 'The pasta plan', before: '"then we should go together"', now: '"next time for sure!"' },
+  ],
   evidence: [
-    { kind: 'good', who: 'them', quote: 'did you eat yet?', meaning: 'He checked in with no reason to. That usually means he wanted an excuse to talk.', weight: 2 },
-    { kind: 'good', who: 'them', quote: 'yeah next time for sure!', meaning: 'He pushed it back, but added "for sure." People rarely add that for someone they want to avoid.', weight: 2 },
-    { kind: 'bad', who: 'them', quote: 'oh right, next time haha', meaning: 'You asked when, and he answered without a day. Twice now.', weight: 2 },
+    { kind: 'good', who: 'them', quote: 'looked up that pasta place', meaning: 'You mentioned it once, in passing, and days later he had gone and looked it up. Nobody does that just to be polite. He was picking a place to go with you.', weight: 3 },
+    { kind: 'good', who: 'them', quote: 'then we should go together lol', meaning: 'You said the vongole was good, and "together" came back within a minute. Going with you was the obvious plan for him.', weight: 2 },
+    { kind: 'good', who: 'them', quote: 'did you eat yet?', meaning: 'He sent this on a crazy day, with no favor to ask and no news to share. It reads like an excuse to talk to you.', weight: 2 },
+    { kind: 'bad', who: 'them', quote: 'oh right, next time haha', meaning: 'It took him 17 minutes to answer "when." "Oh right" says the plan wasn’t top of mind, and there’s no day in there.', weight: 2 },
+    { kind: 'bad', who: 'event', quote: 'Pasta came up three times, a date never did', meaning: 'On Dec 19 and again today, things got vague at "when." That could be his schedule more than his feelings.', weight: 2 },
   ],
   refusal: false,
-  headline: 'He’s into you, but he’s holding back from making the first move',
+  headline: 'He wants to go with you, but steps back every time a date comes up',
   confidence: 'mid',
-  confidenceNote: 'Based on ten days of texts. One clear answer to a specific day would tell us more.',
-  feelings: 'Alex seems to like you. He checks in for no reason and keeps the chat going when it could end.\nBut he slows down whenever a plan comes up. It looks more like nerves or a packed week than a lack of interest.',
-  missed: 'Both times he dodged, you asked about a weeknight. You haven’t tried a weekend yet.',
-  innerVoice: 'I do want to go, this week is just crazy. If she picked a day I’d be there',
-  warmsUp: ['When you brought up pasta, he told you what he’d order within 10 minutes'],
-  coolsDown: ['When you hinted you were hurt, his replies got shorter'],
-  stageNow: 'You both want to hang out, you just don’t have a date yet.',
-  stageNext: 'One quick meetup, even just an hour.',
+  confidenceNote: 'Based on your chats from Dec 19 and today. His answer to one specific day would clear up a lot.',
+  feelings: 'Alex seems to really like you. He checks in first, and he looked up a place you only mentioned once. That’s what people do when they want a reason to talk to you.\nBut he takes a step back whenever you ask "when." It looks less like a no and more like he’s scared to promise a day he might have to cancel. If the next answer is vague too, it’s fair to read it as you slipping down his list.',
+  missed: 'The "for sure" only showed up after you said "busy week huh…". It wasn’t there in his first "next time." He noticed you were let down and tried to hold on, so right now is the best time to offer a day.',
+  innerVoice: 'we really do need to get that pasta… what does my week even look like',
+  warmsUp: ['When you said the vongole was good, he came back with "we should go together" in a minute.', 'When you sounded let down, he promised again, this time with "for sure."'],
+  coolsDown: ['When you asked "when," it took him 17 minutes and there was no day in the answer.'],
+  stageNow: 'You’ve picked the place together, just not the day.',
+  stageNext: 'You need one set day, just the two of you.',
   messages: [
-    { when: 'Around 8 tonight', text: 'how about Saturday lunch then? no line at that pasta place', why: 'Offers a new time first' },
-    { when: 'If he says yes', text: 'perfect, 1pm there?', why: 'A plan needs a time' },
-    { when: 'If Saturday’s out', text: 'ok pick any day that works and I’ll make it work', why: 'Makes it easy to choose' },
+    { when: 'Around 9 tonight', text: 'ok then how’s this saturday? i’ll book the pasta place 🍝', why: 'Takes the planning off his plate' },
+    { when: 'If he says yes', text: 'perfect, 1pm there. dibs on the vongole', why: 'It’s not a plan until there’s a time' },
+    { when: 'If Saturday doesn’t work', text: 'then you pick the day lol i’ll keep it free', why: 'Puts the next date in his hands' },
   ],
-  donts: [{ dont: 'Saying "busy week huh…"', instead: 'Offer one day that works' }],
+  donts: [
+    { dont: 'Another "busy week huh…" to show you’re hurt', instead: 'Ask again with one specific day, keep it light' },
+    { dont: 'Double texting before he answers', instead: 'Send it once and wait until tomorrow night' },
+  ],
   plan: [
     { when: 'Today', action: 'Send the first text and see if he answers with a day.' },
-    { when: 'By Saturday', action: 'Lock in the time and place.' },
+    { when: 'Dec 24–25', action: 'Replies may be slow over the holidays. Wait, and don’t send more.' },
+    { when: 'Sat, Dec 26', action: 'If it’s on, go. Listen for whether he brings up something for next time.' },
+    { when: 'First week of January', action: 'Still no date? Stop setting it up yourself and see if he does.' },
   ],
-  ifSilent: 'If he’s quiet for two days, drop the plan and bring up something new once. Still nothing? Stop texting first.',
+  ifSilent: 'If there’s nothing by tomorrow night, let the pasta plan go. Send one happy new year text, and if he still doesn’t bring up a day, stop reaching out first.',
+});
+
+/** 상대가 거절했다는 결과서 — 잠그지 않고, 관심도 막대와 보낼 말 하나만 남는다 */
+export const DEEP_REFUSED: DeepReport = readDeep({
+  last: { who: 'me', quote: '한 번만 더 생각해 주면 안 돼?', ago: '어젯밤이에요' },
+  changes: [],
+  evidence: [
+    { kind: 'bad', who: 'them', quote: '너한테 이성적인 마음은 없어 미안', meaning: '돌려 말하지 않고 마음이 없다고 했어요. 바쁘다거나 지금은 아니라는 말이 아니라서, 기다리면 바뀐다고 볼 말이 없어요.', weight: 3 },
+    { kind: 'bad', who: 'them', quote: '그냥 지금처럼 편하게 지내자', meaning: '연인은 아니라는 선을 한 번 더 그은 말이에요. 사이를 끊자는 뜻은 아니에요.', weight: 3 },
+  ],
+  refusal: true,
+  headline: '마음은 없다고 분명히 말했어요. 여기서 멈추는 게 맞아요',
+  confidence: 'high',
+  confidenceNote: '민수님이 직접 한 말이라 다르게 볼 여지가 적어요.',
+  feelings: '민수님은 지우님을 좋은 사람으로 보지만, 연인으로 만날 마음은 없어요. 미안하다는 말까지 붙인 걸 보면 상처 주지 않으려고 말을 골랐어요.\n지우님이 부족해서 나온 대답은 아니에요. 용기 내서 물었고, 민수님도 솔직하게 답했어요.',
+  missed: '지금 마지막에 남은 말은 지우님의 부탁이에요. 그 부탁을 직접 거두어 주면 민수님도 지우님도 편해져요.',
+  innerVoice: '',
+  warmsUp: [],
+  coolsDown: ['한 번 더 생각해 달라고 하자 답이 멈췄어요.'],
+  stageNow: '고백에 답을 들은 뒤예요.',
+  stageNext: '서로 편해질 시간이 필요해요.',
+  messages: [{ when: '오늘이나 내일, 한 번만', text: '오빠 어제 한 말은 신경 쓰지 마. 솔직하게 말해 줘서 고마워. 답 안 해도 괜찮아', why: '부담을 거두고 끝내요' }],
+  donts: [
+    { dont: '이유를 묻거나 다시 설득하기', instead: '한 번 인사하고 연락을 쉬기' },
+    { dont: '밤에 충동적으로 연락하기', instead: '하고 싶은 말을 적어 두고 다음 날 읽어 보기' },
+  ],
+  plan: [
+    { when: '이번 주', action: '인사 한 번 뒤로는 먼저 연락하지 않아요.' },
+    { when: '다음 주', action: '친한 사람을 만나 이야기해요. 혼자 대화를 다시 읽지 않아요.' },
+  ],
+  ifSilent: '답을 기다리지 않아도 돼요. 이 말로 끝내도 괜찮은 대화예요.',
 });
 
 export const MIND: MindReading = {

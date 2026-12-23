@@ -8,7 +8,7 @@ import { dayKey } from '@/lib/billing/quota';
 import type { ChatMessage, Crush } from '@/lib/types';
 import type { AppState } from '@/store/app-store';
 
-import { ADVICE, DAY, DEEP, DEEP_EN, HOUR, MIN, MIND, OTHERS, REFUSED, REPORT, TALK, TALK_EN, UNREADABLE, type Talk } from './samples';
+import { ADVICE, DAY, DEEP, DEEP_EN, DEEP_REFUSED, HOUR, MIN, MIND, OTHERS, REFUSED, REPORT, TALK, TALK_EN, UNREADABLE, type Talk } from './samples';
 
 /** 가짜 스토어가 돌려줄 것 (store.ts) */
 export interface LabStore {
@@ -136,8 +136,18 @@ const JUST_JOINED: Partial<AppState> = { member: { userId: 'ui-lab', provider: '
 /** 세 사람과 상담 중 (홈·마이) */
 const threeRooms: Partial<AppState> = { ...answered(TALK, now - 5 * MIN), crushes: Object.fromEntries([TALK.crush, ...OTHERS].map((c) => [c.id, c])) };
 
-/** 앞부분만 열린 속마음 결과서가 있는 방 */
-const withReport = (talk: Talk, data: typeof DEEP): Partial<AppState> => ({ ...answered(talk), crushes: { [talk.crush.id]: { ...talk.crush, deep: { data, at: now - 20_000, basedOn: 1, opened: false } } } });
+/** 나흘 전과 오늘 캡처를 한 장씩 올린 방 — 결과서가 읽을 자료 */
+const twoTalks = (talk: Talk): Partial<AppState> => {
+  const id = talk.crush.id;
+  const today = answered(talk);
+  const earlier = answered({ ...talk, image: talk.before }, now - 4 * DAY).messages?.[id] ?? [];
+  return { ...today, messages: { [id]: [...earlier.map((m) => ({ ...m, id: `old-${m.id}` })), ...(today.messages?.[id] ?? [])] } };
+};
+/** 속마음 결과서를 만들어 둔 방 — 앞부분만 열려 있다. opened 면 전체가 열렸고, at 이 마지막 대화보다 앞이면 그 뒤로 새 대화가 생긴 것 */
+const withReport = (talk: Talk, data: typeof DEEP, opened = false, at = now - 20_000): Partial<AppState> => ({
+  ...twoTalks(talk),
+  crushes: { [talk.crush.id]: { ...talk.crush, deep: { data, at, basedOn: 2, opened } } },
+});
 /** 방금 잠긴 답(c2)에서 올라온 결제 시트 */
 const SHEET = '/unlock?reason=unlock&crushId=minsu&messageId=c2';
 const SHEET_EN = '/unlock?reason=unlock&crushId=alex&messageId=c2';
@@ -237,7 +247,27 @@ const LIST: LabScenario[] = [
   // ── 속마음·보고서 ──────────────────────────
   { name: 'mind', title: '속마음 풀이', route: '/mind?history=0', state: { ...MEMBER, mindHistory: [{ situation: '읽고 3시간째 답이 없어요. 관심이 식은 걸까요?', perspective: 'male', reading: MIND, at: now - HOUR }] } },
   { name: 'mind-out', title: '속마음 풀이 — 무료 소진', route: `/mind?perspective=male&situation=${encodeURIComponent('읽고 3시간째 답이 없어요. 관심이 식은 걸까요?')}`, state: { ...MEMBER, ...OUT, ...SALE_REST }, steps: [{ tap: '닫기' }] },
-  { name: 'report', title: '상대 분석 보고서', route: '/crush/minsu/report', state: { ...MEMBER, ...threeRooms, crushes: { minsu: { ...TALK.crush, report: { data: REPORT, at: now - HOUR, basedOn: 1 } } } } },
+
+  // ── 속마음 결과서 — 만들기 전 → 쓰는 중 → 잠김 → 열림 ───────
+  { name: 'deep-card', title: '대화방 — 속마음 결과서 카드', route: '/crush/minsu', state: { ...MEMBER, ...NAMED, ...answered(TALK) }, scroll: '나를 어떻게 볼까' },
+  { name: 'deep-card-made', title: '대화방 — 만들어 둔 결과서 카드', route: '/crush/minsu', state: { ...MEMBER, ...NAMED, ...withReport(TALK, DEEP) }, scroll: '나를 어떻게 볼까' },
+  { name: 'deep-card-read', title: '대화방 — 이미 읽은 결과서', route: '/crush/minsu', state: { ...MEMBER, ...NAMED, ...withReport(TALK, DEEP, true) }, scroll: '속마음 결과서 ·' },
+  { name: 'deep-intro', title: '결과서 — 만들기 전', route: '/crush/minsu/report', state: { ...MEMBER, ...NAMED, ...twoTalks(TALK) } },
+  { name: 'deep-empty', title: '결과서 — 읽을 대화가 없음', route: '/crush/minsu/report', state: { ...MEMBER, ...NAMED, ...emptyRoom(TALK) } },
+  { name: 'deep-making', title: '결과서 — 쓰는 중', route: '/crush/minsu/report', state: { ...MEMBER, ...NAMED, ...twoTalks(TALK) }, coach: 'waiting', steps: [{ tap: '결과서 만들기' }, { wait: 14_500 }] },
+  { name: 'deep-failed', title: '결과서 — 만들지 못함', route: '/crush/minsu/report', state: { ...MEMBER, ...NAMED, ...twoTalks(TALK) }, coach: 'error', steps: [{ tap: '결과서 만들기' }, { see: '돈도 횟수도' }] },
+  { name: 'deep-locked', title: '결과서 — 잠김', route: '/crush/minsu/report', state: { ...MEMBER, ...NAMED, ...withReport(TALK, DEEP) } },
+  { name: 'deep-locked-mind', title: '결과서 — 잠김, 마음부터', route: '/crush/minsu/report', state: { ...MEMBER, ...NAMED, ...withReport(TALK, DEEP) }, scroll: '지금 그 사람 마음' },
+  { name: 'deep-locked-owned', title: '결과서 — 가진 결과서로 열기', route: '/crush/minsu/report', state: { ...MEMBER, ...NAMED, ...withReport(TALK, DEEP), wallet: { passUntil: 0, credits: 0, reports: 1, granted: [] } } },
+  { name: 'deep-locked-new', title: '결과서 — 잠김, 새 대화가 생김', route: '/crush/minsu/report', state: { ...MEMBER, ...NAMED, ...withReport(TALK, DEEP, false, now - HOUR) } },
+  { name: 'deep-open', title: '결과서 — 열림', route: '/crush/minsu/report', state: { ...MEMBER, ...NAMED, ...withReport(TALK, DEEP, true) } },
+  { name: 'deep-open-change', title: '결과서 — 열림, 달라진 것', route: '/crush/minsu/report', state: { ...MEMBER, ...NAMED, ...withReport(TALK, DEEP, true) }, scroll: '처음과 지금, 달라진 것' },
+  { name: 'deep-open-mind', title: '결과서 — 열림, 마음', route: '/crush/minsu/report', state: { ...MEMBER, ...NAMED, ...withReport(TALK, DEEP, true) }, scroll: '지금 그 사람 마음' },
+  { name: 'deep-open-texts', title: '결과서 — 열림, 보낼 말', route: '/crush/minsu/report', state: { ...MEMBER, ...NAMED, ...withReport(TALK, DEEP, true) }, scroll: '지금 보낼 말' },
+  { name: 'deep-open-plan', title: '결과서 — 열림, 하지 말 것·2주', route: '/crush/minsu/report', state: { ...MEMBER, ...NAMED, ...withReport(TALK, DEEP, true) }, scroll: '하지 말 것' },
+  { name: 'deep-open-new', title: '결과서 — 열림, 새 대화가 생김', route: '/crush/minsu/report', state: { ...MEMBER, ...NAMED, ...withReport(TALK, DEEP, true, now - HOUR) }, scroll: '이어서 물어보기' },
+  { name: 'deep-refused', title: '결과서 — 거절', route: '/crush/minsu/report', state: { ...MEMBER, ...NAMED, ...withReport(TALK, DEEP_REFUSED, true) } },
+  { name: 'deep-legacy', title: '예전 보고서만 — 결과서가 없는 스토어', route: '/crush/minsu/report', state: { ...MEMBER, ...NAMED, ...answered(TALK), crushes: { minsu: { ...TALK.crush, report: { data: REPORT, at: now - HOUR, basedOn: 1 } } } }, store: { only: ['day', 'year'] } },
 
   // ── 영어 ──────────────────────────────────
   { name: 'en-home', title: '영어 홈', route: '/', state: answered(TALK_EN, now - 5 * MIN), lang: 'en' },
@@ -250,6 +280,11 @@ const LIST: LabScenario[] = [
   { name: 'en-unlock-guest', title: '영어 결제 시트 — 비회원', route: SHEET_EN, state: { ...OUT, ...locked(TALK_EN) }, lang: 'en' },
   { name: 'en-unlock-long', title: '영어 결제 시트 — 긴 이름·긴 통화', route: SHEET_EN, state: { ...MEMBER, ...OUT, ...SALE_REST, ...locked(TALK_EN), crushes: { alex: { ...TALK_EN.crush, name: 'Maximilian from work' } } }, store: { currency: 'idr' }, lang: 'en' },
   { name: 'en-unlock-report', title: '영어 결제 시트 — 속마음 결과서', route: '/unlock?reason=report&crushId=alex', state: { ...MEMBER, ...OUT, ...withReport(TALK_EN, DEEP_EN) }, lang: 'en' },
+  { name: 'en-deep-card', title: '영어 대화방 — 속마음 결과서 카드', route: '/crush/alex', state: { ...MEMBER, ...answered(TALK_EN) }, lang: 'en', scroll: 'really see you' },
+  { name: 'en-deep-intro', title: '영어 결과서 — 만들기 전', route: '/crush/alex/report', state: { ...MEMBER, ...twoTalks(TALK_EN) }, lang: 'en' },
+  { name: 'en-deep-locked', title: '영어 결과서 — 잠김', route: '/crush/alex/report', state: { ...MEMBER, ...withReport(TALK_EN, DEEP_EN) }, lang: 'en' },
+  { name: 'en-deep-open', title: '영어 결과서 — 열림', route: '/crush/alex/report', state: { ...MEMBER, ...withReport(TALK_EN, DEEP_EN, true) }, lang: 'en' },
+  { name: 'en-deep-open-texts', title: '영어 결과서 — 열림, 보낼 말', route: '/crush/alex/report', state: { ...MEMBER, ...withReport(TALK_EN, DEEP_EN, true) }, lang: 'en', scroll: 'texts to send' },
   { name: 'en-paywall-guest', title: '영어 결제 — 비회원, 다른 이용권 펼침', route: '/paywall?reason=quota&more=1', state: OUT, lang: 'en' },
   { name: 'en-paywall-member', title: '영어 결제 — 회원 정가', route: '/paywall?reason=my', state: { ...MEMBER, ...OUT, ...SALE_REST }, lang: 'en' },
 ];
@@ -261,4 +296,4 @@ const dark = (name: string): LabScenario => {
   return { ...base, name: `dark-${name}`, title: `다크 ${base.title}`, scheme: 'dark' };
 };
 
-export const SCENARIOS: LabScenario[] = [...LIST, ...['home', 'chat-first', 'chat-locked', 'chat-locked-guest', 'chat-reading', 'unlock-member', 'unlock-guest', 'unlock-report', 'paywall-member'].map(dark)];
+export const SCENARIOS: LabScenario[] = [...LIST, ...['home', 'chat-first', 'chat-locked', 'chat-locked-guest', 'chat-reading', 'unlock-member', 'unlock-guest', 'unlock-report', 'paywall-member', 'deep-card', 'deep-locked', 'deep-open'].map(dark)];

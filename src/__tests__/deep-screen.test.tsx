@@ -508,6 +508,6 @@ describe('대화방 카드', () => {
   ])('%s 이면 보이지 않는다', (_why, setUp) => {
     setUp();
     card();
-    expect(renderer!.toJSON()).toBeNull();
+    expect(renderer!.root.findByType(DeepCard).children).toEqual([]);
   });
 });

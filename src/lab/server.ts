@@ -2,7 +2,7 @@
  * 가짜 서버 — 실험실에서는 어떤 요청도 밖으로 나가지 않는다.
  * 코치(/api/coach)는 samples 의 결과를, 나머지 우리 API(이용 기록·팀원 확인 등)는 빈 답을 돌려준다. 그 밖의 주소는 막는다.
  */
-import { MIND, REPORT, TALK, TALK_EN } from './samples';
+import { DEEP, DEEP_EN, MIND, TALK, TALK_EN } from './samples';
 import type { LabScenario } from './scenarios';
 
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
@@ -11,7 +11,7 @@ async function coachReply(mode: LabScenario['coach'], body: { mode?: string; lan
   if (mode === 'waiting') return new Promise(() => {});
   await new Promise((resolve) => setTimeout(resolve, 600));
   if (mode === 'error') return json({ error: 'AI 코치가 잠시 응답하지 않아요. 잠시 후 다시 시도해주세요.' }, 503);
-  if (body.mode === 'report') return json({ result: REPORT });
+  if (body.mode === 'deep') return json({ result: body.lang ? DEEP_EN : DEEP });
   if (body.mode === 'mind') return json({ result: MIND });
   return json({ analysis: (body.lang ? TALK_EN : TALK).second });
 }
