@@ -39,7 +39,7 @@ const prefillOf = (q: string | string[] | undefined) => (Array.isArray(q) ? q[0]
 const EXAMPLES = L(
   [
     { label: '읽씹 3시간째… 또 보내도 돼?', text: '읽씹 3시간째인데 한 번 더 보내도 돼? 뭐라고 보내지?' },
-    { label: '「뭐해?」에 뭐라고 답하지?', text: '썸 타는 사람이 「뭐해?」라고 보냈어. 뭐라고 답하지?' },
+    { label: '「뭐해?」에 뭐라 답하지?', text: '썸 타는 사람이 「뭐해?」라고 보냈어. 뭐라고 답하지?' },
     { label: '먼저 연락해도 될까?', text: '소개팅 다음 날이야. 먼저 연락해도 될까? 뭐라고 보내지?' },
   ],
   [
@@ -225,7 +225,7 @@ export default function Start() {
       ))}
     </View>
   );
-  const pad = { paddingTop: insets.top + Spacing.sm, paddingBottom: insets.bottom + Spacing.md };
+  const pad = { paddingTop: insets.top + Spacing.sm, paddingBottom: insets.bottom + Spacing.sm };
 
   return (
     <WashBackground>
@@ -243,7 +243,7 @@ export default function Start() {
                 </AppText>
                 <AppText color="textSecondary" style={styles.leadText}>
                   {writing === 'cancel'
-                    ? L('상황만 적어 주세요. 상대가 한 말을 그대로 적어도 좋아요', 'Just tell me what’s going on. You can paste what they said, too')
+                    ? L('상황만 적어 주세요. 상대 말을 그대로 써도 돼요', 'Just tell me what’s going on. You can paste their texts, too')
                     : L('상대가 한 말을 그대로 적어도 좋아요', 'You can paste exactly what they said, too')}
                 </AppText>
               </View>
@@ -259,7 +259,8 @@ export default function Start() {
                 accessibilityLabel={L('지금 상황 적기', 'Describe your situation')}
                 multiline
                 maxLength={800}
-                style={[styles.input, { color: theme.text, backgroundColor: fill }]}
+                lineBreakStrategyIOS="hangul-word"
+                style={[styles.input, WEB_INPUT, { color: theme.text, backgroundColor: fill }]}
               />
               <GradientButton title={L('답장·조언 받기', 'Get reply ideas')} onPress={() => go('text')} disabled={busy || !typed} />
               {/* 직접 적은 글을 칩이 덮어쓰지 않게, 비었거나 채워 준 그대로일 때만 */}
@@ -291,7 +292,7 @@ export default function Start() {
               <GradientButton title={L('대화 캡처 올리기', 'Upload a screenshot')} onPress={() => go('image')} loading={busy} />
               {/* 같은 크기·같은 자리 — 캡처가 없는 사람에게도 이쪽이 정식 길이다. 색은 위 버튼 하나에만 */}
               <PressableScale feedback="thud" pressedScale={0.97} onPress={() => openWriting('button')} style={[styles.write, { backgroundColor: fill }]}>
-                <AppText variant="title3" numberOfLines={1} maxFontSizeMultiplier={1.5}>
+                <AppText variant="title3" numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={1.5}>
                   {L('캡처 없이 적어서 물어보기', 'Ask without a screenshot')}
                 </AppText>
               </PressableScale>
@@ -367,6 +368,9 @@ export default function Start() {
   );
 }
 
+/** 웹 입력칸 — 브라우저의 굵은 테두리를 지우고, 한글을 낱말 단위로 줄바꿈 */
+const WEB_INPUT = Platform.select({ web: { outlineStyle: 'none', wordBreak: 'keep-all' }, default: {} }) as object;
+
 /** 맨 아래 작은 글자 버튼 — 눈에는 덜 띄어도 누르는 자리는 44 */
 function TextLink({ title, expanded, onPress }: { title: string; expanded?: boolean; onPress: () => void }) {
   return (
@@ -383,21 +387,22 @@ const styles = StyleSheet.create({
   pressed: { opacity: 0.6 },
   // 컴퓨터 웹·태블릿에서 버튼이 화면 끝까지 늘어나지 않게 휴대폰 폭 안팎으로 모은다
   scroll: { flexGrow: 1, width: '100%', maxWidth: 480, alignSelf: 'center', paddingHorizontal: Spacing.xl - 4 },
-  choose: { gap: Spacing.md + 2 },
+  // 360×800(갤럭시 버튼 3개)에서 맨 아래 안내까지 한 화면에 들어가는 간격
+  choose: { gap: Spacing.md },
   buttons: { gap: Spacing.sm + 2 },
   // 위 파란 버튼(GradientButton)과 같은 높이·모서리
   write: { height: 54, borderRadius: 16, alignItems: 'center', justifyContent: 'center', paddingHorizontal: Spacing.lg },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
-  chip: { minHeight: 36, justifyContent: 'center', borderWidth: 1, borderRadius: Radius.pill, paddingHorizontal: Spacing.md },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm - 1 },
+  chip: { minHeight: 36, justifyContent: 'center', borderWidth: 1, borderRadius: Radius.pill, paddingHorizontal: Spacing.md - 1 },
   chipText: { fontSize: 13, lineHeight: 18 },
-  bottom: { marginTop: 'auto', gap: Spacing.xs },
+  bottom: { marginTop: 'auto' },
   trust: { fontSize: 13, lineHeight: 18 },
   links: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
   linkLine: { width: 1, height: 12 },
   link: { minHeight: 44, justifyContent: 'center', paddingHorizontal: Spacing.lg },
   how: { borderRadius: 18, padding: Spacing.lg, gap: Spacing.md, marginBottom: Spacing.sm },
   step: { flexDirection: 'row', gap: Spacing.md },
-  notice: { lineHeight: 17 },
+  notice: { lineHeight: 17, paddingTop: 2 },
   // 글칸
   top: { flexDirection: 'row', alignItems: 'center', minHeight: 44 },
   back: { marginLeft: -Spacing.sm - 2 },

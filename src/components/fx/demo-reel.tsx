@@ -1,9 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
-import { useContext, useEffect } from 'react';
+import { useContext, useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import Animated, { Easing, FadeIn, FadeInDown, useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, FadeIn, FadeInDown, runOnJS, useAnimatedReaction, useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 
-import { CountUp } from '@/components/coach/count-up';
 import { AppText } from '@/components/ui/app-text';
 import { SystemBarsReady } from '@/components/ui/system-bars';
 import { Radius, Spacing } from '@/constants/theme';
@@ -18,7 +17,7 @@ import { TEMPERATURES, toneLabel } from '@/lib/labels';
  */
 export const DEMO = {
   name: L('지우', 'Jordan'),
-  message: L('주말에 뭐 해? ㅎㅎ', 'Any plans this weekend? 😄'),
+  message: L('주말에 뭐 해? ㅎㅎ', 'Plans this weekend? 😄'),
   summary: L('먼저 주말을 물었어요. 좋은 신호예요.', 'They asked first. That’s a good sign.'),
   score: 69,
   reply: L('토요일에 그 카페 같이 갈래? ☕️', 'Wanna grab coffee Saturday? ☕️'),
@@ -58,7 +57,7 @@ export function DemoReel() {
             {DEMO.message}
           </AppText>
         </View>
-        <AppText variant="caption" color="textTertiary" maxFontSizeMultiplier={MAX_SCALE} style={styles.sample}>
+        <AppText variant="caption" color="textTertiary" maxFontSizeMultiplier={MAX_SCALE} numberOfLines={1} style={styles.sample}>
           {L('예시', 'Example')}
         </AppText>
       </View>
@@ -71,21 +70,7 @@ export function DemoReel() {
         </Animated.View>
 
         <Animated.View entering={FadeInDown.delay(T.score).duration(300)} style={[styles.inner, inner]}>
-          <View style={styles.row}>
-            <View style={[styles.heart, { backgroundColor: theme.heartSoft }]}>
-              <Ionicons name="heart" size={17} color={theme.heart} allowFontScaling={false} />
-            </View>
-            <View style={styles.flex}>
-              <AppText variant="smallStrong" maxFontSizeMultiplier={MAX_SCALE}>
-                {L('관심 있을 가능성', 'Chance they’re into you')}
-              </AppText>
-              <AppText variant="caption" color="textSecondary" maxFontSizeMultiplier={MAX_SCALE}>
-                {L('이번 대화 분위기', 'Chat vibe')} · {TEMPERATURES.warm.label}
-              </AppText>
-            </View>
-            <CountUp value={DEMO.score} animate={ready} delay={T.score + 100} duration={800} suffix="%" style={[styles.number, { color: theme.heart }]} suffixStyle={styles.unit} />
-          </View>
-          <InterestBar play={ready} />
+          <Interest play={ready} />
         </Animated.View>
 
         <Animated.View entering={FadeInDown.delay(T.reply).duration(300)} style={[styles.inner, styles.reply, inner]}>
@@ -108,33 +93,61 @@ export function DemoReel() {
   );
 }
 
-/** 관심도 막대 — 숫자가 세어 올라가는 동안 같이 차오른다 */
-function InterestBar({ play }: { play: boolean }) {
+/** 관심도 줄 — 숫자가 세어 올라가는 동안 막대가 같이 차오른다 */
+function Interest({ play }: { play: boolean }) {
   const theme = useTheme();
   const p = useSharedValue(0);
+  const [shown, setShown] = useState(0);
   useEffect(() => {
     if (play) p.value = withDelay(T.score + 100, withTiming(DEMO.score, { duration: 800, easing: Easing.out(Easing.cubic) }));
   }, [play, p]);
+  useAnimatedReaction(
+    () => Math.round(p.value),
+    (now, before) => {
+      if (now !== before) runOnJS(setShown)(now);
+    },
+  );
   const fill = useAnimatedStyle(() => ({ width: `${p.value}%` }));
   return (
-    <View style={[styles.track, { backgroundColor: theme.surface }]}>
-      <Animated.View style={[styles.fill, { backgroundColor: theme.heart }, fill]} />
-    </View>
+    <>
+      <View style={styles.row}>
+        <View style={[styles.heart, { backgroundColor: theme.heartSoft }]}>
+          <Ionicons name="heart" size={17} color={theme.heart} allowFontScaling={false} />
+        </View>
+        <View style={styles.flex}>
+          <AppText variant="smallStrong" maxFontSizeMultiplier={MAX_SCALE}>
+            {L('관심 있을 가능성', 'Chance they’re into you')}
+          </AppText>
+          <AppText variant="caption" color="textSecondary" maxFontSizeMultiplier={MAX_SCALE}>
+            {L('이번 대화 분위기', 'Chat vibe')} · {TEMPERATURES.warm.label}
+          </AppText>
+        </View>
+        <AppText color="heart" maxFontSizeMultiplier={MAX_SCALE} style={styles.number}>
+          {shown}
+          <AppText color="heart" maxFontSizeMultiplier={MAX_SCALE} style={styles.unit}>
+            %
+          </AppText>
+        </AppText>
+      </View>
+      <View style={[styles.track, { backgroundColor: theme.surface }]}>
+        <Animated.View style={[styles.fill, { backgroundColor: theme.heart }, fill]} />
+      </View>
+    </>
   );
 }
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  card: { borderRadius: 22, padding: Spacing.md + 2, gap: Spacing.sm + 2, alignSelf: 'stretch' },
+  card: { borderRadius: 22, padding: Spacing.md, gap: Spacing.sm + 2, alignSelf: 'stretch' },
   theirs: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
   avatar: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
   bubble: { flexShrink: 1, borderRadius: 16, borderTopLeftRadius: 6, paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm - 1 },
   message: { fontSize: 15, lineHeight: 21 },
-  sample: { marginLeft: 'auto', alignSelf: 'flex-start' },
+  sample: { marginLeft: 'auto', alignSelf: 'flex-start', flexShrink: 0, paddingHorizontal: 2 },
   answer: { gap: Spacing.sm },
   // 자리는 그대로 차지한다 — 결과가 나올 때 아래 버튼이 밀리지 않게
   waiting: { opacity: 0 },
-  summary: { fontSize: 15, lineHeight: 22, paddingHorizontal: 2, paddingBottom: 2 },
+  summary: { fontSize: 15, lineHeight: 22, paddingHorizontal: 2 },
   inner: { borderRadius: 18, paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm + 2, gap: Spacing.sm },
   row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm + 2 },
   heart: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },

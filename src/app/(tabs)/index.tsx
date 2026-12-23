@@ -195,14 +195,21 @@ export default function HomeScreen() {
 
         {/* 주인공 — 캡처 올리기. 11/12 회의 6번 「너무 크다」: 큰 파란 카드(약 300pt) → 회색 카드 + 파란 버튼 하나 */}
         <Animated.View entering={enter(2)} style={[styles.captureCard, fill]}>
-          <View style={styles.captureTexts}>
+          {visit ? (
+            // 바로 위에서 하던 대화를 물었으니 여기는 다른 대화 — 이미 써 본 사람이라 설명도 뺀다
             <AppText variant="title3" weight="700">
-              {L('카톡 캡처 한 장이면 돼요', 'All it takes is one screenshot')}
+              {L('다른 대화도 캡처 한 장이면 돼요', 'Got another chat? Upload that too')}
             </AppText>
-            <AppText variant="small" color="textSecondary">
-              {L('답장 3가지와 호감 온도를 바로 알려 줘요', 'Get 3 reply ideas and their interest level, instantly')}
-            </AppText>
-          </View>
+          ) : (
+            <View style={styles.captureTexts}>
+              <AppText variant="title3" weight="700">
+                {L('카톡 캡처 한 장이면 돼요', 'All it takes is one screenshot')}
+              </AppText>
+              <AppText variant="small" color="textSecondary">
+                {L('답장 3가지와 호감 온도를 바로 알려 줘요', 'Get 3 reply ideas and their interest level, instantly')}
+              </AppText>
+            </View>
+          )}
           <CaptureButton busy={busy === 'capture'} onPress={() => capture()} />
         </Animated.View>
 
@@ -467,7 +474,7 @@ const styles = StyleSheet.create({
   // 1.4 개편: 26pt → 24pt, 굵기 700
   title: { fontSize: 24, lineHeight: 32, fontWeight: '700', letterSpacing: -0.6 },
   // 아래 캡처 카드와 한 묶음으로 — 화면의 큰 간격(24)보다 붙인다
-  returnCard: { marginTop: -Spacing.xs, marginBottom: -Spacing.md },
+  returnCard: { marginTop: -Spacing.xs, marginBottom: -Spacing.sm },
   // 회색 카드 — 모서리 24, 안쪽 20 (피클 카드 결)
   captureCard: { borderRadius: 24, padding: Spacing.lg + 4, gap: Spacing.lg, marginTop: -Spacing.xs },
   captureTexts: { gap: 2 },

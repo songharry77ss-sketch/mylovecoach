@@ -58,7 +58,7 @@ export function ReturnCard({ visit, hideName, busy, onCapture, onWaiting, onClos
             </AppText>
           )}
         </PressableScale>
-        <PressableScale feedback="tap" pressedScale={0.97} onPress={onWaiting} style={[styles.button, { backgroundColor: dark ? theme.surfaceSelected : theme.card }]}>
+        <PressableScale feedback="tap" pressedScale={0.97} onPress={onWaiting} style={[styles.button, { backgroundColor: dark ? theme.border : theme.card }]}>
           <AppText variant="smallStrong">{L('아직이에요', 'Not yet')}</AppText>
         </PressableScale>
       </View>
