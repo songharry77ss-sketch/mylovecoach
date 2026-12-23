@@ -9,7 +9,6 @@ import { PressableScale } from '@/components/ui/pressable-scale';
 import { useToast } from '@/components/ui/toast';
 import { Brand, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { track } from '@/lib/analytics';
 import type { DeepReport } from '@/lib/deep-report';
 import { haptic } from '@/lib/haptics';
 import { L } from '@/lib/i18n';
@@ -166,7 +165,6 @@ function Message({ message: m, index, numbered }: { message: DeepReport['message
     await Clipboard.setStringAsync(m.text);
     haptic.success();
     setCopied(true);
-    track('deep_copy', { i: index });
     toast.show(L('복사했어요. 그대로 붙여 넣으면 돼요', 'Copied! Just paste it in your chat.'), 'success');
   };
   return (
