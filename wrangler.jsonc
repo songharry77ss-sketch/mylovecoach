@@ -30,5 +30,6 @@
   // 대시보드에서 넣은 변수를 배포가 지우지 않게
   "keep_vars": true,
   "limits": { "cpu_ms": 30000 },
-  "observability": { "enabled": true }
+  // 요청별 기록(접속 IP·머리글이 담길 수 있음)은 남기지 않고, 우리가 찍는 진단 줄(비용·장애)만 남긴다 — 처리방침 4번과 같은 말이어야 한다
+  "observability": { "logs": { "enabled": true, "invocation_logs": false } }
 }

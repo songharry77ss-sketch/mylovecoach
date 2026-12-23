@@ -978,7 +978,7 @@ export interface KktiResult {
   url: string;
 }
 
-const DEFAULT_KKTI_SITE = 'https://mylovecoach.vercel.app';
+const DEFAULT_KKTI_SITE = 'https://lovecoach.craving.win';
 
 /** 빌드 변수로 받은 주소가 https 주소 모양일 때만 쓴다 (끝의 / 는 뗀다) */
 export function cleanSite(value: string | undefined): string | null {
@@ -988,7 +988,7 @@ export function cleanSite(value: string | undefined): string | null {
 
 /**
  * 공유 링크에 쓰는 주소. 썸 상대에게 보내도 연애 코치 앱인 게 드러나지 않는 KKTI 전용 주소를 쓰려면
- * 빌드 변수 EXPO_PUBLIC_KKTI_SITE 에 적는다 (그 주소가 같은 Vercel 프로젝트에 연결돼 있어야 한다).
+ * 빌드 변수 EXPO_PUBLIC_KKTI_SITE 에 적는다 (그 주소가 같은 Cloudflare Worker 에 연결돼 있어야 한다 — wrangler.jsonc 의 routes).
  */
 export const KKTI_SITE = cleanSite(process.env.EXPO_PUBLIC_KKTI_SITE) ?? DEFAULT_KKTI_SITE;
 export const KKTI_TEST_URL = `${KKTI_SITE}/kkti`;

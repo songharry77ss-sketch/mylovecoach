@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * 홍보 추적 링크 숫자 쌓기 — /api/go-stats 를 읽어 <root>/marketing/promo/clicks.json 에 합치고, 코드별 합계를 요약에 남긴다.
- *   node tools/promo-snapshot.mjs --root queue [--url https://mylovecoach.vercel.app/api/go-stats]
+ *   node tools/promo-snapshot.mjs --root queue [--url https://lovecoach.craving.win/api/go-stats]
  * 흐름: docs/PROMO_TRACKING.md
  */
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -14,7 +14,7 @@ const arg = (name, fallback) => {
   return i > 0 ? process.argv[i + 1] : fallback;
 };
 const root = arg('root', '.');
-const url = arg('url', process.env.PROMO_STATS_URL || 'https://mylovecoach.vercel.app/api/go-stats');
+const url = arg('url', process.env.PROMO_STATS_URL || 'https://lovecoach.craving.win/api/go-stats');
 const file = join(root, 'marketing/promo/clicks.json');
 
 const res = await fetch(url, { headers: { 'user-agent': 'mylovecoach-promo-snapshot' }, signal: AbortSignal.timeout(30_000) });

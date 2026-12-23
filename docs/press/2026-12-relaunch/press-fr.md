@@ -36,7 +36,7 @@ My Love Coach est disponible sur l’App Store dans plus de 170 pays et régions
 
 CRAVING est l’équipe à l’origine de My Love Coach, une application de coaching amoureux basée sur l’IA et conçue avec des chercheurs en psychologie de Korea University. L’application a été lancée pour la première fois en Corée du Sud à l’automne 2026.
 
-- Site web : https://mylovecoach.vercel.app/en/
+- Site web : https://lovecoach.craving.win/en/
 - App Store : https://apps.apple.com/app/id6813404855
 - Google Play : https://play.google.com/store/apps/details?id=app.mylovecoach.android
 - Instagram : @my.lovecoach

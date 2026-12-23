@@ -1,6 +1,11 @@
 # Cloudflare Workers 이전 (2026-12-15 시작)
 
 Vercel 계정을 무료(Hobby)로 내리기 위해 웹·API 를 Cloudflare Workers(`lovecoach.craving.win`)로 옮긴다.
+
+> **지금 상태 (2026-12-23)**: 12-19 에 옮겼고 운영 주소는 `https://lovecoach.craving.win` 하나다. 앱의 서버 호출은 1.6.4 부터, KKTI 공유 링크·검색 태그(canonical·og·사이트맵)·도구 기본값은 12-23 에 이 주소로 바꿨다(1.6.4 까지의 앱이 보내는 KKTI 공유 링크는 아직 옛 주소다).
+> 옛 주소 `mylovecoach.vercel.app` 은 12-20 18:21 부터 무료 한도 초과로 402 다(풀리는 예정일 2027-01-19). 1.6.3 이하 앱은 업데이트해야 쓸 수 있고, 풀려도 새 주소로 넘기는 중계만 남는다.
+> 옛 주소를 `src`·`api`·`site`·`tools` 에 다시 적으면 `src/__tests__/old-host.test.ts` 가 실패한다(꼭 있어야 하는 파일은 까닭과 함께 허용 목록에). 배포 뒤 확인(`cloudflare.yml`)은 홈·가이드·KKTI 의 canonical 이 새 주소인지 본다.
+
 Cloudflare 사용료는 스타트업 크레딧(2027-11 까지)에서 나간다. 데이터는 그대로 Supabase 라 두 곳이 같이 돌아도 회원·기록이 갈리지 않는다.
 
 ## 어떻게 돌아가나
@@ -47,5 +52,5 @@ Cloudflare 대시보드의 Worker `lovecoach` 는 Git 연결(Workers Builds)이 
    계속 `mylovecoach.vercel.app` 을 부르므로 Vercel 쪽은 앱 업데이트가 퍼질 때까지 그대로 두거나 프록시로 바꾼다.
 5. 크론 넘기기: Worker 에 `CF_CRONS=on` 을 켜는 것과 `vercel.json` 의 `crons` 를 지우는 것을 **같은 때에** (둘 다 돌면 텔레그램 보고가 두 번).
 
-KKTI 공유 주소(`KKTI_SITE`, 기본 `mylovecoach.vercel.app`)는 그대로 두었다 — 바꾸면 예전 주소에서 테스트한 사람이 「내 결과」로
-인식되지 않는다(알아둘 함정 참고). 바꿀지는 사장님 결정.
+KKTI 공유 주소(`KKTI_SITE`)의 기본값은 2026-12-23 에 새 주소로 바꿨다(앱은 다음 스토어 빌드부터, 웹은 배포 즉시). 「주소를 바꾸면 예전 주소에서 테스트한 사람이
+웹에서 「내 결과」로 인식되지 않는다」던 걱정은 옛 주소가 열리지 않아 뜻이 없어졌다. 앱에서 테스트한 사람은 기기에 저장돼 있어 처음부터 영향이 없다.

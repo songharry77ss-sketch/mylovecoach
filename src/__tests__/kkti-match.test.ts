@@ -158,8 +158,8 @@ describe('공유 링크', () => {
   const friend = computeKkti(answersFor('선느담직', 1));
 
   it('짧은 주소 /k/코드, 궁합은 /k/내코드-상대코드', () => {
-    expect(shareUrl(me.encoded)).toBe(`https://mylovecoach.vercel.app/k/${me.encoded}`);
-    expect(shareUrl(me.encoded, friend.encoded)).toBe(`https://mylovecoach.vercel.app/k/${me.encoded}-${friend.encoded}`);
+    expect(shareUrl(me.encoded)).toBe(`https://lovecoach.craving.win/k/${me.encoded}`);
+    expect(shareUrl(me.encoded, friend.encoded)).toBe(`https://lovecoach.craving.win/k/${me.encoded}-${friend.encoded}`);
     expect(shareUrl(me.encoded, null)).toBe(shareUrl(me.encoded));
   });
 
@@ -173,8 +173,8 @@ describe('공유 링크', () => {
   });
 
   it('카드 그림 주소', () => {
-    expect(cardUrl(me.encoded)).toBe(`https://mylovecoach.vercel.app/api/kkti-card?a=${me.encoded}`);
-    expect(cardUrl(me.encoded, friend.encoded, 'story')).toBe(`https://mylovecoach.vercel.app/api/kkti-card?a=${me.encoded}&w=${friend.encoded}&s=story`);
+    expect(cardUrl(me.encoded)).toBe(`https://lovecoach.craving.win/api/kkti-card?a=${me.encoded}`);
+    expect(cardUrl(me.encoded, friend.encoded, 'story')).toBe(`https://lovecoach.craving.win/api/kkti-card?a=${me.encoded}&w=${friend.encoded}&s=story`);
     expect(cardUrl(me.encoded, null, 'square', 'https://kkti.example.com')).toBe(`https://kkti.example.com/api/kkti-card?a=${me.encoded}&s=square`);
   });
 

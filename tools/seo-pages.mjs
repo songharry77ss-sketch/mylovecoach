@@ -6,7 +6,7 @@
  *      kkti-result.html /kkti/result — 사람마다 다른 결과라 noindex
  *    <div id="root"> 안의 본문은 JS 가 뜨면 React(createRoot)가 지우고 앱을 그린다. 사람·로봇 모두 같은 HTML 을 받는다.
  *  - staticPages(): /kkti/types, /kkti/type/<mbti> 16개, /guide · /guide/<slug> 상황별 가이드(tools/seo-guides.mjs), sitemap.xml
- *    + 세계판 /en/ · /ja/ · /es/ · /pt/ 랜딩과 /en/guide/<slug> 영어 가이드(tools/seo-global.mjs — 한국어 홈과 hreflang 으로 묶음)
+ *    + 세계판 /<언어>/ 랜딩과 /<언어>/guide/<slug> 가이드(tools/seo-global.mjs — 검색에는 /en/ 만 내보내고 한국어 홈과 hreflang 으로 묶음, 나머지는 noindex)
  * 주의: dist/kkti/index.html · dist/kkti/result/… 는 만들지 않는다 — 정적 파일이 rewrites 보다 먼저라
  *       카톡 미리보기(수집기 → api/kkti-card) 규칙이 죽는다. 유형 페이지는 dist/kkti/type/ 아래에만 둔다.
  * src/lib/kkti.ts 를 그대로 불러온다 (Node 22.18+ 는 타입만 지우고 .ts 를 바로 읽는다).
@@ -15,7 +15,7 @@ import { KKTI_AXES, KKTI_QUESTIONS, KKTI_TYPES, cardUrl, computeKkti, matchReaso
 import { GLOBAL_PATHS, globalPages, hreflangLinks } from './seo-global.mjs';
 import { GUIDES } from './seo-guides.mjs';
 
-export const SITE = (process.env.SITE_URL || 'https://mylovecoach.vercel.app').replace(/\/+$/, '');
+export const SITE = (process.env.SITE_URL || 'https://lovecoach.craving.win').replace(/\/+$/, '');
 export const MARK = '<!-- mylovecoach:head -->';
 const IOS_APP_ID = '6813404855';
 const APP_STORE_URL = `https://apps.apple.com/kr/app/id${IOS_APP_ID}`;
@@ -67,6 +67,8 @@ function headTags({ title, description, path, ogTitle = title, ogDescription = d
     `<meta property="og:image:height" content="${size[1]}">`,
     '<meta name="twitter:card" content="summary_large_image">',
     '<meta name="theme-color" content="#3D63F5">',
+    // 아이폰 사파리 앱 설치 배너 — 홈에만 있던 것을 가이드·KKTI 까지 모든 쪽에 (2026-12-23, 웹에서 앱으로 이어지는 길)
+    `<meta name="apple-itunes-app" content="app-id=${IOS_APP_ID}">`,
     ...extra,
   ]
     .filter(Boolean)
@@ -79,9 +81,6 @@ const verifyTags = () =>
     process.env.GOOGLE_SITE_VERIFICATION && `<meta name="google-site-verification" content="${e(process.env.GOOGLE_SITE_VERIFICATION)}">`,
     process.env.NAVER_SITE_VERIFICATION && `<meta name="naver-site-verification" content="${e(process.env.NAVER_SITE_VERIFICATION)}">`,
   ].filter(Boolean);
-
-// 아이폰 사파리 앱 설치 배너 — 지금처럼 KKTI 주소(/k, /kkti)에서는 띄우지 않는다
-const BANNER = `<script>if(!/^\\/(k|kkti)(\\/|$)/.test(location.pathname))document.write('<meta name="apple-itunes-app" content="app-id=${IOS_APP_ID}">');</script>`;
 
 // 로봇용 본문 스타일 — JS 가 뜨기 전 잠깐 보이므로 인트로 배경색에 맞춘다
 const SHELL_CSS = `<style>.seo{flex:1;overflow:auto;padding:40px 20px 64px;background:#F4F6FF;color:#191F28;font:16px/1.65 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR",sans-serif}.seo>*{max-width:560px;margin-left:auto;margin-right:auto}.seo h1{font-size:24px;line-height:1.35;margin-top:0}.seo h2{font-size:18px;margin-top:28px}.seo a{color:#2F4FE0;font-weight:600}.seo .cta a{display:inline-block;margin:4px 12px 4px 0}.seo-center{display:flex;flex-direction:column;justify-content:center;text-align:center;background:#F4F6FF}@media (prefers-color-scheme:dark){.seo,.seo-center{background:#0D1018;color:#F2F4F8}.seo a{color:#9DB4FF}}</style>`;
@@ -114,8 +113,7 @@ const HOME = {
       path: '/',
       extra: [
         ...verifyTags(),
-        BANNER,
-        // 세계판 랜딩(/en/ /ja/ /es/ /pt/)과 서로 잇는다 — 같은 묶음이 각 랜딩에도 들어간다
+        // 영어 소개(/en/)와 서로 잇는다 — 같은 묶음이 /en/ 에도 들어간다
         ...hreflangLinks(),
         ld({
           '@context': 'https://schema.org',
@@ -209,10 +207,10 @@ export function appVariants(expoHtml) {
 }
 
 // ───────── 정적 페이지 (유형 16개 + 모아 보기) ─────────
-const PAGE_CSS = `:root{color-scheme:light dark}*{box-sizing:border-box}body{margin:0;background:#F4F6FF;color:#191F28;font:16px/1.7 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR",sans-serif}main{max-width:640px;margin:0 auto;padding:32px 20px 72px}nav{font-size:14px;color:#6B7684}nav a,main a{color:#2F4FE0}h1{font-size:26px;line-height:1.35;margin:12px 0}h2{font-size:19px;margin-top:32px}.card{background:#fff;border-radius:20px;padding:18px 20px;margin:12px 0}.cta{display:block;text-align:center;background:linear-gradient(135deg,#5D86FF 0%,#3D63F5 50%,#7559F6 100%);box-shadow:0 10px 24px rgba(61,79,232,.28);color:#fff!important;text-decoration:none;font-weight:700;border-radius:16px;padding:16px;margin:28px 0}img{width:100%;height:auto;border-radius:16px}ul.grid{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}ul.grid a{display:block;background:#fff;border-radius:14px;padding:10px 12px;text-decoration:none}small{color:#6B7684}@media (prefers-color-scheme:dark){body{background:#0D1018;color:#F2F4F8}.card,ul.grid a{background:#161A24}nav,small{color:#AEB6C4}main a{color:#9DB4FF}}`;
+const PAGE_CSS = `:root{color-scheme:light dark}*{box-sizing:border-box}body{margin:0;background:#F4F6FF;color:#191F28;font:16px/1.7 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR",sans-serif}main{max-width:640px;margin:0 auto;padding:32px 20px 72px}nav{font-size:14px;color:#6B7684}nav a,main a{color:#2F4FE0}h1{font-size:26px;line-height:1.35;margin:12px 0}h2{font-size:19px;margin-top:32px}.card{background:#fff;border-radius:20px;padding:18px 20px;margin:12px 0}.cta{display:block;text-align:center;background:linear-gradient(135deg,#5D86FF 0%,#3D63F5 50%,#7559F6 100%);box-shadow:0 10px 24px rgba(61,79,232,.28);color:#fff!important;text-decoration:none;font-weight:700;border-radius:16px;padding:16px;margin:28px 0}img{width:100%;height:auto;border-radius:16px}ul.grid{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}ul.grid a{display:block;background:#fff;border-radius:14px;padding:10px 12px;text-decoration:none}small{color:#6B7684}.on-phone,.phone .on-pc{display:none}.phone .on-phone{display:block}@media (prefers-color-scheme:dark){body{background:#0D1018;color:#F2F4F8}.card,ul.grid a{background:#161A24}nav,small{color:#AEB6C4}main a{color:#9DB4FF}}`;
 
 const KKTI_FOOTER = `KKTI는 카톡 습관으로 보는 재미용 연애 유형 테스트예요. 공식 MBTI® 검사와는 관계가 없어요. · <a href="/">${BRAND}</a> · <a href="/privacy.html">개인정보 처리방침</a>`;
-function page({ path, title, description, image, size = [1200, 630], jsonLd, main, siteName = 'KKTI', footer = KKTI_FOOTER }) {
+function page({ path, title, description, image, size = [1200, 630], jsonLd, main, siteName = 'KKTI', footer = KKTI_FOOTER, script = '' }) {
   return `<!doctype html>
 <html lang="ko">
 <head>
@@ -221,7 +219,7 @@ function page({ path, title, description, image, size = [1200, 630], jsonLd, mai
 ${headTags({ title, description, path, image, size, siteName }).replace(`${MARK}\n`, '')}
 <link rel="icon" href="/favicon.ico">
 ${jsonLd.map(ld).join('\n')}
-<style>${PAGE_CSS}</style>
+<style>${PAGE_CSS}</style>${script}
 </head>
 <body>
 <main>
@@ -298,10 +296,18 @@ ${TYPES.map((t) => `<div class="card"><h2>${typeLink(t)}</h2><p>${e(t.oneLiner)}
 // ───────── 상황별 연애 카톡 가이드 (tools/seo-guides.mjs) ─────────
 const guidePath = (g) => `/guide/${g.slug}`;
 const GUIDE_FOOTER = `답장 예시와 해석은 참고용이에요. 상대의 마음과 속도를 존중하는 대화를 응원해요. · <a href="/">${BRAND}</a> · <a href="/privacy.html">개인정보 처리방침</a>`;
-const storeLinks = `<p><a href="${APP_STORE_URL}">App Store에서 받기</a> · <a href="${PLAY_URL}">Google Play에서 받기</a></p>`;
+/** 휴대폰이면 <html class="phone"> — api/_go.ts 의 goDevice 와 같은 기준이라, 여기서 휴대폰인 기기는 /go 가 꼭 스토어로 보낸다 */
+const PHONE_JS = `<script>if(/Android|iPhone|iPad|iPod/i.test(navigator.userAgent))document.documentElement.className="phone"</script>`;
+/**
+ * 가이드의 큰 버튼 — 휴대폰은 앱 받기(/go/seo-<글 이름>: 기기에 맞는 스토어로 보내고 누른 수를 센다, docs/PROMO_TRACKING.md),
+ * 컴퓨터는 웹에서 바로 써 보기. 스크립트가 꺼져 있으면 컴퓨터 쪽이 보인다
+ */
+const guideCta = (label, web, code) => `<a class="cta on-pc" href="${e(web)}">${label}</a><a class="cta on-phone" href="/go/seo-${code}" rel="nofollow">앱에서 ${label}</a>`;
+/** 큰 버튼 아래 작은 링크는 반대쪽 길 — 컴퓨터는 두 스토어, 휴대폰은 웹 */
+const otherWay = (web) => `<p class="on-pc"><a href="${APP_STORE_URL}">App Store에서 받기</a> · <a href="${PLAY_URL}">Google Play에서 받기</a></p><p class="on-phone"><a href="${e(web)}">앱 없이 웹에서 써 보기</a></p>`;
 
 function guidePage(g) {
-  const cta = `/start?q=${encodeURIComponent(g.q)}&utm_source=seo&utm_medium=guide&utm_campaign=${g.slug}`;
+  const web = `/start?q=${encodeURIComponent(g.q)}&utm_source=seo&utm_medium=guide&utm_campaign=${g.slug}`;
   return page({
     path: guidePath(g),
     title: `${g.title} | ${BRAND}`,
@@ -310,6 +316,7 @@ function guidePage(g) {
     size: [1024, 500],
     siteName: BRAND,
     footer: GUIDE_FOOTER,
+    script: PHONE_JS,
     jsonLd: [
       crumbs([[BRAND, '/'], ['연애 카톡 가이드', '/guide'], [g.h1, guidePath(g)]]),
       { '@context': 'https://schema.org', '@type': 'Article', headline: g.h1, description: g.description, inLanguage: 'ko-KR', mainEntityOfPage: `${SITE}${guidePath(g)}`, image: `${SITE}/og.png`, author: ORG, publisher: ORG, ...(g.published ? { datePublished: g.published } : {}), ...(g.updated || g.published ? { dateModified: g.updated ?? g.published } : {}) },
@@ -325,9 +332,9 @@ ${(g.sections ?? []).map((s) => `<h2>${e(s.h)}</h2>\n${s.p.map((x) => `<p>${e(x)
 ${g.replies.map((r) => `<div class="card"><p><b>${e(r.tone)}</b></p><p>「${e(r.text)}」</p><p><small>${e(r.why)}</small></p></div>`).join('\n')}
 <h2>이런 말은 피해요</h2>
 <ul>${g.avoid.map((a) => `<li>${e(a)}</li>`).join('')}</ul>
-<a class="cta" href="${e(cta)}">내 상황에 맞는 답장 3가지 받기</a>
+${guideCta('내 상황에 맞는 답장 3가지 받기', web, g.slug)}
 <p>캡처 한 장이나 상황 한 줄이면 나만의 연애코치가 호칭·말투를 살린 답장 3가지와 호감 온도를 알려 줘요.</p>
-${storeLinks}
+${otherWay(web)}
 <h2>자주 묻는 질문</h2>
 ${g.faq.map((f) => `<h3>${e(f.q)}</h3><p>${e(f.a)}</p>`).join('\n')}
 <h2>다른 상황 가이드</h2>
@@ -337,6 +344,7 @@ ${g.faq.map((f) => `<h3>${e(f.q)}</h3><p>${e(f.a)}</p>`).join('\n')}
 }
 
 function guidesHub() {
+  const web = '/start?utm_source=seo&utm_medium=guide&utm_campaign=hub';
   return page({
     path: '/guide',
     title: `연애 카톡 가이드 · 읽씹·소개팅·고백·이별 상황별 답장 예시 | ${BRAND}`,
@@ -345,6 +353,7 @@ function guidesHub() {
     size: [1024, 500],
     siteName: BRAND,
     footer: GUIDE_FOOTER,
+    script: PHONE_JS,
     jsonLd: [
       crumbs([[BRAND, '/'], ['연애 카톡 가이드', '/guide']]),
       { '@context': 'https://schema.org', '@type': 'ItemList', itemListElement: GUIDES.map((g, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE}${guidePath(g)}`, name: g.h1 })) },
@@ -353,8 +362,8 @@ function guidesHub() {
 <h1>연애 카톡 가이드 · 상황별 답장 예시</h1>
 <p>썸·소개팅·짝사랑부터 연애 중 서운함·사과·이별까지, 카톡에서 가장 많이 막히는 순간을 골라 상황을 읽는 법과 바로 보낼 수 있는 답장 예시를 정리했어요.</p>
 ${GUIDES.map((g) => `<div class="card"><h2><a href="${guidePath(g)}">${e(g.h1)}</a></h2><p>${e(g.description)}</p></div>`).join('\n')}
-<a class="cta" href="/start?utm_source=seo&utm_medium=guide&utm_campaign=hub">내 상황 적고 답장 받기</a>
-${storeLinks}`,
+${guideCta('내 상황 적고 답장 받기', web, 'hub')}
+${otherWay(web)}`,
   });
 }
 

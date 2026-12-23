@@ -36,7 +36,7 @@ My Love Coachは、中国本土を除く170以上の国と地域のApp Store、�
 
 CRAVINGは、高麗大学の心理学研究者と共同開発したAI恋愛コーチ「My Love Coach」を手がけるチームです。同アプリは2026年秋に韓国で提供を開始しました。
 
-- 公式サイト：https://mylovecoach.vercel.app/en/
+- 公式サイト：https://lovecoach.craving.win/en/
 - App Store：https://apps.apple.com/app/id6813404855
 - Google Play：https://play.google.com/store/apps/details?id=app.mylovecoach.android
 - Instagram：@my.lovecoach

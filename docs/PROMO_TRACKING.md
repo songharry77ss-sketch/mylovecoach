@@ -5,15 +5,16 @@
 ## 링크
 
 ```
-https://mylovecoach.vercel.app/go/<코드>
+https://lovecoach.craving.win/go/<코드>
 ```
 
 - 코드: 소문자·숫자·`-`, 2~40자. `<커뮤니티>-<게시판·학교>` 꼴로 짓는다. 예: `everytime-ku`, `disquiet`, `geeknews`, `threads-bio`.
 - 게시물마다 새 코드를 써도 된다. 같은 곳에 다시 올리면 `-2`, `-3`을 붙인다.
 - 누른 기기에 따라 이렇게 보낸다(302 리디렉트, 구현은 `api/_go.ts`).
   - 안드로이드는 Play 스토어로 보낸다. `referrer=utm_source=go-<코드>&utm_medium=community&utm_campaign=promo`가 붙어서, Play Console 「사용자 획득 > UTM 캠페인」에 설치 수가 잡힌다.
-  - 아이폰·아이패드는 App Store로 보낸다. `ct=<코드>`가 붙고, 저장소 변수가 아닌 **Vercel 환경 변수 `PROMO_APPLE_PT`**(제공자 토큰, 숫자)가 있으면 `pt`도 붙는다. 그러면 App Store Connect 「앱 분석 > 획득 > 캠페인」에 잡힌다. pt 는 App Store Connect 앱 분석의 「캠페인 링크 만들기」 화면 주소에 나오는 숫자다.
+  - 아이폰·아이패드는 App Store로 보낸다. `ct=<코드>`가 붙고, 저장소 변수가 아닌 **서버 환경 변수 `PROMO_APPLE_PT`**(Cloudflare Worker, 제공자 토큰, 숫자)가 있으면 `pt`도 붙는다. 그러면 App Store Connect 「앱 분석 > 획득 > 캠페인」에 잡힌다. pt 는 App Store Connect 앱 분석의 「캠페인 링크 만들기」 화면 주소에 나오는 숫자다.
   - 그 밖의 기기(컴퓨터 등)는 웹 앱 `/?utm_source=go-<코드>…`로 보낸다. 웹 앱이 이 값을 처음 연 곳으로 저장한다(`app_user.source`, 이용 기록 기준을 따르는 사람만).
+- `seo-` 로 시작하는 코드는 우리 사이트의 한국어 가이드가 쓴다: 휴대폰에서 큰 버튼을 누르면 `/go/seo-<글 이름>`(모음은 `seo-hub`)으로 온다. 게시물에는 쓰지 않는다.
 - 카톡·페북 같은 링크 미리보기 수집기와 HEAD 요청은 세지 않는다.
 - 누가 눌렀는지(IP·기기·쿠키)는 남기지 않는다. 날짜별 횟수 표의 숫자만 올린다.
 

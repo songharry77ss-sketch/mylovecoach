@@ -17,6 +17,8 @@
 
 ## 1. 코치 서버 배포 (Vercel) 💻
 
+> 지금 운영 서버는 Cloudflare Workers(`https://lovecoach.craving.win`)입니다 — 배포는 [CLOUDFLARE.md](CLOUDFLARE.md). 아래는 이전(2026-12-19) 전의 Vercel 절차입니다.
+
 ```bash
 npm i -g vercel
 vercel login
@@ -28,7 +30,7 @@ vercel env add COACH_APP_TOKEN production     # 임의의 긴 문자열 (선택)
 vercel --prod
 ```
 
-배포 주소(예: `https://mylovecoach.vercel.app`)를 확인한 뒤
+배포 주소(지금은 `https://lovecoach.craving.win`)를 확인한 뒤
 
 - `eas.json` 의 `EXPO_PUBLIC_API_URL` 값을 배포 주소로 바꾸고,
 - `COACH_APP_TOKEN` 을 설정했다면 `EXPO_PUBLIC_API_TOKEN` 도 같은 값으로 `eas.json` 각 프로필의 `env` 에 추가하세요.

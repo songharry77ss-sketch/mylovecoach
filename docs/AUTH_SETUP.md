@@ -31,10 +31,10 @@
 
 ## Supabase와 제공자 설정 확인
 
-1. Site URL은 `https://mylovecoach.vercel.app`, 허용 Redirect URLs는 `mylovecoach://auth/callback`과 `https://mylovecoach.vercel.app/auth/callback`입니다.
+1. Site URL은 `https://lovecoach.craving.win`, 허용 Redirect URLs는 `mylovecoach://auth/callback`과 `https://lovecoach.craving.win/auth/callback`이어야 합니다. 2026-12-23 확인으로는 콘솔에 아직 옛 Vercel 주소만 있어, 새 주소에서 웹 로그인을 하면 막힌 주소로 돌아갑니다(앱 로그인은 정상).
 2. 카카오와 Google의 OAuth 제공자 콜백은 `https://cridqlgriezwkzevytjs.supabase.co/auth/v1/callback`입니다. 앱의 딥링크를 이 제공자 콜백 대신 넣지 않습니다.
 3. Kakao는 기존 REST API 키·활성화된 클라이언트 시크릿을 쓰며, 이메일 미제공 가입을 허용합니다. 10-08 카카오 콘솔에서 비즈 앱, 닉네임 필수·사진 선택·이메일 선택과 이메일 동의 목적을 확인했습니다. REST 설정의 등록 콜백은 예상 콜백과 일치하는지 비교 결과만 확인했고, 키·시크릿 값은 읽거나 출력하지 않았으며 재발급하지 않았습니다.
-4. Google Web OAuth의 JavaScript origin은 `https://mylovecoach.vercel.app`입니다. 기본 `openid`·`email`·`profile`만 요청하며 추가 데이터 권한이나 `offline_access`/`access_type=offline`은 요청하지 않습니다.
+4. Google Web OAuth의 JavaScript origin은 `https://lovecoach.craving.win`이어야 합니다(2026-12-19 주소가 바뀌었으니 콘솔 값을 확인). 기본 `openid`·`email`·`profile`만 요청하며 추가 데이터 권한이나 `offline_access`/`access_type=offline`은 요청하지 않습니다.
 5. Apple은 iOS 기기 로그인용 Client ID `app.mylovecoach.ios`와 앱의 Sign in with Apple capability를 유지합니다. `app.json`의 `usesAppleSignIn`·`expo-apple-authentication` 및 새 프로비저닝 프로파일을 확인합니다.
 6. 저장 전 각 입력칸을 확인합니다. 브라우저 자동완성이 프로젝트 이름·비밀번호 등으로 덮어쓴 값이 없어야 합니다. 코드나 콘솔 설정의 존재만으로 로그인 성공을 판단하지 않습니다.
 
@@ -62,7 +62,7 @@ Google 기본 로그인 권한은 브랜딩 미검증만으로 일괄 차단되�
 - **Kakao:** 현재 확인 기록상 Admin 설정이 없어 연결 해제를 건너뜁니다. 카카오 계정의 연결된 서비스에서 별도로 해제하는 방법을 안내합니다.
 - **Google:** 별도 revoke 호출은 구현되지 않았습니다. [Google 계정의 연결된 앱](https://myaccount.google.com/connections)에서 이 앱의 Google 로그인을 사용 중지할 수 있습니다. 제공사 연결 해제와 앱 회원·기록 삭제는 서로 대체하지 않습니다.
 - **구독:** 회원 탈퇴로 스토어 자동갱신 구독이 취소되지 않습니다. 탈퇴 전에 결제 지속 여부와 구독 관리 경로를 안내하고, 계정 삭제를 구독 만료 때까지 강제로 미루지 않습니다.
-- **웹 삭제 요청:** 앱을 다시 설치하지 않아도 `https://mylovecoach.vercel.app/delete-data.html`에서 요청 방법을 찾을 수 있어야 합니다. [Play 계정 삭제 요구사항](https://support.google.com/googleplay/android-developer/answer/13327111?hl=en).
+- **웹 삭제 요청:** 앱을 다시 설치하지 않아도 `https://lovecoach.craving.win/delete-data.html`에서 요청 방법을 찾을 수 있어야 합니다. [Play 계정 삭제 요구사항](https://support.google.com/googleplay/android-developer/answer/13327111?hl=en).
 
 ## Supabase 로그인 감사 로그 — 운영 상태 확인 (2026-10-08)
 

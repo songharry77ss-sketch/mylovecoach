@@ -20,7 +20,7 @@ import {
 } from '@/lib/kkti-en-text';
 
 const HANGUL = /[ᄀ-ᇿ㄰-㆏가-힣]/;
-const SITE = 'https://mylovecoach.vercel.app';
+const SITE = 'https://lovecoach.craving.win';
 
 function answersFor(code: string, strength: 1 | 2 = 2): number[] {
   const letters = Array.from(code);
@@ -64,7 +64,7 @@ function fakeRes(): FakeRes {
 
 const share = (query: Record<string, string>) => {
   const res = fakeRes();
-  shareHandler({ method: 'GET', query, headers: { host: 'mylovecoach.vercel.app' } } as never, res as never);
+  shareHandler({ method: 'GET', query, headers: { host: 'lovecoach.craving.win' } } as never, res as never);
   return String(res.body);
 };
 

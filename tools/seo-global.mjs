@@ -1,14 +1,14 @@
 /**
  * 세계판(My Love Coach) 검색 페이지 — 웹 빌드 때 dist/ 정적 HTML 로 만든다. 서버 함수는 늘리지 않는다.
- * tools/seo-pages.mjs 의 staticPages() 가 globalPages() 를 합치고, sitemap.xml 에 GLOBAL_PATHS 를 더한다.
+ * tools/seo-pages.mjs 의 staticPages() 가 globalPages() 를 합치고, sitemap.xml 에 GLOBAL_PATHS(영어 소개 한 쪽)를 더한다.
  *
  *  - /<언어>/                    소개(랜딩). 기능 설명은 스토어 문구 docs/store-listing/<언어>.json 의 description 을
  *                                 그대로 쓴다(지어내지 않음). 언어마다 따로 쓴 건 제목·버튼·사용법 3줄 같은 짧은 문구(LANDING)뿐.
  *                                 en·ja·es·pt 는 아래 LANDING, 그 밖의 언어는 tools/seo-i18n/<언어>.json 의 landing (2026-12-01~).
  *  - /<언어>/guide · /<언어>/guide/<slug>  상황별 문자 가이드. 영어 글은 tools/seo-guides-en.mjs(+ -more),
  *                                 다른 언어는 tools/seo-i18n/<언어>.json 의 guides (영어 첫 12편을 현지화, 같은 slug).
- *  - hreflang: 랜딩끼리 + 한국어 홈(/)을 묶고(x-default = /en/), 같은 slug 가이드끼리·가이드 모음끼리 묶는다(x-default = 영어).
- *    한국어 가이드와는 주제가 달라 묶지 않는다.
+ *  - 검색에는 영어 소개(/en/)만 내보낸다 — 나머지 번역판은 사람이 열 수 있지만 noindex 이고 사이트맵에 없다 (GLOBAL_PATHS, 2026-12-23).
+ *  - hreflang: 검색에 내보내는 한국어 홈(/)과 /en/ 둘만 서로 묶는다(x-default = /en/).
  *  - 스토어 버튼: 안드로이드는 Google Play, 아이폰은 App Store 를 앞에 크게(다른 쪽은 글자 링크로), PC 는 둘 다.
  *    head 의 짧은 스크립트 한 줄이 <html> 에 is-android / is-ios 를 붙일 뿐이고, 스크립트가 없으면 둘 다 보인다.
  *  - Play 링크에는 referrer(utm_source=seo …)를 붙인다 → 앱의 설치 경로(install-attribution)가 읽는다.
@@ -19,7 +19,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { GUIDES_EN } from './seo-guides-en.mjs';
 
 /** tools/seo-pages.mjs 의 SITE 와 같은 값 (서로 불러오면 순환이라 같은 식을 둔다 — 테스트가 같은지 본다) */
-export const SITE = (process.env.SITE_URL || 'https://mylovecoach.vercel.app').replace(/\/+$/, '');
+export const SITE = (process.env.SITE_URL || 'https://lovecoach.craving.win').replace(/\/+$/, '');
 const IOS_APP_ID = '6813404855';
 /** 나라 없는 주소 — 보는 사람의 App Store 나라로 열린다 (한국어 페이지는 /kr/ 주소를 그대로 쓴다) */
 export const APP_STORE_URL = `https://apps.apple.com/app/id${IOS_APP_ID}`;
@@ -47,7 +47,7 @@ const rich = (s) =>
     .replace(/\[([^\]]+)\]\((\/[^)\s]*)\)/g, '<a href="$2">$1</a>')
     .replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
 /** 스토어 문구 속 사이트 주소 → 같은 사이트 링크 (글자는 주소 그대로) */
-const linkify = (s) => e(s).replace(/https:\/\/mylovecoach\.vercel\.app(\/[^\s<]*)/g, (all, p) => `<a href="${p}">${all}</a>`);
+const linkify = (s) => e(s).replace(/https:\/\/lovecoach\.craving\.win(\/[^\s<]*)/g, (all, p) => `<a href="${p}">${all}</a>`);
 
 // ───────── 언어별 랜딩 문구 ─────────
 // 기능·가격·약속은 스토어 문구(listing)에서만 가져온다. 여기에는 제목·버튼·사용법처럼 짧은 화면 문구만 둔다.
@@ -172,21 +172,15 @@ export const guideHub = (lang = 'en') => `/${lang}/guide`;
 /** 스토어 등록 문구 (언어별 원본) */
 export const listingOf = (lang) => JSON.parse(readFileSync(new URL(`../docs/store-listing/${lang}.json`, import.meta.url), 'utf8'));
 
-const altLink = ([lang, p]) => `<link rel="alternate" hreflang="${lang}" href="${e(`${SITE}${p}`)}">`;
-/** 한국어 홈(/)과 언어별 랜딩을 서로 잇는 hreflang — 랜딩마다, 그리고 한국어 홈 머리말에 같은 묶음을 넣는다 */
+/**
+ * 검색에 내보내는(sitemap.xml 에 들어가는) 세계판 주소 — 영어 소개 한 쪽만 (2026-12-23). 나머지 번역판은 열리게 두고 noindex 를 단다.
+ * 2주 만에 33개 언어 353쪽(81%가 번역판)을 올린 뒤 12-14 부터 구글 노출이 거의 0 이 됐다. 같은 모양을 회사 도메인(craving.win)에
+ * 그대로 옮기면 회사 쪽까지 눌릴 수 있어, 새 주소는 한국어 쪽과 영어 소개로만 시작한다 (docs/GLOBAL_SEO.md)
+ */
+export const GLOBAL_PATHS = [landingPath('en')];
+/** 한국어 홈(/)과 영어 소개(/en/)를 서로 잇는 hreflang — 두 쪽 머리말에 같은 묶음을 넣는다 (noindex 인 번역판은 묶지 않는다) */
 export function hreflangLinks() {
-  return [['ko', '/'], ...LANDING_LANGS.map((l) => [l, landingPath(l)]), ['x-default', landingPath('en')]].map(altLink);
-}
-/** 같은 slug 가이드끼리 (영어가 x-default) — 한 언어에만 있는 글은 묶지 않는다 */
-export function guideHreflang(slug) {
-  const langs = GUIDE_LANGS.filter((l) => GUIDES[l].some((g) => g.slug === slug));
-  if (langs.length < 2) return [];
-  return [...langs.map((l) => [l, `/${l}/guide/${slug}`]), ['x-default', `/en/guide/${slug}`]].map(altLink);
-}
-/** 가이드 모음끼리 */
-export function hubHreflang() {
-  if (GUIDE_LANGS.length < 2) return [];
-  return [...GUIDE_LANGS.map((l) => [l, guideHub(l)]), ['x-default', guideHub('en')]].map(altLink);
+  return [['ko', '/'], ['en', landingPath('en')], ['x-default', landingPath('en')]].map(([lang, p]) => `<link rel="alternate" hreflang="${lang}" href="${e(`${SITE}${p}`)}">`);
 }
 
 // ───────── 공통 머리말·스타일 ─────────
@@ -213,8 +207,10 @@ const crumbs = (items) => ({
   itemListElement: items.map(([name, p], i) => ({ '@type': 'ListItem', position: i + 1, name, item: `${SITE}${p}` })),
 });
 
-function layout({ ui, path, title, description, ogType = 'website', alternates = [], header, main, footerNote = '', footerNav = '', jsonLd = [] }) {
+function layout({ ui, path, title, description, ogType = 'website', header, main, footerNote = '', footerNav = '', jsonLd = [] }) {
   const url = `${SITE}${path}`;
+  // 검색에 내보내는 쪽은 hreflang 묶음, 그 밖의 번역판은 noindex
+  const search = GLOBAL_PATHS.includes(path) ? hreflangLinks() : ['<meta name="robots" content="noindex, follow">'];
   const rtl = RTL.has(ui.htmlLang.split('-')[0]) ? ' dir="rtl"' : '';
   return `<!doctype html>
 <html lang="${ui.htmlLang}"${rtl}>
@@ -224,7 +220,8 @@ function layout({ ui, path, title, description, ogType = 'website', alternates =
 <title>${e(title)}</title>
 <meta name="description" content="${e(description)}">
 <link rel="canonical" href="${e(url)}">
-${alternates.length ? `${alternates.join('\n')}\n` : ''}<meta property="og:type" content="${ogType}">
+${search.join('\n')}
+<meta property="og:type" content="${ogType}">
 <meta property="og:site_name" content="${BRAND}">
 <meta property="og:locale" content="${ui.ogLocale}">
 <meta property="og:title" content="${e(title)}">
@@ -337,7 +334,6 @@ function landingPage(lang) {
     path,
     title: `${listing.appName} · ${listing.subtitle}`,
     description: listing.promotionalText,
-    alternates: hreflangLinks(),
     header: `<a class="brand" href="${path}">${BRAND}</a><nav><a href="${hubHref}"${own ? '' : ' hreflang="en"'}>${e(ui.guides.h)}</a></nav>`,
     footerNav: langNav(lang),
     jsonLd: [{ '@context': 'https://schema.org', '@graph': [ORG, app('iOS', APP_STORE_URL), app('Android', PLAY_URL)] }],
@@ -411,7 +407,6 @@ function guidePage(g, lang) {
     title: `${g.title} | ${BRAND}`,
     description: g.description,
     ogType: 'article',
-    alternates: guideHreflang(g.slug),
     header: guideHeader(lang, false),
     footerNote: e(gu.footerNote),
     footerNav: guideLangNav(lang, g.slug),
@@ -462,7 +457,6 @@ function guidesHub(lang) {
     path: hub,
     title: `${gu.hubTitle} | ${BRAND}`,
     description: gu.hubDescription,
-    alternates: hubHreflang(),
     header: guideHeader(lang, true),
     footerNote: e(gu.footerNote),
     footerNav: guideLangNav(lang, null),
@@ -483,15 +477,6 @@ ${storeButtons(ui, { medium: `${lang}_guide`, campaign: 'hub' })}
 }
 
 // ───────── 내보내기 ─────────
-/** sitemap.xml 에 더할 주소 (영어 약관·지원 문서도 함께 — site/en/ 에 이미 있는 파일) */
-export const GLOBAL_PATHS = [
-  ...LANDING_LANGS.map(landingPath),
-  ...GUIDE_LANGS.flatMap((lang) => [guideHub(lang), ...GUIDES[lang].map((g) => guidePath(g, lang))]),
-  '/en/support.html',
-  '/en/privacy.html',
-  '/en/terms.html',
-];
-
 /** dist/ 아래 경로 → 내용 (vercel.json rewrites 가 /<언어>·/<언어>/·/<언어>/guide/<slug> 를 이 파일들로 보낸다) */
 export function globalPages() {
   const files = {};

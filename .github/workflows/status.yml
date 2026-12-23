@@ -26,7 +26,7 @@ jobs:
         run: |
           {
             echo "## 웹"
-            base="${API_URL:-https://mylovecoach.vercel.app}"
+            base="${API_URL:-https://lovecoach.craving.win}"
             for p in "" /privacy.html /terms.html /admin.html; do
               code=$(curl -s -o /dev/null -w '%{http_code}' "$base$p" || echo 000)
               echo "- \`$base$p\` → $code"

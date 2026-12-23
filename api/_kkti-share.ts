@@ -23,18 +23,19 @@ import { loadDict } from '../src/i18n/dicts';
 import { KKTI_SITE, cardUrl, kktiFromCode, kktiMatch, parseShareCode, type KktiResult } from '../src/lib/kkti';
 import { KKTI_COLORS_EN, KKTI_MATCH_TIERS_EN, KKTI_TYPES_EN, kktiCardLang, kktiEnglishCode, kktiShareLang, withKktiLang, type KktiShareLang } from '../src/lib/kkti-en-text';
 
-const DEFAULT_HOST = 'mylovecoach.vercel.app';
-/** Cloudflare Workers 주소 (2026-12-15 Vercel → Cloudflare 이전, wrangler.jsonc 의 routes) */
-const CLOUDFLARE_HOST = 'lovecoach.craving.win';
+/** 운영 주소 (2026-12-19 Vercel → Cloudflare 이전, wrangler.jsonc 의 routes) */
+const DEFAULT_HOST = 'lovecoach.craving.win';
+/** 이전 전의 Vercel 주소 — 2026-12-20 부터 402 로 막혀 있다. 이미 퍼진 링크가 다시 열릴 때를 위해 받아들이기만 한다 */
+const OLD_HOST = 'mylovecoach.vercel.app';
 /**
- * 미리보기 주소(og:url·og:image)에 써도 되는 호스트 — 운영 주소, Cloudflare 주소, KKTI 전용 주소(EXPO_PUBLIC_KKTI_SITE),
+ * 미리보기 주소(og:url·og:image)에 써도 되는 호스트 — 운영 주소, 옛 Vercel 주소, KKTI 전용 주소(EXPO_PUBLIC_KKTI_SITE),
  * 이 프로젝트의 배포별 주소, 로컬 확인. 그 밖의 값은 운영 주소로 바꿔 쓴다 (남의 주소가 찍힌 페이지가 CDN 에 남지 않게)
  */
 export function allowedHost(host: string): boolean {
   const h = host.toLowerCase();
   return (
     h === DEFAULT_HOST ||
-    h === CLOUDFLARE_HOST ||
+    h === OLD_HOST ||
     h === new URL(KKTI_SITE).host ||
     /^mylovecoach-[a-z0-9-]{1,80}\.vercel\.app$/.test(h) ||
     /^localhost(:\d{1,5})?$/.test(h)

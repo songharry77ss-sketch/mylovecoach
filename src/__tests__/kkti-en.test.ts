@@ -193,7 +193,7 @@ describe('kkti.ts 가 영어판에 넘기는 값 (한국어 결과는 그대로)
 describe(`kktiCopy — 지금 언어(${isKo ? '한국어' : '영어'})`, () => {
   const me = RESULTS[0];
   const friend = RESULTS[20];
-  const link = 'https://mylovecoach.vercel.app/k/abc123-def456';
+  const link = 'https://lovecoach.craving.win/k/abc123-def456';
 
   if (isKo) {
     it('한국어면 kkti.ts 문구 그대로 (한국어판은 바뀌는 게 없다)', () => {
