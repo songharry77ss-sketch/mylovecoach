@@ -73,22 +73,25 @@ function fontEnv(device) {
   return { FONTCONFIG_FILE: file };
 }
 
-/** 움직임·글자 바뀜·스크롤이 0.3초 동안 없고 그림이 다 뜰 때까지 — 끝없이 도는 것(불러오는 중 표시)은 세지 않는다 */
-const settle = (page, max = 4000) =>
-  page.evaluate(async (limit) => {
-    const end = performance.now() + limit;
+/**
+ * 화면이 다 나올 때까지 — 움직임·글자 바뀜·스크롤이 0.4초 동안 없고 보이는 그림이 모두 떴을 때 (숫자가 세어 올라가기 전 쉬는 0.3초보다 길게).
+ * 끝없이 도는 것(불러오는 중 표시)과 뒤에 숨은 화면의 그림은 기다리지 않는다
+ */
+const settle = (page) =>
+  page.evaluate(async () => {
+    const end = performance.now() + 4000;
     let last = performance.now();
     const touch = () => (last = performance.now());
     const observer = new MutationObserver(touch);
     observer.observe(document.body, { subtree: true, childList: true, attributes: true, characterData: true });
     document.addEventListener('scroll', touch, true);
     const moving = () => document.getAnimations().some((a) => a.playState === 'running' && a.effect?.getComputedTiming().endTime !== Infinity);
-    const loading = () => [...document.images].some((image) => !image.complete);
-    while (performance.now() < end && (performance.now() - last < 300 || moving() || loading())) await new Promise((done) => setTimeout(done, 50));
+    const loading = () => [...document.images].some((image) => !image.complete && image.getClientRects().length);
+    while (performance.now() < end && (performance.now() - last < 400 || moving() || loading())) await new Promise((done) => setTimeout(done, 50));
     observer.disconnect();
     document.removeEventListener('scroll', touch, true);
     await document.fonts.ready;
-  }, max);
+  });
 
 const visible = (locator) => locator.locator('visible=true');
 
@@ -154,8 +157,8 @@ async function shoot(browser, base, device, scene, iosCards) {
   const d = DEVICES[device];
   const errors = [];
   const files = [];
-  // 움직임 줄이기 — 떠오르는 효과를 기다리지 않고 다 나온 모습을 바로 찍는다
-  const context = await browser.newContext({ viewport: { width: d.width, height: d.height }, deviceScaleFactor: SCALE, isMobile: true, hasTouch: true, reducedMotion: 'reduce', locale: scene.lang === 'en' ? 'en-US' : 'ko-KR', timezoneId: 'Asia/Seoul' });
+  const started = Date.now();
+  const context = await browser.newContext({ viewport: { width: d.width, height: d.height }, deviceScaleFactor: SCALE, isMobile: true, hasTouch: true, locale: scene.lang === 'en' ? 'en-US' : 'ko-KR', timezoneId: 'Asia/Seoul' });
   try {
     await context.route((url) => url.protocol.startsWith('http') && url.origin !== base, (route) => {
       errors.push(`밖으로 요청: ${route.request().url().slice(0, 120)}`);
@@ -213,7 +216,7 @@ async function shoot(browser, base, device, scene, iosCards) {
   } finally {
     await context.close();
   }
-  return { device, scene: scene.name, title: scene.title, files, errors };
+  return { device, scene: scene.name, title: scene.title, seconds: Math.round((Date.now() - started) / 100) / 10, files, errors };
 }
 
 /** 모아보기 — 폭 2400px 안쪽, 한 장에 6칸 × 2줄 */
@@ -266,8 +269,8 @@ async function main() {
         for (let job = queue.shift(); job; job = queue.shift()) {
           const [index, { scene, device }] = job;
           results[index] = await shoot(browsers[device], base, device, scene, lab.iosCards);
-          const { errors, files } = results[index];
-          console.log(`${errors.length ? '실패' : '찍음'} ${device} ${scene.name} (${files.length}장)${errors.map((e) => `\n    ${e}`).join('')}`);
+          const { errors, files, seconds } = results[index];
+          console.log(`${errors.length ? '실패' : '찍음'} ${device} ${scene.name} (${files.length}장, ${seconds}초)${errors.map((e) => `\n    ${e}`).join('')}`);
         }
       }),
     );

@@ -127,21 +127,21 @@ const locked = (talk: Talk): Partial<AppState> => {
 /** 세 사람과 상담 중 (홈·마이) */
 const threeRooms: Partial<AppState> = { ...answered(TALK, now - 5 * MIN), crushes: Object.fromEntries([TALK.crush, ...OTHERS].map((c) => [c.id, c])) };
 
-/** 방에 들어서자마자 이 글을 보낸다 (분석 중·동의·실패 화면) */
-const ASK = `/crush/minsu?pendingText=${encodeURIComponent(TALK.question)}`;
+/** 대화방에서 이 글을 적어 보낸다 */
+const ask = (text: string): LabStep[] => [{ type: text }, { tap: '코치에게 보내기' }];
 
 const LIST: LabScenario[] = [
   // ── 처음 실행 ──────────────────────────────
   { name: 'start', title: '첫 화면', route: '/start', state: { user: null } },
   { name: 'start-write', title: '첫 화면 — 상황만 적기 펼침', route: '/start', state: { user: null }, steps: [{ tap: '캡처 없이 상황만 적기' }] },
   { name: 'start-consent', title: '첫 화면 — 약관 동의 창', route: '/start', state: { user: null, termsAgreedAt: null }, steps: [{ tap: '대화 캡처 올리기' }] },
-  { name: 'ai-consent', title: 'AI 분석 동의', route: ASK, state: { ...emptyRoom(TALK), aiConsent: null, aiConsentProvider: null, aiConsentAt: null } },
+  { name: 'ai-consent', title: 'AI 분석 동의', route: '/crush/minsu', state: { ...emptyRoom(TALK), aiConsent: null, aiConsentProvider: null, aiConsentAt: null }, steps: ask(TALK.question) },
   { name: 'signup', title: '가입 화면', route: '/signup' },
 
   // ── 대화방 ────────────────────────────────
   { name: 'chat-empty', title: '대화방 — 빈 방', route: '/crush/minsu', state: emptyRoom(TALK) },
-  { name: 'chat-waiting', title: '대화방 — 분석 중', route: ASK, state: emptyRoom(TALK), coach: 'waiting' },
-  { name: 'chat-error', title: '대화방 — 코칭 실패', route: ASK, state: emptyRoom(TALK), coach: 'error' },
+  { name: 'chat-waiting', title: '대화방 — 분석 중', route: '/crush/minsu', state: emptyRoom(TALK), coach: 'waiting', steps: ask(TALK.question) },
+  { name: 'chat-error', title: '대화방 — 코칭 실패', route: '/crush/minsu', state: emptyRoom(TALK), coach: 'error', steps: [...ask(TALK.question), { see: '다시 시도' }] },
   { name: 'chat-first', title: '대화방 — 비회원 첫 답', route: '/crush/minsu', state: { ...answered(TALK), ...USED } },
   { name: 'chat-first-card', title: '대화방 — 비회원 첫 답 뒤 가입 카드', route: '/crush/minsu', state: { ...answered(TALK), ...USED }, scroll: '답장 어땠어요' },
   { name: 'chat-locked', title: '대화방 — 회원 잠금 미리보기', route: '/crush/minsu', state: { ...MEMBER, ...OUT, ...locked(TALK) } },
@@ -170,7 +170,7 @@ const LIST: LabScenario[] = [
   { name: 'paywall-cancelled', title: '결제 — 결제창을 닫고 돌아옴', route: '/paywall?reason=quota', state: { ...MEMBER, ...OUT, ...SALE_REST }, store: { purchase: 'cancelled' }, steps: [{ tap: '하루 무제한 시작하기' }, { see: '휴대폰(통신사) 결제' }], platform: 'android' },
   { name: 'paywall-failed', title: '결제 — 결제 오류', route: '/paywall?reason=quota', state: { ...MEMBER, ...OUT, ...SALE_REST }, store: { purchase: 'error' }, steps: [{ tap: '하루 무제한 시작하기' }, { see: '결제를 완료하지 못했어요' }] },
   // 실제 흐름 그대로 — 무료를 다 쓴 회원이 대화방에서 보내면 특가 팝업이 올라온다
-  { name: 'sale-popup', title: '특가 팝업 — 대화방에서 막힌 순간', route: '/crush/minsu', state: { ...MEMBER, ...OUT, ...answered(TALK, now - 4 * HOUR) }, steps: [{ type: '오늘 밤에 전화해도 될까?' }, { tap: '코치에게 보내기' }, { see: '한정 특가' }] },
+  { name: 'sale-popup', title: '특가 팝업 — 대화방에서 막힌 순간', route: '/crush/minsu', state: { ...MEMBER, ...OUT, ...answered(TALK, now - 4 * HOUR) }, steps: [...ask('오늘 밤에 전화해도 될까?'), { see: '한정 특가' }] },
   { name: 'sale-popup-done', title: '특가 팝업 — 결제 완료', route: '/sale?reason=quota', state: { ...MEMBER, ...OUT }, steps: [{ tap: '바로 이어서 하기' }, { see: '하루 무제한 시작!' }, { wait: 2500 }] },
   { name: 'coupon', title: '쿠폰 코드', route: '/coupon', state: MEMBER, platform: 'android' },
 

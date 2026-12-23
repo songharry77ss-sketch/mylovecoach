@@ -44,6 +44,8 @@ if (scenario && !ready) {
   window.location.replace(url);
 } else if (scenario) {
   if (scenario.scheme) Object.assign(Appearance, { getColorScheme: () => scenario.scheme });
+  // 안드로이드는 한글을 띄어쓰기에서만 줄바꿈한다 (브라우저와 아이폰은 낱말 중간에서도 바꾼다)
+  if (device === 'android') document.documentElement.style.wordBreak = 'keep-all';
   installServer(scenario.coach);
 }
 

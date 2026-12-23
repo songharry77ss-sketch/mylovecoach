@@ -15,8 +15,9 @@ const LOOK = /^src\/(app\/(?!_layout\.|auth\/|kkti\/)|components\/(?!ui\/screen\
 const NOT_WEB = /^src\/app\/(crush\/\[id\]\/index|settings\/account)\.tsx$/;
 /** expo-router 가 웹에서 그리는 화면 머리말 — 앱은 시스템 머리말이라 높이·제목 자리·뒤로 가기 모양이 다르다 */
 const HEADER = /\/expo-router\/build\/react-navigation\/elements\/Header\/(Header|HeaderBackButton|HeaderIcon|getDefaultHeaderHeight)\.js$/;
-/** 안드로이드 시스템 머리말 높이 — expo-router 의 웹 머리말은 64 로 짐작한다 */
+/** 시스템 머리말의 크기 — 안드로이드 높이(expo-router 의 웹 머리말은 64 로 짐작한다)와, 앱이 정하지 않아도 시스템이 두는 오른쪽 여백 */
 const ANDROID_HEADER = 56;
+const HEADER_END = 16;
 
 /** 웹에 없는 부품을 같은 모양으로 그린 것으로 바꾼다 */
 const STAND_INS = { 'expo-apple-authentication': '@/lab/apple-sign-in' };
@@ -64,6 +65,12 @@ module.exports = ({ template, types: t }) => {
           },
           NumericLiteral({ node }) {
             if (name.endsWith('/getDefaultHeaderHeight.js') && node.value === 64) node.value = ANDROID_HEADER;
+          },
+          ObjectProperty({ node }) {
+            if (!name.endsWith('/Header.js')) return;
+            if (t.isIdentifier(node.key, { name: 'marginEnd' })) node.value = t.binaryExpression('+', node.value, t.numericLiteral(HEADER_END));
+            // 긴 제목이 오른쪽 버튼을 덮지 않고 왼쪽으로 밀리게 — 양쪽 칸이 버튼 폭보다 좁아지지 않는다
+            if (t.isIdentifier(node.key, { name: 'expand' })) node.value.properties.push(t.objectProperty(t.identifier('minWidth'), t.stringLiteral('max-content')));
           },
         });
       },

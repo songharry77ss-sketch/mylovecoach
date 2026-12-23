@@ -58,6 +58,8 @@ test('웹 머리말은 앱 머리말의 높이·제목 자리를 따른다 (expo
   const header = 'node_modules/expo-router/build/react-navigation/elements/Header';
   assert.match(look(`${header}/Header.js`), lab);
   assert.doesNotMatch(look(`${header}/Header.js`), /EXPO_OS/);
+  assert.match(look(`${header}/Header.js`), /marginEnd: insets\.right \+ 16/);
+  assert.match(look(`${header}/Header.js`), /minWidth: "max-content"/);
   assert.match(look(`${header}/HeaderBackButton.js`), /in map \? map\[os\] : map\.default/);
   assert.match(look(`${header}/getDefaultHeaderHeight.js`), /headerHeight = 56;\s*\}\s*return headerHeight/);
 });
