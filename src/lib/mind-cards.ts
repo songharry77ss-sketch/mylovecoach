@@ -278,6 +278,11 @@ function followUpQuestion(temperature: Temperature | undefined): string | null {
   }
 }
 
+/**
+ * 이용자의 첫 결과 바로 뒤에 두는 꼬리 질문 셋 — 누르면 바로 보내진다. 첫 답이 끝이 아니라 이어 물을 수 있는 대화라는 것을 여기서 처음 본다
+ */
+export const FIRST_FOLLOW_UPS: string[] = L(['이거 보내면 뭐라고 올까?', '더 짧게 바꿔 줘', '만나자고 하려면?'], ['What will they say back?', 'Make it shorter', 'How do I ask to hang out?']);
+
 /** 중복 없이 count 개를 뽑아 {name} 을 상대 이름으로 바꾼다. 이름이 비어 있으면 '상대'(영어판 'my crush') */
 export function drawChatQuestions(count: number, name: string, rng: () => number = Math.random): string[] {
   const n = Math.max(0, Math.min(Math.floor(count), CHAT_QUESTIONS.length));

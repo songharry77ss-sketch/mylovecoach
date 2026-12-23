@@ -29,21 +29,23 @@ const THUMB = { width: 44, height: 58 };
  */
 export function PendingBubble({ phrases, imageUri }: { phrases: string[]; imageUri?: string }) {
   const theme = useTheme();
+  // 보통 걸리는 시간 — 캡처는 글보다 두 배쯤 걸린다. 문구와 막대도 여기에 맞춰 간다
+  const seconds = imageUri ? 15 : 7;
   const [i, setI] = useState(0);
   const progress = useSharedValue(0);
 
   useEffect(() => {
     // 끝까지 차지 않고 90% 근처에서 기다린다
-    progress.value = withTiming(0.9, { duration: 14000, easing: Easing.out(Easing.quad) });
+    progress.value = withTiming(0.9, { duration: seconds * 1000, easing: Easing.out(Easing.quad) });
     const t = setInterval(() => {
       setI((v) => {
         const next = Math.min(v + 1, phrases.length - 1);
         if (next !== v) haptic.tick();
         return next;
       });
-    }, 2600);
+    }, (seconds * 1000) / phrases.length);
     return () => clearInterval(t);
-  }, [phrases.length, progress]);
+  }, [phrases.length, seconds, progress]);
 
   const bar = useAnimatedStyle(() => ({ width: `${progress.value * 100}%` }));
 
@@ -56,7 +58,7 @@ export function PendingBubble({ phrases, imageUri }: { phrases: string[]; imageU
             <AppText variant="bodyStrong">{phrases[i]}</AppText>
           </Animated.View>
           <AppText variant="caption" color="textSecondary">
-            {L('보통 10초쯤 걸려요', 'Usually takes about 10 seconds')}
+            {L(`보통 ${seconds}초 안팎 걸려요`, `Usually takes about ${seconds} seconds`)}
           </AppText>
         </View>
       </View>

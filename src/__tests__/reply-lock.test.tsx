@@ -12,8 +12,9 @@ import type { AnswerLock } from '@/components/coach/locked-card';
 import { track } from '@/lib/analytics';
 import { rememberAuthReturn, takeAuthReturn } from '@/lib/auth-return';
 import { previewLock } from '@/lib/billing/preview';
+import { shareText } from '@/lib/share-text';
 import { noteWinAndMaybeAskReview } from '@/lib/store-review';
-import type { CoachAnalysis } from '@/lib/types';
+import type { ChatMessage, CoachAnalysis } from '@/lib/types';
 
 jest.mock('@react-native-async-storage/async-storage', () => ({
   __esModule: true,
@@ -25,6 +26,7 @@ jest.mock('@/components/ui/toast', () => ({ useToast: () => ({ show: jest.fn() }
 jest.mock('@/components/fx/celebration', () => ({ useCelebrate: () => jest.fn() }));
 jest.mock('expo-clipboard', () => ({ setStringAsync: jest.fn(async () => true) }));
 jest.mock('@/lib/analytics', () => ({ track: jest.fn() }));
+jest.mock('@/lib/share-text', () => ({ shareText: jest.fn(async () => 'shared') }));
 jest.mock('@/lib/store-review', () => ({ noteWinAndMaybeAskReview: jest.fn(async () => false) }));
 
 const analysis: CoachAnalysis = {
@@ -54,13 +56,13 @@ const SECRET = ['숨긴', '숨은', '드라마', '소름', '"64'];
 const textOf = (node: ReactTestInstance): string => node.children.map((c) => (typeof c === 'string' ? c : textOf(c))).join('');
 /** 화면의 글 — 잠긴 글의 보이는 앞부분은 낱말마다 따로 그려져 띄어 이어 붙인다 */
 const allText = (t: ReactTestRenderer) => t.root.findAllByType(Text).map((n) => textOf(n)).join(' ');
-const button = (t: ReactTestRenderer, label: string) => t.root.findAll((n) => n.props.accessibilityLabel === label && typeof n.props.onPress === 'function')[0];
+const button = (t: ReactTestRenderer, label: string) => t.root.findAll((n) => typeof n.props.onPress === 'function' && (n.props.accessibilityLabel === label || textOf(n).endsWith(label)))[0];
 /** 화면에 실제로 그려진 것 전부 — 글자와 라벨 */
 const drawn = (t: ReactTestRenderer) => JSON.stringify(t.toJSON());
 
-const lockOf = (a: CoachAnalysis, patch: Partial<AnswerLock> = {}): AnswerLock => ({
+const lockOf = (a: CoachAnalysis, patch: Partial<AnswerLock> = {}, preview: ChatMessage['preview'] = true): AnswerLock => ({
   id: 'm1',
-  hide: previewLock(a, true)!,
+  hide: previewLock(a, preview)!,
   way: 'pass',
   guest: false,
   left: 0,
@@ -93,15 +95,28 @@ describe('잠긴 미리보기', () => {
     const shown = allText(t);
     expect(shown).toContain('첫 문장은 보여요.');
     expect(shown).toContain('민수님이 관심 있을 가능성');
-    expect(shown).toContain('관심 신호 2개와 걱정 신호 1개를 찾았어요');
+    expect(shown).toContain('관심 신호 2개 · 걱정 신호 1개를 찾았어요');
     expect(shown).toContain('아 맞다 오빠');
-    expect(shown).toContain('71%');
+    // AI 가 어림한 숫자로 팔지 않는다 — 열어 둔 답장에도 적지 않는다
+    expect(shown).not.toMatch(/\d+%/);
     expect(shown).toContain('답장 1개가 더 있어요');
     expect(shown).toContain('오빠 바쁜가 보다. 나 이제 운동 가, 이따 봐');
     expect(shown).toContain('무료로 볼 수 있는 답장이에요');
     for (const word of SECRET) expect(drawn(t)).not.toContain(word);
-    // 아직 못 본 답장이 있으니 새로 만들자고 하지 않는다
-    expect(shown).not.toContain('다른 답장 더 보기');
+    // 아직 못 본 답장이 있으니 새로 만들자고도, 친구에게 물어보라고도 하지 않는다
+    expect(shown).not.toMatch(/다른 답장 더 보기|친구한테/);
+  });
+
+  it('그날의 두 번째부터는 답장을 모두 가린다', async () => {
+    const t = await show(analysis, lockOf(analysis, {}, 'all'));
+    expect(allText(t)).toContain('답장 2개가 더 있어요');
+    for (const word of [...SECRET, '오빠 바쁜가', '무료로 볼 수 있는']) expect(drawn(t)).not.toContain(word);
+    expect(button(t, '답장 3 복사하기')).toBeUndefined();
+  });
+
+  it('신호가 없는 답이면 셀 수 있는 다른 것을 말한다', async () => {
+    const t = await show({ ...analysis, signals: [] }, lockOf(analysis));
+    expect(allText(t)).toContain('포인트 2개를 읽어냈어요');
   });
 
   it('회원 — 「추천 답장 열기」와 값, 카드·글을 누르면 어디를 눌렀는지와 함께 연다', async () => {
@@ -192,13 +207,37 @@ describe('열린 답', () => {
     const shown = allText(t);
     expect(shown).toContain('「숨은신호하나」');
     expect(shown).toContain('숨은뜻셋');
-    expect(shown).toContain('이 신호들로 계산한 AI 추측이에요');
+    expect(shown).toContain('이 신호들로 읽은 AI 추측이에요');
+  });
+
+  it('상대가 거절했으면 숫자를 붙이지 않고 그렇게 읽었다고 말한다', async () => {
+    const t = await show({ ...analysis, refusal: true, temperature: 'cold', interestScore: 8, replies: analysis.replies.slice(0, 1) }, null);
+    expect(allText(t)).toContain('거절의 뜻으로 읽었어요');
+    expect(allText(t)).not.toMatch(/관심 있을 가능성|호감 온도|친구한테/);
+  });
+
+  it('친구한테 골라 달라고 — 답장 글과 링크만 보낸다', async () => {
+    const t = await show(analysis, null);
+    await act(async () => button(t, '친구한테 골라 달라고 하기').props.onPress());
+    expect(shareText).toHaveBeenCalledWith(['이거 뭐라고 보낼까 ㅋㅋ 골라 줘', ...analysis.replies.map((r, i) => `${i + 1}) ${r.text}`), 'https://lovecoach.craving.win/go/ask'].join('\n'));
+    expect(track).toHaveBeenCalledWith('reply_ask', { n: 3 });
+  });
+
+  it('답장을 공유하면 좋은 순간으로 센다. 공유 없이 닫으면 아무것도 적지 않는다', async () => {
+    const onSelectReply = jest.fn();
+    const t = await show(analysis, null, { onSelectReply });
+    (shareText as jest.Mock).mockResolvedValueOnce(null);
+    await act(async () => button(t, '답장 2 공유하기').props.onPress());
+    expect(track).not.toHaveBeenCalled();
+    await act(async () => button(t, '답장 2 공유하기').props.onPress());
+    expect(track).toHaveBeenCalledWith('reply_share', { i: 2 });
+    expect(onSelectReply).toHaveBeenCalledWith(1);
+    expect(noteWinAndMaybeAskReview).toHaveBeenCalledWith('reply_share');
   });
 
   it('답장 셋 모두 복사할 수 있고, 추천 답장을 복사하면 그렇게 적는다', async () => {
     const t = await show(analysis, null);
-    expect(allText(t)).toContain('AI 예상 성공');
-    expect(allText(t)).not.toContain('성공 확률');
+    expect(allText(t)).toContain('AI 예상 71%');
     for (const i of [1, 2, 3]) expect(button(t, `답장 ${i} 복사하기`)).toBeTruthy();
     await act(async () => button(t, '답장 1 복사하기').props.onPress());
     expect(track).toHaveBeenCalledWith('reply_copy', { i: 1, rank: 'top', guest: false, free: false });

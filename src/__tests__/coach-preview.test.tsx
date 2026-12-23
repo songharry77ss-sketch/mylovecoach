@@ -143,11 +143,11 @@ describe('못 읽은 캡처', () => {
 });
 
 describe('잠금 미리보기', () => {
-  it('하루 세 번까지 잠긴 답으로 받고, 넷째는 보내지 않는다', async () => {
+  it('하루 세 번까지 잠긴 답으로 받고(답장 하나를 열어 두는 것은 첫 번째뿐), 넷째는 보내지 않는다', async () => {
     spendAll();
-    for (const text of ['첫째 질문', '둘째 질문', '셋째 질문']) {
+    for (const [text, preview] of [['첫째 질문', true], ['둘째 질문', 'all'], ['셋째 질문', 'all']] as const) {
       expect(await send(id, text)).toBe('preview');
-      expect(last(id).preview).toBe(true);
+      expect(last(id).preview).toBe(preview);
     }
     expect(useAppStore.getState().usage.total).toBe(99);
     expect(useAppStore.getState().previewCount).toBe(3);
@@ -163,6 +163,7 @@ describe('잠금 미리보기', () => {
     expect(last(id).preview).toBeUndefined();
     expect(useAppStore.getState().previewCount).toBe(0);
 
+    // 잠긴 답을 다시 물으면 그때 보이던 만큼만 보인다 (첫 미리보기였으면 열어 둔 답장 하나도 그대로)
     answer = { ...ANSWER, summary: '다른 답이에요' };
     await send(id, '뭐라고 보낼까');
     expect(useAppStore.getState().previewCount).toBe(1);

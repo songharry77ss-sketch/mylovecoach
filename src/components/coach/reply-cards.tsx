@@ -2,7 +2,6 @@ import { Ionicons } from '@expo/vector-icons';
 import { Pressable, StyleSheet, View, type GestureResponderEvent } from 'react-native';
 import Animated, { ZoomIn } from 'react-native-reanimated';
 
-import { CountUp } from '@/components/coach/count-up';
 import { isUnnamedCrush } from '@/components/crush/crush-name';
 import { AppText } from '@/components/ui/app-text';
 import { PressableScale } from '@/components/ui/pressable-scale';
@@ -14,18 +13,17 @@ import { toneLabel } from '@/lib/labels';
 import type { CoachReply } from '@/lib/types';
 
 /**
- * 답장 카드의 첫 줄 — 말투 · 추천 · 「AI 예상 성공 71%」. 열린 답장과 잠긴 답장이 같이 쓴다.
- * 「성공 확률」은 보장처럼 들려 1.7.0 부터 AI 가 어림한 숫자라고 적는다.
+ * 답장 카드의 첫 줄 — 말투 · 추천 · 오른쪽에 작게 「AI 예상 74%」. 열린 답장과 잠긴 답장이 같이 쓴다.
+ * 「성공 확률」은 보장처럼 들려 1.7.0 부터 AI 가 어림한 숫자라고 작게만 적고, 잠긴 답에는 적지 않는다(rate 없음) —
+ * 맞는지 확인된 적 없는 숫자로 파는 셈이 된다.
  */
-export function ReplyHead({ reply, index, reveal }: { reply: Pick<CoachReply, 'tone' | 'successRate'>; index: number; reveal?: boolean }) {
+export function ReplyHead({ tone, best, rate }: { tone: CoachReply['tone']; best: boolean; rate?: number }) {
   const theme = useTheme();
-  const best = index === 0;
-  const color = best ? theme.heart : theme.text;
   return (
     <View style={styles.head}>
       <View style={styles.tone}>
         <AppText variant="smallStrong" numberOfLines={1} style={styles.shrink}>
-          {toneLabel(reply.tone).label}
+          {toneLabel(tone).label}
         </AppText>
         {best ? (
           <View style={[styles.best, { backgroundColor: theme.heartSoft }]}>
@@ -35,13 +33,10 @@ export function ReplyHead({ reply, index, reveal }: { reply: Pick<CoachReply, 't
           </View>
         ) : null}
       </View>
-      {reply.successRate != null ? (
-        <View style={styles.rate}>
-          <AppText color="textSecondary" style={styles.rateLabel}>
-            {L('AI 예상 성공', 'AI estimate')}
-          </AppText>
-          <CountUp value={reply.successRate} animate={reveal} delay={360 + index * 100} style={[styles.rateNumber, { color }]} suffixStyle={[styles.rateNumber, { color }]} suffix="%" />
-        </View>
+      {rate != null ? (
+        <AppText variant="caption" color="textSecondary">
+          {L(`AI 예상 ${rate}%`, `AI estimate ${rate}%`)}
+        </AppText>
       ) : null}
     </View>
   );
@@ -62,33 +57,31 @@ interface ReplyCardProps {
   copied: boolean;
   /** 예전에 골라(복사해) 둔 답장 — 테두리로 표시 */
   chosen: boolean;
-  /** 잠긴 답에서 무료로 열어 둔 답장 — 예상 반응 대신 그렇다고 적는다 */
+  /** 잠긴 답에서 무료로 열어 둔 답장 — 예상 반응 대신 그렇다고 적고, AI 예상은 적지 않는다 */
   free?: boolean;
-  /** 처음 도착한 결과면 성공 숫자가 세어 올라간다 */
-  reveal?: boolean;
   /** 복사 (누른 위치를 같이 넘겨 거기서 축하를 터뜨린다) */
   onCopy: (at?: { x: number; y: number }) => void;
   onShare: () => void;
 }
 
 /** 답장 하나 — 회색 결과 말풍선 안의 흰 카드. 말투·추천·AI 예상 → 답장 문장(주인공) → 예상 반응 한 줄 + 검정 「복사」 알약 */
-export function ReplyCard({ reply, index, partnerName, copied, chosen, free, reveal, onCopy, onShare }: ReplyCardProps) {
+export function ReplyCard({ reply, index, partnerName, copied, chosen, free, onCopy, onShare }: ReplyCardProps) {
   const theme = useTheme();
   const fill = useCardFill();
   const named = partnerName?.trim() && !isUnnamedCrush(partnerName) ? partnerName.trim() : null;
   const copy = (e?: GestureResponderEvent) => onCopy(e ? { x: e.nativeEvent.pageX, y: e.nativeEvent.pageY } : undefined);
   // 답장 글을 읽을 때 몇 번째·말투·AI 예상을 같이 읽어 준다 (복사는 바로 아래 「복사」 버튼으로)
   const tone = toneLabel(reply.tone).label;
-  const rate = reply.successRate;
+  const rate = free ? undefined : reply.successRate;
   const label = L(
-    `답장 ${index + 1}, ${tone}${rate != null ? `, AI 예상 성공 ${rate}%` : ''}: ${reply.text}`,
+    `답장 ${index + 1}, ${tone}${rate != null ? `, AI 예상 ${rate}%` : ''}: ${reply.text}`,
     `Reply ${index + 1}, ${tone}${rate != null ? `, AI estimate ${rate}%` : ''}: ${reply.text}`,
   );
   return (
     // 카드 어디를 눌러도 복사 — 화면 읽기에서는 카드를 한 덩어리로 묶지 않는다(accessible={false}).
     // 묶으면 iOS VoiceOver 가 안쪽 「공유」·「복사」 버튼을 따로 고르지 못한다. 글·숫자·버튼이 하나씩 읽힌다
     <Pressable accessible={false} testID={`reply-card-${index}`} onPress={copy} style={[styles.card, { backgroundColor: fill, borderColor: copied || chosen ? theme.primary : 'transparent' }]}>
-      <ReplyHead reply={reply} index={index} reveal={reveal} />
+      <ReplyHead tone={reply.tone} best={index === 0} rate={rate} />
       <AppText accessibilityLabel={label} variant="body" weight="500">
         {reply.text}
       </AppText>
@@ -139,9 +132,6 @@ const styles = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.sm, minHeight: 22 },
   tone: { flexDirection: 'row', alignItems: 'center', gap: 6, flexShrink: 1 },
   best: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: Radius.pill },
-  rate: { flexDirection: 'row', alignItems: 'baseline', gap: 4 },
-  rateLabel: { fontSize: 13, lineHeight: 18 },
-  rateNumber: { fontSize: 15, lineHeight: 20, fontWeight: '700', letterSpacing: -0.3 },
   foot: { flexDirection: 'row', alignItems: 'center', gap: 2 },
   note: { flex: 1, marginRight: Spacing.xs },
   round: { width: 36, height: 40, alignItems: 'center', justifyContent: 'center' },

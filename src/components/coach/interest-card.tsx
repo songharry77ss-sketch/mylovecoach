@@ -39,12 +39,13 @@ export function signalLabel(signals: readonly CoachSignal[] | undefined): string
   return [good ? L(`관심 신호 ${good}`, flags(good, 'green flag')) : '', bad ? L(`걱정 신호 ${bad}`, flags(bad, 'red flag')) : ''].filter(Boolean).join(' · ') || null;
 }
 
-/** 잠긴 답에서 — 「관심 신호 3개와 걱정 신호 1개를 찾았어요」 */
-export function signalsFound(signals: readonly CoachSignal[] | undefined): string | null {
+/** 잠긴 답에서 — 셀 수 있는 것만 말한다: 「관심 신호 3개 · 걱정 신호 1개를 찾았어요」. 신호가 없으면 읽어낸 포인트 수, 그것도 없으면 null */
+export function foundInChat({ signals, insights }: Pick<CoachAnalysis, 'signals' | 'insights'>): string | null {
   const { good, bad } = countSignals(signals);
-  if (!good && !bad) return null;
-  if (good && bad) return L(`관심 신호 ${good}개와 걱정 신호 ${bad}개를 찾았어요`, `Found ${flags(good, 'green flag')} and ${flags(bad, 'red flag')}`);
-  return good ? L(`관심 신호 ${good}개를 찾았어요`, `Found ${flags(good, 'green flag')}`) : L(`걱정 신호 ${bad}개를 찾았어요`, `Found ${flags(bad, 'red flag')}`);
+  if (good && bad) return L(`관심 신호 ${good}개 · 걱정 신호 ${bad}개를 찾았어요`, `Found ${flags(good, 'green flag')} · ${flags(bad, 'red flag')}`);
+  if (good) return L(`관심 신호 ${good}개를 찾았어요`, `Found ${flags(good, 'green flag')}`);
+  if (bad) return L(`걱정 신호 ${bad}개를 찾았어요`, `Found ${flags(bad, 'red flag')}`);
+  return insights.length ? L(`포인트 ${insights.length}개를 읽어냈어요`, `Noticed ${flags(insights.length, 'thing')}`) : null;
 }
 
 /** 「호감 온도 17° · 지난번보다 +9°」 — 처음은 0°에서 시작하므로 견줄 지난번이 없다 */
@@ -60,21 +61,21 @@ const scoreOf = (a: Pick<CoachAnalysis, 'interestScore' | 'temperature'>) => (a.
  * 관심도 줄에 그릴 것이 있는지 — 판단할 근거가 없는 답(지식을 묻는 질문 등)에는 숫자를 만들지 않는다.
  * 잠긴 답에 숫자가 없으면 이 자리에 읽어낸 포인트 수를 말한다 (조언형은 바로 아래 카드가 이미 말하므로 두지 않는다)
  */
-export function showsInterest(analysis: Pick<CoachAnalysis, 'interestScore' | 'temperature' | 'insights'>, heat: ChatMessage['heat'], lock: PreviewLock | null): boolean {
+export function showsInterest(analysis: Pick<CoachAnalysis, 'interestScore' | 'temperature' | 'insights' | 'refusal'>, heat: ChatMessage['heat'], lock: PreviewLock | null): boolean {
   if (lock) return scoreOf(analysis) != null || (!lock.advice && analysis.insights.length > 0);
-  return analysis.temperature !== 'unknown' || Boolean(heat?.delta);
+  return Boolean(analysis.refusal) || analysis.temperature !== 'unknown' || Boolean(heat?.delta);
 }
 
 /**
  * 관심도 줄의 뼈대 — 하트 · 제목과 한 줄 · 오른쪽 숫자. 열린 답과 잠긴 답이 같은 자리를 써서,
  * 열리는 순간 흐린 숫자가 그 자리에서 진짜 숫자로 바뀐다.
  */
-function ScoreRow({ title, note, icon = 'heart', quiet, children }: { title: string; note?: string | null; icon?: keyof typeof Ionicons.glyphMap; /** 거절처럼 하트가 어울리지 않는 때 — 회색으로 */ quiet?: boolean; children?: ReactNode }) {
+function ScoreRow({ title, note, icon, children }: { title: string; note?: string | null; /** 하트가 어울리지 않는 때(거절·포인트만 있는 답)의 회색 그림 */ icon?: keyof typeof Ionicons.glyphMap; children?: ReactNode }) {
   const theme = useTheme();
   return (
     <View style={styles.row}>
-      <View style={[styles.icon, { backgroundColor: quiet ? theme.surface : theme.heartSoft }]}>
-        <Ionicons name={icon} size={20} color={quiet ? theme.textSecondary : theme.heart} />
+      <View style={[styles.icon, { backgroundColor: icon ? theme.surface : theme.heartSoft }]}>
+        <Ionicons name={icon ?? 'heart'} size={20} color={icon ? theme.textSecondary : theme.heart} />
       </View>
       <View style={styles.texts}>
         <AppText style={styles.title}>{title}</AppText>
@@ -110,7 +111,7 @@ export function InterestCard({ analysis, heat, partnerName, reveal }: { analysis
   const label = signalLabel(signals);
 
   // 근거는 없는데 온도만 움직였으면 그 한 줄만
-  if (analysis.temperature === 'unknown') {
+  if (analysis.temperature === 'unknown' && !refusal) {
     return heat ? (
       <AppText variant="caption" color="textSecondary" style={styles.alone}>
         {heatLine(heat)}
@@ -120,21 +121,24 @@ export function InterestCard({ analysis, heat, partnerName, reveal }: { analysis
 
   // 숫자가 다 세어지면 그 자리에서 반짝 (좋은 신호일 때만 — 식은 결과에 축하는 어색하다)
   const sparkle = () => {
-    if (score == null || score < 40 || refusal) return;
+    if (score == null || score < 40) return;
     anchor.current?.measureInWindow?.((x, y, w) => {
       celebrate({ kind: 'sparkles', x: Number.isFinite(x) ? x + w - 40 : undefined, y: Number.isFinite(y) ? y + 28 : undefined, count: 12 });
     });
   };
-  const color = refusal ? theme.textSecondary : theme.heart;
+  const heartInk = { color: theme.heart };
 
   return (
     <View ref={anchor} style={[styles.card, { backgroundColor: inner }]}>
-      {score != null ? (
+      {refusal ? (
+        // 거절이라고 읽었으면 숫자를 붙이지 않는다 — 10% 라도 남은 가능성처럼 읽힌다 (속마음 결과서와 같은 규칙)
+        <ScoreRow title={L('거절의 뜻으로 읽었어요', 'I read this as a no')} icon="heart-dislike-outline" />
+      ) : score != null ? (
         <>
-          <ScoreRow title={titleOf(partnerName)} note={L(`이번 대화 분위기 · ${vibe.label}`, `Chat vibe · ${vibe.label}`)} icon={refusal ? 'heart-dislike-outline' : 'heart'} quiet={refusal}>
-            <CountUp value={score} animate={reveal} delay={250} duration={1000} ticks suffix="%" style={[styles.number, { color }]} suffixStyle={[styles.unit, { color }]} onDone={sparkle} />
+          <ScoreRow title={titleOf(partnerName)} note={L(`이번 대화 분위기 · ${vibe.label}`, `Chat vibe · ${vibe.label}`)}>
+            <CountUp value={score} animate={reveal} delay={250} duration={1000} ticks suffix="%" style={[styles.number, heartInk]} suffixStyle={[styles.unit, heartInk]} onDone={sparkle} />
           </ScoreRow>
-          <InterestBar value={score} color={color} animate={reveal} />
+          <InterestBar value={score} animate={reveal} />
         </>
       ) : (
         // 관심도 점수가 없는 예전 결과 — 예전처럼 이번 대화의 분위기는 보여 준다
@@ -168,12 +172,12 @@ export function InterestCard({ analysis, heat, partnerName, reveal }: { analysis
             <Evidence key={i} signal={s} />
           ))}
           <AppText variant="caption" color="textTertiary">
-            {L('이 신호들로 계산한 AI 추측이에요', 'An AI guess based on these signs')}
+            {L('이 신호들로 읽은 AI 추측이에요', 'An AI guess based on these signs')}
           </AppText>
         </Animated.View>
       ) : null}
 
-      {heat ? (
+      {heat && !refusal ? (
         <AppText variant="caption" color="textSecondary">
           {heatLine(heat)}
         </AppText>
@@ -183,16 +187,17 @@ export function InterestCard({ analysis, heat, partnerName, reveal }: { analysis
 }
 
 /** 잠긴 관심도 줄 — 찾아낸 신호의 수까지만 말하고 숫자는 흐린 그림으로 둔다 (실제 숫자는 넘기지 않는다) */
-export function LockedInterest({ analysis, compared, partnerName }: { analysis: Pick<CoachAnalysis, 'interestScore' | 'temperature' | 'signals' | 'insights'>; /** 지난번과 견줄 온도가 있는지 */ compared: boolean; partnerName?: string }) {
+export function LockedInterest({ analysis, partnerName }: { analysis: Pick<CoachAnalysis, 'interestScore' | 'temperature' | 'signals' | 'insights'>; partnerName?: string }) {
   const inner = useInner();
+  const found = foundInChat(analysis);
   return (
     <View style={[styles.card, { backgroundColor: inner }]}>
       {scoreOf(analysis) != null ? (
-        <ScoreRow title={titleOf(partnerName)} note={signalsFound(analysis.signals) ?? (compared ? L('지난번보다 어떻게 달라졌는지 나왔어요', 'See how it changed since last time') : L('이번 대화 분위기가 나왔어요', 'Your chat vibe is ready'))}>
+        <ScoreRow title={titleOf(partnerName)} note={found}>
           <VeiledScore width={SCORE_WIDTH} />
         </ScoreRow>
       ) : (
-        <ScoreRow title={L(`읽어낸 포인트 ${analysis.insights.length}개가 나왔어요`, `${flags(analysis.insights.length, 'thing')} I noticed`)} icon="chatbubble-ellipses-outline" quiet />
+        <ScoreRow title={found ?? ''} icon="chatbubble-ellipses-outline" />
       )}
     </View>
   );
@@ -218,7 +223,7 @@ function Evidence({ signal }: { signal: CoachSignal }) {
 }
 
 /** 가는 막대 — 처음 도착한 결과면 0 에서 차오른다 */
-function InterestBar({ value, color, animate }: { value: number; color: string; animate: boolean }) {
+function InterestBar({ value, animate }: { value: number; animate: boolean }) {
   const theme = useTheme();
   const [width, setWidth] = useState(0);
   const p = useSharedValue(animate ? 0 : value / 100);
@@ -229,7 +234,7 @@ function InterestBar({ value, color, animate }: { value: number; color: string; 
   const fill = useAnimatedStyle(() => ({ width: Math.max(8, p.value * width) }));
   return (
     <View onLayout={(e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width)} style={[styles.track, { backgroundColor: theme.surface }]}>
-      {width > 0 ? <Animated.View style={[styles.fill, { backgroundColor: color }, fill]} /> : null}
+      {width > 0 ? <Animated.View style={[styles.fill, { backgroundColor: theme.heart }, fill]} /> : null}
     </View>
   );
 }

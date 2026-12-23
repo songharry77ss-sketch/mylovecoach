@@ -60,7 +60,7 @@ export function LockedCard({ analysis, lock }: { analysis: CoachAnalysis; lock: 
       <View style={[styles.card, { backgroundColor: fill }]}>
         {reply ? (
           <Pressable accessible={false} testID="locked-reply" onPress={() => onOpen('reply')} style={styles.block}>
-            <ReplyHead reply={reply} index={first} />
+            <ReplyHead tone={reply.tone} best={first === 0} />
             <ReplyPeek text={reply.text} />
           </Pressable>
         ) : (

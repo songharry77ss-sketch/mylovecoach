@@ -1,5 +1,5 @@
-/** 대화방이 고르는 것 — 입력창 위 안내 줄, 목록 끝 카드, 질문 칩, 그리고 잠긴 답에서 보여 줄 앞부분 */
-import { chatNotice, tailCard, WELCOME_MS, type ChatNoticeInput, type TailInput } from '@/lib/chat-guide';
+/** 대화방이 고르는 것 — 입력창 위 안내 줄, 목록 끝 카드, 첫 결과의 순간, 질문 칩, 그리고 잠긴 답에서 보여 줄 앞부분 */
+import { chatNotice, isFirstResult, tailCard, WELCOME_MS, type ChatNoticeInput, type TailInput } from '@/lib/chat-guide';
 import type { QuotaStatus } from '@/lib/billing/quota';
 import { questionChips } from '@/lib/mind-cards';
 import { hideAll, hidesAnything, peekReply, peekSummary } from '@/lib/veil';
@@ -10,7 +10,7 @@ const HOUR = 60 * 60 * 1000;
 describe('입력창 위 안내 줄', () => {
   const OUT: QuotaStatus = { kind: 'exhausted', remaining: 0, free: 0, credits: 0 };
   const notice = (quota: QuotaStatus, patch: Partial<ChatNoticeInput> = {}) =>
-    chatNotice({ quota: { ...quota, enforced: true }, now: NOW, locked: null, refusal: false, guest: false, answered: true, price: '3,900원', stopped: false, renewMs: HOUR, ...patch });
+    chatNotice({ quota: { ...quota, enforced: true }, now: NOW, locked: null, refusal: false, guest: false, answered: true, price: '3,900원', stopped: false, renewMs: HOUR, quiet: false, ...patch });
 
   it('잠긴 답이 있으면 그것부터 — 남은 횟수가 있어도', () => {
     expect(notice(OUT, { locked: 'reply' })).toMatchObject({ text: '추천 답장이 잠겨 있어요', actionLabel: '열기', action: 'open' });
@@ -40,7 +40,12 @@ describe('입력창 위 안내 줄', () => {
     expect(notice({ kind: 'pass', remaining: Infinity, until: NOW + 3 * HOUR })).toBeNull();
     expect(notice({ kind: 'pass', remaining: Infinity, until: NOW + 38 * 60_000 })).toMatchObject({ text: '무제한이 오후 8:38에 끝나요', action: 'renew' });
     expect(notice({ kind: 'premium', remaining: Infinity })).toBeNull();
-    expect(chatNotice({ quota: { ...OUT, enforced: false }, now: NOW, locked: null, refusal: false, guest: true, answered: true, price: null, stopped: false, renewMs: HOUR })).toBeNull();
+    expect(chatNotice({ quota: { ...OUT, enforced: false }, now: NOW, locked: null, refusal: false, guest: true, answered: true, price: null, stopped: false, renewMs: HOUR, quiet: false })).toBeNull();
+  });
+
+  it('첫 결과가 막 도착했을 때는 아무 말도 하지 않는다', () => {
+    expect(notice(OUT, { guest: true, quiet: true })).toBeNull();
+    expect(notice({ kind: 'daily', remaining: 3, free: 3 }, { quiet: true })).toBeNull();
   });
 
   it('갤럭시 폭(360)에서 한 줄에 들어간다', () => {
@@ -73,6 +78,7 @@ describe('목록 끝 카드 (하나만)', () => {
     bonus: 0,
     lastAnswerAt: NOW - 60_000,
     stranger: true,
+    quiet: false,
   };
   const joined: TailInput = { ...base, isMember: true, joinedAt: NOW - 10_000, bonus: 3 };
 
@@ -99,9 +105,16 @@ describe('목록 끝 카드 (하나만)', () => {
     expect(tailCard({ ...base, dismissedAt: NOW - 1000 })).toBe('who');
   });
 
-  it('답을 받기 전·받는 중·비밀 상담·거절당한 대화에는 두지 않는다', () => {
-    for (const patch of [{ analyzed: 0 }, { sending: true }, { secret: true }, { refusal: true }]) expect(tailCard({ ...base, ...patch })).toBeNull();
+  it('답을 받기 전·받는 중·비밀 상담·거절당한 대화, 첫 결과가 막 도착했을 때는 두지 않는다', () => {
+    for (const patch of [{ analyzed: 0 }, { sending: true }, { secret: true }, { refusal: true }, { quiet: true }]) expect(tailCard({ ...base, ...patch })).toBeNull();
   });
+});
+
+it('첫 결과 — 이 방의 답도 지금까지 쓴 횟수도 하나뿐일 때', () => {
+  expect(isFirstResult(1, 1)).toBe(true);
+  expect(isFirstResult(1, 7)).toBe(false);
+  expect(isFirstResult(2, 1)).toBe(false);
+  expect(isFirstResult(0, 0)).toBe(false);
 });
 
 describe('질문 칩', () => {

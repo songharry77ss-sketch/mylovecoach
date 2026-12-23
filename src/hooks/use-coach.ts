@@ -4,7 +4,7 @@ import { useAiBack } from '@/hooks/use-ai-back';
 import { track } from '@/lib/analytics';
 import { beginAiRequest } from '@/lib/ai-request-lifetime';
 import { currentQuota } from '@/lib/billing/gate';
-import { previewAvailable } from '@/lib/billing/preview';
+import { nextPreview, previewAvailable } from '@/lib/billing/preview';
 import { dayKey } from '@/lib/billing/quota';
 import { aiRouteOf, CoachError, requestCoaching, requireAiConsent } from '@/lib/coach-client';
 import { crushToRequest, todayLabel, userToRequest } from '@/lib/coach-schema';
@@ -157,13 +157,14 @@ export function useCoach() {
       }
       // 새 결과는 저장하고, 저장된 결과를 다시 쓴 경우도 시각을 새로 고친다 — 같은 요청을 연달아 보내도 계속 재사용되게
       if (!input.variationOf && !secret) useAppStore.getState().putCachedAnalysis(cacheKey, analysis);
-      // 같은 요청을 다시 보내 저장된 답을 쓰는데 이미 열어 본 답이면 가리지 않는다 (한 번 연 답은 다시 가려지지 않는다)
-      const opened = cached != null && past.some((m) => m.analysis?.summary === cached.summary && !m.preview);
+      // 같은 요청을 다시 보내 저장된 답을 쓰면 그 답의 잠금도 그대로 — 이미 연 답은 다시 가리지 않고, 잠긴 답은 그때 보이던 만큼만 보인다
+      const same = cached ? past.filter((m) => m.analysis?.summary === cached.summary) : [];
+      const opened = same.some((m) => !m.preview);
       // 기다리는 사이에 가입·결제로 횟수가 생겼으면 미리보기가 아니라 보통 요청으로 센다
       locked = preview && !opened && currentQuota().remaining <= 0;
       if (locked) {
         // 결과를 그리기 전에 표시해 둔다 — 가려야 할 답장이 한순간이라도 보이지 않게
-        useAppStore.getState().updateMessage(crush.id, coachMessage.id, { preview: true });
+        useAppStore.getState().updateMessage(crush.id, coachMessage.id, { preview: same.at(-1)?.preview || nextPreview() });
         if (!cached) useAppStore.getState().markPreviewUsed(dayKey(Date.now()));
       } else if (!cached && currentQuota().kind !== 'premium') {
         // 실제로 AI 를 호출해 결과를 받은 경우에만 횟수를 차감한다 (오류·저장된 결과 재사용·무제한은 차감 없음)
