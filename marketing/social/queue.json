@@ -2215,16 +2215,17 @@
         "marketing/social/r-date-first/reel.mp4"
       ],
       "cover": "marketing/social/r-date-first/cover.jpg",
-      "caption": "\"언제 한번 보자\"가 아니라 \"다음 주 언제 시간 돼?\"로 날짜부터 묻는 썸남.\n\n시간 정하고 예약까지 먼저 챙기는 건, 말로만 하는 약속이랑은 온도가 달라.\n\n너는 약속 잡을 때 먼저 날짜 묻는 편이야?\n\n답장 고민될 땐 앱스토어·구글플레이에서 「나만의 연애코치」\n\n#썸 #썸남 #데이트약속 #카톡해석 #연애고민",
+      "caption": "\"언제 한번 보자\"가 아니라 \"다음 주 언제 시간 돼?\"로 날짜부터 묻는 썸남.\n\n시간 정하고 예약까지 먼저 챙기는 건, 말로만 하는 약속이랑은 온도가 달라.\n\n너는 약속 잡을 때 먼저 날짜 묻는 편이야?\n\n답장 고민될 땐 앱스토어·구글플레이에서 「나만의 연애코치」\n\n(첫 장면은 AI로 만들었고 대화는 연출이에요)\n\n#썸 #썸남 #데이트약속 #카톡해석 #연애고민",
       "audio": {
         "trending": true,
         "videoVolume": 25,
         "minSeconds": 20
       },
       "approved": true,
-      "note": "자동 생산 · chat-reel",
+      "note": "자동 생산 · chat-reel · 큰 화면 판",
       "approvedBy": "자동 허락 (SOCIAL_AUTO_APPROVE) 2026-12-12T15:46:09.397Z",
-      "early": 1
+      "early": 1,
+      "ai": true
     },
     {
       "id": "r-date-first-story",
@@ -2248,14 +2249,14 @@
         "marketing/social/q-so-cold/reel.mp4"
       ],
       "cover": "marketing/social/q-so-cold/cover.jpg",
-      "caption": "썸녀가 퇴근길에 \"오늘 너무 춥다ㅠㅠ 손 얼 것 같아\" 보냈다면 몇 번으로 답할래?\n\n챙겨 주는 말로 갈지, 장난으로 받을지, 슬쩍 약속을 잡을지에 따라 다음 대화가 달라져.\n\n너라면 몇 번 보낼 것 같아?\n\n답장 고민될 땐 앱스토어·구글플레이에서 「나만의 연애코치」\n\n#썸 #썸녀 #겨울 #카톡답장 #밸런스게임",
+      "caption": "썸녀가 퇴근길에 \"오늘 너무 춥다ㅠㅠ 손 얼 것 같아\" 보냈다면 몇 번으로 답할래?\n\n챙겨 주는 말로 갈지, 장난으로 받을지, 슬쩍 약속을 잡을지에 따라 다음 대화가 달라져.\n\n너라면 몇 번 보낼 것 같아?\n\n답장 고민될 땐 앱스토어·구글플레이에서 「나만의 연애코치」\n\n(첫 장면은 AI로 만들었고 대화는 연출이에요)\n\n#썸 #썸녀 #겨울 #카톡답장 #밸런스게임",
       "audio": {
         "trending": true,
         "videoVolume": 25,
-        "minSeconds": 9
+        "minSeconds": 10
       },
       "approved": true,
-      "note": "자동 생산 · pick-reel",
+      "note": "자동 생산 · pick-reel · 큰 화면 판",
       "approvedBy": "자동 허락 (SOCIAL_AUTO_APPROVE) 2026-12-12T15:46:11.717Z",
       "until": "2027-02-28",
       "poll": [
@@ -2263,7 +2264,8 @@
         "핫팩 챙기라니까 ㅋㅋ",
         "그럼 이번 주에 따뜻한 거 먹자",
         "ㅠㅠ 얼른 들어가서 쉬어"
-      ]
+      ],
+      "ai": true
     },
     {
       "id": "q-so-cold-story",
@@ -2287,16 +2289,17 @@
         "marketing/social/a-left-on-read/reel.mp4"
       ],
       "cover": "marketing/social/a-left-on-read/cover.jpg",
-      "caption": "3일 읽씹하더니 \"미안 요즘 정신없었어\" 이렇게 오면 뭐라고 답해야 할지 몰라서 연애코치 앱한테 물어봤어\n\n받은 카톡 넣으니까 답장 3개를 성공 확률이랑 같이 골라 주더라. 영상 속 앱 화면과 답장은 실제 AI 결과 그대로고, 상대 반응은 AI가 예상한 거야.\n\n너는 이런 연락 오면 바로 답하는 편이야?\n\n답장 고민될 땐 앱스토어·구글플레이에서 「나만의 연애코치」\n\n#읽씹 #썸 #카톡답장 #연애고민 #연애코치",
+      "caption": "3일 읽씹하더니 \"미안 요즘 정신없었어\" 이렇게 오면 뭐라고 답해야 할지 몰라서 연애코치 앱한테 물어봤어\n\n받은 카톡 넣으니까 답장 3개를 성공 확률이랑 같이 골라 주더라. 영상 속 앱 화면과 답장은 실제 AI 결과 그대로고, 상대 반응은 AI가 예상한 거야.\n\n너는 이런 연락 오면 바로 답하는 편이야?\n\n답장 고민될 땐 앱스토어·구글플레이에서 「나만의 연애코치」\n\n(첫 장면은 AI로 만들었고 대화는 연출이에요)\n\n#읽씹 #썸 #카톡답장 #연애고민 #연애코치",
       "audio": {
         "trending": true,
         "videoVolume": 25,
         "minSeconds": 19
       },
       "approved": true,
-      "note": "자동 생산 · app-reel",
+      "note": "자동 생산 · app-reel · 큰 화면 판",
       "approvedBy": "자동 허락 (SOCIAL_AUTO_APPROVE) 2026-12-12T15:48:07.847Z",
-      "early": 1
+      "early": 1,
+      "ai": true
     },
     {
       "id": "a-left-on-read-story",
@@ -2353,16 +2356,17 @@
         "marketing/social/r-cold-years/reel.mp4"
       ],
       "cover": "marketing/social/r-cold-years/cover.jpg",
-      "caption": "\"오늘 춥다\" 카톡, 연애 1개월 차 vs 2년 차\n\n처음엔 핫팩 들고 데리러 온다더니 2년 차엔 \"내복 입어\" ㅋㅋ 그래도 저녁 국밥으로 챙기는 게 찐 사랑 아닐까\n\n너희는 지금 어느 쪽에 가까워?\n\n답장 고민될 땐 앱스토어·구글플레이에서 「나만의 연애코치」\n\n#커플카톡 #장기연애 #겨울데이트 #커플 #연애",
+      "caption": "\"오늘 춥다\" 카톡, 연애 1개월 차 vs 2년 차\n\n처음엔 핫팩 들고 데리러 온다더니 2년 차엔 \"내복 입어\" ㅋㅋ 그래도 저녁 국밥으로 챙기는 게 찐 사랑 아닐까\n\n너희는 지금 어느 쪽에 가까워?\n\n답장 고민될 땐 앱스토어·구글플레이에서 「나만의 연애코치」\n\n(첫 장면은 AI로 만들었고 대화는 연출이에요)\n\n#커플카톡 #장기연애 #겨울데이트 #커플 #연애",
       "audio": {
         "trending": true,
         "videoVolume": 25,
-        "minSeconds": 18
+        "minSeconds": 17
       },
       "approved": true,
-      "note": "자동 생산 · chat-reel",
+      "note": "자동 생산 · chat-reel · 큰 화면 판",
       "approvedBy": "자동 허락 (SOCIAL_AUTO_APPROVE) 2026-12-19T06:25:08.463Z",
-      "until": "2027-02-15"
+      "until": "2027-02-15",
+      "ai": true
     },
     {
       "id": "r-cold-years-story",
@@ -2458,16 +2462,17 @@
         "marketing/social/r-plan-e-vs-i/reel.mp4"
       ],
       "cover": "marketing/social/r-plan-e-vs-i/cover.jpg",
-      "caption": "주말 약속 잡을 때 E 남친 vs I 여친 카톡\n\n친구 6명에 노래방까지 신난 E, 그 대신 일요일은 둘이 쉬자고 바로 예약하는 I ㅋㅋ 하루씩 나눠 맞추면 둘 다 행복하지\n\n너희 커플은 주말 약속 어떻게 나눠?\n\n답장 고민될 땐 앱스토어·구글플레이에서 「나만의 연애코치」\n\n#EI #커플카톡 #주말데이트 #커플 #연애",
+      "caption": "주말 약속 잡을 때 E 남친 vs I 여친 카톡\n\n친구 6명에 노래방까지 신난 E, 그 대신 일요일은 둘이 쉬자고 바로 예약하는 I ㅋㅋ 하루씩 나눠 맞추면 둘 다 행복하지\n\n너희 커플은 주말 약속 어떻게 나눠?\n\n답장 고민될 땐 앱스토어·구글플레이에서 「나만의 연애코치」\n\n(첫 장면은 AI로 만들었고 대화는 연출이에요)\n\n#EI #커플카톡 #주말데이트 #커플 #연애",
       "audio": {
         "trending": true,
         "videoVolume": 25,
-        "minSeconds": 18
+        "minSeconds": 16
       },
       "approved": true,
-      "note": "자동 생산 · chat-reel",
+      "note": "자동 생산 · chat-reel · 큰 화면 판",
       "approvedBy": "자동 허락 (SOCIAL_AUTO_APPROVE) 2026-12-19T06:26:09.808Z",
-      "early": 1
+      "early": 1,
+      "ai": true
     },
     {
       "id": "r-plan-e-vs-i-story",
@@ -2676,10 +2681,10 @@
       "cover": "marketing/social/q-xmas-morning/cover.jpg",
       "caption": "크리스마스 아침, 썸남한테 \"메리 크리스마스!! 오늘 뭐 해?\"가 왔어.\n\n오늘 안에 볼 건지 인사로 끝낼 건지, 이 답장 하나로 갈려.\n\n너라면 몇 번 보낼 것 같아?\n\n답장 고민될 땐 앱스토어·구글플레이에서 「나만의 연애코치」\n\n(첫 장면은 AI로 만들었고 대화는 연출이에요)\n\n#크리스마스 #썸 #썸남 #카톡답장 #밸런스게임",
       "audio": {
-        "id": "3420916118221490",
+        "id": "1307348543705122",
         "trending": true,
         "videoVolume": 25,
-        "minSeconds": 18
+        "minSeconds": 10
       },
       "poll": [
         "메리 크리스마스! 나 오늘 비었어",
@@ -2691,7 +2696,7 @@
       "until": "2026-12-25",
       "ai": true,
       "approved": false,
-      "note": "새 글 · pick-reel (얼굴 먼저)"
+      "note": "새 글 · pick-reel (얼굴 먼저) · 큰 화면 판"
     },
     {
       "id": "q-xmas-morning-story",
@@ -2758,12 +2763,12 @@
         "marketing/social/r-wrong-room-goal/reel.mp4"
       ],
       "cover": "marketing/social/r-wrong-room-goal/cover.jpg",
-      "caption": "새해 0시 4분, 단톡방에 보낼 걸 본인한테 보냈다.\n\n\"올해 목표 1번 지훈이한테 고백하기\"\n\n이미 읽었다면 \"잘못 보냈어\"로 덮는 것보다 한 줄 더 보내는 게 나을 때가 있어. (이야기는 지어낸 연출이야)\n\n너라면 덮는다, 인정한다?\n\n답장 고민될 땐 앱스토어·구글플레이에서 「나만의 연애코치」\n\n(첫 장면은 AI로 만들었고 대화는 연출이에요)\n\n#새해 #고백 #썸 #카톡실수 #연애",
+      "caption": "새해 0시 4분, 단톡방에 보낼 걸 지훈이한테 보냈다.\n\n\"올해 목표 1번 지훈이한테 고백하기\"\n\n이미 읽었다면 \"잘못 보냈어\"로 덮는 것보다 한 줄 더 보내는 게 나을 때가 있어.\n\n너라면 덮는다, 인정한다?\n\n답장 고민될 땐 앱스토어·구글플레이에서 「나만의 연애코치」\n\n(첫 장면은 AI로 만들었고 이야기와 대화는 지어낸 연출이에요)\n\n#새해 #고백 #썸 #카톡실수 #연애",
       "audio": {
         "id": "496312237581598",
         "trending": true,
         "videoVolume": 25,
-        "minSeconds": 18
+        "minSeconds": 17
       },
       "poll": [
         "잘못 보냈다고 덮는다",
@@ -2774,7 +2779,7 @@
       "ai": true,
       "early": 1,
       "approved": false,
-      "note": "새 글 · chat-reel (얼굴 먼저)"
+      "note": "새 글 · chat-reel (얼굴 먼저) · 큰 화면 판"
     },
     {
       "id": "r-wrong-room-goal-story",
@@ -2798,16 +2803,17 @@
         "marketing/social/r-gift-taste/reel.mp4"
       ],
       "cover": "marketing/social/r-gift-taste/cover.jpg",
-      "caption": "12월에 썸녀가 갑자기 \"갖고 싶은 거 있어?\" 물어보더니 목도리 색까지 확인했어. 그냥 궁금한 걸까, 선물 준비일까?\n\n취향을 구체적으로 좁혀 오고 \"기억해 둘게\"까지 했다면 크리스마스를 생각하고 있을 가능성이 커.\n\n너는 선물 줄 때 미리 떠보는 편이야?\n\n답장 고민될 땐 앱스토어·구글플레이에서 「나만의 연애코치」\n\n#크리스마스선물 #썸 #썸녀 #카톡해석 #연애고민",
+      "caption": "12월에 썸녀가 갑자기 \"갖고 싶은 거 있어?\" 물어보더니 목도리 색까지 확인했어. 그냥 궁금한 걸까, 선물 준비일까?\n\n취향을 구체적으로 좁혀 오고 \"기억해 둘게\"까지 했다면 크리스마스를 생각하고 있을 가능성이 커.\n\n너는 선물 줄 때 미리 떠보는 편이야?\n\n답장 고민될 땐 앱스토어·구글플레이에서 「나만의 연애코치」\n\n(첫 장면은 AI로 만들었고 대화는 연출이에요)\n\n#크리스마스선물 #썸 #썸녀 #카톡해석 #연애고민",
       "audio": {
         "id": "2205992909937604",
         "trending": true,
         "videoVolume": 25,
-        "minSeconds": 21
+        "minSeconds": 20
       },
       "until": "2026-12-24",
       "approved": false,
-      "note": "자동 생산 · chat-reel"
+      "note": "자동 생산 · chat-reel · 큰 화면 판",
+      "ai": true
     },
     {
       "id": "r-gift-taste-story",
@@ -2830,17 +2836,18 @@
         "marketing/social/a-xmas-day-after/reel.mp4"
       ],
       "cover": "marketing/social/a-xmas-day-after/cover.jpg",
-      "caption": "크리스마스에 썸남이랑 처음 데이트하고, 다음 날 아침에 \"너 덕분에 제일 좋았어\"가 왔어. 여기서 뭐라고 해야 다음 약속까지 이어질지 연애코치 앱한테 물어봤어\n\n앱 화면과 답장 3개는 실제 AI 결과 그대로고, 상대 반응은 AI가 예상한 거야.\n\n데이트 다음 날 연락은 누가 먼저 하는 편이야?\n\n답장 고민될 땐 앱스토어·구글플레이에서 「나만의 연애코치」\n\n#크리스마스 #크리스마스데이트 #썸 #카톡답장 #연애코치",
+      "caption": "크리스마스에 썸남이랑 처음 데이트하고, 다음 날 아침에 \"너 덕분에 제일 좋았어\"가 왔어. 여기서 뭐라고 해야 다음 약속까지 이어질지 연애코치 앱한테 물어봤어\n\n앱 화면과 답장 3개는 실제 AI 결과 그대로고, 상대 반응은 AI가 예상한 거야.\n\n데이트 다음 날 연락은 누가 먼저 하는 편이야?\n\n답장 고민될 땐 앱스토어·구글플레이에서 「나만의 연애코치」\n\n(첫 장면은 AI로 만들었고 대화는 연출이에요)\n\n#크리스마스 #크리스마스데이트 #썸 #카톡답장 #연애코치",
       "audio": {
         "id": "1307348543705122",
         "trending": true,
         "videoVolume": 25,
-        "minSeconds": 19
+        "minSeconds": 17
       },
       "from": "2026-12-25",
       "until": "2026-12-29",
       "approved": false,
-      "note": "자동 생산 · app-reel"
+      "note": "자동 생산 · app-reel · 큰 화면 판",
+      "ai": true
     },
     {
       "id": "a-xmas-day-after-story",
