@@ -1239,6 +1239,25 @@
       "url": "https://www.instagram.com/stories/my.lovecoach/4058472920436065924",
       "mediaId": "18117272042170242",
       "at": "2026-12-23T12:08:48.984Z"
+    },
+    {
+      "id": "r-gift-taste",
+      "channel": "instagram",
+      "url": "https://www.instagram.com/reel/DhUObj1BoyV/",
+      "mediaId": "18112141334369055",
+      "at": "2026-12-24T03:22:15.785Z",
+      "audio": {
+        "id": "2205992909937604",
+        "title": "Merry Christmas ahead (feat.Chundung)",
+        "artist": "IU"
+      }
+    },
+    {
+      "id": "r-gift-taste-story",
+      "channel": "instagram",
+      "url": "https://www.instagram.com/stories/my.lovecoach/4058932984580294095",
+      "mediaId": "18122622985807177",
+      "at": "2026-12-24T03:22:50.095Z"
     }
   ]
 }
