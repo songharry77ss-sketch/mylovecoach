@@ -1,13 +1,13 @@
 {
-  "at": "2026-12-23T06:47:56.876Z",
-  "scored": 77,
+  "at": "2026-12-24T06:56:19.159Z",
+  "scored": 79,
   "measuring": 5,
   "base": {
     "views": 127,
     "spread": 0
   },
   "kinds": {
-    "reel": 0.44,
+    "reel": 0.43,
     "carousel": -1.63,
     "image": -1.45
   },
@@ -15,7 +15,7 @@
     "chat-reel": {
       "n": 16,
       "mean": 0.59,
-      "score": 0.57,
+      "score": 0.56,
       "views": 151,
       "spread": 1.3
     },
@@ -27,10 +27,10 @@
       "spread": 0
     },
     "pick-reel": {
-      "n": 10,
-      "mean": 0.24,
-      "score": 0.29,
-      "views": 157,
+      "n": 11,
+      "mean": 0.23,
+      "score": 0.28,
+      "views": 156,
       "spread": 0
     },
     "list-carousel": {
@@ -48,10 +48,10 @@
       "spread": 0
     },
     "app-reel": {
-      "n": 6,
-      "mean": 0.1,
-      "score": 0.21,
-      "views": 125,
+      "n": 7,
+      "mean": 0.08,
+      "score": 0.18,
+      "views": 124,
       "spread": 0.2
     },
     "old-reel": {
@@ -78,7 +78,7 @@
     "real-reel": {
       "n": 1,
       "mean": 3.7,
-      "score": 1.26,
+      "score": 1.25,
       "views": 607,
       "spread": 4.1
     },
@@ -98,9 +98,9 @@
       "spread": 0.5
     },
     "연락 텀·읽씹": {
-      "n": 14,
-      "score": 0.07,
-      "views": 139,
+      "n": 15,
+      "score": 0.06,
+      "views": 138,
       "spread": 0.3
     },
     "꼴: 받은 카톡": {
@@ -116,10 +116,10 @@
       "spread": 0.5
     },
     "시즌": {
-      "n": 11,
-      "score": 0.03,
-      "views": 116,
-      "spread": 1.3
+      "n": 12,
+      "score": 0.04,
+      "views": 118,
+      "spread": 1.2
     },
     "재회·전 애인": {
       "n": 5,
@@ -128,10 +128,10 @@
       "spread": 0
     },
     "약속·데이트": {
-      "n": 9,
+      "n": 10,
       "score": 0.15,
-      "views": 122,
-      "spread": 1.5
+      "views": 124,
+      "spread": 1.3
     },
     "애착유형": {
       "n": 1,
@@ -146,10 +146,10 @@
       "spread": 0.6
     },
     "커플": {
-      "n": 10,
-      "score": 0.34,
-      "views": 153,
-      "spread": 0.5
+      "n": 12,
+      "score": 0.3,
+      "views": 150,
+      "spread": 0.4
     }
   },
   "best": [
@@ -211,10 +211,17 @@
       "score": -2.5
     }
   ],
+  "resting": [
+    "pick-carousel",
+    "list-carousel",
+    "kkti-pair",
+    "old-carousel",
+    "old-image"
+  ],
   "week": [
     "chat-reel",
-    "pick-carousel",
     "pick-reel",
+    "chat-reel",
     "app-reel",
     "chat-reel",
     "pick-reel",
