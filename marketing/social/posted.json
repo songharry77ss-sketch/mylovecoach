@@ -1296,6 +1296,25 @@
       "url": "https://www.instagram.com/stories/my.lovecoach/4059663511183516490",
       "mediaId": "18457115650124827",
       "at": "2026-12-25T03:34:17.002Z"
+    },
+    {
+      "id": "r-ex-xmas-night",
+      "channel": "instagram",
+      "url": "https://www.instagram.com/reel/DhXvervNHdx/",
+      "mediaId": "17891618142691862",
+      "at": "2026-12-25T12:08:43.667Z",
+      "audio": {
+        "id": "2058998797514397",
+        "title": "Last Christmas",
+        "artist": "Wham!"
+      }
+    },
+    {
+      "id": "r-ex-xmas-night-story",
+      "channel": "instagram",
+      "url": "https://www.instagram.com/stories/my.lovecoach/4059922891511538701",
+      "mediaId": "18083907104777318",
+      "at": "2026-12-25T12:09:37.177Z"
     }
   ]
 }
