@@ -1,0 +1,82 @@
+{
+  "at": "2026-12-26T07:26:53.978Z",
+  "note": "운영 코치 서버(/api/coach)가 돌려준 실제 결과 — app-reel 녹화에 넣음",
+  "request": {
+    "crush": {
+      "name": "유진",
+      "gender": "female",
+      "relationship": "dating",
+      "style": [],
+      "notes": "",
+      "heat": 0
+    },
+    "user": {
+      "name": "",
+      "gender": "male",
+      "style": []
+    },
+    "tone": "natural",
+    "emoji": "on",
+    "toneChosen": false,
+    "emojiChosen": false,
+    "text": "유진: 벌써 올해 다 갔다\n유진: 근데 올해 나 때문에 서운했던 적 있어?\n유진: 솔직하게 말해 줘도 돼",
+    "history": [],
+    "today": "12/26(토)"
+  },
+  "analysis": {
+    "lastTurn": {
+      "who": "them",
+      "quote": "솔직하게 말해 줘도 돼",
+      "waiting": ""
+    },
+    "readable": true,
+    "signals": [
+      {
+        "kind": "good",
+        "quote": "솔직하게 말해 줘도 돼",
+        "why": "서로의 마음을 짚어보고 관계를 발전시키려는 노력",
+        "weight": 2
+      }
+    ],
+    "refusal": false,
+    "callName": null,
+    "speechLevel": "casual",
+    "summary": "연말을 맞아 솔직한 마음을 묻는 따뜻한 질문이에요. 서운함을 억지로 찾아내기보다 좋았던 마음과 애정을 우선해서 표현해 보세요.",
+    "temperature": "warm",
+    "interestScore": 60,
+    "heatDelta": 5,
+    "insights": [
+      "연말을 맞아 지나온 시간들을 돌아보며 마음을 확인하고 싶어 하는 질문이에요.",
+      "진짜 갈등이 있다기보다 더 깊은 관계로 발전하고 싶은 마음이 담겨 있어요."
+    ],
+    "replies": [
+      {
+        "tone": "natural",
+        "text": "글쎄, 서운한 것보다 너랑 함께해서 좋았던 게 훨씬 먼저 떠오르는데 ㅋㅋ 굳이 꼽자면 바빠서 더 자주 못 본 거 정도?",
+        "why": "부담 없이 애정을 표현하며 자연스럽게 대화를 이어줘요",
+        "expectedReaction": "에이 뭐야ㅋㅋ 나도 더 자주 보고 싶었어",
+        "successRate": 90
+      },
+      {
+        "tone": "witty",
+        "text": "음... 맛있는 거 먹으러 갈 때 내 생각 조금만 더 안 해준 거? 그거 말고는 진짜 하나도 없어 ㅋㅋ",
+        "why": "귀여운 농담으로 대화 분위기를 한층 가볍고 달달하게 만들어줘요",
+        "expectedReaction": "치ㅋㅋ 다음엔 맛있는 거 내가 다 사줄게",
+        "successRate": 85
+      },
+      {
+        "tone": "sincere",
+        "text": "솔직히 서운했던 건 진짜 없고, 오히려 올 한 해 나 많이 챙겨주고 옆에 있어줘서 고마운 마음이 훨씬 커.",
+        "why": "질문에 대한 솔직하고 따뜻한 고백으로 상대에게 큰 감동을 줘요",
+        "expectedReaction": "고마워... 나도 올 한 해 너 덕분에 정말 행복했어",
+        "successRate": 88
+      }
+    ],
+    "nextStep": "진지한 트집보다는 좋았던 마음을 바탕으로 따뜻하게 답을 건네세요.",
+    "warnings": [],
+    "memory": [
+      "유진이가 연말을 맞아 나 때문에 서운했던 적이 있는지 먼저 물어봄"
+    ],
+    "memoryDrop": []
+  }
+}

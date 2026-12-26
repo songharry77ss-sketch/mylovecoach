@@ -2873,6 +2873,341 @@
       "after": "a-xmas-day-after",
       "note": "자동 생산 · app-reel 스토리",
       "approvedBy": "songharry77ss-sketch 2026-12-23T09:00:43.946Z"
+    },
+    {
+      "id": "q-sunrise-date",
+      "at": "2026-12-29 12:30",
+      "channel": "instagram",
+      "kind": "reel",
+      "media": [
+        "marketing/social/q-sunrise-date/reel.mp4"
+      ],
+      "cover": "marketing/social/q-sunrise-date/cover.jpg",
+      "caption": "썸녀가 \"1월 1일에 해돋이 보러 갈래? 새벽 5시 ㅋㅋ\"라고 보냈다면 몇 번으로 답할래?\n\n새해 첫날 첫 약속을 너랑 잡겠다는 건데, 답장에 설렘을 얼마나 실을지가 문제야.\n\n너라면 몇 번 보낼 것 같아?\n\n답장 고민될 땐 앱스토어·구글플레이에서 「나만의 연애코치」\n\n(첫 장면은 AI로 만들었고 대화는 연출이에요)\n\n#새해 #해돋이 #썸 #썸녀 #밸런스게임",
+      "audio": {
+        "trending": true,
+        "videoVolume": 25,
+        "minSeconds": 10
+      },
+      "from": "2026-12-28",
+      "until": "2026-12-30",
+      "poll": [
+        "콜 내가 데리러 갈게",
+        "안 자고 바로 갈까?",
+        "해 지는 거 보면 안 돼? ㅋㅋ",
+        "둘이서만?"
+      ],
+      "approved": true,
+      "note": "자동 생산 · pick-reel",
+      "ai": true,
+      "approvedBy": "자동 허락 (SOCIAL_AUTO_APPROVE) 2026-12-26T07:22:23.597Z"
+    },
+    {
+      "id": "q-sunrise-date-story",
+      "at": "2026-12-29 12:31",
+      "channel": "instagram",
+      "kind": "story",
+      "media": [
+        "marketing/social/q-sunrise-date/reel.mp4"
+      ],
+      "ai": true,
+      "approved": true,
+      "approvedBy": "자동 허락 (SOCIAL_AUTO_APPROVE) 2026-12-26T07:22:23.597Z",
+      "after": "q-sunrise-date",
+      "note": "자동 생산 · pick-reel 스토리"
+    },
+    {
+      "id": "a-year-end-party",
+      "at": "2026-12-30 12:30",
+      "channel": "instagram",
+      "kind": "reel",
+      "media": [
+        "marketing/social/a-year-end-party/reel.mp4"
+      ],
+      "cover": "marketing/social/a-year-end-party/cover.jpg",
+      "caption": "연말 모임 끝나고 옆자리였던 사람한테 따로 카톡이 왔어. 그냥 예의인지 관심인지 헷갈려서 연애코치 앱한테 물어봤어\n\n앱 화면과 답장 3개는 실제 AI 결과 그대로고, 상대 반응은 AI가 예상한 거야.\n\n모임 끝나고 따로 오는 연락, 넌 어떻게 받아들여?\n\n답장 고민될 땐 앱스토어·구글플레이에서 「나만의 연애코치」\n\n(첫 장면은 AI로 만들었고 대화는 연출이에요)\n\n#연말모임 #송년회 #썸 #카톡답장 #연애코치",
+      "audio": {
+        "trending": true,
+        "videoVolume": 25,
+        "minSeconds": 17
+      },
+      "until": "2026-12-30",
+      "approved": true,
+      "note": "자동 생산 · app-reel",
+      "ai": true,
+      "approvedBy": "자동 허락 (SOCIAL_AUTO_APPROVE) 2026-12-26T07:24:26.650Z"
+    },
+    {
+      "id": "a-year-end-party-story",
+      "at": "2026-12-30 12:31",
+      "channel": "instagram",
+      "kind": "story",
+      "media": [
+        "marketing/social/a-year-end-party/reel.mp4"
+      ],
+      "ai": true,
+      "approved": true,
+      "approvedBy": "자동 허락 (SOCIAL_AUTO_APPROVE) 2026-12-26T07:24:26.650Z",
+      "after": "a-year-end-party",
+      "note": "자동 생산 · app-reel 스토리"
+    },
+    {
+      "id": "r-year-end-thanks",
+      "at": "2026-12-31 12:30",
+      "channel": "instagram",
+      "kind": "reel",
+      "media": [
+        "marketing/social/r-year-end-thanks/reel.mp4"
+      ],
+      "cover": "marketing/social/r-year-end-thanks/cover.jpg",
+      "caption": "12월 31일 밤, 썸남이 먼저 \"올해 너 알게 돼서 좋았어\"라고 보냈다면\n\n단체 인사가 아니라 나한테만 온 연말 카톡은 마음이 꽤 열려 있다는 뜻이야. 다만 \"자주 보자\"는 날짜가 붙어야 진짜 약속이 돼.\n\n너는 연말에 먼저 연락하는 편이야?\n\n답장 고민될 땐 앱스토어·구글플레이에서 「나만의 연애코치」\n\n(첫 장면은 AI로 만들었고 대화는 연출이에요)\n\n#연말 #썸 #썸남 #카톡해석 #연애고민",
+      "audio": {
+        "trending": true,
+        "videoVolume": 25,
+        "minSeconds": 16
+      },
+      "from": "2026-12-31",
+      "until": "2026-12-31",
+      "approved": true,
+      "note": "자동 생산 · chat-reel",
+      "ai": true,
+      "approvedBy": "자동 허락 (SOCIAL_AUTO_APPROVE) 2026-12-26T07:24:52.661Z"
+    },
+    {
+      "id": "r-year-end-thanks-story",
+      "at": "2026-12-31 12:31",
+      "channel": "instagram",
+      "kind": "story",
+      "media": [
+        "marketing/social/r-year-end-thanks/reel.mp4"
+      ],
+      "ai": true,
+      "approved": true,
+      "approvedBy": "자동 허락 (SOCIAL_AUTO_APPROVE) 2026-12-26T07:24:52.661Z",
+      "after": "r-year-end-thanks",
+      "note": "자동 생산 · chat-reel 스토리"
+    },
+    {
+      "id": "a-countdown-call",
+      "at": "2026-12-31 21:00",
+      "channel": "instagram",
+      "kind": "reel",
+      "media": [
+        "marketing/social/a-countdown-call/reel.mp4"
+      ],
+      "cover": "marketing/social/a-countdown-call/cover.jpg",
+      "caption": "12월 31일 밤, 썸남이 \"이따 12시 되면 전화해도 돼?\"라고 물어봤어. 설레는데 티를 얼마나 내야 할지 몰라서 연애코치 앱한테 물어봤어\n\n앱 화면과 답장 3개는 실제 AI 결과 그대로고, 상대 반응은 AI가 예상한 거야.\n\n너는 새해 0시에 누구랑 통화하고 싶어?\n\n답장 고민될 땐 앱스토어·구글플레이에서 「나만의 연애코치」\n\n(첫 장면은 AI로 만들었고 대화는 연출이에요)\n\n#연말 #새해 #썸 #썸남 #연애코치",
+      "audio": {
+        "trending": true,
+        "videoVolume": 25,
+        "minSeconds": 18
+      },
+      "from": "2026-12-31",
+      "until": "2026-12-31",
+      "approved": true,
+      "note": "자동 생산 · app-reel",
+      "ai": true,
+      "approvedBy": "자동 허락 (SOCIAL_AUTO_APPROVE) 2026-12-26T07:25:56.281Z"
+    },
+    {
+      "id": "a-countdown-call-story",
+      "at": "2026-12-31 21:01",
+      "channel": "instagram",
+      "kind": "story",
+      "media": [
+        "marketing/social/a-countdown-call/reel.mp4"
+      ],
+      "ai": true,
+      "approved": true,
+      "approvedBy": "자동 허락 (SOCIAL_AUTO_APPROVE) 2026-12-26T07:25:56.281Z",
+      "after": "a-countdown-call",
+      "note": "자동 생산 · app-reel 스토리"
+    },
+    {
+      "id": "r-newyear-years",
+      "at": "2027-01-01 12:30",
+      "channel": "instagram",
+      "kind": "reel",
+      "media": [
+        "marketing/social/r-newyear-years/reel.mp4"
+      ],
+      "cover": "marketing/social/r-newyear-years/cover.jpg",
+      "caption": "새해 0시 카톡, 연애 100일 차 vs 3년 차\n\n처음엔 카운트다운까지 같이 했는데 3년 차엔 \"ㅎㅇㅎ\" 세 글자 ㅋㅋ 그래도 새해 첫 카톡 상대가 여전히 서로라는 게 포인트야\n\n너희는 새해 첫 카톡 누가 먼저 보내?\n\n답장 고민될 땐 앱스토어·구글플레이에서 「나만의 연애코치」\n\n(첫 장면은 AI로 만들었고 대화는 연출이에요)\n\n#새해 #커플카톡 #장기연애 #커플 #연애",
+      "audio": {
+        "trending": true,
+        "videoVolume": 25,
+        "minSeconds": 18
+      },
+      "from": "2026-12-28",
+      "until": "2027-01-02",
+      "approved": true,
+      "note": "자동 생산 · chat-reel",
+      "ai": true,
+      "approvedBy": "자동 허락 (SOCIAL_AUTO_APPROVE) 2026-12-26T07:26:22.804Z"
+    },
+    {
+      "id": "r-newyear-years-story",
+      "at": "2027-01-01 12:31",
+      "channel": "instagram",
+      "kind": "story",
+      "media": [
+        "marketing/social/r-newyear-years/reel.mp4"
+      ],
+      "ai": true,
+      "approved": true,
+      "approvedBy": "자동 허락 (SOCIAL_AUTO_APPROVE) 2026-12-26T07:26:22.804Z",
+      "after": "r-newyear-years",
+      "note": "자동 생산 · chat-reel 스토리"
+    },
+    {
+      "id": "q-happy-new-year",
+      "at": "2027-01-02 12:30",
+      "channel": "instagram",
+      "kind": "reel",
+      "media": [
+        "marketing/social/q-happy-new-year/reel.mp4"
+      ],
+      "cover": "marketing/social/q-happy-new-year/cover.jpg",
+      "caption": "새해 0시 2분, 썸남한테 \"새해 복 많이 받아!! 올해도 자주 보자 ㅎㅎ\"가 왔다면 몇 번으로 답할래?\n\n\"자주 보자\"를 바로 약속으로 이을지, 인사만 하고 넘길지에 따라 올해 첫 만남이 정해져\n\n너라면 몇 번 보낼 것 같아?\n\n답장 고민될 땐 앱스토어·구글플레이에서 「나만의 연애코치」\n\n(첫 장면은 AI로 만들었고 대화는 연출이에요)\n\n#새해 #썸 #썸남 #카톡답장 #밸런스게임",
+      "audio": {
+        "trending": true,
+        "videoVolume": 25,
+        "minSeconds": 10
+      },
+      "from": "2026-12-30",
+      "until": "2027-01-03",
+      "poll": [
+        "너도!! 그럼 첫 만남은 언제?",
+        "새해 복 많이 받아 ㅎㅎ",
+        "0시 땡 하자마자 보낸 거야?",
+        "(아침에) 이제 봤어 너도!"
+      ],
+      "approved": true,
+      "note": "자동 생산 · pick-reel",
+      "ai": true,
+      "approvedBy": "자동 허락 (SOCIAL_AUTO_APPROVE) 2026-12-26T07:26:40.492Z"
+    },
+    {
+      "id": "q-happy-new-year-story",
+      "at": "2027-01-02 12:31",
+      "channel": "instagram",
+      "kind": "story",
+      "media": [
+        "marketing/social/q-happy-new-year/reel.mp4"
+      ],
+      "ai": true,
+      "approved": true,
+      "approvedBy": "자동 허락 (SOCIAL_AUTO_APPROVE) 2026-12-26T07:26:40.492Z",
+      "after": "q-happy-new-year",
+      "note": "자동 생산 · pick-reel 스토리"
+    },
+    {
+      "id": "a-year-review",
+      "at": "2027-01-02 21:00",
+      "channel": "instagram",
+      "kind": "reel",
+      "media": [
+        "marketing/social/a-year-review/reel.mp4"
+      ],
+      "cover": "marketing/social/a-year-review/cover.jpg",
+      "caption": "연말에 여친이 \"올해 나 때문에 서운했던 적 있어? 솔직하게 말해 줘도 돼\"라고 물어봤어. 다 괜찮았다고 할지 하나는 말할지 몰라서 연애코치 앱한테 물어봤어\n\n앱 화면과 답장 3개는 실제 AI 결과 그대로고, 상대 반응은 AI가 예상한 거야.\n\n너는 이런 질문 받으면 솔직하게 말하는 편이야?\n\n답장 고민될 땐 앱스토어·구글플레이에서 「나만의 연애코치」\n\n(첫 장면은 AI로 만들었고 대화는 연출이에요)\n\n#연말 #커플 #커플카톡 #연애고민 #연애코치",
+      "audio": {
+        "trending": true,
+        "videoVolume": 25,
+        "minSeconds": 18
+      },
+      "from": "2026-12-26",
+      "until": "2027-01-05",
+      "approved": true,
+      "note": "자동 생산 · app-reel",
+      "ai": true,
+      "approvedBy": "자동 허락 (SOCIAL_AUTO_APPROVE) 2026-12-26T07:27:49.328Z"
+    },
+    {
+      "id": "a-year-review-story",
+      "at": "2027-01-02 21:01",
+      "channel": "instagram",
+      "kind": "story",
+      "media": [
+        "marketing/social/a-year-review/reel.mp4"
+      ],
+      "ai": true,
+      "approved": true,
+      "approvedBy": "자동 허락 (SOCIAL_AUTO_APPROVE) 2026-12-26T07:27:49.328Z",
+      "after": "a-year-review",
+      "note": "자동 생산 · app-reel 스토리"
+    },
+    {
+      "id": "a-couple-never-mind",
+      "at": "2027-01-03 12:30",
+      "channel": "instagram",
+      "kind": "reel",
+      "media": [
+        "marketing/social/a-couple-never-mind/reel.mp4"
+      ],
+      "cover": "marketing/social/a-couple-never-mind/cover.jpg",
+      "caption": "친구들이랑 늦게까지 놀다가 미안하다고 했더니 여친한테 \"응\" \"아니야 됐어\"가 왔어. 이럴 때 뭐라고 해야 할지 몰라서 연애코치 앱한테 물어봤어\n\n앱 화면과 답장 3개는 실제 AI 결과 그대로고, 상대 반응은 AI가 예상한 거야.\n\n너는 애인한테 \"됐어\" 들으면 어떻게 풀어?\n\n답장 고민될 땐 앱스토어·구글플레이에서 「나만의 연애코치」\n\n(첫 장면은 AI로 만들었고 대화는 연출이에요)\n\n#커플카톡 #서운함 #커플싸움 #연애코치 #커플",
+      "audio": {
+        "trending": true,
+        "videoVolume": 25,
+        "minSeconds": 18
+      },
+      "approved": true,
+      "note": "자동 생산 · app-reel",
+      "ai": true,
+      "approvedBy": "자동 허락 (SOCIAL_AUTO_APPROVE) 2026-12-26T07:28:56.419Z"
+    },
+    {
+      "id": "a-couple-never-mind-story",
+      "at": "2027-01-03 12:31",
+      "channel": "instagram",
+      "kind": "story",
+      "media": [
+        "marketing/social/a-couple-never-mind/reel.mp4"
+      ],
+      "ai": true,
+      "approved": true,
+      "approvedBy": "자동 허락 (SOCIAL_AUTO_APPROVE) 2026-12-26T07:28:56.419Z",
+      "after": "a-couple-never-mind",
+      "note": "자동 생산 · app-reel 스토리"
+    },
+    {
+      "id": "r-confess-one-year",
+      "at": "2027-01-03 21:00",
+      "channel": "instagram",
+      "kind": "reel",
+      "media": [
+        "marketing/social/r-confess-one-year/reel.mp4"
+      ],
+      "cover": "marketing/social/r-confess-one-year/cover.jpg",
+      "caption": "고백한 날 밤 \"잘 자\" vs 1년 뒤 \"자\"\n\n한 글자로 줄어도 이불은 챙겨 주는 게 1년 차 ㅋㅋ\n\n너희는 지금 어느 쪽에 가까워?\n\n답장 고민될 땐 앱스토어·구글플레이에서 「나만의 연애코치」\n\n(첫 장면은 AI로 만들었고 대화는 연출이에요)\n\n#커플카톡 #연애초기 #장기연애 #커플 #연애",
+      "audio": {
+        "trending": true,
+        "videoVolume": 25,
+        "minSeconds": 17
+      },
+      "poll": [
+        "고백한 날 쪽",
+        "1년 뒤 쪽"
+      ],
+      "approved": true,
+      "note": "자동 생산 · chat-reel",
+      "ai": true,
+      "approvedBy": "자동 허락 (SOCIAL_AUTO_APPROVE) 2026-12-26T07:29:22.103Z"
+    },
+    {
+      "id": "r-confess-one-year-story",
+      "at": "2027-01-03 21:01",
+      "channel": "instagram",
+      "kind": "story",
+      "media": [
+        "marketing/social/r-confess-one-year/reel.mp4"
+      ],
+      "ai": true,
+      "approved": true,
+      "approvedBy": "자동 허락 (SOCIAL_AUTO_APPROVE) 2026-12-26T07:29:22.103Z",
+      "after": "r-confess-one-year",
+      "note": "자동 생산 · chat-reel 스토리"
     }
   ],
   "dropped": [

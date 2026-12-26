@@ -1,0 +1,90 @@
+{
+  "at": "2026-12-26T07:28:02.828Z",
+  "note": "운영 코치 서버(/api/coach)가 돌려준 실제 결과 — app-reel 녹화에 넣음",
+  "request": {
+    "crush": {
+      "name": "서윤",
+      "gender": "female",
+      "relationship": "dating",
+      "style": [],
+      "notes": "",
+      "heat": 0
+    },
+    "user": {
+      "name": "",
+      "gender": "male",
+      "style": []
+    },
+    "tone": "natural",
+    "emoji": "on",
+    "toneChosen": false,
+    "emojiChosen": false,
+    "text": "여친이 서운한 것 같아\n나: 미안 오늘 친구들이랑 늦게까지 있었어\n서윤: 응\n서윤: 아니야 됐어",
+    "history": [],
+    "today": "12/26(토)"
+  },
+  "analysis": {
+    "lastTurn": {
+      "who": "them",
+      "quote": "아니야 됐어",
+      "waiting": ""
+    },
+    "readable": true,
+    "signals": [
+      {
+        "kind": "bad",
+        "quote": "아니야 됐어",
+        "why": "괜찮지 않지만 서운해서 마음을 닫는 표현",
+        "weight": 2
+      },
+      {
+        "kind": "bad",
+        "quote": "응",
+        "why": "평소보다 차가워진 단답 반응",
+        "weight": 1
+      }
+    ],
+    "refusal": false,
+    "callName": null,
+    "speechLevel": "casual",
+    "summary": "「아니야 됐어」는 진짜 괜찮다는 게 아니라 서운하다는 뜻이에요. 상황을 변명하기보다 서윤이 기분을 먼저 챙겨주며 미안한 마음을 전해보세요.",
+    "temperature": "cold",
+    "interestScore": 35,
+    "heatDelta": -8,
+    "insights": [
+      "서윤이는 늦게까지 연락이 잘 안 되어 서운함이 쌓인 상태예요.",
+      "변명보다는 서윤이의 기분을 먼저 알아주고 마음을 달래주는 게 필요해요."
+    ],
+    "replies": [
+      {
+        "tone": "natural",
+        "text": "서윤아 괜찮긴 뭐가 괜찮아, 내가 늦게 연락해서 서운했지. 진짜 미안해.",
+        "why": "서운한 마음을 정확히 읽어주고 먼저 미안함을 표하는 진솔한 답장",
+        "expectedReaction": "알면 됐어... 다음부터 그러지 마",
+        "successRate": 85
+      },
+      {
+        "tone": "sincere",
+        "text": "신경 못 써서 너무 미안해. 서윤이 마음 풀릴 때까지 계속 사과할게. 지금 잠깐 전화 가능해?",
+        "why": "솔직하게 잘못을 인정하고 전화를 통해 빠르게 기분을 풀어주려는 답장",
+        "expectedReaction": "지금 전화할 기분 아니야...",
+        "successRate": 75
+      },
+      {
+        "tone": "flirty",
+        "text": "안 괜찮은 거 다 알아. 내가 다 잘못했으니까 지금 서윤이 보러 가도 돼?",
+        "why": "서운함을 애교 있게 받아주며 직접 만나서 풀어주려는 적극적인 답장",
+        "expectedReaction": "진짜 올 거야? 오지도 못하면서...",
+        "successRate": 80
+      }
+    ],
+    "nextStep": "답장을 보낸 뒤 바로 전화를 걸어 목소리로 마음을 풀어주는 것도 좋은 방법이에요.",
+    "warnings": [
+      "'진짜 괜찮은 줄 알고' 그냥 넘어가거나 변명하면 서운함이 더 심해질 수 있어요."
+    ],
+    "memory": [
+      "12/26(토) 친구들과 늦게까지 놀아 서윤이가 서운해함."
+    ],
+    "memoryDrop": []
+  }
+}

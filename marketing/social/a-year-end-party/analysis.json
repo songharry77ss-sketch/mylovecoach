@@ -1,0 +1,88 @@
+{
+  "at": "2026-12-26T07:22:36.280Z",
+  "note": "운영 코치 서버(/api/coach)가 돌려준 실제 결과 — app-reel 녹화에 넣음",
+  "request": {
+    "crush": {
+      "name": "현우",
+      "gender": "male",
+      "relationship": "crush",
+      "style": [],
+      "notes": "",
+      "heat": 0
+    },
+    "user": {
+      "name": "",
+      "gender": "female",
+      "style": []
+    },
+    "tone": "natural",
+    "emoji": "on",
+    "toneChosen": false,
+    "emojiChosen": false,
+    "text": "연말 모임에서 옆자리였던 사람한테 따로 연락 왔어\n현우: 아까 잘 들어갔어?\n현우: 옆자리라 얘기 많이 해서 좋았어 ㅎㅎ",
+    "history": [],
+    "today": "12/26(토)"
+  },
+  "analysis": {
+    "lastTurn": {
+      "who": "them",
+      "quote": "옆자리라 얘기 많이 해서 좋았어 ㅎㅎ",
+      "waiting": ""
+    },
+    "readable": true,
+    "signals": [
+      {
+        "kind": "good",
+        "quote": "아까 잘 들어갔어?",
+        "why": "모임이 끝나자마자 먼저 안부를 물음",
+        "weight": 2
+      },
+      {
+        "kind": "good",
+        "quote": "얘기 많이 해서 좋았어",
+        "why": "함께 보낸 시간에 대한 긍정적 호감 표현",
+        "weight": 2
+      }
+    ],
+    "refusal": false,
+    "callName": null,
+    "speechLevel": "unknown",
+    "summary": "모임 직후 상대가 먼저 선톡으로 좋았다고 표현한 건 아주 좋은 호감 신호예요! 기분 좋게 호응해 대화를 이어가 보세요.",
+    "temperature": "warm",
+    "interestScore": 69,
+    "heatDelta": 12,
+    "insights": [
+      "모임 직후 먼저 온 안부 톡과 호감 표현은 아주 긍정적인 신호예요.",
+      "상대의 호의적인 말에 기분 좋게 호응하며 대화를 자연스럽게 이어가세요."
+    ],
+    "replies": [
+      {
+        "tone": "natural",
+        "text": "응 잘 들어왔어! 나도 오늘 너랑 얘기해서 시간 가는 줄 몰랐네 ㅎㅎ",
+        "why": "상대의 말에 맞장구치며 자연스럽게 호감을 받아주는 답장",
+        "expectedReaction": "ㅋㅋㅋ 맞아 오늘 진짜 시간 금방 가더라!",
+        "successRate": 90
+      },
+      {
+        "tone": "witty",
+        "text": "무사 도착! 오늘 우리 옆자리 배치해 준 사람한테 상 줘야겠어 ㅋㅋ 나도 너무 재밌었어!",
+        "why": "옆자리에 앉게 된 상황을 위트 있게 언급하며 긍정적 에너지 전달",
+        "expectedReaction": "ㅋㅋ 인정! 다음에도 옆자리 앉아야겠네",
+        "successRate": 85
+      },
+      {
+        "tone": "sincere",
+        "text": "웅 덕분에 잘 들어왔어! 너도 잘 갔지? 오늘 얘기 더 하고 싶었는데 살짝 아쉬웠다 ㅎㅎ",
+        "why": "은근한 아쉬움을 내비쳐 다음 만남의 여지를 자연스럽게 남김",
+        "expectedReaction": "나도 아쉬웠어! 조만간 또 맛있는 거 먹자",
+        "successRate": 88
+      }
+    ],
+    "nextStep": "답장을 보낸 뒤 모임에서 나눴던 공통 관심사 이야기를 자연스럽게 꺼내보세요.",
+    "warnings": [],
+    "memory": [
+      "12/26(토) 연말 모임 후 현우가 먼저 안부 톡을 보내며 함께해서 좋았다고 표현함."
+    ],
+    "memoryDrop": []
+  }
+}

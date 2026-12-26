@@ -1,0 +1,82 @@
+{
+  "at": "2026-12-26T07:25:03.945Z",
+  "note": "운영 코치 서버(/api/coach)가 돌려준 실제 결과 — app-reel 녹화에 넣음",
+  "request": {
+    "crush": {
+      "name": "태오",
+      "gender": "male",
+      "relationship": "talking",
+      "style": [],
+      "notes": "",
+      "heat": 0
+    },
+    "user": {
+      "name": "",
+      "gender": "female",
+      "style": []
+    },
+    "tone": "natural",
+    "emoji": "on",
+    "toneChosen": false,
+    "emojiChosen": false,
+    "text": "나: 오늘 올해 마지막 날이다 ㅎㅎ\n태오: 그니까 진짜 빨리 갔다\n태오: 이따 12시 되면 전화해도 돼?",
+    "history": [],
+    "today": "12/26(토)"
+  },
+  "analysis": {
+    "lastTurn": {
+      "who": "them",
+      "quote": "이따 12시 되면 전화해도 돼?",
+      "waiting": "방금"
+    },
+    "readable": true,
+    "signals": [
+      {
+        "kind": "good",
+        "quote": "전화해도 돼?",
+        "why": "새해 맞이 순간을 함께하고 싶어 함",
+        "weight": 3
+      }
+    ],
+    "refusal": false,
+    "callName": null,
+    "speechLevel": "casual",
+    "summary": "새해 정각에 전화하자는 건 상대의 확실한 호감 표시예요! 기쁘고 자연스럽게 수락해 보세요.",
+    "temperature": "warm",
+    "interestScore": 65,
+    "heatDelta": 15,
+    "insights": [
+      "12시 정각 전화 제안은 상대가 당신을 특별하게 생각한다는 확실한 호감 신호예요.",
+      "기분 좋게 승낙해 주면 연말연시 분위기 속에서 관계가 훨씬 가까워질 거예요."
+    ],
+    "replies": [
+      {
+        "tone": "natural",
+        "text": "당연하지! 나야 완전 좋아 ㅎㅎ 12시 딱 기다리고 있을게",
+        "why": "부담 없이 긍정적이고 설레는 마음 전하기",
+        "expectedReaction": "웅 미리 알람 맞춰둬야겠다 ㅎㅎ",
+        "successRate": 95
+      },
+      {
+        "tone": "flirty",
+        "text": "응 좋아! 새해 첫 목소리는 태오 너겠네 ㅎㅎ",
+        "why": "새해 첫 통화라는 의미를 짚어 은근한 설렘 주기",
+        "expectedReaction": "그러네! 내가 제일 먼저 걸게",
+        "successRate": 92
+      },
+      {
+        "tone": "witty",
+        "text": "당연하지! 11시 59분부터 전화기 들고 대기 타고 있을게 ㅋㅋ",
+        "why": "위트 있고 기분 좋게 수락하기",
+        "expectedReaction": "ㅋㅋㅋㅋ 귀엽네 꼭 받아라!",
+        "successRate": 88
+      }
+    ],
+    "nextStep": "흔쾌히 수락하고 12시 정각에 전화받기 편한 곳에 미리 있기",
+    "warnings": [],
+    "memory": [
+      "태오가 연말 밤 12시 정각에 전화하자고 먼저 제안함."
+    ],
+    "memoryDrop": []
+  }
+}
