@@ -1334,6 +1334,25 @@
       "url": "https://www.instagram.com/stories/my.lovecoach/4060388353991123184",
       "mediaId": "18146297713626707",
       "at": "2026-12-26T03:34:20.559Z"
+    },
+    {
+      "id": "q-ex-story-reply",
+      "channel": "instagram",
+      "url": "https://www.instagram.com/reel/DhaUQC9tWeW/",
+      "mediaId": "18116626115183210",
+      "at": "2026-12-26T12:08:31.038Z",
+      "audio": {
+        "id": "1099701293997638",
+        "title": "Winterwonderland",
+        "artist": "German Brass"
+      }
+    },
+    {
+      "id": "q-ex-story-reply-story",
+      "channel": "instagram",
+      "url": "https://www.instagram.com/stories/my.lovecoach/4060647413344481112",
+      "mediaId": "18039738113884684",
+      "at": "2026-12-26T12:09:04.532Z"
     }
   ]
 }
