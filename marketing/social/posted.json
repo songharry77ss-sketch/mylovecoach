@@ -1372,6 +1372,25 @@
       "url": "https://www.instagram.com/stories/my.lovecoach/4061054245217989499",
       "mediaId": "18119505554147911",
       "at": "2026-12-27T01:37:24.007Z"
+    },
+    {
+      "id": "r-ex-pick-up-stuff",
+      "channel": "instagram",
+      "url": "https://www.instagram.com/reel/Dhc4uLfBfUg/",
+      "mediaId": "18120394928622995",
+      "at": "2026-12-27T12:05:35.458Z",
+      "audio": {
+        "id": "944456601590030",
+        "title": "Merry Christmas",
+        "artist": "Vladimir Takinov"
+      }
+    },
+    {
+      "id": "r-ex-pick-up-stuff-story",
+      "channel": "instagram",
+      "url": "https://www.instagram.com/stories/my.lovecoach/4061370724813715394",
+      "mediaId": "17928973530220734",
+      "at": "2026-12-27T12:06:13.274Z"
     }
   ]
 }
