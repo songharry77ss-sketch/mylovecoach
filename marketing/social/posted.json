@@ -1410,6 +1410,25 @@
       "url": "https://www.instagram.com/stories/my.lovecoach/4061775600690660878",
       "mediaId": "18044462114854603",
       "at": "2026-12-28T01:30:32.768Z"
+    },
+    {
+      "id": "r-date-first",
+      "channel": "instagram",
+      "url": "https://www.instagram.com/reel/DhfdvjIvfqn/",
+      "mediaId": "18384632218212588",
+      "at": "2026-12-28T12:07:36.170Z",
+      "audio": {
+        "id": "1678552559829911",
+        "title": "너랑 나",
+        "artist": "아이유(IU)"
+      }
+    },
+    {
+      "id": "r-date-first-story",
+      "channel": "instagram",
+      "url": "https://www.instagram.com/stories/my.lovecoach/4062096503336173964",
+      "mediaId": "17934250620179395",
+      "at": "2026-12-28T12:08:07.168Z"
     }
   ]
 }
