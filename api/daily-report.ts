@@ -2,9 +2,8 @@
  * 매일 아침 운영자 리포트 — Cloudflare 크론이 매일 00:05 UTC(한국 09:05)에 부른다 (wrangler.jsonc 「triggers」 · cloudflare/worker.ts).
  *   GET /api/daily-report  (Authorization: Bearer <CRON_SECRET>)
  * 어제(한국 날짜) 하루를 모아 운영자 텔레그램으로 한 통 보낸다. 사장님이 휴대폰에서 읽으므로 위에서부터 중요한 것만 짧게:
- *   한 줄 결론 → 새 이용자(한국어·외국어) → 첫 답 → 값을 본 사람 → 결제 버튼 → 결제 → 답장 복사·첫 답 기다린 시간 (_report-funnel.ts)
- *   → 매출(실제 결제만, 스토어·상품별)·이번 달·누적 → 가입
- *   나머지(기기·들어온 경로·나이·성별·머문 시간·새 회원 명단)는 눌러야 펼쳐지는 「자세히」에 접어 둔다 (_report-detail.ts)
+ *   한 줄 결론 → 새 이용자가 첫 답 → 값 → 버튼 → 결제까지 간 수 → 다시 온 사람 → 가입 → 매출(실제 결제만, 스토어·상품별)·이번 달·누적
+ *   나머지(언어별 흐름·7일·답장 복사·첫 답 기다린 시간·기기·들어온 경로·나이·성별·머문 시간·새 회원 명단)는 눌러야 펼쳐지는 「자세히」에 접어 둔다 (_report-detail.ts)
  *   이용 기록은 1.0.4 부터 만 14세 이상 전체, 1.0.3 까지의 앱은 선택 동의한 기기만 보낸다.
  * 응답에는 리포트 내용(이메일 등)을 싣지 않는다.
  * 알림 시험: GET /api/daily-report?test=1 — 시험 안내 + 예시 가입·결제 알림(실제 아님) + 어제 리포트를 보낸다 (.github/workflows/telegram-test.yml).
@@ -19,7 +18,7 @@ import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { isSaleProduct, type PlanKey } from '../src/lib/billing/plans';
 
 import { collectDetail, detailLines, revenueTotals, type DetailData } from './_report-detail';
-import { funnelLines, funnelOf, readUsage, type Funnel, type Usage } from './_report-funnel';
+import { funnelBrief, funnelLines, funnelOf, readUsage, type Funnel, type Usage } from './_report-funnel';
 import { formatRevenue, planLabel, STORE_LABELS, storeAlertText, sumRevenue, type StoreName } from './_store';
 import { countRows, query, supabaseReady } from './_supabase';
 import { escapeHtml, kstDate, kstMidnight, notifyTelegram, telegramReady } from './_telegram';
@@ -35,7 +34,7 @@ const MAX_CHARS = 3900;
 const digest = (s: string) => createHash('sha256').update(s).digest();
 const sameSecret = (a: string, b: string) => timingSafeEqual(digest(a), digest(b));
 
-const PROVIDER_LABELS: Record<string, string> = { kakao: '카카오', google: 'Google', apple: 'Apple' };
+const PROVIDER_LABELS: Record<string, string> = { kakao: '카카오', google: '구글', apple: '애플' };
 
 interface MemberRow {
   nickname: string | null;
@@ -149,15 +148,17 @@ function warnings(f: Funnel | null): string[] {
 /** 리포트 글 */
 export function reportMessage(d: ReportData): string {
   const head = [
-    `📊 어제 리포트 (${d.day})`,
+    `📊 어제 보고 (${d.day})`,
     `<b>${headline(d)}</b>`,
     ...warnings(d.funnel),
     '',
-    ...(d.funnel ? [...funnelLines(d.funnel), ''] : []),
-    ...salesLines(d),
+    ...(d.funnel ? funnelBrief(d.funnel) : []),
     `🙋 가입 ${num(d.newMembers, '명')} · 누적 ${num(d.totalMembers, '명')}`,
+    '',
+    ...salesLines(d),
   ].join('\n');
-  const more = [...d.more, ...memberLines(d)];
+  // 새 회원을 흐름 숫자 바로 뒤에 — 길어서 잘리면 뒤쪽(누적 회원 통계)부터 빠진다
+  const more = [...(d.funnel ? [...funnelLines(d.funnel), ''] : []), ...memberLines(d), ...d.more];
   return more.length ? `${head}\n\n${folded(more, MAX_CHARS - head.length - 2)}` : head;
 }
 
@@ -203,7 +204,7 @@ export async function collectReport(now = Date.now()): Promise<ReportData> {
 
 /** 알림 시험 문구 — 예시는 실제 가입·결제가 아니라고 분명히 적는다 */
 export function testMessage(): string {
-  const signup = signupMessage({ nickname: '예시회원', email: 'example@example.com', provider: 'kakao', platform: 'android', source: 'instagram · reel', bonus: true, today: 1, total: 120 });
+  const signup = signupMessage({ nickname: '예시회원', provider: 'kakao', platform: 'android', source: '링크 instagram · reel', bonus: true, today: 1, total: 120 });
   const pay = storeAlertText(
     { store: 'apple', environment: 'Production', kind: 'purchase', notification: null, product_id: 'mylovecoach.pass.day', plan: 'day', amount: 3900, currency: 'KRW', transaction_id: null, original_transaction_id: null, raw: null },
     sumRevenue([{ amount: 3900, currency: 'KRW' }]),
@@ -246,7 +247,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       return;
     }
     const sample = await notifyTelegram(testMessage());
-    const report = sample && supabaseReady() ? await notifyTelegram(`🧪 (시험 발송) 어제 리포트\n\n${reportMessage(await collectReport())}`) : false;
+    const report = sample && supabaseReady() ? await notifyTelegram(`🧪 (시험 발송)\n${reportMessage(await collectReport())}`) : false;
     res.status(sample ? 200 : 502).json({ sent: sample, report });
     return;
   }

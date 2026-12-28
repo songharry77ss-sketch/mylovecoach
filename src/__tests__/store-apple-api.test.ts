@@ -297,14 +297,14 @@ describe('/api/store-apple', () => {
         transaction: { type: 'Auto-Renewable Subscription', transactionReason: 'RENEWAL', purchaseDate: null, expiresDate: null, revocationDate: null, revocationReason: null, offerType: null },
       },
     });
-    expect(telegramTexts()).toEqual(['🔁 구독 갱신 · 주간 구독 ₩9,900 · iOS\n오늘 매출 ₩12,600 + USD 1.99 (3건)']);
+    expect(telegramTexts()).toEqual(['🔁 <b>구독 갱신 ₩9,900</b>\n주간 구독 · 아이폰\n오늘 모두 ₩12,600 + USD 1.99 (3건)']);
   });
 
   it('하루 이용권 결제(ONE_TIME_CHARGE) → 「결제」', async () => {
     const res = fakeRes();
     await testHandler(post(chain.jws(notification('ONE_TIME_CHARGE', undefined, transaction({ productId: 'mylovecoach.pass.day', price: 2700000, transactionReason: 'PURCHASE', type: 'Consumable' })))), res as never);
     expect(res.statusCode).toBe(200);
-    expect(telegramTexts()[0]).toMatch(/^💳 결제 · 하루 이용권 ₩2,700 · iOS\n오늘 매출 /);
+    expect(telegramTexts()[0]).toMatch(/^💳 <b>결제 ₩2,700<\/b>\n하루 이용권 · 아이폰\n오늘 모두 /);
   });
 
   it('하루 이용권 특가(타임 세일 상품) 결제 → 하루 이용권으로 세고 「하루 이용권 특가」로 알린다', async () => {
@@ -312,7 +312,7 @@ describe('/api/store-apple', () => {
     await testHandler(post(chain.jws(notification('ONE_TIME_CHARGE', undefined, transaction({ productId: 'mylovecoach.pass.day.sale', price: 1900000, transactionReason: 'PURCHASE', type: 'Consumable' })))), res as never);
     expect(res.statusCode).toBe(200);
     expect(insertedRow()).toMatchObject({ kind: 'purchase', product_id: 'mylovecoach.pass.day.sale', plan: 'day', amount: 1900 });
-    expect(telegramTexts()[0]).toMatch(/^💳 결제 · 하루 이용권 특가 ₩1,900 · iOS\n오늘 매출 /);
+    expect(telegramTexts()[0]).toMatch(/^💳 <b>결제 ₩1,900<\/b>\n하루 이용권 특가 · 아이폰\n오늘 모두 /);
   });
 
   it('샌드박스 결제는 [샌드박스] 를 붙이고 매출 줄을 넣지 않는다', async () => {
@@ -320,14 +320,14 @@ describe('/api/store-apple', () => {
     await testHandler(post(chain.jws(notification('SUBSCRIBED', 'RESUBSCRIBE', transaction({ environment: 'Sandbox' }), 'Sandbox'))), res as never);
     expect(res.statusCode).toBe(200);
     expect(insertedRow()).toMatchObject({ environment: 'Sandbox', kind: 'purchase', notification: 'SUBSCRIBED/RESUBSCRIBE' });
-    expect(telegramTexts()).toEqual(['[샌드박스] 💳 결제 · 주간 구독 ₩9,900 · iOS (재구독)']);
+    expect(telegramTexts()).toEqual(['💳 [시험 결제] <b>결제 ₩9,900</b>\n주간 구독 · 아이폰 · 재구독']);
     expect(calls.some((c) => c.url.includes('select=amount'))).toBe(false);
   });
 
   it('자동 갱신 끔 → 「구독 해지 예약」, 환불 → 「환불」', async () => {
     await testHandler(post(chain.jws(notification('DID_CHANGE_RENEWAL_STATUS', 'AUTO_RENEW_DISABLED', transaction()))), fakeRes() as never);
     await testHandler(post(chain.jws(notification('REFUND', undefined, transaction({ productId: 'mylovecoach.premium.lifetime', price: 29800000 })))), fakeRes() as never);
-    expect(telegramTexts()).toEqual(['⚠️ 구독 해지 예약 · 주간 구독 · iOS', '↩️ 환불 · 평생권 ₩29,800 · iOS']);
+    expect(telegramTexts()).toEqual(['⚠️ <b>구독 해지 예약</b>\n주간 구독 · 아이폰', '↩️ <b>환불 ₩29,800</b>\n평생권 · 아이폰']);
   });
 
   it('1년권(자동 갱신 없는 구독) 결제(ONE_TIME_CHARGE) → plan year 로 기록하고 「결제 · 1년권」을 알린다', async () => {
@@ -336,7 +336,7 @@ describe('/api/store-apple', () => {
     await testHandler(post(chain.jws(notification('ONE_TIME_CHARGE', undefined, tx))), res as never);
     expect(res.statusCode).toBe(200);
     expect(insertedRow()).toMatchObject({ store: 'apple', kind: 'purchase', notification: 'ONE_TIME_CHARGE', product_id: 'mylovecoach.pass.year', plan: 'year', amount: 29800, currency: 'KRW' });
-    expect(telegramTexts()[0]).toMatch(/^💳 결제 · 1년권 ₩29,800 · iOS\n오늘 매출 /);
+    expect(telegramTexts()[0]).toMatch(/^💳 <b>결제 ₩29,800<\/b>\n1년권 · 아이폰\n오늘 모두 /);
   });
 
   it('1년권 환불(REFUND) → 「환불 · 1년권」, 금액이 없는 거래면 정가 29,800원으로 적는다', async () => {
@@ -345,7 +345,7 @@ describe('/api/store-apple', () => {
     await testHandler(post(chain.jws(notification('REFUND', undefined, tx))), res as never);
     expect(res.statusCode).toBe(200);
     expect(insertedRow()).toMatchObject({ kind: 'refund', plan: 'year', amount: 29800, currency: 'KRW' });
-    expect(telegramTexts()).toEqual(['↩️ 환불 · 1년권 ₩29,800 · iOS']);
+    expect(telegramTexts()).toEqual(['↩️ <b>환불 ₩29,800</b>\n1년권 · 아이폰']);
   });
 
   it('1년권에는 자동 갱신이 없어 갱신·해지 예약 같은 알림이 와도 매출·「해지 예약」으로 세지 않는다', async () => {

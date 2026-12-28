@@ -130,34 +130,24 @@ describe('/api/daily-report', () => {
     // 접힌 칸 앞까지가 휴대폰에서 바로 보이는 글이다
     expect(text.split('\n\n<blockquote expandable>')[0]).toBe(
       [
-        '📊 어제 리포트 (10/20)',
+        '📊 어제 보고 (10/20)',
         '<b>새 이용자 2명 중 1명이 첫 답을 받았어요. 결제는 3건(₩15,300)이에요.</b>',
         '',
-        '🆕 새 이용자 2명 · 한국어 1 · 외국어 1',
-        '💬 첫 답 1명 · 외국어 1',
-        '👀 값 봄 1명 · 외국어 1',
-        '🛒 결제 버튼 1명 · 외국어 1',
-        '💳 결제 0명',
+        '🆕 새 이용자 2명',
+        ' → 첫 답 1 → 값 1 → 버튼 1 → 결제 0',
         '🔁 다시 온 0명',
-        '📅 최근 7일 새 이용자 2명',
-        ' → 답 1 → 값 1 → 버튼 1 → 결제 0',
-        '',
-        '↪️ 첫 답 뒤 또 씀 1명 중 0명 (1시간 안)',
-        '📋 답장 복사·공유 1명 중 0명 (0%)',
-        ' · 외국어 0/1',
-        '📄 속마음 결과서 만든 0건 · 전체 연 0건',
+        '🙋 가입 12명 · 누적 340명',
         '',
         '💰 매출 ₩15,300 (3건)',
-        ' · iOS 하루 이용권 ₩5,400 (2건)',
-        ' · Android 주간 구독 ₩9,900 (1건)',
+        ' · 아이폰 하루 이용권 ₩5,400 (2건)',
+        ' · 안드로이드 주간 구독 ₩9,900 (1건)',
         ' · ↩️ 환불 1건 · ⚠️ 해지 예약 1건',
         ' · 이번 달 ₩0 (0건)',
         ' · 누적 ₩15,300 (3건, 환불 1건)',
-        '🙋 가입 12명 · 누적 340명',
       ].join('\n'),
     );
     expect(text.endsWith('</blockquote>')).toBe(true);
-    for (const line of ['📱 새 기기 — 아이폰 2', '⏱ 머문 시간 — 한 번에 1분 30초', ' · &lt;지은&gt; · Apple · abc@privaterelay.appleid.com', ' · 외 10명']) expect(text).toContain(line);
+    for (const line of ['🆕 새 이용자 2명 · 한국어 1 · 외국어 1', '📅 최근 7일 새 이용자 2명', '📋 답장 복사·공유 1명 중 0명 (0%)', '📱 새 기기 — 아이폰 2', '⏱ 머문 시간 — 한 번에 1분 30초', ' · &lt;지은&gt; · 애플 · abc@privaterelay.appleid.com', ' · 외 10명']) expect(text).toContain(line);
   });
 
   it('알림 시험(?test=1)은 서버 봇 토큰으로도 부를 수 있고, 예시(실제 아님)와 어제 리포트를 보낸다', async () => {
@@ -168,9 +158,9 @@ describe('/api/daily-report', () => {
     const [sample, report] = telegramTexts();
     expect(sample).toContain('연애코치 서버 알림 시험');
     expect(sample).toContain('실제 가입·결제 아님');
-    expect(sample).toContain('🎉 새 회원가입');
-    expect(sample).toContain('💳 결제 · 하루 이용권 ₩3,900 · iOS');
-    expect(report.startsWith('🧪 (시험 발송) 어제 리포트')).toBe(true);
+    expect(sample).toContain('🙋 <b>새 가입</b> · 예시회원');
+    expect(sample).toContain('💳 <b>결제 ₩3,900</b>');
+    expect(report.startsWith('🧪 (시험 발송)\n📊 어제 보고')).toBe(true);
   });
 
   it('봇 토큰은 시험(?test=1)에서만 통한다 — 진짜 리포트 인증은 CRON_SECRET 만', async () => {
@@ -202,9 +192,9 @@ describe('/api/daily-report', () => {
       }),
     );
     expect(text).toContain('💰 매출 ₩66,500 (3건)');
-    expect(text).toContain(' · Android 1년권 ₩29,800 (1건)');
-    expect(text).toContain(' · iOS 1년권 ₩29,800 (1건)');
-    expect(text).toContain(' · iOS 속마음 결과서 ₩6,900 (1건)');
+    expect(text).toContain(' · 안드로이드 1년권 ₩29,800 (1건)');
+    expect(text).toContain(' · 아이폰 1년권 ₩29,800 (1건)');
+    expect(text).toContain(' · 아이폰 속마음 결과서 ₩6,900 (1건)');
   });
 
   it('읽지 못한 항목은 「확인 못 함」으로 적는다', () => {
@@ -267,7 +257,7 @@ describe('접어 두는 칸', () => {
   });
 
   it('접을 것이 없으면 칸을 만들지 않는다', () => {
-    expect(reportMessage(report())).not.toContain('blockquote');
+    expect(reportMessage(report({ funnel: null }))).not.toContain('blockquote');
   });
 });
 

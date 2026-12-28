@@ -10,8 +10,12 @@
  * 환경변수 FUNNEL_ALERTS: 'off' 면 보내지 않음, 'purchase' 면 결제창 진입·결과만(결제 화면 열림·앱 받기·KKTI 제외). 없으면 전부.
  * 환경변수 KKTI_ALERTS: 'off' 면 KKTI 알림만 끈다.
  * 이용자가 적은 값(닉네임·이메일·유입 경로·오류 문구)은 escapeHtml 로 감싼다.
+ *
+ * 글은 세 줄까지: 무슨 일 · 누구 · 지금까지 (2026-12-29 「깔끔하게」). 소리는 결제 오류·승인 대기·AI 멈춤에만 — 구경·시도·취소는 조용히 쌓인다.
+ * 앱이 보고한 결제 완료도 조용히 — 스토어 확인 알림이 소리를 낸다.
  */
 import { kktiType } from '../src/lib/kkti';
+import { cameFrom } from './_report-detail';
 import { PLAN_LABELS } from './_store';
 import { countRows, query } from './_supabase';
 import { escapeHtml, kstMidnight, notifyTelegram, telegramReady } from './_telegram';
@@ -38,8 +42,7 @@ const REASON_LABELS: Record<string, string> = {
   renew: '이용권이 곧 끝나서',
 };
 
-const PLATFORM_LABELS: Record<string, string> = { ios: 'iOS 앱', android: 'Android 앱', web: '웹' };
-const PROVIDER_LABELS: Record<string, string> = { kakao: '카카오', google: 'Google', apple: 'Apple' };
+const PLATFORM_LABELS: Record<string, string> = { ios: '아이폰', android: '안드로이드', web: '웹' };
 
 /** 이벤트 하나의 중요도 — 클수록 제목에 쓴다. 0 이면 알리지 않는다 */
 const RANK: Record<string, number> = {
@@ -60,6 +63,8 @@ const RANK: Record<string, number> = {
 };
 /** 결제창 진입·결과 — 쿨다운 없이 늘 알림 */
 const PURCHASE_EVENTS = new Set(['purchase_start', 'purchase_cancelled', 'purchase_pending', 'purchase_error', 'purchase_purchased', 'purchase_granted']);
+/** 소리를 내는 것 — 사장님이 바로 볼 일 */
+const LOUD = new Set(['purchase_error', 'purchase_pending', 'sell_stopped']);
 /** 이것만 있으면(값을 봄·결제 화면 닫기·KKTI 공유·친구 링크로 들어옴) 알리지 않는다 — 다른 알림에 한 줄로만 붙인다 */
 const TAIL_ONLY = new Set(['offer_seen', 'paywall_close', 'kkti_share', 'kkti_open_shared']);
 const KKTI_EVENTS = new Set(['kkti_complete', 'kkti_share', 'kkti_open_shared']);
@@ -86,48 +91,46 @@ const planName = (plan: string): string => (PLAN_LABELS as Record<string, string
 /** 결제 화면이 보낸 상품 — 타임 세일 특가로 결제하면 sale: true 가 함께 온다 */
 const planText = (props: AlertEvent['props']): string => `${props?.plan ? planName(String(props.plan)) : '상품 모름'}${props?.sale === true ? ' 특가' : ''}`;
 
-/** 이벤트 한 줄 */
-export function eventLine(e: AlertEvent): string | null {
+/** 그 일이 무엇인지 한 줄 — 굵은 제목과 짧은 설명. 제목이 되지 않는 이벤트(닫기·공유 등)는 null */
+export function eventTitle(e: AlertEvent): string | null {
   const p = e.props;
+  const line = (icon: string, title: string, ...notes: (string | null | false | undefined)[]) => [`${icon} <b>${title}</b>`, ...notes.filter(Boolean)].join(' · ');
   switch (e.name) {
     case 'paywall_open':
-      return `👀 결제 화면 열림 · ${REASON_LABELS[String(p?.reason ?? '')] ?? (p?.reason ? text(p.reason, 24) : '들어온 곳 모름')}`;
-    case 'offer_seen':
-      return `🏷️ 값을 봄 · ${String(p?.plans ?? '').split('+').filter(Boolean).map(planName).join(', ') || '상품 모름'}${p?.sale === true ? ' (특가)' : ''}`;
+      return line('👀', '결제 화면 구경', REASON_LABELS[String(p?.reason ?? '')] ?? (p?.reason ? text(p.reason, 24) : null));
     case 'sell_stopped':
-      return '⛔ AI 답이 멈춰 있어 이용권을 팔지 않았어요';
+      return line('⛔', 'AI 가 멈춰 이용권을 못 팔았어요');
     case 'app_download_click':
-      return `📲 ${p?.reason === 'start' ? '첫 화면 띠에서 ' : p?.reason === 'tabs' ? '탭 아래 띠에서 ' : ''}앱 받기 누름 · ${p?.store === 'ios' ? 'App Store' : p?.store === 'android' ? 'Google Play' : '스토어 모름'}`;
+      return line('📲', '웹에서 앱 받기 누름', p?.store === 'ios' ? '앱스토어' : p?.store === 'android' ? '플레이 스토어' : null, p?.reason === 'start' ? '첫 화면 띠' : p?.reason === 'tabs' ? '탭 아래 띠' : null);
     case 'purchase_start':
-      return `🛒 결제창 진입 · ${planText(p)}`;
+      return line('🛒', '결제창 열었어요', planText(p));
     case 'purchase_purchased':
     case 'purchase_granted':
-      return `✅ 앱에서 결제 완료 · ${planText(p)} (스토어 확인 알림이 따로 와요)`;
+      return line('✅', '앱에서 결제 완료', planText(p), '스토어 확인 기다리는 중');
     case 'purchase_cancelled':
-      return `↩️ 결제 취소 · ${planText(p)}${typeof p?.sec === 'number' ? ` · 결제 창에 ${Math.round(p.sec)}초` : ''}`;
+      return line('↩️', '결제창에서 돌아감', planText(p), typeof p?.sec === 'number' && `${Math.round(p.sec)}초 만에`);
     case 'purchase_pending':
-      return `⏳ 결제 승인 대기 · ${planText(p)}`;
+      return line('⏳', '결제 승인 대기', planText(p));
     case 'purchase_error': {
       const code = [p?.code, p?.rc].filter((v) => v != null && v !== '').map((v) => text(v, 40)).join(' · ');
-      return `⚠️ 결제 오류 · ${planText(p)}${p?.message ? ` · ${text(p.message, 100)}` : ''}${code ? ` (${code})` : ''}`;
+      return `${line('⚠️', '결제 오류', planText(p))}${p?.message || code ? `\n${[p?.message ? text(p.message, 100) : '', code ? `(${code})` : ''].filter(Boolean).join(' ')}` : ''}`;
     }
     case 'kkti_complete': {
       const code = String(p?.code ?? '');
       const type = kktiType(code);
-      const label = type ? `${type.emoji} ${type.code} ${type.name}` : code ? text(code, 12) : '유형 모름';
-      return `🧪 KKTI 검사 완료 · ${label}${p?.via === 'friend' ? ' · 친구가 보낸 링크로' : ''}`;
-    }
-    case 'kkti_share':
-      return `📤 KKTI 결과 공유 · ${SHARE_LABELS[String(p?.channel ?? '')] ?? (p?.channel ? text(p.channel, 20) : '방법 모름')}${p?.match === true ? ' (궁합)' : ''}`;
-    case 'kkti_open_shared':
-      return `🔗 친구가 공유한 KKTI 결과로 들어옴${p?.pair === true ? ' (궁합 링크)' : ''}`;
-    case 'paywall_close': {
-      const sec = typeof p?.sec === 'number' ? `${Math.round(p.sec)}초` : '';
-      return `🚪 결제 없이 닫음${sec ? ` · ${sec} 머묾` : ''}${p?.picked === true ? ' · 상품을 직접 골라 봄' : ''}`;
+      return line('🧪', 'KKTI 검사 완료', type ? `${type.emoji} ${type.code} ${type.name}` : code ? text(code, 12) : '유형 모름', p?.via === 'friend' && '친구 링크로');
     }
     default:
       return null;
   }
+}
+
+/** 제목 뒤에 짧게 붙이는 말 — 같은 묶음에 함께 온 닫기·공유 */
+function tailNote(e: AlertEvent): string | null {
+  const p = e.props;
+  if (e.name === 'paywall_close') return typeof p?.sec === 'number' ? `${Math.round(p.sec)}초 보고 닫음` : '닫음';
+  if (e.name === 'kkti_share') return `${SHARE_LABELS[String(p?.channel ?? '')] ?? (p?.channel ? text(p.channel, 20) : '')} 공유`.trim();
+  return null;
 }
 
 /** 이 묶음에서 알릴 이벤트만 (모드·닫기만 있는 경우 반영) */
@@ -146,7 +149,8 @@ export interface AlertContext {
   platform: string | null;
   appVersion: string | null;
   premiumPlan: string | null;
-  member: { nickname: string | null; email: string | null; provider: string | null } | null;
+  member: { nickname: string | null; email: string | null } | null;
+  /** 들어온 경로 (escape 된 값) */
   source: string | null;
   coachCount: number | null;
   paywallOpens: number | null;
@@ -154,37 +158,27 @@ export interface AlertContext {
   kktiToday?: number | null;
 }
 
-/** 텔레그램 메시지 (HTML) */
+/** 텔레그램 메시지 (HTML) — 가장 중요한 일 하나를 제목으로, 그다음 누구인지와 지금까지 쓴 것 */
 export function funnelMessage(events: AlertEvent[], ctx: AlertContext): string {
-  const lines = events.map(eventLine).filter((l): l is string => Boolean(l));
-  const top = [...events].sort((a, b) => (RANK[b.name] ?? 0) - (RANK[a.name] ?? 0))[0];
-  const title =
-    top?.name === 'purchase_purchased' || top?.name === 'purchase_granted'
-      ? '💰 결제 완료 (앱 보고)'
-      : top?.name === 'purchase_error'
-        ? '⚠️ 결제 오류'
-        : top?.name && PURCHASE_EVENTS.has(top.name)
-          ? '🛒 결제 진행'
-          : events.some((e) => e.name === 'kkti_complete')
-            ? '🧪 KKTI 검사 완료'
-            : top?.name === 'sell_stopped'
-              ? '⛔ AI 답이 멈춤'
-              : top?.name === 'app_download_click'
-                ? '📲 웹에서 앱 받기'
-                : '👀 결제 화면 열림';
-  const who = ctx.member
-    ? `👤 ${text(ctx.member.nickname ?? '(닉네임 없음)', 40)} · ${text(ctx.member.email ?? '(이메일 없음)', 80)}${ctx.member.provider ? ` (${PROVIDER_LABELS[ctx.member.provider] ?? text(ctx.member.provider, 16)})` : ''}`
-    : '👤 비회원';
+  const rank = (e: AlertEvent) => RANK[e.name] ?? 0;
+  // 같은 무게면 나중 것 (특가를 닫고 다른 상품을 다시 연 경우 등)
+  const top = events.reduce<AlertEvent | null>((best, e) => (!best || rank(e) >= rank(best) ? e : best), null);
+  // 결제까지 간 묶음에서는 「몇 초 보고 닫음」이 헷갈리게만 한다
+  const tails = top && !PURCHASE_EVENTS.has(top.name) ? [...new Set(events.map(tailNote).filter(Boolean))] : [];
+  const title = [top && eventTitle(top), ...tails].filter(Boolean).join(' · ');
+  // 이메일은 연락이 필요한 결제 오류에만
+  const email = top?.name === 'purchase_error' && ctx.member?.email ? text(ctx.member.email, 80) : null;
   const device = [ctx.platform ? (PLATFORM_LABELS[ctx.platform] ?? text(ctx.platform, 16)) : '기기 모름', ctx.appVersion ? text(ctx.appVersion, 16) : null].filter(Boolean).join(' ');
+  const who = [ctx.member ? text(ctx.member.nickname ?? '닉네임 없음', 40) : '비회원', email, device, ctx.source ?? '경로 모름'].filter(Boolean).join(' · ');
   const stats = [
     ctx.kktiToday != null ? `KKTI 오늘 ${ctx.kktiToday}번째` : null,
-    ctx.coachCount != null ? `코칭 ${ctx.coachCount}회` : null,
-    ctx.paywallOpens != null ? `결제 화면 ${ctx.paywallOpens}번째` : null,
-    ctx.premiumPlan ? `이용 중: ${planName(ctx.premiumPlan)}` : null,
+    ctx.coachCount ? `코칭 ${ctx.coachCount}회` : null,
+    ctx.paywallOpens ? `결제 화면 ${ctx.paywallOpens}번째` : null,
+    ctx.premiumPlan ? `이용 중 ${planName(ctx.premiumPlan)}` : null,
   ]
     .filter(Boolean)
     .join(' · ');
-  return [title, ...lines, who, `📱 ${device} · 🧭 유입: ${ctx.source ? text(ctx.source, 80) : '모름'}`, stats ? `📊 ${stats}` : null].filter(Boolean).join('\n');
+  return [title, who, stats].filter(Boolean).join('\n');
 }
 
 // ── 쿨다운·상한 (인스턴스 메모리 — 최선 노력. 인스턴스가 여러 개면 조금 더 갈 수 있음) ──
@@ -223,7 +217,7 @@ export function shouldAlert(deviceId: string, events: AlertEvent[], now = Date.n
 interface UserRow {
   user_id: string | null;
   source: string | null;
-  source_detail: { medium?: unknown; campaign?: unknown } | null;
+  source_detail: Record<string, unknown> | null;
 }
 
 /** 알림에 붙일 회원·유입·횟수를 모은다. 못 읽은 값은 비워 둔다 */
@@ -241,12 +235,10 @@ async function loadContext(
   ]);
   const user = users?.[0] ?? null;
   const members = user?.user_id
-    ? await query<{ nickname: string | null; email: string | null; provider: string | null }>('member', `select=nickname,email,provider&user_id=eq.${encodeURIComponent(user.user_id)}&provider=not.is.null&limit=1`)
+    ? await query<{ nickname: string | null; email: string | null }>('member', `select=nickname,email&user_id=eq.${encodeURIComponent(user.user_id)}&provider=not.is.null&limit=1`)
     : null;
-  const detail = user?.source_detail ?? {};
-  const extra = [detail.medium, detail.campaign].filter((v): v is string => typeof v === 'string' && Boolean(v.trim()));
-  const recorded = user?.source ? [user.source, ...extra.filter((v) => v !== user.source)].join(' · ') : null;
-  return { ...base, source: recorded ?? base.source, member: members?.[0] ?? null, coachCount, paywallOpens, ...(kktiToday !== undefined ? { kktiToday } : {}) };
+  const source = cameFrom(user && { ...user, platform: base.platform }) ?? cameFrom({ source: base.source, source_detail: null, platform: base.platform });
+  return { ...base, source, member: members?.[0] ?? null, coachCount, paywallOpens, ...(kktiToday !== undefined ? { kktiToday } : {}) };
 }
 
 /**
@@ -264,7 +256,7 @@ export async function alertFunnel(
   if (!shouldAlert(deviceId, picked)) return false;
   const work = (async () => {
     try {
-      return await notifyTelegram(funnelMessage(picked, await loadContext(deviceId, base, picked.some((e) => e.name === 'kkti_complete'))));
+      return await notifyTelegram(funnelMessage(picked, await loadContext(deviceId, base, picked.some((e) => e.name === 'kkti_complete'))), { silent: !picked.some((e) => LOUD.has(e.name)) });
     } catch (e) {
       console.warn('[funnel-alert] 실패:', e instanceof Error ? e.name : 'unknown');
       return false;

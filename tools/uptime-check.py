@@ -78,14 +78,14 @@ def previous_conclusion():
     return None
 
 
-def telegram(text):
+def telegram(text, silent=False):
     token, chat = os.environ.get('TG_TOKEN'), os.environ.get('TG_CHAT')
     if not token or not chat:
         print('텔레그램 비밀값이 없어 메시지는 건너뜀 (작업 실패 메일만)')
         return
     req = urllib.request.Request(
         f'https://api.telegram.org/bot{token}/sendMessage',
-        data=json.dumps({'chat_id': chat, 'text': text, 'disable_web_page_preview': True}).encode(),
+        data=json.dumps({'chat_id': chat, 'text': text, 'disable_web_page_preview': True, 'disable_notification': silent}).encode(),
         headers={'content-type': 'application/json'},
     )
     try:
@@ -316,24 +316,32 @@ def main():
         print('알고 있는 문제(옛 주소)만 있음:', problems[0])
         kst = time.gmtime(time.time() + 9 * 3600)
         if kst.tm_hour == 10 and kst.tm_min < 11:
-            telegram(f'ℹ️ 나만의 연애코치: 옛 주소가 아직 막혀 있어요 ({now} KST, 하루 한 번 알림)\n- 1.6.3 이하 앱은 업데이트해야 쓸 수 있어요. 새 서버와 1.6.4 는 정상이에요')
+            telegram('ℹ️ 연애코치 옛 주소가 아직 막혀 있어요 (하루 한 번)\n1.6.3 이하 앱만 못 써요. 새 서버는 정상이에요', silent=True)
         return
     if problems:
         print('문제:', ' / '.join(problems))
-        # 멈춰 있는 동안 회차마다(10분마다) 계속 알린다
-        again = ' (계속 멈춰 있음)' if prev == 'failure' else ''
+        # 처음 멈췄을 때 바로 알리고, 그대로 멈춰 있으면 30분에 한 번(앱을 쓰는 데 지장이 없으면 한 시간에 한 번)만 짧게 (12-19~21 에 같은 알림이 약 380통 갔다)
+        lines = '\n'.join('· ' + p for p in problems)
+        if prev == 'failure':
+            # 회차는 10분 안쪽 간격으로 돈다 — 매시 0분·30분 뒤 첫 회차만 보낸다. 앞 회차와 다른 고장이 새로 나도 이때 알 수 있다
+            minor = set(problems) <= set(soft) | set(version_only)
+            if time.gmtime().tm_min % (60 if minor else 30) < 10:
+                telegram(f'🚨 연애코치 아직 멈춰 있어요 ({now})\n{lines}')
+            else:
+                print('계속 멈춰 있음 — 알림은 30분~1시간에 한 번')
+            sys.exit(1)
         if len(soft) == len(problems):
-            hint = '\n\n서버와 AI 는 살아 있어요. 답 내용만 모자란 문제라 결제·크레딧은 볼 필요 없어요'
+            hint = '👉 서버는 살아 있어요. AI 답 내용만 모자란 문제예요'
         elif len(version_only) == len(problems):
-            hint = '\n\n웹과 AI 코칭은 정상이에요. 앱의 「새 버전이 나왔어요」 안내만 멈춘 문제라 결제·크레딧은 볼 필요 없어요'
+            hint = '👉 앱은 정상이에요. 「새 버전이 나왔어요」 안내만 멈췄어요'
         else:
-            hint = '\n\n옛 주소가 402 면 Vercel 요금제·한도 확인 (vercel.com → Settings → Billing)' if old_url else ''
-            hint += '\n\n서버가 안 열리면 Cloudflare 대시보드의 Worker lovecoach 확인\n크레딧 소진이면 AI 회사(비즈라우터·Anthropic·OpenAI·Google AI Studio) 충전'
-        telegram(f'🚨 나만의 연애코치 서비스 이상{again} ({now} KST)\n' + '\n'.join('- ' + p for p in problems) + hint)
+            hint = '👉 옛 주소가 402 면 Vercel 요금제·한도 확인\n' if old_url else ''
+            hint += '👉 서버가 안 열리면 Cloudflare 의 lovecoach 확인\n👉 크레딧 소진이면 AI 회사(비즈라우터 등) 충전'
+        telegram(f'🚨 연애코치 이상 ({now})\n{lines}\n\n{hint}')
         sys.exit(1)
     print('정상')
     if prev == 'failure':
-        telegram(f'✅ 나만의 연애코치 서비스 복구됨 ({now} KST)')
+        telegram(f'✅ 연애코치 다시 정상이에요 ({now})')
 
 
 if __name__ == '__main__':

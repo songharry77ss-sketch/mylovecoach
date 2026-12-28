@@ -4,7 +4,8 @@
  */
 import { generateKeyPairSync, verify } from 'node:crypto';
 
-import handler, { signupPlatform, sourceText } from '../../api/member';
+import { cameFrom } from '../../api/_report-detail';
+import handler, { signupPlatform } from '../../api/member';
 import { APPLE_REVOKE_TIMEOUT_MS, appleClientSecret, appleUserId, kakaoUserId, revokeApple } from '../../api/_unlink';
 
 interface FakeRes {
@@ -164,18 +165,16 @@ describe('가입 알림 (운영자 텔레그램)', () => {
     return res;
   };
 
-  it('처음 가입하면 닉네임·이메일·가입 방법·기기·유입 경로·보너스·오늘/누적 수를 알린다 (이용자 값은 escape)', async () => {
+  it('처음 가입하면 닉네임·가입 방법·기기·유입 경로·오늘/누적 수를 세 줄로 알린다 (이용자 값은 escape)', async () => {
     const res = await signup({ 'user-agent': 'mylovecoach/124 CFNetwork/1568.100.1 Darwin/24.0.0' });
     expect(res.statusCode).toBe(200);
     const texts = telegramTexts();
     expect(texts).toHaveLength(1);
     expect(texts[0]).toBe(
       [
-        '🎉 새 회원가입 (오늘 3번째 · 누적 120명)',
-        '👤 &lt;민수&gt; · minsu@example.com',
-        '🔑 카카오 · 📱 iOS 앱',
-        '🧭 유입: instagram · social · launch&lt;1021&gt;',
-        '🎁 가입 보너스 지급',
+        '🙋 <b>새 가입</b> · &lt;민수&gt;',
+        '카카오 · 아이폰 · 링크 instagram · launch&lt;1021&gt;',
+        '오늘 3번째 · 누적 120명',
       ].join('\n'),
     );
     // 유입 경로는 이 기기의 이용 기록에서, 회원 수는 count=exact 로 센다
@@ -185,11 +184,10 @@ describe('가입 알림 (운영자 텔레그램)', () => {
     expect(count?.url).toContain('provider=not.is.null');
   });
 
-  it('이용 기록이 없는 기기는 유입 경로를 「이용 기록 없음」으로, 기기 종류는 user-agent 로 짐작한다', async () => {
+  it('이용 기록이 없는 기기는 유입 경로를 「경로 모름」으로, 기기 종류는 user-agent 로 짐작한다', async () => {
     sourceRows = [];
     await signup({ 'user-agent': 'okhttp/4.12.0' });
-    expect(telegramTexts()[0]).toContain('📱 Android 앱');
-    expect(telegramTexts()[0]).toContain('🧭 유입: 알 수 없음 (이용 기록 없음)');
+    expect(telegramTexts()[0]).toContain('카카오 · 안드로이드 · 경로 모름');
   });
 
   it('이미 가입한 회원의 로그인은 알리지 않고, 알림을 위한 조회도 하지 않는다', async () => {
@@ -230,10 +228,11 @@ describe('가입 알림 (운영자 텔레그램)', () => {
   });
 
   it('유입 경로 문구', () => {
-    expect(sourceText(null, 'no-device')).toBe('알 수 없음 (기기 정보 없음)');
-    expect(sourceText(null, 'failed')).toBe('알 수 없음 (조회 실패)');
-    expect(sourceText({ source: null, source_detail: null, platform: 'web' }, 'ok')).toBe('알 수 없음 (경로 기록 없음)');
-    expect(sourceText({ source: 'ios', source_detail: { channel: 'ios' }, platform: 'ios' }, 'ok')).toBe('ios');
+    expect(cameFrom(null)).toBeNull();
+    expect(cameFrom({ source: null, source_detail: null, platform: 'web' })).toBeNull();
+    expect(cameFrom({ source: 'ios', source_detail: { channel: 'ios' }, platform: 'ios' })).toBe('앱스토어 (광고 아님)');
+    expect(cameFrom({ source: 'ios', source_detail: { channel: 'ios', source: 'apple-ads', campaign: 'brand' }, platform: 'ios' })).toBe('애플 검색 광고 · brand');
+    expect(cameFrom({ source: 'naver', source_detail: { medium: 3 }, platform: 'web' })).toBe('링크 naver');
   });
 });
 

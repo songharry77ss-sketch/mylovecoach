@@ -17,6 +17,15 @@ beforeEach(() => {
 });
 
 describe('notifyTelegram', () => {
+  it('silent 면 소리 없이 보내고, 아니면 소리 설정을 건드리지 않는다', async () => {
+    process.env.TELEGRAM_BOT_TOKEN = 'bot-token';
+    process.env.TELEGRAM_CHAT_ID = '123';
+    await notifyTelegram('조용히', { silent: true });
+    await notifyTelegram('소리');
+    expect(calls[0].body.disable_notification).toBe(true);
+    expect(calls[1].body).not.toHaveProperty('disable_notification');
+  });
+
   it('봇 토큰이나 대화방 ID 가 없으면 보내지 않고 false', async () => {
     await expect(notifyTelegram('안녕')).resolves.toBe(false);
     process.env.TELEGRAM_BOT_TOKEN = 'bot-token';

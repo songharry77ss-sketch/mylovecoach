@@ -5,7 +5,7 @@
  * - 앱(planOfProduct)·서버 알림(_store)·결제 흐름 알림(_funnel-alert)이 특가를 하루 이용권으로 센다
  */
 import { reportMessage } from '../../api/daily-report';
-import { eventLine } from '../../api/_funnel-alert';
+import { eventTitle } from '../../api/_funnel-alert';
 import { formatRevenue, listPriceKrw, planLabel, planOf, storeAlertText, sumRevenue } from '../../api/_store';
 import { DAY_PASS_MS, DAY_SALE_PRICE_KRW, DAY_SALE_PRODUCT_ID, PRODUCT_IDS, isConsumablePlan, isSaleProduct, planOfProduct, premiumPlanOfProduct } from '@/lib/billing/plans';
 import { EMPTY_WALLET, formatPassEnd, grantConsumable, passEndIfBoughtNow } from '@/lib/billing/quota';
@@ -127,12 +127,12 @@ describe('서버 알림이 특가를 하루 이용권으로 센다', () => {
 
   it('텔레그램 문구', () => {
     const row = { store: 'google' as const, environment: 'Production', kind: 'purchase' as const, notification: 'ONE_TIME_PRODUCT_PURCHASED', product_id: DAY_SALE_PRODUCT_ID, plan: 'day' as const, amount: 1900, currency: 'KRW', transaction_id: 'h', original_transaction_id: 'h', raw: null };
-    expect(storeAlertText(row, null)).toBe('💳 결제 · 하루 이용권 특가 ₩1,900 · Android');
+    expect(storeAlertText(row, null)).toBe('💳 <b>결제 ₩1,900</b>\n하루 이용권 특가 · 안드로이드');
   });
 
   it('앱이 보낸 결제 흐름(sale: true)도 「특가」로 알린다', () => {
-    expect(eventLine({ name: 'purchase_start', props: { plan: 'day', sale: true } })).toBe('🛒 결제창 진입 · 하루 이용권 특가');
-    expect(eventLine({ name: 'purchase_granted', props: { plan: 'day' } })).toBe('✅ 앱에서 결제 완료 · 하루 이용권 (스토어 확인 알림이 따로 와요)');
+    expect(eventTitle({ name: 'purchase_start', props: { plan: 'day', sale: true } })).toBe('🛒 <b>결제창 열었어요</b> · 하루 이용권 특가');
+    expect(eventTitle({ name: 'purchase_granted', props: { plan: 'day' } })).toBe('✅ <b>앱에서 결제 완료</b> · 하루 이용권 · 스토어 확인 기다리는 중');
   });
 });
 
@@ -150,8 +150,8 @@ it('어제 리포트는 정가 하루 이용권과 특가를 따로 센다', () 
     funnel: null,
     more: [],
   });
-  expect(text).toContain(' · Android 하루 이용권 ₩2,700 (1건)');
-  expect(text).toContain(' · Android 하루 이용권 특가 ₩1,900 (1건)');
+  expect(text).toContain(' · 안드로이드 하루 이용권 ₩2,700 (1건)');
+  expect(text).toContain(' · 안드로이드 하루 이용권 특가 ₩1,900 (1건)');
 });
 
 describe('금액을 모르는 결제 (가격을 정하기 전의 Android 특가)', () => {
@@ -184,7 +184,7 @@ describe('금액을 모르는 결제 (가격을 정하기 전의 Android 특가)
       more: [],
     });
     expect(text).toContain('💰 매출 ₩2,700 + 금액 미정 1건 (2건)');
-    expect(text).toContain(' · Android 하루 이용권 특가 금액 미정 (1건)');
+    expect(text).toContain(' · 안드로이드 하루 이용권 특가 금액 미정 (1건)');
     expect(text).not.toContain('₩0');
   });
 });
