@@ -1,22 +1,22 @@
 {
-  "at": "2026-12-27T06:46:18.082Z",
-  "scored": 85,
+  "at": "2026-12-28T07:38:00.808Z",
+  "scored": 87,
   "measuring": 5,
   "base": {
     "views": 127,
     "spread": 0
   },
   "kinds": {
-    "reel": 0.39,
+    "reel": 0.38,
     "carousel": -1.63,
     "image": -1.45
   },
   "formats": {
     "chat-reel": {
-      "n": 18,
-      "mean": 0.52,
-      "score": 0.5,
-      "views": 149,
+      "n": 19,
+      "mean": 0.5,
+      "score": 0.48,
+      "views": 148,
       "spread": 1.1
     },
     "pick-carousel": {
@@ -27,10 +27,10 @@
       "spread": 0
     },
     "pick-reel": {
-      "n": 12,
-      "mean": 0.22,
-      "score": 0.25,
-      "views": 154,
+      "n": 13,
+      "mean": 0.2,
+      "score": 0.24,
+      "views": 152,
       "spread": 0
     },
     "list-carousel": {
@@ -92,16 +92,16 @@
     "drama-reel": {
       "n": 1,
       "mean": -0.05,
-      "score": 0.28,
+      "score": 0.27,
       "views": 122,
       "spread": 0
     }
   },
   "topics": {
     "썸": {
-      "n": 52,
-      "score": -0.57,
-      "views": 100,
+      "n": 53,
+      "score": -0.56,
+      "views": 101,
       "spread": 0.5
     },
     "연락 텀·읽씹": {
@@ -123,15 +123,15 @@
       "spread": 0.5
     },
     "시즌": {
-      "n": 14,
+      "n": 16,
       "score": 0.03,
-      "views": 119,
-      "spread": 1
+      "views": 120,
+      "spread": 0.9
     },
     "재회·전 애인": {
-      "n": 6,
+      "n": 7,
       "score": 0.11,
-      "views": 150,
+      "views": 149,
       "spread": 0
     },
     "약속·데이트": {
