@@ -141,7 +141,7 @@ describe('/api/store-google 처리', () => {
     });
     // 구매 토큰 원문은 어디에도 저장하지 않는다
     expect(insert.body).not.toContain('secret-purchase-token');
-    expect(telegramTexts()).toEqual(['💳 결제 · 하루 이용권 ₩3,900 · Android\n오늘 매출 ₩13,800 (2건)']);
+    expect(telegramTexts()).toEqual(['💳 <b>결제 ₩3,900</b>\n하루 이용권 · 안드로이드\n오늘 모두 ₩13,800 (2건)']);
     // 매출은 실제 결제(Production)의 결제·갱신만, 한국 자정부터
     const revenueQuery = calls.find((c) => c.url.includes('/rest/v1/store_event?select=amount'))!.url;
     expect(revenueQuery).toContain('environment=eq.Production');
@@ -157,7 +157,7 @@ describe('/api/store-google 처리', () => {
     expect(res.statusCode).toBe(200);
     const row = JSON.parse(inserts()[0].body ?? '[]')[0];
     expect(row).toMatchObject({ kind: 'purchase', product_id: 'mylovecoach.pass.day.sale', plan: 'day', amount: DAY_SALE_PRICE_KRW, currency: DAY_SALE_PRICE_KRW == null ? null : 'KRW' });
-    expect(telegramTexts()[0]).toMatch(DAY_SALE_PRICE_KRW == null ? /^💳 결제 · 하루 이용권 특가 · Android/ : /^💳 결제 · 하루 이용권 특가 ₩[\d,]+ · Android/);
+    expect(telegramTexts()[0]).toMatch(DAY_SALE_PRICE_KRW == null ? /^💳 <b>결제<\/b>\n하루 이용권 특가 · 안드로이드/ : /^💳 <b>결제 ₩[\d,]+<\/b>\n하루 이용권 특가 · 안드로이드/);
   });
 
   it('같은 알림을 다시 받으면(이미 기록됨) 알리지 않고 200', async () => {
@@ -179,7 +179,7 @@ describe('/api/store-google 처리', () => {
   it('주간 구독 해지 예약 → 「구독 해지 예약」, 매출 줄 없음', async () => {
     const res = fakeRes();
     await handler(req(push({ packageName: 'app.mylovecoach.android', eventTimeMillis: '1761000000000', subscriptionNotification: { notificationType: 3, purchaseToken: 'sub-token', subscriptionId: 'mylovecoach.premium.weekly' } })), res as never);
-    expect(telegramTexts()).toEqual(['⚠️ 구독 해지 예약 · 주간 구독 · Android']);
+    expect(telegramTexts()).toEqual(['⚠️ <b>구독 해지 예약</b>\n주간 구독 · 안드로이드']);
     const row = JSON.parse(inserts()[0].body ?? '[]')[0];
     // 같은 구독에 여러 번 생길 수 있는 일은 토큰+알림 시각으로 구분
     expect(row.transaction_id).toBe(`${tokenHash('sub-token')}:1761000000000`);
@@ -192,7 +192,7 @@ describe('/api/store-google 처리', () => {
     await handler(req(push({ packageName: 'app.mylovecoach.android', eventTimeMillis: '1', voidedPurchaseNotification: { purchaseToken: 'life-token', orderId: 'GPA.1', productType: 2, refundType: 1 } })), res as never);
     expect(res.statusCode).toBe(200);
     expect(calls.find((c) => c.url.includes('select=product_id'))!.url).toContain(`original_transaction_id=eq.${tokenHash('life-token')}`);
-    expect(telegramTexts()).toEqual(['↩️ 환불 · 평생권 ₩29,800 · Android']);
+    expect(telegramTexts()).toEqual(['↩️ <b>환불 ₩29,800</b>\n평생권 · 안드로이드']);
   });
 
   it('1년권(선불 요금제) 결제(SUBSCRIPTION_PURCHASED) → plan year · ₩29,800 으로 기록하고 「결제 · 1년권」을 알린다', async () => {
@@ -201,7 +201,7 @@ describe('/api/store-google 처리', () => {
     expect(res.statusCode).toBe(200);
     const row = JSON.parse(inserts()[0].body ?? '[]')[0];
     expect(row).toMatchObject({ kind: 'purchase', notification: 'SUBSCRIPTION_PURCHASED', product_id: 'mylovecoach.pass.year', plan: 'year', amount: 29800, currency: 'KRW', transaction_id: tokenHash('year-token') });
-    expect(telegramTexts()[0]).toMatch(/^💳 결제 · 1년권 ₩29,800 · Android\n오늘 매출 /);
+    expect(telegramTexts()[0]).toMatch(/^💳 <b>결제 ₩29,800<\/b>\n1년권 · 안드로이드\n오늘 모두 /);
   });
 
   it('1년권 연장 결제(새 구매 토큰의 SUBSCRIPTION_PURCHASED)도 결제 한 건으로 센다', async () => {
@@ -226,14 +226,14 @@ describe('/api/store-google 처리', () => {
   it('1년권 기간이 끝나면 「기간 끝남」(구독 만료·자동 갱신 문구 없음), 환불(REVOKED)은 ₩29,800 환불', async () => {
     await handler(req(push({ packageName: 'app.mylovecoach.android', eventTimeMillis: '4', subscriptionNotification: { version: '1.0', notificationType: 13, purchaseToken: 'year-token', subscriptionId: 'mylovecoach.pass.year' } })), fakeRes() as never);
     await handler(req(push({ packageName: 'app.mylovecoach.android', eventTimeMillis: '5', subscriptionNotification: { version: '1.0', notificationType: 12, purchaseToken: 'year-token-2', subscriptionId: 'mylovecoach.pass.year' } })), fakeRes() as never);
-    expect(telegramTexts()).toEqual(['⌛ 기간 끝남 · 1년권 · Android', '↩️ 환불 · 1년권 ₩29,800 · Android']);
+    expect(telegramTexts()).toEqual(['⌛ <b>기간 끝남</b>\n1년권 · 안드로이드', '↩️ <b>환불 ₩29,800</b>\n1년권 · 안드로이드']);
   });
 
   it('1년권 환불(취소된 구매) → 앞선 결제 기록에서 1년권을 찾아 ₩29,800 환불로 알린다', async () => {
     earlierRows = [{ product_id: 'mylovecoach.pass.year', plan: 'year' }];
     await handler(req(push({ packageName: 'app.mylovecoach.android', eventTimeMillis: '1', voidedPurchaseNotification: { purchaseToken: 'year-token', orderId: 'GPA.2', productType: 1, refundType: 1 } })), fakeRes() as never);
     expect(JSON.parse(inserts()[0].body ?? '[]')[0]).toMatchObject({ kind: 'refund', plan: 'year', amount: 29800, currency: 'KRW' });
-    expect(telegramTexts()).toEqual(['↩️ 환불 · 1년권 ₩29,800 · Android']);
+    expect(telegramTexts()).toEqual(['↩️ <b>환불 ₩29,800</b>\n1년권 · 안드로이드']);
   });
 
   it('구독 재시작처럼 알리지 않는 종류는 기록만 한다', async () => {
@@ -265,7 +265,7 @@ describe('/api/store-google 처리', () => {
     const res = fakeRes();
     await handler(req(push({ packageName: 'app.mylovecoach.android', eventTimeMillis: '1', subscriptionNotification: { notificationType: 2, purchaseToken: 'sub-token', subscriptionId: 'mylovecoach.premium.weekly' } })), res as never);
     expect(res.statusCode).toBe(200);
-    expect(telegramTexts()).toEqual(['🔁 구독 갱신 · 주간 구독 ₩9,900 · Android']);
+    expect(telegramTexts()).toEqual(['🔁 <b>구독 갱신 ₩9,900</b>\n주간 구독 · 안드로이드']);
   });
 });
 

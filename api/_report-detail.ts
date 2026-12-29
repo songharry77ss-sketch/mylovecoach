@@ -71,6 +71,18 @@ export function sourceLabel(row: Pick<DeviceRow, 'platform' | 'source' | 'source
   return '모름';
 }
 
+/**
+ * 바로 알림에 쓰는 들어온 경로 — 보고와 같은 이름에 캠페인을 붙인다 (이용자가 보낸 값이라 escape). 기록이 없으면 null.
+ * 1.0.x 는 링크 이름을 source 칸에만 남겨 그것도 읽는다
+ */
+export function cameFrom(row: { platform?: string | null; source: string | null; source_detail: Record<string, unknown> | null } | null | undefined): string | null {
+  if (!row?.source) return null;
+  const detail = Object.fromEntries(Object.entries(row.source_detail ?? {}).filter(([, v]) => typeof v === 'string')) as NonNullable<DeviceRow['source_detail']>;
+  if (!detail.source && !detail.referrer && !PLATFORM_LABELS[row.source]) detail.source = row.source;
+  const campaign = detail.campaign?.trim();
+  return escapeHtml([sourceLabel({ platform: row.platform ?? null, source: row.source, source_detail: detail }), campaign].filter(Boolean).join(' · ').slice(0, 80));
+}
+
 /** 앱은 성별을 건너뛰면 'other' 로 저장한다 (start.tsx·about-me) — 그래서 'other'·빈 값은 「선택 안 함」 */
 export function genderLabel(g: string | null | undefined): string {
   return g === 'female' ? '여' : g === 'male' ? '남' : '선택 안 함';

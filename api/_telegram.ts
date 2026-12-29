@@ -40,8 +40,9 @@ function fitMessage(text: string): string {
 /**
  * 운영자 대화방으로 메시지를 보낸다. 한 곳이라도 받으면 true.
  * 환경변수가 없거나, 네트워크 실패·시간 초과면 false (예외 없음). 토큰이 들어간 주소는 기록에 남기지 않는다.
+ * silent: 대화방에는 쌓이지만 소리·진동은 내지 않는다 — 소리는 가입·결제·고장처럼 바로 볼 것에만 쓴다 (2026-12-29)
  */
-export async function notifyTelegram(text: string): Promise<boolean> {
+export async function notifyTelegram(text: string, { silent = false }: { silent?: boolean } = {}): Promise<boolean> {
   const token = botToken();
   const ids = chatIds();
   if (!token || !ids.length || !text.trim()) return false;
@@ -59,6 +60,7 @@ export async function notifyTelegram(text: string): Promise<boolean> {
             text: body,
             parse_mode: 'HTML',
             link_preview_options: { is_disabled: true },
+            ...(silent ? { disable_notification: true } : {}),
           }),
           signal: controller.signal,
         });

@@ -46,7 +46,7 @@ export const PLAN_LABELS: Record<PlanKey, string> = {
 export const kindForPlan = (kind: StoreKind, plan: PlanKey | null): StoreKind =>
   plan === 'year' && (kind === 'renewal' || kind === 'cancel' || kind === 'fail') ? 'other' : kind;
 
-export const STORE_LABELS: Record<StoreName, string> = { apple: 'iOS', google: 'Android' };
+export const STORE_LABELS: Record<StoreName, string> = { apple: '아이폰', google: '안드로이드' };
 
 /** 하루 이용권 특가(타임 세일 상품) — plan 은 'day' 로 같이 세고 이름만 구분한다 */
 export const SALE_LABEL = '하루 이용권 특가';
@@ -139,36 +139,36 @@ const money = (row: StoreEventRow): string => {
  * note: 재구독·대기 결제 취소처럼 덧붙일 말 (escape 된 값)
  */
 export function storeAlertText(row: StoreEventRow, revenue: Revenue | null, note = ''): string | null {
-  const store = STORE_LABELS[row.store];
-  const sandbox = row.environment === 'Sandbox' ? '[샌드박스] ' : '';
-  const item = planLabel(row.plan, row.product_id);
-  const extra = note ? ` (${note})` : '';
+  const sandbox = row.environment === 'Sandbox' ? '[시험 결제] ' : '';
+  // 첫 줄은 무슨 일·얼마, 둘째 줄은 상품·스토어 — 휴대폰 알림 창에서 첫 줄만 보여도 알 수 있게
+  const alert = (icon: string, what: string, amount = '') =>
+    `${icon} ${sandbox}<b>${what}${amount}</b>\n${[planLabel(row.plan, row.product_id), STORE_LABELS[row.store], note].filter(Boolean).join(' · ')}`;
   let line: string;
   switch (row.kind) {
     case 'purchase':
-      line = `💳 결제 · ${item}${money(row)} · ${store}${extra}`;
+      line = alert('💳', '결제', money(row));
       break;
     case 'renewal':
-      line = `🔁 구독 갱신 · ${item}${money(row)} · ${store}${extra}`;
+      line = alert('🔁', '구독 갱신', money(row));
       break;
     case 'refund':
-      line = `↩️ 환불 · ${item}${money(row)} · ${store}${extra}`;
+      line = alert('↩️', '환불', money(row));
       break;
     case 'cancel':
-      line = row.plan === 'weekly' || !row.plan ? `⚠️ 구독 해지 예약 · ${item} · ${store}${extra}` : `⚠️ 결제 취소 · ${item} · ${store}${extra}`;
+      line = alert('⚠️', row.plan === 'weekly' || !row.plan ? '구독 해지 예약' : '결제 취소');
       break;
     case 'expire':
       // 1년권은 구독이 아니라 기간이 끝난 것 (자동 갱신이 없다)
-      line = row.plan === 'year' ? `⌛ 기간 끝남 · ${item} · ${store}${extra}` : `⌛ 구독 만료 · ${item} · ${store}${extra}`;
+      line = alert('⌛', row.plan === 'year' ? '기간 끝남' : '구독 만료');
       break;
     case 'fail':
-      line = `❗ 구독 결제 실패 · ${item} · ${store}${extra}`;
+      line = alert('❗', '구독 결제 실패');
       break;
     case 'test':
       return `🧪 ${row.store === 'apple' ? 'App Store 서버' : 'Google Play 실시간'} 알림 연결 확인${row.environment && row.environment !== 'test' ? ` (${escapeHtml(row.environment)})` : ''}`;
     default:
       return null;
   }
-  const revenueLine = countsAsRevenue(row) && revenue ? `\n오늘 매출 ${formatRevenue(revenue)} (${revenue.count}건)` : '';
-  return `${sandbox}${line}${revenueLine}`;
+  const revenueLine = countsAsRevenue(row) && revenue ? `\n오늘 모두 ${formatRevenue(revenue)} (${revenue.count}건)` : '';
+  return `${line}${revenueLine}`;
 }

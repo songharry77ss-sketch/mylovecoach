@@ -14,6 +14,7 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 
 import { authUser, countRows, deleteAuthUser, DEVICE_ID, query, rpc, supabaseReady } from './_supabase';
+import { cameFrom } from './_report-detail';
 import { requestPlatform, type RequestPlatform } from './_platform';
 import { escapeHtml, kstMidnight, notifyTelegram, telegramReady } from './_telegram';
 import { appleUserId, kakaoUserId, revokeApple, unlinkKakao } from './_unlink';
@@ -39,8 +40,8 @@ type SignupPlatform = RequestPlatform;
 /** 가입한 기기 종류 — 앱이 본문에 platform 을 보내면 그대로, 아니면 요청 머리글로 짐작한다 (_platform.ts) */
 export const signupPlatform = requestPlatform;
 
-const PROVIDER_LABELS: Record<string, string> = { kakao: '카카오', google: 'Google', apple: 'Apple' };
-const PLATFORM_LABELS: Record<SignupPlatform, string> = { ios: 'iOS 앱', android: 'Android 앱', web: '웹' };
+const PROVIDER_LABELS: Record<string, string> = { kakao: '카카오', google: '구글', apple: '애플' };
+const PLATFORM_LABELS: Record<SignupPlatform, string> = { ios: '아이폰', android: '안드로이드', web: '웹' };
 
 interface SourceRow {
   source: string | null;
@@ -48,40 +49,28 @@ interface SourceRow {
   platform: string | null;
 }
 
-/** 유입 경로 문구 (이용자가 보낸 값이라 escape 한다) */
-export function sourceText(row: SourceRow | null | undefined, state: 'ok' | 'no-device' | 'failed'): string {
-  if (state === 'no-device') return '알 수 없음 (기기 정보 없음)';
-  if (state === 'failed') return '알 수 없음 (조회 실패)';
-  if (!row) return '알 수 없음 (이용 기록 없음)';
-  if (!row.source) return '알 수 없음 (경로 기록 없음)';
-  const detail = row.source_detail ?? {};
-  const extra = [detail.medium, detail.campaign].filter((v): v is string => typeof v === 'string' && Boolean(v.trim()) && v !== row.source);
-  return escapeHtml([row.source, ...extra].join(' · '));
-}
-
-/** 가입 알림 문구 */
+/** 가입 알림 문구 — 이메일은 적지 않는다 (아침 보고의 「자세히」에 있다). source 는 escape 된 값 */
 export function signupMessage(info: {
   nickname: string | null;
-  email: string | null;
   provider: string;
   platform: SignupPlatform | null;
-  source: string;
+  source: string | null;
   bonus: boolean;
   today: number | null;
   total: number | null;
 }): string {
-  const counts = [info.today != null ? `오늘 ${info.today}번째` : null, info.total != null ? `누적 ${info.total}명` : null].filter(Boolean).join(' · ');
+  const counts = [info.today != null ? `오늘 ${info.today}번째` : null, info.total != null ? `누적 ${info.total}명` : null, info.bonus ? null : '보너스 없음(이미 받은 기기)'].filter(Boolean).join(' · ');
   return [
-    `🎉 새 회원가입${counts ? ` (${counts})` : ''}`,
-    `👤 ${escapeHtml(info.nickname ?? '(닉네임 없음)')} · ${escapeHtml(info.email ?? '(이메일 없음)')}`,
-    `🔑 ${PROVIDER_LABELS[info.provider] ?? escapeHtml(info.provider)} · 📱 ${info.platform ? PLATFORM_LABELS[info.platform] : '기기 모름'}`,
-    `🧭 유입: ${info.source}`,
-    info.bonus ? '🎁 가입 보너스 지급' : '🎁 보너스 없음(이미 받은 기기)',
-  ].join('\n');
+    `🙋 <b>새 가입</b> · ${escapeHtml(info.nickname ?? '닉네임 없음')}`,
+    [PROVIDER_LABELS[info.provider] ?? escapeHtml(info.provider), info.platform ? PLATFORM_LABELS[info.platform] : '기기 모름', info.source ?? '경로 모름'].join(' · '),
+    counts,
+  ]
+    .filter(Boolean)
+    .join('\n');
 }
 
 /** 처음 가입한 회원을 운영자에게 알린다. 텔레그램을 설정하지 않았으면 아무것도 읽지 않는다. 실패해도 예외 없음 */
-async function alertSignup(req: VercelRequest, body: Record<string, unknown>, deviceId: string | null, member: { nickname: string | null; email: string | null; provider: string; bonus: boolean }) {
+async function alertSignup(req: VercelRequest, body: Record<string, unknown>, deviceId: string | null, member: { nickname: string | null; provider: string; bonus: boolean }) {
   if (!telegramReady()) return;
   try {
     const joined = 'provider=not.is.null';
@@ -96,7 +85,7 @@ async function alertSignup(req: VercelRequest, body: Record<string, unknown>, de
       signupMessage({
         ...member,
         platform: signupPlatform(req.headers['user-agent'], body.platform) ?? recorded,
-        source: sourceText(row, !deviceId ? 'no-device' : sourceRows === null ? 'failed' : 'ok'),
+        source: cameFrom(row),
         today,
         total,
       }),
@@ -193,7 +182,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   }
   // 서버리스는 응답 뒤 작업이 멈출 수 있어 기다리되, DB 조회·텔레그램이 늦어도 가입 응답은 5초 안에 돌려준다
   if (linked.new) {
-    const alert = alertSignup(req, body, deviceId, { nickname: linked.nickname ?? nickname, email: clean(user.email, 120), provider: linked.provider ?? provider, bonus: linked.bonus }).catch(() => {});
+    const alert = alertSignup(req, body, deviceId, { nickname: linked.nickname ?? nickname, provider: linked.provider ?? provider, bonus: linked.bonus }).catch(() => {});
     await Promise.race([alert, new Promise((resolve) => setTimeout(resolve, 5000))]);
   }
   res.status(200).json({

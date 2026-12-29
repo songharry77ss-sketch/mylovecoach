@@ -216,6 +216,16 @@ export function funnelOf(usage: Usage, start: Date, end: Date): Funnel {
 
 // ── 리포트 글 ─────────────────────────────────────────────────────────
 
+/** 접지 않고 보이는 요약 — 나머지(언어별·7일·기다린 시간 등)는 「자세히」의 funnelLines */
+export function funnelBrief(f: Funnel): string[] {
+  const { fresh, back } = f;
+  return [
+    `🆕 새 이용자 ${fresh.people.length}명`,
+    ...(fresh.people.length ? [` → 첫 답 ${fresh.answered.length} → 값 ${fresh.seen.length} → 버튼 ${fresh.pressed.length} → 결제 ${fresh.paid.length}`] : []),
+    `🔁 다시 온 ${back.people.length}명${back.paid.length ? ` · 결제 ${back.paid.length}` : ''}`,
+  ];
+}
+
 /** 새 이용자가 어디까지 갔는지 — 한 줄에 한 칸씩. 휴대폰 텔레그램에서 한 줄이 접히지 않을 만큼 짧게 쓴다 */
 export function funnelLines(f: Funnel): string[] {
   const { fresh, back, week } = f;

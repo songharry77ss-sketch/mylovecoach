@@ -234,10 +234,10 @@ async function alertAiFailures(failures: { provider: AiProviderName; model?: str
   const fresh: typeof failures = [];
   for (const f of failures) if (await shouldAlert(f, now)) fresh.push(f);
   if (!fresh.length) return;
-  const lines = fresh.map((f) => `- ${escapeHtml(AI_NAME[f.provider])}(${escapeHtml(f.model ?? '?')}): ${escapeHtml(failureReason(f))}`);
-  const then = servedBy ? `→ ${AI_NAME[servedBy]}가 대신 답했어요 (답장은 정상)` : '→ 모든 AI 가 답하지 못해 답장이 안 나갔어요';
-  const title = servedBy ? '⚠️ <b>연애코치 AI 일부 실패</b>' : '🚨 <b>연애코치 답장 실패</b>';
-  await notifyTelegram(`${title}\n${lines.join('\n')}\n${escapeHtml(then)}`).catch(() => false);
+  const lines = fresh.map((f) => `${escapeHtml(AI_NAME[f.provider])} — ${escapeHtml(failureReason(f))}${f.model ? ` · ${escapeHtml(f.model)}` : ''}`);
+  // 다른 AI 가 답했으면 이용자는 모르는 일이라 소리 없이, 답장이 안 나갔으면 소리 나게
+  const title = servedBy ? `⚠️ <b>AI 한 곳 실패</b> · 답장은 정상 (${AI_NAME[servedBy]}가 대신 답했어요)` : '🚨 <b>연애코치 답장이 안 나갔어요</b>';
+  await notifyTelegram(`${title}\n${lines.join('\n')}`, { silent: servedBy != null }).catch(() => false);
 }
 
 function usageFields(usage?: GeminiUsage | BackupUsage): Partial<UsageLine> {

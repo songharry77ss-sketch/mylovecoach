@@ -2,7 +2,7 @@
  * api/_funnel-alert.ts — 결제 화면 열림·결제 진행 텔레그램 알림.
  * 문구(escape 포함), 알릴 이벤트 고르기(모드·닫기만), 쿨다운·시간당 상한, /api/track 연동(저장 뒤에만, 텔레그램 없으면 조회 없음).
  */
-import { alertEvents, eventLine, funnelMessage, HOURLY_CAP, PAYWALL_COOLDOWN_MS, resetFunnelAlertState, shouldAlert, type AlertContext } from '../../api/_funnel-alert';
+import { alertEvents, eventTitle, funnelMessage, HOURLY_CAP, PAYWALL_COOLDOWN_MS, resetFunnelAlertState, shouldAlert, type AlertContext } from '../../api/_funnel-alert';
 import handler from '../../api/track';
 
 const ctx = (extra: Partial<AlertContext> = {}): AlertContext => ({
@@ -10,7 +10,7 @@ const ctx = (extra: Partial<AlertContext> = {}): AlertContext => ({
   appVersion: '1.0.4',
   premiumPlan: null,
   member: null,
-  source: 'instagram',
+  source: '링크 instagram',
   coachCount: 3,
   paywallOpens: 2,
   ...extra,
@@ -22,64 +22,53 @@ beforeEach(() => {
 });
 
 describe('문구', () => {
-  it('결제 화면 열림 — 들어온 곳·기기·유입·횟수', () => {
-    const text = funnelMessage([{ name: 'paywall_open', props: { reason: 'quota' } }], ctx());
-    expect(text).toContain('👀 결제 화면 열림');
-    expect(text).toContain('무료 횟수를 다 써서');
-    expect(text).toContain('👤 비회원');
-    expect(text).toContain('📱 iOS 앱 1.0.4 · 🧭 유입: instagram');
-    expect(text).toContain('📊 코칭 3회 · 결제 화면 2번째');
+  it('결제 화면 구경 — 무슨 일 · 누구 · 지금까지, 세 줄', () => {
+    const text = funnelMessage([{ name: 'paywall_open', props: { reason: 'quota' } }, { name: 'offer_seen', props: { plans: 'day' } }, { name: 'paywall_close', props: { sec: 7.4 } }], ctx());
+    expect(text).toBe(['👀 <b>결제 화면 구경</b> · 무료 횟수를 다 써서 · 7초 보고 닫음', '비회원 · 아이폰 1.0.4 · 링크 instagram', '코칭 3회 · 결제 화면 2번째'].join('\n'));
   });
 
-  it('결제 완료가 있으면 제목이 결제 완료, 회원 닉네임·이메일·가입 방법', () => {
+  it('여러 일이 한 묶음이면 가장 중요한 일만 제목으로 — 결제 완료', () => {
     const text = funnelMessage(
       [
         { name: 'paywall_open', props: { reason: 'my' } },
-        { name: 'purchase_start', props: { plan: 'day' } },
-        { name: 'purchase_granted', props: { plan: 'day' } },
+        { name: 'purchase_start', props: { plan: 'year' } },
+        { name: 'purchase_granted', props: { plan: 'year' } },
+        { name: 'paywall_close', props: { sec: 40 } },
       ],
-      ctx({ member: { nickname: '하리', email: 'a@b.com', provider: 'kakao' } }),
+      ctx({ member: { nickname: '하리', email: 'a@b.com' }, premiumPlan: 'year' }),
     );
-    expect(text.split('\n')[0]).toBe('💰 결제 완료 (앱 보고)');
-    expect(text).toContain('🛒 결제창 진입 · 하루 이용권');
-    expect(text).toContain('✅ 앱에서 결제 완료 · 하루 이용권');
-    expect(text).toContain('👤 하리 · a@b.com (카카오)');
+    expect(text).toBe(['✅ <b>앱에서 결제 완료</b> · 1년권 · 스토어 확인 기다리는 중', '하리 · 아이폰 1.0.4 · 링크 instagram', '코칭 3회 · 결제 화면 2번째 · 이용 중 1년권'].join('\n'));
   });
 
-  it('1년권 — 결제 진행 줄과 「이용 중」에 이름이 나온다', () => {
-    const text = funnelMessage([{ name: 'purchase_purchased', props: { plan: 'year' } }], ctx({ premiumPlan: 'year' }));
-    expect(text).toContain('✅ 앱에서 결제 완료 · 1년권');
-    expect(text).toContain('이용 중: 1년권');
+  it('같은 무게면 나중 것 — 취소하고 다시 취소한 상품', () => {
+    const text = funnelMessage([{ name: 'purchase_cancelled', props: { plan: 'day' } }, { name: 'purchase_cancelled', props: { plan: 'pass7' } }], ctx());
+    expect(text.split('\n')[0]).toBe('↩️ <b>결제창에서 돌아감</b> · 7일 이용권');
   });
 
-  it('이용자가 보낸 값은 HTML 로 해석되지 않게 escape 한다', () => {
-    const text = funnelMessage(
-      [{ name: 'purchase_error', props: { plan: '<b>x</b>', message: '<a href="x">오류</a>' } }],
-      ctx({ member: { nickname: '<script>', email: null, provider: null }, source: '<i>s</i>' }),
-    );
-    expect(text).not.toMatch(/<(b|a|i|script)[\s>]/);
-    expect(text).toContain('&lt;script&gt;');
-    expect(text.split('\n')[0]).toBe('⚠️ 결제 오류');
+  it('이용자가 보낸 값은 HTML 로 해석되지 않게 escape 하고, 이메일은 결제 오류에만 적는다', () => {
+    const member = { nickname: '<script>', email: 'a@b.com' };
+    const text = funnelMessage([{ name: 'purchase_error', props: { plan: '<b>x</b>', message: '<a href="x">오류</a>' } }], ctx({ member }));
+    expect(text.replace('<b>결제 오류</b>', '')).not.toMatch(/<(b|a|i|script)[\s>]/);
+    expect(text).toContain('&lt;script&gt; · a@b.com');
+    expect(funnelMessage([{ name: 'purchase_start', props: { plan: 'day' } }], ctx({ member }))).not.toContain('a@b.com');
   });
 
-  it('1.7.0 — 새 상품 이름, 값을 봤는지, 결제 창에 머문 초와 오류 코드', () => {
-    expect(eventLine({ name: 'paywall_open', props: { reason: 'unlock', surface: 'unlock' } })).toBe('👀 결제 화면 열림 · 잠긴 답이 나와서');
-    expect(eventLine({ name: 'offer_seen', props: { surface: 'unlock', plans: 'day+pass7', sale: true } })).toBe('🏷️ 값을 봄 · 하루 이용권, 7일 이용권 (특가)');
-    expect(eventLine({ name: 'purchase_start', props: { plan: 'report' } })).toBe('🛒 결제창 진입 · 속마음 결과서');
-    expect(eventLine({ name: 'purchase_cancelled', props: { plan: 'day', sale: true, sec: 12 } })).toBe('↩️ 결제 취소 · 하루 이용권 특가 · 결제 창에 12초');
-    expect(eventLine({ name: 'purchase_error', props: { plan: 'pass7', message: '열리지 않아요', code: 'query-product', rc: 0 } })).toBe('⚠️ 결제 오류 · 7일 이용권 · 열리지 않아요 (query-product · 0)');
+  it('횟수가 0 이거나 모르면 셋째 줄이 없다', () => {
+    expect(funnelMessage([{ name: 'paywall_open', props: null }], ctx({ coachCount: 0, paywallOpens: null, source: null }))).toBe('👀 <b>결제 화면 구경</b>\n비회원 · 아이폰 1.0.4 · 경로 모름');
+  });
+
+  it('상품 이름, 결제 창에 머문 초와 오류 코드', () => {
+    expect(eventTitle({ name: 'paywall_open', props: { reason: 'unlock', surface: 'unlock' } })).toBe('👀 <b>결제 화면 구경</b> · 잠긴 답이 나와서');
+    expect(eventTitle({ name: 'purchase_start', props: { plan: 'report' } })).toBe('🛒 <b>결제창 열었어요</b> · 속마음 결과서');
+    expect(eventTitle({ name: 'purchase_cancelled', props: { plan: 'day', sale: true, sec: 12 } })).toBe('↩️ <b>결제창에서 돌아감</b> · 하루 이용권 특가 · 12초 만에');
+    expect(eventTitle({ name: 'purchase_error', props: { plan: 'pass7', message: '열리지 않아요', code: 'query-product', rc: 0 } })).toBe('⚠️ <b>결제 오류</b> · 7일 이용권\n열리지 않아요 (query-product · 0)');
+    expect(eventTitle({ name: 'app_download_click', props: { store: 'android' } })).toBe('📲 <b>웹에서 앱 받기 누름</b> · 플레이 스토어');
+    expect(eventTitle({ name: 'screen_unknown', props: null })).toBeNull();
   });
 
   it('AI 가 멈춰 이용권을 팔지 않은 순간은 제목부터 알린다', () => {
     const text = funnelMessage([{ name: 'paywall_open', props: { reason: 'quota' } }, { name: 'sell_stopped', props: { reason: 'quota' } }], ctx());
-    expect(text.split('\n')[0]).toBe('⛔ AI 답이 멈춤');
-    expect(text).toContain('⛔ AI 답이 멈춰 있어 이용권을 팔지 않았어요');
-  });
-
-  it('닫기 줄 — 머문 시간·직접 골라 봤는지', () => {
-    expect(eventLine({ name: 'paywall_close', props: { sec: 7.4, picked: true } })).toBe('🚪 결제 없이 닫음 · 7초 머묾 · 상품을 직접 골라 봄');
-    expect(eventLine({ name: 'app_download_click', props: { store: 'android' } })).toBe('📲 앱 받기 누름 · Google Play');
-    expect(eventLine({ name: 'screen_unknown', props: null })).toBeNull();
+    expect(text.split('\n')[0]).toBe('⛔ <b>AI 가 멈춰 이용권을 못 팔았어요</b>');
   });
 });
 
@@ -131,14 +120,12 @@ describe('KKTI 검사 완료 알림', () => {
 
   it('유형 이름·친구 링크·같은 묶음의 공유를 한 통에', () => {
     const text = funnelMessage([done, share], ctx({ kktiToday: 7, coachCount: null, paywallOpens: null }));
-    expect(text.split('\n')[0]).toBe('🧪 KKTI 검사 완료');
-    expect(text).toContain('🧪 KKTI 검사 완료 · 🚜 선빠폭직 직진 불도저 · 친구가 보낸 링크로');
-    expect(text).toContain('📤 KKTI 결과 공유 · 카카오톡 (궁합)');
-    expect(text).toContain('📊 KKTI 오늘 7번째');
+    expect(text.split('\n')[0]).toBe('🧪 <b>KKTI 검사 완료</b> · 🚜 선빠폭직 직진 불도저 · 친구 링크로 · 카카오톡 공유');
+    expect(text).toContain('KKTI 오늘 7번째');
   });
 
   it('모르는 유형 코드는 escape 해서 그대로, 공유만 있는 묶음은 알리지 않는다', () => {
-    expect(eventLine({ name: 'kkti_complete', props: { code: '<b>' } })).toBe('🧪 KKTI 검사 완료 · &lt;b&gt;');
+    expect(eventTitle({ name: 'kkti_complete', props: { code: '<b>' } })).toBe('🧪 <b>KKTI 검사 완료</b> · &lt;b&gt;');
     expect(alertEvents([share])).toEqual([]);
     expect(alertEvents([{ name: 'kkti_open_shared', props: { pair: true } }])).toEqual([]);
   });
@@ -210,13 +197,25 @@ describe('/api/track 연동', () => {
     const sent = telegramBodies();
     expect(sent).toHaveLength(1);
     expect(sent[0]).toContain('다른 답장 더 보기에서');
-    expect(sent[0]).toContain('👤 민지 · m@j.kr (Google)');
-    expect(sent[0]).toContain('📱 Android 앱 1.0.4 · 🧭 유입: naver · blog');
+    expect(sent[0]).toContain('민지 · 안드로이드 1.0.4 · 링크 naver');
     // 저장이 알림보다 먼저
     const insertAt = calls.findIndex((c) => c.url.includes('/rest/v1/app_event') && c.method === 'POST');
     const sendAt = calls.findIndex((c) => c.url.startsWith('https://api.telegram.org/'));
     expect(insertAt).toBeGreaterThanOrEqual(0);
     expect(sendAt).toBeGreaterThan(insertAt);
+  });
+
+  it('구경·결제 시도·취소는 소리 없이, 결제 오류는 소리 나게', async () => {
+    const quiet = async (name: string) => {
+      calls.length = 0;
+      await handler(req(body([{ type: 'event', name, props: { plan: 'day' } }])), res() as never);
+      return JSON.parse(calls.find((c) => c.url.startsWith('https://api.telegram.org/'))?.body ?? '{}').disable_notification === true;
+    };
+    expect(await quiet('paywall_open')).toBe(true);
+    expect(await quiet('purchase_start')).toBe(true);
+    expect(await quiet('purchase_cancelled')).toBe(true);
+    expect(await quiet('purchase_granted')).toBe(true);
+    expect(await quiet('purchase_error')).toBe(false);
   });
 
   it('결제와 관계없는 이벤트만 오면 조회·전송하지 않는다', async () => {
@@ -235,9 +234,9 @@ describe('/api/track 연동', () => {
     await handler(req(body([{ type: 'event', name: 'kkti_complete', props: { code: '후빠폭직', via: 'direct' } }], { platform: 'web' })), res() as never);
     const sent = telegramBodies();
     expect(sent).toHaveLength(1);
-    expect(sent[0].split('\n')[0]).toBe('🧪 KKTI 검사 완료');
+    expect(sent[0].split('\n')[0]).toContain('🧪 <b>KKTI 검사 완료</b>');
     expect(sent[0]).toContain('후빠폭직');
-    expect(sent[0]).toContain('👤 민지 · m@j.kr (Google)');
+    expect(sent[0]).toContain('민지 · 웹 1.0.4');
     expect(sent[0]).toContain('KKTI 오늘 5번째');
     expect(calls.some((c) => c.url.includes('name=eq.kkti_complete&created_at=gte.'))).toBe(true);
   });

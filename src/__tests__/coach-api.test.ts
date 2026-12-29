@@ -730,7 +730,8 @@ describe('AI 순서 — 새 동의(anthropic,openai,google)는 Claude → GPT �
     const text = String(JSON.parse(String(tg[0][1].body)).text);
     expect(text).toContain('Claude');
     expect(text).toContain('크레딧 소진(402)');
-    expect(text).toContain('GPT가 대신 답했어요');
+    expect(text).toContain('답장은 정상 (GPT가 대신 답했어요)');
+    expect(JSON.parse(String(tg[0][1].body)).disable_notification).toBe(true);
     // 같은 원인이 바로 다시 나도 또 보내지 않는다
     expect((await post({ 'x-ai-consent': NEW })).statusCode).toBe(200);
     expect(fetchSpy.mock.calls.filter((c) => String(c[0]).includes('api.telegram.org'))).toHaveLength(1);
