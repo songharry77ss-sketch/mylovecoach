@@ -580,8 +580,10 @@ export async function chatShot({ chat, plan, backdrop, slideIn = true, clock = t
       if (y + it.h * r < CHAT.top - 40) continue;
       if (it.as) world.draw(it.as, it.avX, mix(a.top + (old.avY ?? it.avY), b.top + it.avY, u) + dy, { scale: mix((old.av ?? it.av) / it.av, 1, u), alpha, clip });
       if (it.ls) world.draw(it.ls, it.mine ? RIGHT - it.ls.w : mix(old.x, it.x, u) + 4, mix(a.top + (old.labelY ?? it.labelY), b.top + it.labelY, u) - 2 + dy, { alpha, clip });
-      const x = it.mine ? it.x + it.w - it.w * r - it.p.pad * r : mix(old.x, it.x, u) - it.p.pad * r;
-      world.draw(it.p.s, x, y - it.p.pad * r, { scale: r, alpha, clip });
+      // 줄 수가 바뀌는 순간(큰 글자 두 줄 → 작은 글자 한 줄) 옛 크기로 부풀린 한 줄이 화면 밖으로 잘리지 않게
+      const q = Math.min(r, (it.mine ? RIGHT - INNER.x - 16 : INNER.x + INNER.w - 16 - it.x) / it.w);
+      const x = it.mine ? it.x + it.w - it.w * q - it.p.pad * q : mix(old.x, it.x, u) - it.p.pad * q;
+      world.draw(it.p.s, x, y - it.p.pad * q, { scale: q, alpha, clip });
       if (!read && it.mine && !it.m?.read && j > lastThem) unread(it, y, b, alpha);
     }
   };

@@ -25,10 +25,13 @@ jobs:
           node-version: '22'
           cache: npm
       - name: 준비 (패키지 · ffmpeg)
+        timeout-minutes: 4
         run: |
-          (command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)) > /dev/null &
+          # apt 저장소가 가끔 몇 분씩 멈춘다(2026-12-30 에 두 번) — 파이썬 꾸러미의 ffmpeg 를 먼저 쓰고, 안 되면 apt
+          pip install -q imageio-ffmpeg && sudo ln -sf "$(python3 -c 'import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())')" /usr/local/bin/ffmpeg \
+            || (sudo timeout 60 apt-get update -qq; sudo timeout 120 apt-get install -y -qq ffmpeg)
           npm ci --ignore-scripts --no-audit --no-fund > /dev/null
-          wait; ffmpeg -hide_banner -version | head -1
+          ffmpeg -hide_banner -version | head -1
       - name: 만들기
         run: node tools/social-make/story/batch.mjs story-build out --part ${{ matrix.part }}/20 --jobs 2
       - name: 완성본

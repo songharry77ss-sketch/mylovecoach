@@ -659,8 +659,8 @@
    "웃는다"
   ],
   "hookSay": "소개팅 늦는다는데 왜 웃지",
-  "hero": "junho",
-  "heroMood": "shaken",
+  "hero": "doyun",
+  "heroMood": "shock",
   "partner": "seoyeon",
   "them": "소개팅 서연",
   "lines": [
@@ -692,7 +692,7 @@
    },
    {
     "cut": "hero",
-    "mood": "shaken",
+    "mood": "shock",
     "text": "뭐지\n왜 안 믿지",
     "tone": "whisper"
    },

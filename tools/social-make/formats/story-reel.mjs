@@ -7,7 +7,7 @@
 //         lines: [ { from: 'them'|'me', text, time?, twist? } | { cut: 'hero'|'them', mood, text } | { day } ], ask: 'A\nB', poll, caption, closing: 'mind'|'win' }
 // 목소리: voiceDir/<id>-hook.wav · -l<줄 번호>.wav · -ask.wav (없는 말은 읽는 시간만큼 멈춘다)
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -20,11 +20,21 @@ import { FONT, H, INK, LS, MINE, W, bigText, chatShot, coverFrame, labelSprite, 
 
 const SAMPLES = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'samples');
 const frames = (s) => Math.max(1, Math.round(s * FPS));
+/** 프로필 사진이 없는 사람(avatar: 'none') — 익명방·모르는 번호·구매자. 얼굴이 보이면 반전이 먼저 샌다 */
+const NOBODY = `data:image/svg+xml;base64,${Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 100 100"><rect width="100" height="100" fill="#8FA6B8"/><circle cx="50" cy="40" r="17" fill="#FFFFFF"/><path d="M15 100c0-26 16-37 35-37s35 11 35 37z" fill="#FFFFFF"/></svg>').toString('base64')}`;
 const chars = (s) => [...String(s ?? '')].length;
 export const LABEL = 'AI 인물 · 지어낸 이야기';
 /** 말 빠르기 — 속삭임·울먹임은 덜 빠르게 */
 const SPEED = { whisper: 1.2, sad: 1.2, crying: 1.15, sleepy: 1.22, serious: 1.26 };
-const speedOf = (tone) => SPEED[tone] ?? 1.32;
+/** 초당 읽는 글자가 이보다 많아지면 못 알아듣는다 — 원래 빨리 말한 마디는 덜 당긴다 */
+const TALK_MAX = 9.4;
+const syllables = (s) => [...String(s).replace(/[^가-힣0-9a-zA-Z]/g, '')].reduce((n, c) => n + (/[0-9]/.test(c) ? 1.6 : 1), 0);
+const wavSeconds = (file) => (existsSync(file) ? (statSync(file).size - 44) / readFileSync(file).readUInt32LE(28) : 0);
+const speedOf = (tone, file, words) => {
+  const want = SPEED[tone] ?? 1.32;
+  const n = words ? syllables(words) : 0;
+  return n ? Math.min(want, Math.max(1, (wavSeconds(file) * TALK_MAX) / n)) : want;
+};
 
 // ───────────── 얼굴 창고 (모두 AI 가상 인물) ─────────────
 
@@ -336,7 +346,8 @@ export async function makeStoryReel(it, outDir, { voiceDir, sfxDir }) {
   const theirs = new Set(it.lines.flatMap((x, k) => (x.from === 'them' || x.cut === 'them' ? [`l${k}`] : [])));
   const voice = {};
   for (const key of ['hook', ...it.lines.map((_, k) => `l${k}`), 'ask']) {
-    const v = prepVoice(path.join(voiceDir, `${it.id}-${key}.wav`), path.join(work, `${key}.wav`), speedOf(tones[key]), same && theirs.has(key) ? 0.92 : 1);
+    const src = path.join(voiceDir, `${it.id}-${key}.wav`);
+    const v = prepVoice(src, path.join(work, `${key}.wav`), speedOf(tones[key], src, it.lines[Number(key.slice(1))]?.text), same && theirs.has(key) ? 0.92 : 1);
     if (v) voice[key] = v;
   }
   const plan = planStory(it, voice);
@@ -349,7 +360,7 @@ export async function makeStoryReel(it, outDir, { voiceDir, sfxDir }) {
   };
   const first = face(it.hero, it.heroMood, 'hook');
   const shots = [await faceMove({ pick: first, seed: `${it.id}|hook`, caption: it.hook, em: it.hookEm ?? [], seconds: plan.hook.seconds, kind: 'hook' })];
-  const chatBase = { name: it.them, title: it.them, names: { them: it.them }, messages: plan.messages, avatarSrc: avatarUri(it.partner), tag: '연출한 대화' };
+  const chatBase = { name: it.them, title: it.them, names: { them: it.them }, messages: plan.messages, avatarSrc: it.avatar === 'none' ? NOBODY : avatarUri(it.avatar ?? it.partner), tag: '연출한 대화' };
   let mood = it.heroMood;
   for (const [k, p] of plan.parts.entries()) {
     if (p.kind === 'cut') {
