@@ -1486,6 +1486,25 @@
       "url": "https://www.instagram.com/stories/my.lovecoach/4063246627983997563",
       "mediaId": "17950868667449177",
       "at": "2026-12-30T02:13:14.968Z"
+    },
+    {
+      "id": "a-year-end-party",
+      "channel": "instagram",
+      "url": "https://www.instagram.com/reel/Dhjs5eAzb8O/",
+      "mediaId": "17905586595393918",
+      "at": "2026-12-30T03:37:04.333Z",
+      "audio": {
+        "id": "1311684099387018",
+        "title": "눈 (Feat. 이문세)",
+        "artist": "자이언티"
+      }
+    },
+    {
+      "id": "a-year-end-party-story",
+      "channel": "instagram",
+      "url": "https://www.instagram.com/stories/my.lovecoach/4063289112397557090",
+      "mediaId": "17972274093230581",
+      "at": "2026-12-30T03:37:44.098Z"
     }
   ]
 }
