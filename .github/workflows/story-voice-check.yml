@@ -20,5 +20,5 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install -q faster-whisper
+      - run: pip install -q faster-whisper imageio-ffmpeg
       - run: python tools/social-make/story/voice-check.py story-build/voice ${{ matrix.part }}/8

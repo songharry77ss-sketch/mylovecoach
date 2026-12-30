@@ -1,11 +1,19 @@
 # 녹음을 받아 적어, 자른 토막마다 자막과 같은 말이 들어 있는지 본다: python voice-check.py <voice 폴더> [부분/전체]
-import difflib, glob, json, os, re, sys
+import difflib, glob, json, os, re, subprocess, sys
+
+import imageio_ffmpeg
+import numpy as np
 from faster_whisper import WhisperModel
 
 folder = sys.argv[1]
 part, parts = map(int, (sys.argv[2] if len(sys.argv) > 2 else '0/1').split('/'))
 norm = lambda s: re.sub(r'[^가-힣0-9a-zA-Z]', '', re.sub(r'\[[^\]]*\]', '', s))
 like = lambda a, b: difflib.SequenceMatcher(None, a, b).ratio()
+def pcm(file):
+    raw = subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), '-loglevel', 'error', '-i', file, '-ac', '1', '-ar', '16000', '-f', 's16le', '-'], capture_output=True, check=True).stdout
+    return np.frombuffer(raw, np.int16).astype(np.float32) / 32768
+
+
 model = WhisperModel('small', device='cpu', compute_type='int8', cpu_threads=4)
 bad = 0
 for i, f in enumerate(sorted(glob.glob(os.path.join(folder, '*.segs.json')))):
@@ -13,7 +21,7 @@ for i, f in enumerate(sorted(glob.glob(os.path.join(folder, '*.segs.json')))):
         continue
     segs = json.load(open(f, encoding='utf-8'))
     prompt = '카톡 대화를 읽는 짧은 한국어 문장들.'
-    chunks, _ = model.transcribe(f.replace('.segs.json', '.mp3'), language='ko', word_timestamps=True, vad_filter=False, condition_on_previous_text=False, initial_prompt=prompt)
+    chunks, _ = model.transcribe(pcm(f.replace('.segs.json', '.mp3')), language='ko', word_timestamps=True, vad_filter=False, condition_on_previous_text=False, initial_prompt=prompt)
     words = [w for c in chunks for w in (c.words or [])]
     heard = [''.join(w.word for w in words if s['a'] - 0.12 <= (w.start + w.end) / 2 <= s['b'] + 0.12) for s in segs]
     for k, s in enumerate(segs):
