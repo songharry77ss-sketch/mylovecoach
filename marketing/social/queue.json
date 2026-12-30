@@ -3208,6 +3208,45 @@
       "approvedBy": "자동 허락 (SOCIAL_AUTO_APPROVE) 2026-12-26T07:29:22.103Z",
       "after": "r-confess-one-year",
       "note": "자동 생산 · chat-reel 스토리"
+    },
+    {
+      "id": "s-mak-03",
+      "at": "2026-12-30 11:05",
+      "channel": "instagram",
+      "kind": "reel",
+      "media": [
+        "marketing/social/s-mak-03/reel.mp4"
+      ],
+      "cover": "marketing/social/s-mak-03/cover.jpg",
+      "caption": "나보다 눈치 빠른 친구한테 이거 보내\n절친이 폰 맡기고 간 사이에 스팸이 말을 걸었다\n\n나 속인 남친이 더 밉다 vs 스팸으로 숨긴 절친이 더 밉다\n둘 중 누구한테 먼저 전화할 거야? 댓글로\n\n걔 속마음 궁금하면, 앱스토어·구글플레이에서 「나만의 연애코치」\n\n(인물과 목소리는 AI로 만들었고, 이야기와 대화는 지어낸 연출이에요)\n\n#절친 #남친 #저장명 #사이다",
+      "audio": {
+        "trending": true,
+        "videoVolume": 100,
+        "audioVolume": 12,
+        "minSeconds": 20
+      },
+      "poll": [
+        "남친이 더 밉다",
+        "절친이 더 밉다"
+      ],
+      "ai": true,
+      "approved": true,
+      "approvedBy": "사장님 채팅 지시 2026-12-30 (릴스 100편 자동 게시)",
+      "note": "카톡 드라마 100 · mak"
+    },
+    {
+      "id": "s-mak-03-story",
+      "at": "2026-12-30 11:06",
+      "channel": "instagram",
+      "kind": "story",
+      "media": [
+        "marketing/social/s-mak-03/reel.mp4"
+      ],
+      "ai": true,
+      "after": "s-mak-03",
+      "approved": true,
+      "approvedBy": "사장님 채팅 지시 2026-12-30 (릴스 100편 자동 게시)",
+      "note": "카톡 드라마 100 · 스토리"
     }
   ],
   "dropped": [
