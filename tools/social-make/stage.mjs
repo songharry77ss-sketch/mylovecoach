@@ -293,14 +293,14 @@ export function openClip(file, { from = 0, frames, w, h, vf = '' }) {
 }
 
 /** 프레임을 받아 MP4 로 (H.264 · 소리는 무음 — 효과음은 sound.mjs 가 마지막에 입힌다) */
-export function openVideo(file, { w, h, seconds, crf = 27, preset = 'slow' }) {
+export function openVideo(file, { w, h, seconds, crf = 27, preset = 'slow', maxrate = 1900 }) {
   const args = [
     '-hide_banner', '-loglevel', 'error', '-y',
     '-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', `${w}x${h}`, '-r', String(FPS), '-i', '-',
     '-f', 'lavfi', '-t', seconds.toFixed(3), '-i', 'anullsrc=r=44100:cl=stereo',
     '-map', '0:v', '-map', '1:a',
     // 한 편 2MB 안팎으로 — 게시 가지가 20MB 를 넘으면 그림 주소(jsDelivr)가 막힌다. 글자와 넓은 단색이 많아 crf 27 로도 또렷하다
-    '-c:v', 'libx264', '-preset', preset, '-tune', 'animation', '-crf', String(crf), '-maxrate', '1900k', '-bufsize', '3800k', '-pix_fmt', 'yuv420p', '-profile:v', 'high',
+    '-c:v', 'libx264', '-preset', preset, '-tune', 'animation', '-crf', String(crf), '-maxrate', `${maxrate}k`, '-bufsize', `${maxrate * 2}k`, '-pix_fmt', 'yuv420p', '-profile:v', 'high',
     '-c:a', 'aac', '-b:a', '128k', '-ar', '44100', '-movflags', '+faststart', file,
   ];
   const ff = spawn(ffmpegPath(), args, { stdio: ['pipe', 'ignore', 'pipe'] });
@@ -329,10 +329,10 @@ export function openVideo(file, { w, h, seconds, crf = 27, preset = 'slow' }) {
  * 장면(shot)들을 이어 한 편으로. shot: { seconds, open?(앞 장면의 마지막 그림), draw(frame, i, n), close? }
  * draw 는 frame 을 처음부터 다시 그린다. 돌려주는 값은 영상 길이(초)
  */
-export async function renderShots(shots, file, { w = 1080, h = 1920, crf } = {}) {
+export async function renderShots(shots, file, { w = 1080, h = 1920, crf, preset, maxrate } = {}) {
   const counts = shots.map((s) => Math.max(1, Math.round(s.seconds * FPS)));
   const seconds = counts.reduce((a, b) => a + b, 0) / FPS;
-  const out = openVideo(file, { w, h, seconds, crf });
+  const out = openVideo(file, { w, h, seconds, crf, preset, maxrate });
   const frame = new Frame(w, h);
   try {
     for (const [k, s] of shots.entries()) {

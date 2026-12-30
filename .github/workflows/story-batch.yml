@@ -1,0 +1,43 @@
+name: 카톡 드라마 릴스 한꺼번에 만들기
+
+# build/story-* 가지에 대본·목소리(story-build/)를 올리면 서버 20대가 나눠 만들고, 완성본은 이 실행의 Artifacts(story-0 …)에 남는다.
+# 게시는 하지 않는다. 한 편 한 편 보고 나서 social-queue 가지에 넣는다. (2026-12-30 사장님 「영상 100개 병렬로 동시에」)
+
+on:
+  push:
+    branches: ['build/story-*']
+
+permissions:
+  contents: read
+
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: 준비 (패키지 · ffmpeg)
+        run: |
+          (command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)) > /dev/null &
+          npm ci --ignore-scripts --no-audit --no-fund > /dev/null
+          wait; ffmpeg -hide_banner -version | head -1
+      - name: 만들기
+        run: node tools/social-make/story/batch.mjs story-build out --part ${{ matrix.part }}/20 --jobs 2
+      - name: 완성본
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: story-${{ matrix.part }}
+          path: |
+            out/s-*/reel.mp4
+            out/s-*/cover.jpg
+            out/s-*/made.json
+          retention-days: 7
