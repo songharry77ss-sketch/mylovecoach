@@ -80,7 +80,8 @@ function look(c, seed) {
   const h = hash(`look|${seed}`);
   const grade = ['eq=contrast=1.05:saturation=1.07', 'eq=contrast=1.06:saturation=1.02,colorbalance=rm=0.03:bm=-0.03', 'eq=contrast=1.06:saturation=1.0,colorbalance=rm=-0.02:bm=0.04', 'eq=contrast=1.08:saturation=1.1:brightness=0.01'][h % 4];
   const small = !/faces|wedding/.test(c.clip);
-  return { vf: [(h >> 3) % 2 ? 'hflip' : null, small ? 'unsharp=5:5:0.7:3:3:0' : null, grade].filter(Boolean).join(','), zoom: 1.02 + ((h >> 5) % 5) * 0.035, from: ((h >> 8) % 3) * 0.12 };
+  // >>> (부호 없이) — >> 로 하면 큰 해시가 음수가 돼 화면이 1배보다 작아지고 가장자리가 줄무늬로 번진다
+  return { vf: [(h >>> 3) % 2 ? 'hflip' : null, small ? 'unsharp=5:5:0.7:3:3:0' : null, grade].filter(Boolean).join(','), zoom: 1.02 + ((h >>> 5) % 5) * 0.035, from: ((h >>> 8) % 3) * 0.12 };
 }
 
 // ───────────── 목소리 ─────────────
@@ -127,7 +128,7 @@ export function planStory(it, voice = {}) {
       return;
     }
     const i = messages.length;
-    messages.push(x.day ? { day: x.day } : { from: x.from, text: x.text, ...(x.time ? { time: x.time } : {}) });
+    messages.push(x.day ? { day: x.day } : { from: x.from, text: x.text, ...(x.time ? { time: x.time } : {}), ...(x.read ? { read: true } : {}) });
     if (x.day) {
       prev = null;
       return;
@@ -140,7 +141,7 @@ export function planStory(it, voice = {}) {
     if (x.twist) wait = Math.max(wait, 0.7);
     const say = v?.sec ?? 0;
     const hold = x.twist ? Math.max(say, readSeconds(x.text)) + 1.0 : Math.max(say + 0.07, say ? 0.5 : readSeconds(x.text, { base: 0.4, per: 0.04, lo: 0.6, hi: 1.3 }));
-    chat.steps.push({ kind: 'msg', i, from: 0, mine, at: chat.seconds, wait, hold, key: `l${k}`, twist: Boolean(x.twist), after: prev });
+    chat.steps.push({ kind: 'msg', i, from: 0, mine, at: chat.seconds, wait, hold, key: `l${k}`, twist: Boolean(x.twist), after: prev, ...(x.read ? { seen: chat.seconds + wait + hold * 0.6 } : {}) });
     chat.seconds += wait + hold;
     prev = x.from;
   });

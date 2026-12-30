@@ -559,8 +559,8 @@ export async function chatShot({ chat, plan, backdrop, slideIn = true, clock = t
     if (it.as) world.draw(it.as, it.avX, top - it.y + it.avY, { alpha, clip });
     if (it.ls) world.draw(it.ls, it.mine ? RIGHT - it.ls.w : it.x + 4, top - it.y + it.labelY - 2, { alpha, clip });
   };
-  /** 「1이 사라짐」 해설이면 그 순간 「1」이 사라진다 */
-  const seenAt = (s, t) => (/1이/.test(s.note ?? '') ? 1 - clamp((t - s.noteAt) / 0.15) : 1);
+  /** 「1이 사라짐」 해설이면 그 순간, 읽힌 말(read)이면 seen 에 「1」이 사라진다 */
+  const seenAt = (s, t) => (s.seen !== undefined ? 1 - clamp((t - s.seen) / 0.15) : /1이/.test(s.note ?? '') ? 1 - clamp((t - s.noteAt) / 0.15) : 1);
   const unread = (it, top, l, alpha) => {
     const u1 = cache.get(`u|${l.small}`);
     if (u1) world.draw(u1, it.x - u1.w - 14, top + it.h - u1.h - 4, { alpha, clip });
@@ -582,7 +582,7 @@ export async function chatShot({ chat, plan, backdrop, slideIn = true, clock = t
       if (it.ls) world.draw(it.ls, it.mine ? RIGHT - it.ls.w : mix(old.x, it.x, u) + 4, mix(a.top + (old.labelY ?? it.labelY), b.top + it.labelY, u) - 2 + dy, { alpha, clip });
       const x = it.mine ? it.x + it.w - it.w * r - it.p.pad * r : mix(old.x, it.x, u) - it.p.pad * r;
       world.draw(it.p.s, x, y - it.p.pad * r, { scale: r, alpha, clip });
-      if (!read && it.mine && j > lastThem) unread(it, y, b, alpha);
+      if (!read && it.mine && !it.m?.read && j > lastThem) unread(it, y, b, alpha);
     }
   };
   const typing = (list, k) => {

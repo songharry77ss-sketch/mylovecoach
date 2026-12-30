@@ -1,239 +1,689 @@
 [
-  {
-    "id": "s-exx-01",
-    "hook": "전남친 신부한테\n톡이 왔다",
-    "hookEm": ["신부"],
-    "hookSay": "전남친 신부가 왜 나한테 톡을 해",
-    "hero": "sera", "heroMood": "shock",
-    "partner": "harin", "them": "전남친 신부",
-    "lines": [
-      { "from": "them", "text": "저희 오빠 전여친 맞으시죠", "tone": "cold" },
-      { "from": "me", "text": "네 근데 완전 끝났어요", "tone": "nervous" },
-      { "from": "them", "text": "언제 끝났는데요?", "tone": "serious" },
-      { "from": "me", "text": "지난주 금요일이요", "tone": "casual" },
-      { "from": "them", "text": "저희 다음 달에 결혼해요", "tone": "cold" },
-      { "cut": "hero", "mood": "shock", "text": "나 만나면서\n식장 잡았네", "tone": "shocked" },
-      { "from": "me", "text": "저 진짜 몰랐어요", "tone": "shocked" },
-      { "from": "them", "text": "그럼 저도 오늘부터 전여친 할게요", "twist": true, "tone": "cold" }
-    ],
-    "ask": "증거 다 보내 준다\n조용히 빠진다",
-    "poll": ["증거 다 보내 준다", "조용히 빠진다"],
-    "caption": "이런 톡 오면 제일 먼저 캡처 보낼 친구한테 공유해 줘.\n\n전남친이 나랑 만나면서 결혼 준비를 하고 있었다. 신부 톡에 뭐라고 할래?\nA 가진 증거 다 보내 준다 / B 더 안 엮이게 조용히 빠진다\n\n전 애인 결혼 소식, 너는 어떻게 알게 됐어?",
-    "tags": ["#전남친", "#청첩장", "#사이다", "#카톡썰"],
-    "closing": "mind",
-    "why": "싸움 날 줄 알았던 두 사람이 같은 편이 되는 한 줄이 시원하고, 끼어들지 말지로 갈린다"
-  },
-  {
-    "id": "s-exx-02",
-    "hook": "없는 번호에서\n답장이 왔다",
-    "hookEm": ["답장"],
-    "hookSay": "없는 번호인데 왜 답장이 와",
-    "hero": "junho", "heroMood": "shock",
-    "partner": "sera", "them": "없는 번호",
-    "lines": [
-      { "from": "me", "text": "오늘 첫눈 왔다", "time": "오후 11:40", "tone": "sad" },
-      { "from": "me", "text": "너 눈 오면 꼭 전화했는데", "tone": "sad" },
-      { "from": "them", "text": "저기요", "tone": "nervous" },
-      { "from": "them", "text": "저 이 번호 쓴 지 1년 됐어요", "tone": "serious" },
-      { "from": "me", "text": "헐 죄송해요 없는 번호인 줄 알고", "tone": "shocked" },
-      { "cut": "hero", "mood": "shaken", "text": "나 거기다\n매일 썼는데", "tone": "whisper" },
-      { "from": "me", "text": "이제 진짜 안 보낼게요", "tone": "nervous" },
-      { "from": "them", "text": "어젠 왜 안 썼어요? 기다렸는데", "twist": true, "tone": "sweet" }
-    ],
-    "ask": "오늘도 써 본다\n여기서 멈춘다",
-    "poll": ["오늘도 써 본다", "여기서 멈춘다"],
-    "caption": "전 애인 번호에 혼자 톡 써 본 친구한테 보내 줘.\n\n일기처럼 쓴 톡을 모르는 사람이 다 읽고 있었다면?\nA 오늘도 써 본다 / B 민망하니까 여기서 멈춘다\n\n너는 못 보낸 말 어디에 적어 뒀어?",
-    "tags": ["#이별", "#첫눈", "#카톡썰", "#설렘"],
-    "closing": "mind",
-    "why": "민망함이 마지막 한 줄에서 설렘으로 바뀌어 다음 이야기가 궁금해진다"
-  },
-  {
-    "id": "s-exx-03",
-    "hook": "커플 잠옷을\n중고로 올렸다",
-    "hookEm": ["커플 잠옷"],
-    "hookSay": "커플 잠옷 올리자마자 톡 왔다",
-    "hero": "taeo", "heroMood": "happy",
-    "partner": "jiwoo", "them": "잠옷 구매자",
-    "lines": [
-      { "from": "them", "text": "커플 잠옷 아직 있나요?", "tone": "casual" },
-      { "from": "me", "text": "네 거의 새거예요", "tone": "excited" },
-      { "from": "them", "text": "왜 파세요?", "tone": "casual" },
-      { "from": "me", "text": "전여친 취향이 좀 별로라서요ㅋㅋ", "tone": "laughing" },
-      { "from": "them", "text": "아 그럼 공짜로 주세요", "tone": "cold" },
-      { "cut": "hero", "mood": "annoyed", "text": "와 진상\n제대로 걸렸다", "tone": "whisper" },
-      { "from": "me", "text": "제가 왜요?", "tone": "angry" },
-      { "from": "them", "text": "내가 사 준 거잖아 태오야", "twist": true, "tone": "cold" }
-    ],
-    "ask": "사과하고 준다\n그래도 돈 받는다",
-    "poll": ["사과하고 준다", "그래도 돈 받는다"],
-    "caption": "커플템 중고로 올려 본 친구, 구매자부터 확인해.\n\n전 애인이 사 준 커플템을 팔다가 본인한테 걸렸다.\nA 사과하고 그냥 준다 / B 받은 건 내 거니까 돈 받는다\n\n너는 커플템 어떻게 했어? 버렸어, 팔았어, 아직 입어?",
-    "tags": ["#커플템", "#전여친", "#중고거래", "#카톡썰"],
-    "closing": "mind",
-    "why": "진상 손님인 줄 알았는데 진상이 나였다는 뒤집힘이 웃기고, 받은 선물이 누구 것인지로 갈린다"
-  },
-  {
-    "id": "s-exx-04",
-    "hook": "전남친 폰인데\n본인이 아니다",
-    "hookEm": ["본인이 아니다"],
-    "hookSay": "전남친 톡인데 걔 말투가 아니야",
-    "hero": "yuna", "heroMood": "curious",
-    "partner": "minjae", "them": "받지마",
-    "lines": [
-      { "from": "them", "text": "혹시 폰 주인 아세요?", "time": "오전 2:07", "tone": "nervous" },
-      { "from": "me", "text": "누구신데요", "tone": "cold" },
-      { "from": "them", "text": "술집 사장인데 이분 잠드셨어요", "tone": "serious" },
-      { "from": "me", "text": "저 걔랑 헤어졌어요", "tone": "cold" },
-      { "from": "me", "text": "다른 사람한테 연락하세요", "tone": "cold" },
-      { "cut": "hero", "mood": "cool", "text": "이제 나랑\n상관없잖아", "tone": "whisper" },
-      { "from": "them", "text": "즐겨찾기에 그쪽 한 명뿐이에요", "twist": true, "tone": "serious" }
-    ],
-    "ask": "데리러 간다\n택시만 불러 준다",
-    "poll": ["데리러 간다", "택시만 불러 준다"],
-    "caption": "이런 톡 오면 욕하면서 나갈 친구한테 보내 줘.\n\n새벽 두 시, 술집에서 잠든 전남친. 즐겨찾기엔 아직 나 하나.\nA 일단 데리러 간다 / B 택시만 불러 주고 잔다\n\n헤어지고 나서 전 애인 번호, 너는 바로 지웠어?",
-    "tags": ["#전남친", "#새벽톡", "#이별", "#카톡썰"],
-    "closing": "mind",
-    "why": "차갑게 끊으려던 순간 마음이 흔들려서, 데리러 갈지 말지로 바로 편이 갈린다"
-  },
-  {
-    "id": "s-exx-05",
-    "hook": "전남친이 준 화분\n잘 크냐고 왔다",
-    "hookEm": ["화분"],
-    "hookSay": "큰일 났다 화분 잘 크냐는데",
-    "hero": "seoyeon", "heroMood": "shaken",
-    "partner": "doyun", "them": "화분 준 애",
-    "lines": [
-      { "from": "them", "text": "내가 준 화분 잘 커?", "tone": "sweet" },
-      { "cut": "hero", "mood": "shaken", "text": "헤어진 날\n버렸는데", "tone": "whisper" },
-      { "from": "me", "text": "그럼 잘 크지", "tone": "nervous" },
-      { "from": "them", "text": "물도 줘?", "tone": "casual" },
-      { "from": "me", "text": "매일 듬뿍 주지ㅋㅋ", "tone": "nervous" },
-      { "from": "them", "text": "오 많이 컸겠네", "tone": "teasing" },
-      { "from": "me", "text": "어제 새잎도 났어", "tone": "excited" },
-      { "from": "them", "text": "그거 조화야", "twist": true, "tone": "cold" }
-    ],
-    "ask": "버렸다고 말한다\n끝까지 우긴다",
-    "poll": ["버렸다고 말한다", "끝까지 우긴다"],
-    "caption": "거짓말하면 꼭 한마디 더 하는 친구한테 보내 줘.\n\n가짜 꽃에 새잎까지 났다고 해 버렸다. 이제 어떡해?\nA 버렸다고 솔직히 말한다 / B 진짜 났다고 끝까지 우긴다\n\n전 애인이 준 것 중에 아직 집에 있는 거 뭐야?",
-    "tags": ["#전남친", "#화분", "#웃긴썰", "#카톡썰"],
-    "closing": "mind",
-    "why": "거짓말이 커질수록 조마조마하다가 마지막 한마디에 터진다"
-  },
-  {
-    "id": "s-exx-06",
-    "hook": "소개팅 나갔더니\n전여친이 있다",
-    "hookEm": ["전여친"],
-    "hookSay": "소개팅 상대가 전여친이었어",
-    "hero": "doyun", "heroMood": "shock",
-    "partner": "seoyeon", "them": "지운 번호",
-    "lines": [
-      { "from": "them", "text": "아까 모르는 척해 줘서 고마워", "tone": "casual" },
-      { "from": "me", "text": "당황해서 물만 네 잔 마셨어", "tone": "nervous" },
-      { "from": "them", "text": "ㅋㅋㅋ 다 봤어", "tone": "laughing" },
-      { "from": "me", "text": "주선자한텐 뭐라고 하지", "tone": "casual" },
-      { "from": "them", "text": "너는 뭐라고 할 건데", "tone": "serious" },
-      { "from": "me", "text": "그냥 안 맞는다고 할게", "tone": "sad" },
-      { "cut": "hero", "mood": "shaken", "text": "왜 말해 놓고\n내가 서운하지", "tone": "whisper" },
-      { "from": "them", "text": "난 또 보고 싶다고 했는데", "twist": true, "tone": "sweet" }
-    ],
-    "ask": "한 번 더 만난다\n여기서 끝낸다",
-    "poll": ["한 번 더 만난다", "여기서 끝낸다"],
-    "caption": "소개팅 나갔다가 아는 얼굴 만나 본 친구한테 보내 줘.\n\n소개팅에 전 애인이 나왔는데, 또 보고 싶다고 한다.\nA 이것도 인연, 한 번 더 만난다 / B 헤어진 이유가 있다, 여기서 끝낸다\n\n헤어진 사람이랑 다시 만나 본 적 있어? 어땠어?",
-    "tags": ["#소개팅", "#전여친", "#재회", "#설렘"],
-    "closing": "win",
-    "why": "어색한 뒷이야기가 마지막에 설렘으로 바뀌고, 재회 찬반은 누구나 할 말이 있다"
-  },
-  {
-    "id": "s-exx-07",
-    "hook": "헤어진 지 한 달\n후드티 내놓으래",
-    "hookEm": ["후드티"],
-    "hookSay": "한 달 만에 톡 와서 후드티 달래",
-    "hero": "harin", "heroMood": "annoyed",
-    "partner": "junho", "them": "쪼잔이",
-    "lines": [
-      { "from": "them", "text": "내 회색 후드 너한테 있지", "tone": "cold" },
-      { "from": "me", "text": "한 달 만에 할 말이 그거야?", "tone": "angry" },
-      { "from": "them", "text": "그것만 돌려줘", "tone": "cold" },
-      { "from": "me", "text": "알았어 빨아서 보낼게", "tone": "cold" },
-      { "from": "them", "text": "빨지 말고 그냥 줘", "tone": "serious" },
-      { "from": "me", "text": "왜 옷 상할까 봐?", "tone": "angry" },
-      { "cut": "hero", "mood": "annoyed", "text": "진짜 끝까지\n쪼잔하네", "tone": "cold" },
-      { "from": "them", "text": "빨면 네 냄새 없어지잖아", "twist": true, "tone": "sad" }
-    ],
-    "ask": "그냥 보낸다\n빨아서 보낸다",
-    "poll": ["그냥 보낸다", "빨아서 보낸다"],
-    "caption": "전 애인 옷 아직 옷장에 있는 친구 소환.\n\n이 말까지 들었으면 그 후드티, 어떻게 보낼 거야?\nA 그냥 보낸다 / B 미련 끊으라고 빨아서 보낸다\n\n헤어지고 끝까지 못 돌려준 물건 하나씩 말해 줘.",
-    "tags": ["#전남친", "#이별", "#후드티", "#카톡썰"],
-    "closing": "mind",
-    "why": "쪼잔하다고 같이 욕하다가 마지막에 미안해져서 편이 갈린다"
-  },
-  {
-    "id": "s-exx-08",
-    "hook": "반년 만에 온\n전남친 사과 톡",
-    "hookEm": ["사과 톡"],
-    "hookSay": "반년 만에 미안하다고 톡이 왔어",
-    "hero": "jiwoo", "heroMood": "shaken",
-    "partner": "taeo", "them": "구남친",
-    "lines": [
-      { "from": "them", "text": "그때 내가 진짜 미안했어", "tone": "sad" },
-      { "from": "me", "text": "갑자기 왜 그래", "tone": "nervous" },
-      { "from": "them", "text": "너 같은 사람 없더라", "tone": "sad" },
-      { "from": "them", "text": "우리 부산 갔던 거 기억나?", "tone": "sweet" },
-      { "cut": "hero", "mood": "curious", "text": "부산?\n우리가 갔나", "tone": "whisper" },
-      { "from": "me", "text": "나 너랑 부산 간 적 없는데", "tone": "cold" },
-      { "from": "them", "text": "아 그건 하린이한테 보낼 건데", "twist": true, "tone": "shocked" }
-    ],
-    "ask": "하린이도 알려 준다\n나만 차단한다",
-    "poll": ["하린이도 알려 준다", "나만 차단한다"],
-    "caption": "전 애인 사과에 흔들리고 있는 친구한테 얼른 보내 줘.\n\n사과 톡을 전 여친들한테 한 명씩 돌리고 있었다.\nA 얼굴도 모르는 하린이한테 알려 준다 / B 나만 조용히 차단한다\n\n전 애인한테 받은 제일 황당한 톡은 뭐였어?",
-    "tags": ["#전남친", "#사과톡", "#황당", "#카톡썰"],
-    "closing": "mind",
-    "why": "같이 흔들리다가 돌려 막기 사과였다는 걸 알고 어이없어서 공유하게 된다"
-  },
-  {
-    "id": "s-exx-09",
-    "hook": "헤어진 지 30일\n밥 먹냐고 왔다",
-    "hookEm": ["30일"],
-    "hookSay": "삼십 일 만에 밥 잘 먹냐고 왔어",
-    "hero": "junho", "heroMood": "happy",
-    "partner": "harin", "them": "잊는 중",
-    "lines": [
-      { "from": "them", "text": "밥은 잘 먹어?", "tone": "sweet" },
-      { "from": "me", "text": "아니 요즘 통 못 먹어", "tone": "sad" },
-      { "from": "them", "text": "헐 산책은 나가?", "tone": "nervous" },
-      { "from": "me", "text": "밤마다 혼자 걸어", "tone": "sad" },
-      { "from": "them", "text": "어떡해 살 빠졌겠다", "tone": "sad" },
-      { "cut": "hero", "mood": "happy", "text": "아직 나를\n걱정하네", "tone": "whisper" },
-      { "from": "me", "text": "응 5킬로나 빠졌어", "tone": "cute" },
-      { "from": "them", "text": "아니 너 말고 강아지", "twist": true, "tone": "casual" }
-    ],
-    "ask": "강아지 핑계로 본다\n사진만 보내 준다",
-    "poll": ["강아지 핑계로 본다", "사진만 보내 준다"],
-    "caption": "강아지보다 순위 낮았던 친구한테 보내 줘.\n\n한 달 만에 온 안부 톡, 내가 아니라 강아지 안부였다.\nA 강아지 핑계로 한 번 본다 / B 강아지 사진만 보내 준다\n\n헤어지면 같이 키우던 강아지는 누가 데려가야 할까?",
-    "tags": ["#전여친", "#강아지", "#재회", "#웃긴썰"],
-    "closing": "win",
-    "why": "앞의 걱정이 전부 강아지 이야기였다는 걸 알고 처음부터 다시 보게 된다"
-  },
-  {
-    "id": "s-exx-10",
-    "hook": "헤어졌는데\n김치가 왔다",
-    "hookEm": ["김치"],
-    "hookSay": "전여친 어머니가 김치를 보내셨어",
-    "hero": "minjae", "heroMood": "curious",
-    "partner": "yuna", "them": "유나(전여친)",
-    "lines": [
-      { "from": "me", "text": "너희 어머니가 김치 보내셨는데", "tone": "nervous" },
-      { "from": "them", "text": "아 벌써 갔어?", "tone": "casual" },
-      { "from": "me", "text": "우리 헤어진 거 말 안 했어?", "tone": "serious" },
-      { "from": "them", "text": "했지 한 달 전에", "tone": "sad" },
-      { "cut": "hero", "mood": "shaken", "text": "다 아시는데\n보내셨다고?", "tone": "whisper" },
-      { "from": "me", "text": "근데 왜 보내신 거야", "tone": "sad" },
-      { "from": "them", "text": "엄마는 너랑 안 헤어졌대", "twist": true, "tone": "sad" }
-    ],
-    "ask": "감사 전화 드린다\n마음만 받는다",
-    "poll": ["감사 전화 드린다", "마음만 받는다"],
-    "caption": "애인보다 애인 어머니랑 헤어지는 게 더 힘들었던 친구에게.\n\n헤어진 걸 아시면서도 보내 주신 김치, 너라면?\nA 감사 전화 드린다 / B 연락은 안 하고 마음만 받는다\n\n헤어지고 제일 생각난 그 집 식구는 누구였어?",
-    "tags": ["#이별", "#전여친", "#김치", "#연애썰"],
-    "closing": "mind",
-    "why": "아무도 나쁜 사람이 없는 이별이라 웃다가 찡해지고 자기 경험을 적게 된다"
-  }
+ {
+  "id": "s-exx-01",
+  "hook": "전남친 신부한테\n톡이 왔다",
+  "hookEm": [
+   "신부"
+  ],
+  "hookSay": "전남친 신부가 왜 나한테 톡을 해",
+  "hero": "sera",
+  "heroMood": "shock",
+  "partner": "harin",
+  "them": "전남친 신부",
+  "lines": [
+   {
+    "from": "them",
+    "text": "저희 오빠 전여친 맞으시죠",
+    "tone": "cold"
+   },
+   {
+    "from": "me",
+    "text": "네 근데 완전 끝났어요",
+    "tone": "nervous"
+   },
+   {
+    "from": "them",
+    "text": "언제 끝났는데요?",
+    "tone": "serious"
+   },
+   {
+    "from": "me",
+    "text": "지난주 금요일이요",
+    "tone": "casual"
+   },
+   {
+    "from": "them",
+    "text": "저희 다음 달에 결혼해요",
+    "tone": "cold"
+   },
+   {
+    "cut": "hero",
+    "mood": "shock",
+    "text": "나 만나면서\n식장 잡았네",
+    "tone": "shocked"
+   },
+   {
+    "from": "me",
+    "text": "저 진짜 몰랐어요",
+    "tone": "shocked"
+   },
+   {
+    "from": "them",
+    "text": "그럼 저도 오늘부터 전여친 할게요",
+    "twist": true,
+    "tone": "cold"
+   }
+  ],
+  "ask": "증거 다 보내 준다\n조용히 빠진다",
+  "poll": [
+   "증거 다 보내 준다",
+   "조용히 빠진다"
+  ],
+  "caption": "이런 톡 오면 제일 먼저 캡처 보낼 친구한테 공유해 줘.\n\n전남친이 나랑 만나면서 결혼 준비를 하고 있었다. 신부 톡에 뭐라고 할래?\nA 가진 증거 다 보내 준다 / B 더 안 엮이게 조용히 빠진다\n\n전 애인 결혼 소식, 너는 어떻게 알게 됐어?",
+  "tags": [
+   "#전남친",
+   "#청첩장",
+   "#사이다",
+   "#카톡썰"
+  ],
+  "closing": "mind",
+  "why": "싸움 날 줄 알았던 두 사람이 같은 편이 되는 한 줄이 시원하고, 끼어들지 말지로 갈린다"
+ },
+ {
+  "id": "s-exx-02",
+  "hook": "없는 번호에서\n답장이 왔다",
+  "hookEm": [
+   "답장"
+  ],
+  "hookSay": "없는 번호인데 왜 답장이 와",
+  "hero": "junho",
+  "heroMood": "shock",
+  "partner": "sera",
+  "them": "없는 번호",
+  "lines": [
+   {
+    "from": "me",
+    "text": "오늘 첫눈 왔다",
+    "time": "오후 11:40",
+    "tone": "sad"
+   },
+   {
+    "from": "me",
+    "text": "너 눈 오면 꼭 전화했는데",
+    "tone": "sad"
+   },
+   {
+    "from": "them",
+    "text": "저기요",
+    "tone": "nervous"
+   },
+   {
+    "from": "them",
+    "text": "저 이 번호 쓴 지 1년 됐어요",
+    "tone": "serious"
+   },
+   {
+    "from": "me",
+    "text": "헐 죄송해요 없는 번호인 줄 알고",
+    "tone": "shocked"
+   },
+   {
+    "cut": "hero",
+    "mood": "shaken",
+    "text": "나 거기다\n매일 썼는데",
+    "tone": "whisper"
+   },
+   {
+    "from": "me",
+    "text": "이제 진짜 안 보낼게요",
+    "tone": "nervous"
+   },
+   {
+    "from": "them",
+    "text": "어젠 왜 안 썼어요? 기다렸는데",
+    "twist": true,
+    "tone": "sweet"
+   }
+  ],
+  "ask": "오늘도 써 본다\n여기서 멈춘다",
+  "poll": [
+   "오늘도 써 본다",
+   "여기서 멈춘다"
+  ],
+  "caption": "전 애인 번호에 혼자 톡 써 본 친구한테 보내 줘.\n\n일기처럼 쓴 톡을 모르는 사람이 다 읽고 있었다면?\nA 오늘도 써 본다 / B 민망하니까 여기서 멈춘다\n\n너는 못 보낸 말 어디에 적어 뒀어?",
+  "tags": [
+   "#이별",
+   "#첫눈",
+   "#카톡썰",
+   "#설렘"
+  ],
+  "closing": "mind",
+  "why": "민망함이 마지막 한 줄에서 설렘으로 바뀌어 다음 이야기가 궁금해진다"
+ },
+ {
+  "id": "s-exx-03",
+  "hook": "커플 잠옷을\n중고로 올렸다",
+  "hookEm": [
+   "커플 잠옷"
+  ],
+  "hookSay": "커플 잠옷 올리자마자 톡 왔다",
+  "hero": "taeo",
+  "heroMood": "happy",
+  "partner": "jiwoo",
+  "them": "잠옷 구매자",
+  "lines": [
+   {
+    "from": "them",
+    "text": "커플 잠옷 아직 있나요?",
+    "tone": "casual"
+   },
+   {
+    "from": "me",
+    "text": "네 거의 새거예요",
+    "tone": "excited"
+   },
+   {
+    "from": "them",
+    "text": "왜 파세요?",
+    "tone": "casual"
+   },
+   {
+    "from": "me",
+    "text": "전여친 취향이 좀 별로라서요ㅋㅋ",
+    "tone": "laughing"
+   },
+   {
+    "from": "them",
+    "text": "아 그럼 공짜로 주세요",
+    "tone": "cold"
+   },
+   {
+    "cut": "hero",
+    "mood": "annoyed",
+    "text": "와 진상\n제대로 걸렸다",
+    "tone": "whisper"
+   },
+   {
+    "from": "me",
+    "text": "제가 왜요?",
+    "tone": "angry"
+   },
+   {
+    "from": "them",
+    "text": "내가 사 준 거잖아 태오야",
+    "twist": true,
+    "tone": "cold"
+   }
+  ],
+  "ask": "사과하고 준다\n그래도 돈 받는다",
+  "poll": [
+   "사과하고 준다",
+   "그래도 돈 받는다"
+  ],
+  "caption": "커플템 중고로 올려 본 친구, 구매자부터 확인해.\n\n전 애인이 사 준 커플템을 팔다가 본인한테 걸렸다.\nA 사과하고 그냥 준다 / B 받은 건 내 거니까 돈 받는다\n\n너는 커플템 어떻게 했어? 버렸어, 팔았어, 아직 입어?",
+  "tags": [
+   "#커플템",
+   "#전여친",
+   "#중고거래",
+   "#카톡썰"
+  ],
+  "closing": "mind",
+  "why": "진상 손님인 줄 알았는데 진상이 나였다는 뒤집힘이 웃기고, 받은 선물이 누구 것인지로 갈린다"
+ },
+ {
+  "id": "s-exx-04",
+  "hook": "전남친 폰인데\n본인이 아니다",
+  "hookEm": [
+   "본인이 아니다"
+  ],
+  "hookSay": "전남친 톡인데 걔 말투가 아니야",
+  "hero": "yuna",
+  "heroMood": "curious",
+  "partner": "minjae",
+  "them": "받지마",
+  "lines": [
+   {
+    "from": "them",
+    "text": "혹시 폰 주인 아세요?",
+    "time": "오전 2:07",
+    "tone": "nervous"
+   },
+   {
+    "from": "me",
+    "text": "누구신데요",
+    "tone": "cold"
+   },
+   {
+    "from": "them",
+    "text": "술집 사장인데 이분 잠드셨어요",
+    "tone": "serious"
+   },
+   {
+    "from": "me",
+    "text": "저 걔랑 헤어졌어요",
+    "tone": "cold"
+   },
+   {
+    "from": "me",
+    "text": "다른 사람한테 연락하세요",
+    "tone": "cold"
+   },
+   {
+    "cut": "hero",
+    "mood": "cool",
+    "text": "이제 나랑\n상관없잖아",
+    "tone": "whisper"
+   },
+   {
+    "from": "them",
+    "text": "즐겨찾기에 그쪽 한 명뿐이에요",
+    "twist": true,
+    "tone": "serious"
+   }
+  ],
+  "ask": "데리러 간다\n택시만 불러 준다",
+  "poll": [
+   "데리러 간다",
+   "택시만 불러 준다"
+  ],
+  "caption": "이런 톡 오면 욕하면서 나갈 친구한테 보내 줘.\n\n새벽 두 시, 술집에서 잠든 전남친. 즐겨찾기엔 아직 나 하나.\nA 일단 데리러 간다 / B 택시만 불러 주고 잔다\n\n헤어지고 나서 전 애인 번호, 너는 바로 지웠어?",
+  "tags": [
+   "#전남친",
+   "#새벽톡",
+   "#이별",
+   "#카톡썰"
+  ],
+  "closing": "mind",
+  "why": "차갑게 끊으려던 순간 마음이 흔들려서, 데리러 갈지 말지로 바로 편이 갈린다"
+ },
+ {
+  "id": "s-exx-05",
+  "hook": "전남친이 준 화분\n잘 크냐고 왔다",
+  "hookEm": [
+   "화분"
+  ],
+  "hookSay": "큰일 났다 화분 잘 크냐는데",
+  "hero": "seoyeon",
+  "heroMood": "shaken",
+  "partner": "doyun",
+  "them": "화분 준 애",
+  "lines": [
+   {
+    "from": "them",
+    "text": "내가 준 화분 잘 커?",
+    "tone": "sweet"
+   },
+   {
+    "cut": "hero",
+    "mood": "shaken",
+    "text": "헤어진 날\n버렸는데",
+    "tone": "whisper"
+   },
+   {
+    "from": "me",
+    "text": "그럼 잘 크지",
+    "tone": "nervous"
+   },
+   {
+    "from": "them",
+    "text": "물도 줘?",
+    "tone": "casual"
+   },
+   {
+    "from": "me",
+    "text": "매일 듬뿍 주지ㅋㅋ",
+    "tone": "nervous"
+   },
+   {
+    "from": "them",
+    "text": "오 많이 컸겠네",
+    "tone": "teasing"
+   },
+   {
+    "from": "me",
+    "text": "어제 새잎도 났어",
+    "tone": "excited"
+   },
+   {
+    "from": "them",
+    "text": "그거 조화야",
+    "twist": true,
+    "tone": "cold"
+   }
+  ],
+  "ask": "버렸다고 말한다\n끝까지 우긴다",
+  "poll": [
+   "버렸다고 말한다",
+   "끝까지 우긴다"
+  ],
+  "caption": "거짓말하면 꼭 한마디 더 하는 친구한테 보내 줘.\n\n가짜 꽃에 새잎까지 났다고 해 버렸다. 이제 어떡해?\nA 버렸다고 솔직히 말한다 / B 진짜 났다고 끝까지 우긴다\n\n전 애인이 준 것 중에 아직 집에 있는 거 뭐야?",
+  "tags": [
+   "#전남친",
+   "#화분",
+   "#웃긴썰",
+   "#카톡썰"
+  ],
+  "closing": "mind",
+  "why": "거짓말이 커질수록 조마조마하다가 마지막 한마디에 터진다"
+ },
+ {
+  "id": "s-exx-06",
+  "hook": "소개팅 나갔더니\n전여친이 있다",
+  "hookEm": [
+   "전여친"
+  ],
+  "hookSay": "소개팅 상대가 전여친이었어",
+  "hero": "doyun",
+  "heroMood": "shock",
+  "partner": "seoyeon",
+  "them": "지운 번호",
+  "lines": [
+   {
+    "from": "them",
+    "text": "아까 모르는 척해 줘서 고마워",
+    "tone": "casual"
+   },
+   {
+    "from": "me",
+    "text": "당황해서 물만 네 잔 마셨어",
+    "tone": "nervous"
+   },
+   {
+    "from": "them",
+    "text": "ㅋㅋㅋ 다 봤어",
+    "tone": "laughing"
+   },
+   {
+    "from": "me",
+    "text": "주선자한텐 뭐라고 하지",
+    "tone": "casual"
+   },
+   {
+    "from": "them",
+    "text": "너는 뭐라고 할 건데",
+    "tone": "serious"
+   },
+   {
+    "from": "me",
+    "text": "그냥 안 맞는다고 할게",
+    "tone": "sad"
+   },
+   {
+    "cut": "hero",
+    "mood": "shaken",
+    "text": "왜 말해 놓고\n내가 서운하지",
+    "tone": "whisper"
+   },
+   {
+    "from": "them",
+    "text": "난 또 보고 싶다고 했는데",
+    "twist": true,
+    "tone": "sweet"
+   }
+  ],
+  "ask": "한 번 더 만난다\n여기서 끝낸다",
+  "poll": [
+   "한 번 더 만난다",
+   "여기서 끝낸다"
+  ],
+  "caption": "소개팅 나갔다가 아는 얼굴 만나 본 친구한테 보내 줘.\n\n소개팅에 전 애인이 나왔는데, 또 보고 싶다고 한다.\nA 이것도 인연, 한 번 더 만난다 / B 헤어진 이유가 있다, 여기서 끝낸다\n\n헤어진 사람이랑 다시 만나 본 적 있어? 어땠어?",
+  "tags": [
+   "#소개팅",
+   "#전여친",
+   "#재회",
+   "#설렘"
+  ],
+  "closing": "win",
+  "why": "어색한 뒷이야기가 마지막에 설렘으로 바뀌고, 재회 찬반은 누구나 할 말이 있다"
+ },
+ {
+  "id": "s-exx-07",
+  "hook": "헤어진 지 한 달\n후드티 내놓으래",
+  "hookEm": [
+   "후드티"
+  ],
+  "hookSay": "한 달 만에 톡 와서 후드티 달래",
+  "hero": "jiwoo",
+  "heroMood": "annoyed",
+  "partner": "junho",
+  "them": "쪼잔이",
+  "lines": [
+   {
+    "from": "them",
+    "text": "내 회색 후드 너한테 있지",
+    "tone": "cold"
+   },
+   {
+    "from": "me",
+    "text": "한 달 만에 할 말이 그거야?",
+    "tone": "angry"
+   },
+   {
+    "from": "them",
+    "text": "그것만 돌려줘",
+    "tone": "cold"
+   },
+   {
+    "from": "me",
+    "text": "알았어 빨아서 보낼게",
+    "tone": "cold"
+   },
+   {
+    "from": "them",
+    "text": "빨지 말고 그냥 줘",
+    "tone": "serious"
+   },
+   {
+    "from": "me",
+    "text": "왜 옷 상할까 봐?",
+    "tone": "angry"
+   },
+   {
+    "cut": "hero",
+    "mood": "annoyed",
+    "text": "진짜 끝까지\n쪼잔하네",
+    "tone": "cold"
+   },
+   {
+    "from": "them",
+    "text": "빨면 네 냄새 없어지잖아",
+    "twist": true,
+    "tone": "sad"
+   }
+  ],
+  "ask": "그냥 보낸다\n빨아서 보낸다",
+  "poll": [
+   "그냥 보낸다",
+   "빨아서 보낸다"
+  ],
+  "caption": "전 애인 옷 아직 옷장에 있는 친구 소환.\n\n이 말까지 들었으면 그 후드티, 어떻게 보낼 거야?\nA 그냥 보낸다 / B 미련 끊으라고 빨아서 보낸다\n\n헤어지고 끝까지 못 돌려준 물건 하나씩 말해 줘.",
+  "tags": [
+   "#전남친",
+   "#이별",
+   "#후드티",
+   "#카톡썰"
+  ],
+  "closing": "mind",
+  "why": "쪼잔하다고 같이 욕하다가 마지막에 미안해져서 편이 갈린다"
+ },
+ {
+  "id": "s-exx-08",
+  "hook": "반년 만에 온\n전남친 사과 톡",
+  "hookEm": [
+   "사과 톡"
+  ],
+  "hookSay": "반년 만에 미안하다고 톡이 왔어",
+  "hero": "jiwoo",
+  "heroMood": "shaken",
+  "partner": "taeo",
+  "them": "구남친",
+  "lines": [
+   {
+    "from": "them",
+    "text": "그때 내가 진짜 미안했어",
+    "tone": "sad"
+   },
+   {
+    "from": "me",
+    "text": "갑자기 왜 그래",
+    "tone": "nervous"
+   },
+   {
+    "from": "them",
+    "text": "너 같은 사람 없더라",
+    "tone": "sad"
+   },
+   {
+    "from": "them",
+    "text": "우리 부산 갔던 거 기억나?",
+    "tone": "sweet"
+   },
+   {
+    "cut": "hero",
+    "mood": "curious",
+    "text": "부산?\n우리가 갔나",
+    "tone": "whisper"
+   },
+   {
+    "from": "me",
+    "text": "나 너랑 부산 간 적 없는데",
+    "tone": "cold"
+   },
+   {
+    "from": "them",
+    "text": "아 그건 하린이한테 보낼 건데",
+    "twist": true,
+    "tone": "shocked"
+   }
+  ],
+  "ask": "하린이도 알려 준다\n나만 차단한다",
+  "poll": [
+   "하린이도 알려 준다",
+   "나만 차단한다"
+  ],
+  "caption": "전 애인 사과에 흔들리고 있는 친구한테 얼른 보내 줘.\n\n사과 톡을 전 여친들한테 한 명씩 돌리고 있었다.\nA 얼굴도 모르는 하린이한테 알려 준다 / B 나만 조용히 차단한다\n\n전 애인한테 받은 제일 황당한 톡은 뭐였어?",
+  "tags": [
+   "#전남친",
+   "#사과톡",
+   "#황당",
+   "#카톡썰"
+  ],
+  "closing": "mind",
+  "why": "같이 흔들리다가 돌려 막기 사과였다는 걸 알고 어이없어서 공유하게 된다"
+ },
+ {
+  "id": "s-exx-09",
+  "hook": "헤어진 지 30일\n밥 먹냐고 왔다",
+  "hookEm": [
+   "30일"
+  ],
+  "hookSay": "삼십 일 만에 밥 잘 먹냐고 왔어",
+  "hero": "junho",
+  "heroMood": "happy",
+  "partner": "harin",
+  "them": "잊는 중",
+  "lines": [
+   {
+    "from": "them",
+    "text": "밥은 잘 먹어?",
+    "tone": "sweet"
+   },
+   {
+    "from": "me",
+    "text": "아니 요즘 통 못 먹어",
+    "tone": "sad"
+   },
+   {
+    "from": "them",
+    "text": "헐 산책은 나가?",
+    "tone": "nervous"
+   },
+   {
+    "from": "me",
+    "text": "밤마다 혼자 걸어",
+    "tone": "sad"
+   },
+   {
+    "from": "them",
+    "text": "어떡해 살 빠졌겠다",
+    "tone": "sad"
+   },
+   {
+    "cut": "hero",
+    "mood": "happy",
+    "text": "아직 나를\n걱정하네",
+    "tone": "whisper"
+   },
+   {
+    "from": "me",
+    "text": "응 5킬로나 빠졌어",
+    "tone": "cute"
+   },
+   {
+    "from": "them",
+    "text": "아니 너 말고 강아지",
+    "twist": true,
+    "tone": "casual"
+   }
+  ],
+  "ask": "강아지 핑계로 본다\n사진만 보내 준다",
+  "poll": [
+   "강아지 핑계로 본다",
+   "사진만 보내 준다"
+  ],
+  "caption": "강아지보다 순위 낮았던 친구한테 보내 줘.\n\n한 달 만에 온 안부 톡, 내가 아니라 강아지 안부였다.\nA 강아지 핑계로 한 번 본다 / B 강아지 사진만 보내 준다\n\n헤어지면 같이 키우던 강아지는 누가 데려가야 할까?",
+  "tags": [
+   "#전여친",
+   "#강아지",
+   "#재회",
+   "#웃긴썰"
+  ],
+  "closing": "win",
+  "why": "앞의 걱정이 전부 강아지 이야기였다는 걸 알고 처음부터 다시 보게 된다"
+ },
+ {
+  "id": "s-exx-10",
+  "hook": "헤어졌는데\n김치가 왔다",
+  "hookEm": [
+   "김치"
+  ],
+  "hookSay": "전여친 어머니가 김치를 보내셨어",
+  "hero": "doyun",
+  "heroMood": "curious",
+  "partner": "yuna",
+  "them": "유나(전여친)",
+  "lines": [
+   {
+    "from": "me",
+    "text": "너희 어머니가 김치 보내셨는데",
+    "tone": "nervous"
+   },
+   {
+    "from": "them",
+    "text": "아 벌써 갔어?",
+    "tone": "casual"
+   },
+   {
+    "from": "me",
+    "text": "우리 헤어진 거 말 안 했어?",
+    "tone": "serious"
+   },
+   {
+    "from": "them",
+    "text": "했지 한 달 전에",
+    "tone": "sad"
+   },
+   {
+    "cut": "hero",
+    "mood": "shaken",
+    "text": "다 아시는데\n보내셨다고?",
+    "tone": "whisper"
+   },
+   {
+    "from": "me",
+    "text": "근데 왜 보내신 거야",
+    "tone": "sad"
+   },
+   {
+    "from": "them",
+    "text": "엄마는 너랑 안 헤어졌대",
+    "twist": true,
+    "tone": "sad"
+   }
+  ],
+  "ask": "감사 전화 드린다\n마음만 받는다",
+  "poll": [
+   "감사 전화 드린다",
+   "마음만 받는다"
+  ],
+  "caption": "애인보다 애인 어머니랑 헤어지는 게 더 힘들었던 친구에게.\n\n헤어진 걸 아시면서도 보내 주신 김치, 너라면?\nA 감사 전화 드린다 / B 연락은 안 하고 마음만 받는다\n\n헤어지고 제일 생각난 그 집 식구는 누구였어?",
+  "tags": [
+   "#이별",
+   "#전여친",
+   "#김치",
+   "#연애썰"
+  ],
+  "closing": "mind",
+  "why": "아무도 나쁜 사람이 없는 이별이라 웃다가 찡해지고 자기 경험을 적게 된다"
+ }
 ]

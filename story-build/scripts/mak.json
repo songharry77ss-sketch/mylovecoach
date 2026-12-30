@@ -1,144 +1,719 @@
 [
-{"id":"s-mak-01","hook":"남친은 내 앞인데\n집 도착했대","hookEm":["집 도착"],"hookSay":"너 지금 내 앞에 앉아 있잖아","hero":"harin","heroMood":"shaken","partner":"doyun","them":"내 남친",
-"lines":[
-{"from":"them","text":"나 이제 집 도착","time":"오후 10:00","tone":"casual"},
-{"from":"me","text":"뭐래 너 지금 내 앞인데ㅋㅋ","tone":"laughing"},
-{"from":"them","text":"얼른 씻고 올게","time":"오후 10:10","tone":"casual"},
-{"from":"me","text":"야 누가 네 폰 쓰는 거 아냐?","tone":"nervous"},
-{"cut":"hero","mood":"shock","text":"폰은 지금\n테이블 위인데","tone":"whisper"},
-{"from":"them","text":"너무 졸리다 먼저 잘게 사랑해","time":"오후 10:30","tone":"sleepy"},
-{"from":"me","text":"예약 톡 걸어 놓고 어디 가려고 했어?","twist":true,"tone":"cold"}],
-"ask":"변명은 들어 본다\n바로 일어난다","poll":["변명은 들어 본다","바로 일어난다"],
-"caption":"애인이 칼같이 정각에 잔다고 하는 친구한테 보내\n데이트가 길어진 바람에 예약해 둔 톡이 먼저 와 버렸다\n\n변명이라도 들어 본다 vs 듣지도 않고 바로 일어난다\n이거 어디 가려던 걸까? 제일 그럴듯한 변명 하나씩 적어 줘",
-"tags":["#예약톡","#남친","#소름","#카톡썰"],"closing":"mind","why":"귀신인가 폰 도둑인가 하다가 대답 없이 정각마다 오던 톡의 정체가 풀려 처음부터 다시 보고, 어디 가려던 건지 댓글로 추리한다"},
-
-{"id":"s-mak-02","hook":"여친 폰에 온 톡\n신부님 축하해요","hookEm":["신부님"],"hookSay":"내 여친한테 신부님이라는데","hero":"minjae","heroMood":"shaken","partner":"harin","them":"웨딩홀 실장님",
-"lines":[
-{"from":"them","text":"신부님 드디어 이번 토요일이네요","tone":"excited"},
-{"from":"me","text":"저 남자친구인데요","tone":"nervous"},
-{"from":"them","text":"어머 신랑님! 축하드려요","tone":"excited"},
-{"from":"me","text":"저 결혼하는 줄 몰랐는데요","tone":"shocked"},
-{"from":"them","text":"네? 태오 신랑님 아니세요?","tone":"nervous"},
-{"cut":"hero","mood":"shock","text":"태오가\n누군데","tone":"whisper"},
-{"from":"me","text":"전 민재인데요","tone":"cold"},
-{"from":"them","text":"아 민재님도 명단에 있어요!","tone":"excited"},
-{"from":"them","text":"축가 부르시는 분이죠?","twist":true,"tone":"casual"}],
-"ask":"가서 축가 부른다\n조용히 사라진다","poll":["가서 축가 부른다","조용히 사라진다"],
-"caption":"노래 좀 하는 친구한테 조용히 보내 줘\n여친 결혼식에 내 자리가 있긴 있었다\n\n식장 가서 축가 부른다 vs 그냥 조용히 사라진다\n간다면 무슨 노래 부를 거야? 제목만 댓글로",
-"tags":["#여친","#막장","#축가","#카톡썰"],"closing":"mind","why":"신랑도 하객도 아닌 축가라는 황당함에 웃고, 부를 노래 제목을 댓글로 달게 된다"},
-
-{"id":"s-mak-03","hook":"절친 폰에 스팸\n프사가 내 남친","hookEm":["내 남친"],"hookSay":"스팸이라는데 왜 내 남친 얼굴이야","hero":"yuna","heroMood":"shock","partner":"minjae","them":"스팸",
-"lines":[
-{"from":"them","text":"유나 오늘 야근이래","tone":"excited"},
-{"from":"me","text":"그래서?","tone":"cold"},
-{"from":"them","text":"그래서는ㅋㅋ 우리 집으로 와","tone":"teasing"},
-{"cut":"hero","mood":"shaken","text":"유나는\n난데","tone":"whisper"},
-{"from":"me","text":"유나가 알면 어떡해","tone":"nervous"},
-{"from":"them","text":"걔 둔해서 절대 몰라","tone":"laughing"},
-{"from":"them","text":"왜 답이 없어 누구랑 있어?","tone":"casual"},
-{"from":"me","text":"지금 그 둔한 애가 답장 중이야","twist":true,"tone":"cold"}],
-"ask":"남친이 더 밉다\n절친이 더 밉다","poll":["남친이 더 밉다","절친이 더 밉다"],
-"caption":"나보다 눈치 빠른 친구한테 이거 보내\n절친이 폰 맡기고 간 사이에 스팸이 말을 걸었다\n\n나 속인 남친이 더 밉다 vs 스팸으로 숨긴 절친이 더 밉다\n둘 중 누구한테 먼저 전화할 거야? 댓글로",
-"tags":["#절친","#남친","#저장명","#사이다"],"closing":"mind","why":"남친이 내 앞에서 내 욕을 하며 스스로 무덤을 파다가 마지막 한 줄에 걸리고, 남친과 절친 중 누가 더 미운지로 갈린다"},
-
-{"id":"s-mak-04","hook":"똑같은 톡이\n두 남자한테 왔다","hookEm":["두 남자"],"hookSay":"남친 톡이랑 글자까지 똑같아","hero":"jiwoo","heroMood":"curious","partner":"taeo","them":"남친 절친",
-"lines":[
-{"from":"them","text":"너 없는 하루 왜 이렇게 길지","tone":"serious"},
-{"from":"them","text":"야 이대로 보내","tone":"casual"},
-{"day":"1분 뒤"},
-{"from":"me","text":"방금 남친이 똑같이 보냈는데","tone":"shocked"},
-{"from":"them","text":"아 방 잘못 봤다","tone":"nervous"},
-{"from":"me","text":"설마 여태 다 네가 써 준 거야?","tone":"serious"},
-{"from":"them","text":"응 거의 다","tone":"whisper"},
-{"cut":"hero","mood":"shaken","text":"나 그 말들에\n반한 건데","tone":"whisper"},
-{"from":"me","text":"그럼 처음에 고백도?","tone":"nervous"},
-{"from":"them","text":"그건 내가 너한테 하려던 거야","twist":true,"tone":"sad"}],
-"ask":"말을 써 준 사람\n곁에 있던 사람","poll":["말을 써 준 사람","곁에 있던 사람"],
-"caption":"맨날 답장 대신 써 달라는 친구 있지? 걔한테 보내\n내가 반한 말은 전부 남친 절친이 쓴 거였다\n\n마음이 가는 쪽은 말을 써 준 사람 vs 그래도 곁에 있던 사람\n친구 답장 대신 써 준 적 있으면 솔직하게 댓글로",
-"tags":["#남친절친","#대리답장","#연애썰","#삼각관계"],"closing":"mind","why":"답장 대필은 다들 해 본 일이라 찔리고, 고백의 원래 주인이 밝혀지면서 누구를 좋아한 건지 갈린다"},
-
-{"id":"s-mak-05","hook":"초대된 단톡방\n전부 모르는 여자","hookEm":["모르는 여자"],"hookSay":"나 이 방에 왜 초대된 거야","hero":"sera","heroMood":"curious","partner":"seoyeon","them":"이름없는방 5",
-"lines":[
-{"from":"them","text":"혹시 남친 이름 도윤이에요?","tone":"serious"},
-{"from":"me","text":"네 누구세요?","tone":"nervous"},
-{"from":"them","text":"지금 뭐 하고 있대요?","tone":"casual"},
-{"from":"me","text":"감기라 집에서 잔대요","tone":"nervous"},
-{"from":"them","text":"여기 두 분한텐 야근이래요","tone":"cold"},
-{"from":"them","text":"다른 한 분한텐 출장이고요","tone":"cold"},
-{"cut":"hero","mood":"shock","text":"그럼 여친이\n몇 명인 거야","tone":"shocked"},
-{"from":"me","text":"그쪽한텐 뭐라고 했는데요","tone":"angry"},
-{"from":"them","text":"전 친누나요 걔 지금 집에 없어요","twist":true,"tone":"cold"}],
-"ask":"다 같이 찾아간다\n혼자 조용히 끝낸다","poll":["다 같이 찾아간다","혼자 조용히 끝낸다"],
-"caption":"이런 방 생기면 제일 먼저 총대 멜 친구 태그\n감기, 야근, 출장이 전부 한 사람이었고 방장은 친누나였다\n\n누나랑 다 같이 찾아간다 vs 혼자 조용히 끝낸다\n내 동생이 이러면 여친들한테 말해 준다? 만다? 댓글로",
-"tags":["#단톡방","#친누나","#사이다","#카톡썰"],"closing":"mind","why":"핑계가 하나씩 맞춰지다가 방장이 또 다른 여친이 아니라 친누나라 한 번 더 터지고, 내 동생이면 말할지로 댓글이 이어진다"},
-
-{"id":"s-mak-06","hook":"남친이 매달\n절친한테 30만원","hookEm":["절친한테"],"hookSay":"내 남친이 왜 너한테 돈을 보내","hero":"seoyeon","heroMood":"annoyed","partner":"harin","them":"절친 하린",
-"lines":[
-{"from":"me","text":"준호가 너한테 매달 30 보내더라","tone":"cold"},
-{"from":"them","text":"헐 그거 봤어?","tone":"nervous"},
-{"from":"me","text":"둘이 무슨 사이야","tone":"angry"},
-{"from":"them","text":"걔가 너한텐 말하지 말랬는데","tone":"whisper"},
-{"from":"me","text":"그니까 뭔데","tone":"angry"},
-{"cut":"them","mood":"shaken","text":"말하면 네가\n더 민망할 텐데","tone":"whisper"},
-{"from":"them","text":"너 나한테 빌린 300 걔가 갚는 중","twist":true,"tone":"serious"}],
-"ask":"고마워서 운다\n자존심 상한다","poll":["고마워서 운다","자존심 상한다"],
-"caption":"친구한테 돈 빌리고 까먹은 사람 여기 태그\n둘이 뭐 있는 줄 알았는데 범인은 나였다\n\n몰래 갚아 준 남친, 고맙다 vs 나한테 먼저 말했어야지 자존심 상한다\n연인 사이에 돈 얘기는 어디까지 해? 댓글로",
-"tags":["#남친","#절친","#돈문제","#연애고민"],"closing":"mind","why":"둘을 의심하던 화살이 내 빚으로 돌아와 얼굴이 화끈하고, 고마움과 자존심이 진짜 반반으로 갈린다"},
-
-{"id":"s-mak-07","hook":"썸녀가 지운\n메시지 3개","hookEm":["지운"],"hookSay":"뭘 보냈길래 세 개나 지워","hero":"junho","heroMood":"curious","partner":"seoyeon","them":"서연",
-"lines":[
-{"from":"them","text":"방금 지운 거 못 봤지?","time":"오전 12:47","tone":"nervous"},
-{"from":"me","text":"다 봤는데ㅋㅋ","tone":"teasing"},
-{"cut":"hero","mood":"cool","text":"사실\n하나도 못 봤다","tone":"whisper"},
-{"from":"them","text":"아 망했다ㅠㅠ 부담스럽지","tone":"crying"},
-{"from":"me","text":"아니 난 좋은데?","tone":"casual"},
-{"from":"them","text":"헐 진짜 괜찮겠어?","tone":"shocked"},
-{"from":"me","text":"당연하지 완전 좋아","tone":"teasing"},
-{"from":"them","text":"그럼 토요일에 우리 아빠 만난다?","twist":true,"tone":"cute"}],
-"ask":"못 봤다고 자수한다\n일단 아빠 만난다","poll":["못 봤다고 자수한다","일단 아빠 만난다"],
-"caption":"일단 아는 척부터 하는 친구한테 보내\n삭제된 메시지 다 봤다고 뻥쳤다가 토요일 약속이 생겼다\n\n지금이라도 못 봤다고 자수한다 vs 이미 늦었다 일단 아빠 만난다\n보냈다가 급하게 지운 말, 뭐였는지 댓글로만 풀어 줘",
-"tags":["#썸타는중","#삭제된메시지","#썸녀","#웃긴썰"],"closing":"win","why":"고백인 줄 알고 설레다 아빠가 튀어나와 웃기고, 도대체 뭘 지운 건지 상상하며 자기가 지운 말까지 떠올린다"},
-
-{"id":"s-mak-08","hook":"선물만 받고\n내일 헤어진대","hookEm":["선물만"],"hookSay":"남친이 이걸 나한테 보냈어","hero":"jiwoo","heroMood":"cool","partner":"minjae","them":"민재",
-"lines":[
-{"from":"them","text":"나 내일 헤어지자 할 거임","tone":"casual"},
-{"from":"them","text":"생일선물은 받고ㅋㅋ","tone":"laughing"},
-{"from":"me","text":"이거 나한테 보낸 거야?","tone":"cold"},
-{"from":"them","text":"아 그거 친구 얘기야 친구","tone":"nervous"},
-{"cut":"hero","mood":"cool","text":"내일 생일인 거\n너잖아","tone":"whisper"},
-{"from":"me","text":"그래? 난 네 노트북 샀는데","tone":"sweet"},
-{"from":"them","text":"헐 진짜? 사랑해","tone":"excited"},
-{"from":"me","text":"근데 방금 환불했어","tone":"casual"},
-{"from":"me","text":"너도 같이","twist":true,"tone":"cold"}],
-"ask":"톡으로 끝낸다\n만나서 끝낸다","poll":["톡으로 끝낸다","만나서 끝낸다"],
-"caption":"애인 생일선물 고르고 있는 친구한테 보내\n노트북이랑 남친을 같은 날 환불했다\n\n이런 사람은 톡 한 줄로 끝낸다 vs 그래도 얼굴 보고 끝낸다\n헤어지고 제일 아까웠던 선물 뭐였어? 댓글로",
-"tags":["#이별","#생일선물","#사이다","#잘못보낸톡"],"closing":"mind","why":"사랑해 소리까지 받아 낸 뒤 환불해 버려 속이 시원하고, 아까운 선물 이야기가 쏟아진다"},
-
-{"id":"s-mak-09","hook":"남친 야근날마다\n곱창집에 둘이","hookEm":["둘이"],"hookSay":"야근이라며 곱창집 예약은 뭐야","hero":"yuna","heroMood":"annoyed","partner":"taeo","them":"곱창집 사장님",
-"lines":[
-{"from":"them","text":"오늘도 두 분 자리 빼 둘게요","tone":"casual"},
-{"from":"me","text":"두 분이요? 저 여친인데요","tone":"cold"},
-{"cut":"hero","mood":"shaken","text":"나는 곱창\n못 먹는데","tone":"whisper"},
-{"from":"me","text":"옆에 누구예요","tone":"angry"},
-{"from":"them","text":"갈색 머리에 말이 없으세요","tone":"nervous"},
-{"from":"them","text":"늘 꼭 안고 들어오시던데","tone":"whisper"},
-{"from":"me","text":"안고요???","tone":"shocked"},
-{"from":"them","text":"2인분 시키려고 데려온 곰인형요","twist":true,"tone":"casual"}],
-"ask":"다음엔 따라가 준다\n평생 모른 척한다","poll":["다음엔 따라가 준다","평생 모른 척한다"],
-"caption":"혼자 2인분 먹는 거 숨기는 친구 태그해\n남친 폰으로 따졌는데 상대가 솜이었다\n\n못 먹어도 다음엔 같이 가 준다 vs 자존심 생각해서 평생 모른 척한다\n애인 몰래 혼자 먹으러 간 메뉴 있으면 자수해",
-"tags":["#남친","#혼밥","#곱창","#웃긴썰"],"closing":"mind","why":"갈색 머리에 말없이 안겨 온다는 말이 전부 곰인형 얘기였다는 걸 알고 다시 보게 되고, 몰래 먹은 메뉴를 자수하게 된다"},
-
-{"id":"s-mak-10","hook":"여친 폰 속 나\n저장명이 받지마","hookEm":["받지마"],"hookSay":"왜 내 이름이 받지마야","hero":"doyun","heroMood":"annoyed","partner":"sera","them":"세라",
-"lines":[
-{"from":"me","text":"나 왜 받지마로 저장돼 있어","tone":"cold"},
-{"from":"them","text":"헐 그거 봤어?","tone":"shocked"},
-{"from":"me","text":"어쩐지 전화 맨날 늦게 받더라","tone":"sad"},
-{"from":"them","text":"그거 썸 탈 때 해 둔 거야ㅠㅠ","tone":"nervous"},
-{"from":"me","text":"그때 내가 그렇게 싫었어?","tone":"sad"},
-{"cut":"hero","mood":"shaken","text":"나만 혼자\n좋아한 거였네","tone":"whisper"},
-{"from":"them","text":"아니 바보야","tone":"cute"},
-{"from":"them","text":"바로 받으면 좋아하는 거 티 나잖아","twist":true,"tone":"cute"}],
-"ask":"귀여우니 그냥 둔다\n당장 바꾸라 한다","poll":["귀여우니 그냥 둔다","당장 바꾸라 한다"],
-"caption":"전화 오면 세 번 울리고 받는 친구한테 보내\n싫어서 안 받는 줄 알았는데 꾹 참고 있던 거였다\n\n귀여우니까 그냥 둔다 vs 이제 사귀는데 당장 바꾸라 한다\n지금 애인이나 썸 저장명 뭐야? 그대로 댓글에",
-"tags":["#저장명","#여친","#썸타는중","#연애썰"],"closing":"win","why":"늦게 받던 전화가 단서였다는 게 풀리면서 설레고, 자기 폰 저장명을 자랑하고 싶어진다"}
+ {
+  "id": "s-mak-01",
+  "hook": "남친은 내 앞인데\n집 도착했대",
+  "hookEm": [
+   "집 도착"
+  ],
+  "hookSay": "너 지금 내 앞에 앉아 있잖아",
+  "hero": "yuna",
+  "heroMood": "shock",
+  "partner": "doyun",
+  "them": "내 남친",
+  "lines": [
+   {
+    "from": "them",
+    "text": "나 이제 집 도착",
+    "time": "오후 10:00",
+    "tone": "casual"
+   },
+   {
+    "from": "me",
+    "text": "뭐래 너 지금 내 앞인데ㅋㅋ",
+    "tone": "laughing"
+   },
+   {
+    "from": "them",
+    "text": "얼른 씻고 올게",
+    "time": "오후 10:10",
+    "tone": "casual"
+   },
+   {
+    "from": "me",
+    "text": "야 누가 네 폰 쓰는 거 아냐?",
+    "tone": "nervous"
+   },
+   {
+    "cut": "hero",
+    "mood": "shaken",
+    "text": "폰은 지금\n테이블 위인데",
+    "tone": "whisper"
+   },
+   {
+    "from": "them",
+    "text": "너무 졸리다 먼저 잘게 사랑해",
+    "time": "오후 10:30",
+    "tone": "sleepy"
+   },
+   {
+    "from": "me",
+    "text": "예약 톡 걸어 놓고 어디 가려고 했어?",
+    "twist": true,
+    "tone": "cold"
+   }
+  ],
+  "ask": "변명은 들어 본다\n바로 일어난다",
+  "poll": [
+   "변명은 들어 본다",
+   "바로 일어난다"
+  ],
+  "caption": "애인이 칼같이 정각에 잔다고 하는 친구한테 보내\n데이트가 길어진 바람에 예약해 둔 톡이 먼저 와 버렸다\n\n변명이라도 들어 본다 vs 듣지도 않고 바로 일어난다\n이거 어디 가려던 걸까? 제일 그럴듯한 변명 하나씩 적어 줘",
+  "tags": [
+   "#예약톡",
+   "#남친",
+   "#소름",
+   "#카톡썰"
+  ],
+  "closing": "mind",
+  "why": "귀신인가 폰 도둑인가 하다가 대답 없이 정각마다 오던 톡의 정체가 풀려 처음부터 다시 보고, 어디 가려던 건지 댓글로 추리한다"
+ },
+ {
+  "id": "s-mak-02",
+  "hook": "여친 폰에 온 톡\n신부님 축하해요",
+  "hookEm": [
+   "신부님"
+  ],
+  "hookSay": "내 여친한테 신부님이라는데",
+  "hero": "doyun",
+  "heroMood": "shaken",
+  "partner": "harin",
+  "them": "웨딩홀 실장님",
+  "lines": [
+   {
+    "from": "them",
+    "text": "신부님 드디어 이번 토요일이네요",
+    "tone": "excited"
+   },
+   {
+    "from": "me",
+    "text": "저 남자친구인데요",
+    "tone": "nervous"
+   },
+   {
+    "from": "them",
+    "text": "어머 신랑님! 축하드려요",
+    "tone": "excited"
+   },
+   {
+    "from": "me",
+    "text": "저 결혼하는 줄 몰랐는데요",
+    "tone": "shocked"
+   },
+   {
+    "from": "them",
+    "text": "네? 태오 신랑님 아니세요?",
+    "tone": "nervous"
+   },
+   {
+    "cut": "hero",
+    "mood": "shock",
+    "text": "태오가\n누군데",
+    "tone": "whisper"
+   },
+   {
+    "from": "me",
+    "text": "전 민재인데요",
+    "tone": "cold"
+   },
+   {
+    "from": "them",
+    "text": "아 민재님도 명단에 있어요!",
+    "tone": "excited"
+   },
+   {
+    "from": "them",
+    "text": "축가 부르시는 분이죠?",
+    "twist": true,
+    "tone": "casual"
+   }
+  ],
+  "ask": "가서 축가 부른다\n조용히 사라진다",
+  "poll": [
+   "가서 축가 부른다",
+   "조용히 사라진다"
+  ],
+  "caption": "노래 좀 하는 친구한테 조용히 보내 줘\n여친 결혼식에 내 자리가 있긴 있었다\n\n식장 가서 축가 부른다 vs 그냥 조용히 사라진다\n간다면 무슨 노래 부를 거야? 제목만 댓글로",
+  "tags": [
+   "#여친",
+   "#막장",
+   "#축가",
+   "#카톡썰"
+  ],
+  "closing": "mind",
+  "why": "신랑도 하객도 아닌 축가라는 황당함에 웃고, 부를 노래 제목을 댓글로 달게 된다"
+ },
+ {
+  "id": "s-mak-03",
+  "hook": "절친 폰에 스팸\n프사가 내 남친",
+  "hookEm": [
+   "내 남친"
+  ],
+  "hookSay": "스팸이라는데 왜 내 남친 얼굴이야",
+  "hero": "yuna",
+  "heroMood": "shock",
+  "partner": "minjae",
+  "them": "스팸",
+  "lines": [
+   {
+    "from": "them",
+    "text": "유나 오늘 야근이래",
+    "tone": "excited"
+   },
+   {
+    "from": "me",
+    "text": "그래서?",
+    "tone": "cold"
+   },
+   {
+    "from": "them",
+    "text": "그래서는ㅋㅋ 우리 집으로 와",
+    "tone": "teasing"
+   },
+   {
+    "cut": "hero",
+    "mood": "shaken",
+    "text": "유나는\n난데",
+    "tone": "whisper"
+   },
+   {
+    "from": "me",
+    "text": "유나가 알면 어떡해",
+    "tone": "nervous"
+   },
+   {
+    "from": "them",
+    "text": "걔 둔해서 절대 몰라",
+    "tone": "laughing"
+   },
+   {
+    "from": "them",
+    "text": "왜 답이 없어 누구랑 있어?",
+    "tone": "casual"
+   },
+   {
+    "from": "me",
+    "text": "지금 그 둔한 애가 답장 중이야",
+    "twist": true,
+    "tone": "cold"
+   }
+  ],
+  "ask": "남친이 더 밉다\n절친이 더 밉다",
+  "poll": [
+   "남친이 더 밉다",
+   "절친이 더 밉다"
+  ],
+  "caption": "나보다 눈치 빠른 친구한테 이거 보내\n절친이 폰 맡기고 간 사이에 스팸이 말을 걸었다\n\n나 속인 남친이 더 밉다 vs 스팸으로 숨긴 절친이 더 밉다\n둘 중 누구한테 먼저 전화할 거야? 댓글로",
+  "tags": [
+   "#절친",
+   "#남친",
+   "#저장명",
+   "#사이다"
+  ],
+  "closing": "mind",
+  "why": "남친이 내 앞에서 내 욕을 하며 스스로 무덤을 파다가 마지막 한 줄에 걸리고, 남친과 절친 중 누가 더 미운지로 갈린다"
+ },
+ {
+  "id": "s-mak-04",
+  "hook": "똑같은 톡이\n두 남자한테 왔다",
+  "hookEm": [
+   "두 남자"
+  ],
+  "hookSay": "남친 톡이랑 글자까지 똑같아",
+  "hero": "jiwoo",
+  "heroMood": "curious",
+  "partner": "taeo",
+  "them": "남친 절친",
+  "lines": [
+   {
+    "from": "them",
+    "text": "너 없는 하루 왜 이렇게 길지",
+    "tone": "serious"
+   },
+   {
+    "from": "them",
+    "text": "야 이대로 보내",
+    "tone": "casual"
+   },
+   {
+    "day": "1분 뒤"
+   },
+   {
+    "from": "me",
+    "text": "방금 남친이 똑같이 보냈는데",
+    "tone": "shocked"
+   },
+   {
+    "from": "them",
+    "text": "아 방 잘못 봤다",
+    "tone": "nervous"
+   },
+   {
+    "from": "me",
+    "text": "설마 여태 다 네가 써 준 거야?",
+    "tone": "serious"
+   },
+   {
+    "from": "them",
+    "text": "응 거의 다",
+    "tone": "whisper"
+   },
+   {
+    "cut": "hero",
+    "mood": "shaken",
+    "text": "나 그 말들에\n반한 건데",
+    "tone": "whisper"
+   },
+   {
+    "from": "me",
+    "text": "그럼 처음에 고백도?",
+    "tone": "nervous"
+   },
+   {
+    "from": "them",
+    "text": "그건 내가 너한테 하려던 거야",
+    "twist": true,
+    "tone": "sad"
+   }
+  ],
+  "ask": "말을 써 준 사람\n곁에 있던 사람",
+  "poll": [
+   "말을 써 준 사람",
+   "곁에 있던 사람"
+  ],
+  "caption": "맨날 답장 대신 써 달라는 친구 있지? 걔한테 보내\n내가 반한 말은 전부 남친 절친이 쓴 거였다\n\n마음이 가는 쪽은 말을 써 준 사람 vs 그래도 곁에 있던 사람\n친구 답장 대신 써 준 적 있으면 솔직하게 댓글로",
+  "tags": [
+   "#남친절친",
+   "#대리답장",
+   "#연애썰",
+   "#삼각관계"
+  ],
+  "closing": "mind",
+  "why": "답장 대필은 다들 해 본 일이라 찔리고, 고백의 원래 주인이 밝혀지면서 누구를 좋아한 건지 갈린다"
+ },
+ {
+  "id": "s-mak-05",
+  "hook": "초대된 단톡방\n전부 모르는 여자",
+  "hookEm": [
+   "모르는 여자"
+  ],
+  "hookSay": "나 이 방에 왜 초대된 거야",
+  "hero": "sera",
+  "heroMood": "curious",
+  "partner": "seoyeon",
+  "them": "이름없는방 5",
+  "lines": [
+   {
+    "from": "them",
+    "text": "혹시 남친 이름 도윤이에요?",
+    "tone": "serious"
+   },
+   {
+    "from": "me",
+    "text": "네 누구세요?",
+    "tone": "nervous"
+   },
+   {
+    "from": "them",
+    "text": "지금 뭐 하고 있대요?",
+    "tone": "casual"
+   },
+   {
+    "from": "me",
+    "text": "감기라 집에서 잔대요",
+    "tone": "nervous"
+   },
+   {
+    "from": "them",
+    "text": "여기 두 분한텐 야근이래요",
+    "tone": "cold"
+   },
+   {
+    "from": "them",
+    "text": "다른 한 분한텐 출장이고요",
+    "tone": "cold"
+   },
+   {
+    "cut": "hero",
+    "mood": "shock",
+    "text": "그럼 여친이\n몇 명인 거야",
+    "tone": "shocked"
+   },
+   {
+    "from": "me",
+    "text": "그쪽한텐 뭐라고 했는데요",
+    "tone": "angry"
+   },
+   {
+    "from": "them",
+    "text": "전 친누나요 걔 지금 집에 없어요",
+    "twist": true,
+    "tone": "cold"
+   }
+  ],
+  "ask": "다 같이 찾아간다\n혼자 조용히 끝낸다",
+  "poll": [
+   "다 같이 찾아간다",
+   "혼자 조용히 끝낸다"
+  ],
+  "caption": "이런 방 생기면 제일 먼저 총대 멜 친구 태그\n감기, 야근, 출장이 전부 한 사람이었고 방장은 친누나였다\n\n누나랑 다 같이 찾아간다 vs 혼자 조용히 끝낸다\n내 동생이 이러면 여친들한테 말해 준다? 만다? 댓글로",
+  "tags": [
+   "#단톡방",
+   "#친누나",
+   "#사이다",
+   "#카톡썰"
+  ],
+  "closing": "mind",
+  "why": "핑계가 하나씩 맞춰지다가 방장이 또 다른 여친이 아니라 친누나라 한 번 더 터지고, 내 동생이면 말할지로 댓글이 이어진다"
+ },
+ {
+  "id": "s-mak-06",
+  "hook": "남친이 매달\n절친한테 30만원",
+  "hookEm": [
+   "절친한테"
+  ],
+  "hookSay": "내 남친이 왜 너한테 돈을 보내",
+  "hero": "seoyeon",
+  "heroMood": "annoyed",
+  "partner": "harin",
+  "them": "절친 하린",
+  "lines": [
+   {
+    "from": "me",
+    "text": "준호가 너한테 매달 30 보내더라",
+    "tone": "cold"
+   },
+   {
+    "from": "them",
+    "text": "헐 그거 봤어?",
+    "tone": "nervous"
+   },
+   {
+    "from": "me",
+    "text": "둘이 무슨 사이야",
+    "tone": "angry"
+   },
+   {
+    "from": "them",
+    "text": "걔가 너한텐 말하지 말랬는데",
+    "tone": "whisper"
+   },
+   {
+    "from": "me",
+    "text": "그니까 뭔데",
+    "tone": "angry"
+   },
+   {
+    "cut": "them",
+    "mood": "shaken",
+    "text": "말하면 네가\n더 민망할 텐데",
+    "tone": "whisper"
+   },
+   {
+    "from": "them",
+    "text": "너 나한테 빌린 300 걔가 갚는 중",
+    "twist": true,
+    "tone": "serious"
+   }
+  ],
+  "ask": "고마워서 운다\n자존심 상한다",
+  "poll": [
+   "고마워서 운다",
+   "자존심 상한다"
+  ],
+  "caption": "친구한테 돈 빌리고 까먹은 사람 여기 태그\n둘이 뭐 있는 줄 알았는데 범인은 나였다\n\n몰래 갚아 준 남친, 고맙다 vs 나한테 먼저 말했어야지 자존심 상한다\n연인 사이에 돈 얘기는 어디까지 해? 댓글로",
+  "tags": [
+   "#남친",
+   "#절친",
+   "#돈문제",
+   "#연애고민"
+  ],
+  "closing": "mind",
+  "why": "둘을 의심하던 화살이 내 빚으로 돌아와 얼굴이 화끈하고, 고마움과 자존심이 진짜 반반으로 갈린다"
+ },
+ {
+  "id": "s-mak-07",
+  "hook": "썸녀가 지운\n메시지 3개",
+  "hookEm": [
+   "지운"
+  ],
+  "hookSay": "뭘 보냈길래 세 개나 지워",
+  "hero": "junho",
+  "heroMood": "curious",
+  "partner": "seoyeon",
+  "them": "서연",
+  "lines": [
+   {
+    "from": "them",
+    "text": "방금 지운 거 못 봤지?",
+    "time": "오전 12:47",
+    "tone": "nervous"
+   },
+   {
+    "from": "me",
+    "text": "다 봤는데ㅋㅋ",
+    "tone": "teasing"
+   },
+   {
+    "cut": "hero",
+    "mood": "cool",
+    "text": "사실\n하나도 못 봤다",
+    "tone": "whisper"
+   },
+   {
+    "from": "them",
+    "text": "아 망했다ㅠㅠ 부담스럽지",
+    "tone": "crying"
+   },
+   {
+    "from": "me",
+    "text": "아니 난 좋은데?",
+    "tone": "casual"
+   },
+   {
+    "from": "them",
+    "text": "헐 진짜 괜찮겠어?",
+    "tone": "shocked"
+   },
+   {
+    "from": "me",
+    "text": "당연하지 완전 좋아",
+    "tone": "teasing"
+   },
+   {
+    "from": "them",
+    "text": "그럼 토요일에 우리 아빠 만난다?",
+    "twist": true,
+    "tone": "cute"
+   }
+  ],
+  "ask": "못 봤다고 자수한다\n일단 아빠 만난다",
+  "poll": [
+   "못 봤다고 자수한다",
+   "일단 아빠 만난다"
+  ],
+  "caption": "일단 아는 척부터 하는 친구한테 보내\n삭제된 메시지 다 봤다고 뻥쳤다가 토요일 약속이 생겼다\n\n지금이라도 못 봤다고 자수한다 vs 이미 늦었다 일단 아빠 만난다\n보냈다가 급하게 지운 말, 뭐였는지 댓글로만 풀어 줘",
+  "tags": [
+   "#썸타는중",
+   "#삭제된메시지",
+   "#썸녀",
+   "#웃긴썰"
+  ],
+  "closing": "win",
+  "why": "고백인 줄 알고 설레다 아빠가 튀어나와 웃기고, 도대체 뭘 지운 건지 상상하며 자기가 지운 말까지 떠올린다"
+ },
+ {
+  "id": "s-mak-08",
+  "hook": "선물만 받고\n내일 헤어진대",
+  "hookEm": [
+   "선물만"
+  ],
+  "hookSay": "남친이 이걸 나한테 보냈어",
+  "hero": "jiwoo",
+  "heroMood": "annoyed",
+  "partner": "minjae",
+  "them": "민재",
+  "lines": [
+   {
+    "from": "them",
+    "text": "나 내일 헤어지자 할 거임",
+    "tone": "casual"
+   },
+   {
+    "from": "them",
+    "text": "생일선물은 받고ㅋㅋ",
+    "tone": "laughing"
+   },
+   {
+    "from": "me",
+    "text": "이거 나한테 보낸 거야?",
+    "tone": "cold"
+   },
+   {
+    "from": "them",
+    "text": "아 그거 친구 얘기야 친구",
+    "tone": "nervous"
+   },
+   {
+    "cut": "hero",
+    "mood": "annoyed",
+    "text": "내일 생일인 거\n너잖아",
+    "tone": "whisper"
+   },
+   {
+    "from": "me",
+    "text": "그래? 난 네 노트북 샀는데",
+    "tone": "sweet"
+   },
+   {
+    "from": "them",
+    "text": "헐 진짜? 사랑해",
+    "tone": "excited"
+   },
+   {
+    "from": "me",
+    "text": "근데 방금 환불했어",
+    "tone": "casual"
+   },
+   {
+    "from": "me",
+    "text": "너도 같이",
+    "twist": true,
+    "tone": "cold"
+   }
+  ],
+  "ask": "톡으로 끝낸다\n만나서 끝낸다",
+  "poll": [
+   "톡으로 끝낸다",
+   "만나서 끝낸다"
+  ],
+  "caption": "애인 생일선물 고르고 있는 친구한테 보내\n노트북이랑 남친을 같은 날 환불했다\n\n이런 사람은 톡 한 줄로 끝낸다 vs 그래도 얼굴 보고 끝낸다\n헤어지고 제일 아까웠던 선물 뭐였어? 댓글로",
+  "tags": [
+   "#이별",
+   "#생일선물",
+   "#사이다",
+   "#잘못보낸톡"
+  ],
+  "closing": "mind",
+  "why": "사랑해 소리까지 받아 낸 뒤 환불해 버려 속이 시원하고, 아까운 선물 이야기가 쏟아진다"
+ },
+ {
+  "id": "s-mak-09",
+  "hook": "남친 야근날마다\n곱창집에 둘이",
+  "hookEm": [
+   "둘이"
+  ],
+  "hookSay": "야근이라며 곱창집 예약은 뭐야",
+  "hero": "yuna",
+  "heroMood": "annoyed",
+  "partner": "taeo",
+  "them": "곱창집 사장님",
+  "lines": [
+   {
+    "from": "them",
+    "text": "오늘도 두 분 자리 빼 둘게요",
+    "tone": "casual"
+   },
+   {
+    "from": "me",
+    "text": "두 분이요? 저 여친인데요",
+    "tone": "cold"
+   },
+   {
+    "cut": "hero",
+    "mood": "shaken",
+    "text": "나는 곱창\n못 먹는데",
+    "tone": "whisper"
+   },
+   {
+    "from": "me",
+    "text": "옆에 누구예요",
+    "tone": "angry"
+   },
+   {
+    "from": "them",
+    "text": "갈색 머리에 말이 없으세요",
+    "tone": "nervous"
+   },
+   {
+    "from": "them",
+    "text": "늘 꼭 안고 들어오시던데",
+    "tone": "whisper"
+   },
+   {
+    "from": "me",
+    "text": "안고요???",
+    "tone": "shocked"
+   },
+   {
+    "from": "them",
+    "text": "2인분 시키려고 데려온 곰인형요",
+    "twist": true,
+    "tone": "casual"
+   }
+  ],
+  "ask": "다음엔 따라가 준다\n평생 모른 척한다",
+  "poll": [
+   "다음엔 따라가 준다",
+   "평생 모른 척한다"
+  ],
+  "caption": "혼자 2인분 먹는 거 숨기는 친구 태그해\n남친 폰으로 따졌는데 상대가 솜이었다\n\n못 먹어도 다음엔 같이 가 준다 vs 자존심 생각해서 평생 모른 척한다\n애인 몰래 혼자 먹으러 간 메뉴 있으면 자수해",
+  "tags": [
+   "#남친",
+   "#혼밥",
+   "#곱창",
+   "#웃긴썰"
+  ],
+  "closing": "mind",
+  "why": "갈색 머리에 말없이 안겨 온다는 말이 전부 곰인형 얘기였다는 걸 알고 다시 보게 되고, 몰래 먹은 메뉴를 자수하게 된다"
+ },
+ {
+  "id": "s-mak-10",
+  "hook": "여친 폰 속 나\n저장명이 받지마",
+  "hookEm": [
+   "받지마"
+  ],
+  "hookSay": "왜 내 이름이 받지마야",
+  "hero": "doyun",
+  "heroMood": "annoyed",
+  "partner": "sera",
+  "them": "세라",
+  "lines": [
+   {
+    "from": "me",
+    "text": "나 왜 받지마로 저장돼 있어",
+    "tone": "cold"
+   },
+   {
+    "from": "them",
+    "text": "헐 그거 봤어?",
+    "tone": "shocked"
+   },
+   {
+    "from": "me",
+    "text": "어쩐지 전화 맨날 늦게 받더라",
+    "tone": "sad"
+   },
+   {
+    "from": "them",
+    "text": "그거 썸 탈 때 해 둔 거야ㅠㅠ",
+    "tone": "nervous"
+   },
+   {
+    "from": "me",
+    "text": "그때 내가 그렇게 싫었어?",
+    "tone": "sad"
+   },
+   {
+    "cut": "hero",
+    "mood": "shaken",
+    "text": "나만 혼자\n좋아한 거였네",
+    "tone": "whisper"
+   },
+   {
+    "from": "them",
+    "text": "아니 바보야",
+    "tone": "cute"
+   },
+   {
+    "from": "them",
+    "text": "바로 받으면 좋아하는 거 티 나잖아",
+    "twist": true,
+    "tone": "cute"
+   }
+  ],
+  "ask": "귀여우니 그냥 둔다\n당장 바꾸라 한다",
+  "poll": [
+   "귀여우니 그냥 둔다",
+   "당장 바꾸라 한다"
+  ],
+  "caption": "전화 오면 세 번 울리고 받는 친구한테 보내\n싫어서 안 받는 줄 알았는데 꾹 참고 있던 거였다\n\n귀여우니까 그냥 둔다 vs 이제 사귀는데 당장 바꾸라 한다\n지금 애인이나 썸 저장명 뭐야? 그대로 댓글에",
+  "tags": [
+   "#저장명",
+   "#여친",
+   "#썸타는중",
+   "#연애썰"
+  ],
+  "closing": "win",
+  "why": "늦게 받던 전화가 단서였다는 게 풀리면서 설레고, 자기 폰 저장명을 자랑하고 싶어진다"
+ }
 ]

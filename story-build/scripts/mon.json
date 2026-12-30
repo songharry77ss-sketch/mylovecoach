@@ -1,235 +1,668 @@
 [
-  {
-    "id": "s-mon-01",
-    "hook": "내가 준 선물\n중고로 떴다",
-    "hookEm": ["중고"],
-    "hookSay": "내가 준 지갑이 중고로 올라왔어",
-    "hero": "harin", "heroMood": "shock",
-    "partner": "minjae", "them": "지갑 판매자",
-    "lines": [
-      { "from": "me", "text": "지갑 아직 있나요?", "time": "오후 2:10", "tone": "cold" },
-      { "from": "them", "text": "네 한 번도 안 썼어요", "tone": "casual" },
-      { "from": "me", "text": "새건데 왜 파세요?", "tone": "nervous" },
-      { "from": "them", "text": "전여친이 준 거라서요", "tone": "casual" },
-      { "cut": "hero", "mood": "shock", "text": "나 지금\n여친인데?", "tone": "shocked" },
-      { "from": "me", "text": "헤어진 지 오래됐어요?", "tone": "cold" },
-      { "from": "them", "text": "아직요 오늘 저녁에 말하려고요", "twist": true, "tone": "casual" }
-    ],
-    "ask": "사러 나가서 만난다\n톡으로 먼저 찬다",
-    "poll": ["사러 나가서 만난다", "톡으로 먼저 찬다"],
-    "caption": "내가 준 선물 요즘 안 보인다는 친구한테 보내 줘\n\n오늘 저녁에 차일 걸 낮 2시에 알았다면?\nA 구매자인 척 직접 만나러 간다\nB 저녁 되기 전에 톡으로 먼저 찬다\n\n내가 준 선물, 제일 충격적인 데서 발견한 사람?",
-    "tags": ["#중고거래", "#남친", "#이별", "#연애썰"],
-    "closing": "mind",
-    "why": "전여친이 된 줄도 모르던 주인공이 차일 시간까지 알게 돼, 복수 방법을 고르고 싶어진다"
-  },
-  {
-    "id": "s-mon-02",
-    "hook": "오늘 1000일\n남친이 조용하다",
-    "hookEm": ["1000일"],
-    "hookSay": "오늘 천 일인데 아무 말이 없어",
-    "hero": "seoyeon", "heroMood": "annoyed",
-    "partner": "junho", "them": "준호",
-    "lines": [
-      { "from": "me", "text": "오늘 무슨 날인지 알아?", "tone": "cold" },
-      { "from": "them", "text": "목요일?", "tone": "casual" },
-      { "from": "me", "text": "와 진짜 까먹었네", "tone": "angry" },
-      { "from": "me", "text": "우리 1000일이잖아", "tone": "sad" },
-      { "from": "them", "text": "다시 세어 봐", "tone": "serious" },
-      { "from": "me", "text": "디데이 앱에 떴거든?", "tone": "angry" },
-      { "cut": "them", "mood": "cool", "text": "그 앱\n언제 깔았어?", "tone": "cold" },
-      { "from": "them", "text": "나랑은 872일이야", "twist": true, "tone": "cold" }
-    ],
-    "ask": "실수니까 봐준다\n이건 못 넘어간다",
-    "poll": ["실수니까 봐준다", "못 넘어간다"],
-    "caption": "디데이 앱 쓰는 친구한테 지금 확인하라고 보내 줘\n\n전남친이랑 사귄 날짜로 1000일을 챙긴 여친, 네가 준호라면?\nA 안 지운 것뿐이니까 봐준다\nB 이건 못 넘어간다\n\n전 애인 흔적 때문에 싸워 본 적 있어?",
-    "tags": ["#기념일", "#1000일", "#커플", "#연애썰"],
-    "closing": "mind",
-    "why": "까먹은 남친을 욕하다가 잘못한 사람이 주인공으로 바뀌어 다시 돌려 보게 된다"
-  },
-  {
-    "id": "s-mon-03",
-    "hook": "헤어진 다음 날\n정산 47,300원",
-    "hookEm": ["47,300원"],
-    "hookSay": "헤어진 지 하루 만에 돈을 달래",
-    "hero": "jiwoo", "heroMood": "annoyed",
-    "partner": "taeo", "them": "전남친",
-    "lines": [
-      { "from": "them", "text": "47,300원 보내줘", "tone": "cold" },
-      { "from": "me", "text": "우리 어제 헤어졌거든?", "tone": "angry" },
-      { "from": "them", "text": "어제 카페 9,300원", "tone": "cold" },
-      { "from": "them", "text": "어제 꽃 38,000원", "tone": "sad" },
-      { "cut": "hero", "mood": "annoyed", "text": "꽃까지\n청구한다고?", "tone": "angry" },
-      { "from": "me", "text": "나 꽃 받은 적 없는데", "tone": "cold" },
-      { "from": "them", "text": "응 네가 헤어지재서 못 줬어", "twist": true, "tone": "sad" }
-    ],
-    "ask": "돈만 보내고 끝낸다\n꽃 어딨냐고 묻는다",
-    "poll": ["돈만 보내고 끝", "꽃 어딨냐고 묻는다"],
-    "caption": "헤어진 다음 날 정산 톡 받아 본 친구한테 보내 줘\n\n못 받은 꽃값 38,000원, 너라면?\nA 돈만 보내고 끝낸다\nB 그 꽃 지금 어디 있냐고 묻는다\n\n헤어지고 나서야 알게 된 거, 하나씩만 적어 줘",
-    "tags": ["#이별", "#전남친", "#연애썰", "#정산"],
-    "closing": "mind",
-    "why": "쪼잔한 전남친 욕하다가 못 준 꽃에서 마음이 뒤집혀, 끝낼지 물어볼지로 갈린다"
-  },
-  {
-    "id": "s-mon-04",
-    "hook": "2주년 저녁에\n여친이 딴 예약",
-    "hookEm": ["딴 예약"],
-    "hookSay": "우리 이 주년에 여친이 딴 예약을 했대",
-    "hero": "taeo", "heroMood": "shaken",
-    "partner": "minjae", "them": "민재(식당)",
-    "lines": [
-      { "from": "them", "text": "네 여친 우리 가게 예약했던데", "tone": "casual" },
-      { "from": "me", "text": "엥 언제?", "tone": "casual" },
-      { "from": "them", "text": "토요일 7시 2명", "tone": "casual" },
-      { "from": "me", "text": "그날 우리 2주년인데", "tone": "nervous" },
-      { "from": "me", "text": "나한텐 야근이라 했어", "tone": "sad" },
-      { "from": "them", "text": "아… 요청사항도 있는데", "tone": "nervous" },
-      { "cut": "hero", "mood": "shaken", "text": "나 말고\n누구랑 가는데", "tone": "whisper" },
-      { "from": "them", "text": "'남친한테는 비밀'이래", "twist": true, "tone": "nervous" }
-    ],
-    "ask": "깜짝 이벤트다\n다른 남자다",
-    "poll": ["깜짝 이벤트다", "다른 남자다"],
-    "caption": "식당에서 일하는 친구 있는 사람한테 보내 줘\n\n2주년 저녁 7시, 2명, '남친한테는 비밀'\nA 깜짝 이벤트다\nB 다른 남자다\n\n너라면 모른 척 기다려, 아니면 바로 물어봐?",
-    "tags": ["#기념일", "#2주년", "#커플", "#연애썰"],
-    "closing": "mind",
-    "why": "한 줄이 이벤트로도 바람으로도 읽혀서, 자기 해석을 댓글로 우기고 싶어진다"
-  },
-  {
-    "id": "s-mon-05",
-    "hook": "생일선물 열었는데\n편지가 이상하다",
-    "hookEm": ["편지"],
-    "hookSay": "친구 선물에 편지가 들어 있었어",
-    "hero": "sera", "heroMood": "curious",
-    "partner": "yuna", "them": "절친 유나",
-    "lines": [
-      { "from": "them", "text": "향수 마음에 들어?", "tone": "excited" },
-      { "from": "me", "text": "응 어떻게 골랐어?", "tone": "casual" },
-      { "from": "them", "text": "딱 네 생각 나서 샀지", "tone": "sweet" },
-      { "from": "me", "text": "상자에 편지도 있더라", "tone": "casual" },
-      { "from": "them", "text": "아 맞다 ㅎㅎ 감동이지?", "tone": "nervous" },
-      { "cut": "hero", "mood": "cool", "text": "이거\n내 글씨인데", "tone": "whisper" },
-      { "from": "me", "text": "'유나야 생일 축하해'래", "twist": true, "tone": "teasing" }
-    ],
-    "ask": "웃고 넘어간다\n내년에 또 준다",
-    "poll": ["웃고 넘어간다", "내년에 또 준다"],
-    "caption": "작년에 내가 준 선물, 아직 안 뜯었을 것 같은 친구 태그해\n\n내가 준 향수가 편지째 돌아왔다면?\nA 웃고 넘어간다\nB 그대로 포장해서 내년에 또 준다\n\n받은 선물 다른 사람한테 줘 본 적, 솔직히 있지?",
-    "tags": ["#생일선물", "#절친", "#선물", "#친구썰"],
-    "closing": "mind",
-    "why": "아는 척하던 친구가 편지 첫 줄에서 딱 걸려 웃기고, 바로 태그할 친구가 떠오른다"
-  },
-  {
-    "id": "s-mon-06",
-    "hook": "데이트 통장\n잔액 312원",
-    "hookEm": ["312원"],
-    "hookSay": "여행 갈 돈이 삼백십이 원 남았어",
-    "hero": "doyun", "heroMood": "shock",
-    "partner": "sera", "them": "세라♥",
-    "lines": [
-      { "from": "me", "text": "통장에 87만원 어디 갔어", "tone": "angry" },
-      { "from": "them", "text": "이제 봤구나", "tone": "cold" },
-      { "from": "me", "text": "토요일 밤 11시 술집이네", "tone": "cold" },
-      { "from": "me", "text": "누구랑 있었어", "tone": "angry" },
-      { "from": "them", "text": "진짜 기억 안 나?", "tone": "serious" },
-      { "cut": "hero", "mood": "shaken", "text": "나 토요일에\n뭐 했지", "tone": "nervous" },
-      { "from": "them", "text": "네가 골든벨 울렸잖아", "twist": true, "tone": "cold" }
-    ],
-    "ask": "울린 사람이 다 낸다\n안 말렸으니 반반",
-    "poll": ["울린 사람이 다 낸다", "안 말렸으니 반반"],
-    "caption": "술만 마시면 지갑 여는 친구한테 조용히 보내 줘\n\n취해서 데이트 통장으로 골든벨 87만원\nA 울린 사람이 다 채운다\nB 옆에서 안 말렸으니까 반반\n\n취해서 제일 크게 긁은 금액 얼마야?",
-    "tags": ["#데이트통장", "#골든벨", "#커플", "#연애썰"],
-    "closing": "mind",
-    "why": "여친을 의심하다가 범인이 본인이라 웃기고, 술버릇 있는 친구를 부르게 된다"
-  },
-  {
-    "id": "s-mon-07",
-    "hook": "전남친 청구서\n1,284,000원",
-    "hookEm": ["1,284,000원"],
-    "hookSay": "사귈 때 쓴 돈을 다 내놓으래",
-    "hero": "seoyeon", "heroMood": "cool",
-    "partner": "doyun", "them": "잠깐차단풀음",
-    "lines": [
-      { "from": "them", "text": "사귈 때 내가 쓴 돈이야", "tone": "cold" },
-      { "from": "them", "text": "1,284,000원 보내", "tone": "serious" },
-      { "from": "me", "text": "붕어빵 2천원도 넣었네", "tone": "laughing" },
-      { "from": "them", "text": "돈은 확실히 해야지", "tone": "cold" },
-      { "from": "me", "text": "그치 확실히 해야지", "tone": "casual" },
-      { "cut": "hero", "mood": "cool", "text": "그 말\n기다렸어", "tone": "whisper" },
-      { "from": "me", "text": "네가 빌려 간 300에서 빼", "twist": true, "tone": "cold" }
-    ],
-    "ask": "선물값은 빼 준다\n300 다 받아 낸다",
-    "poll": ["선물값은 빼 준다", "300 다 받아 낸다"],
-    "caption": "헤어지고 돈 얘기 못 꺼내는 친구한테 보내 줘\n\n붕어빵값까지 청구한 전남친, 근데 300을 빌려 갔다면?\nA 깔끔하게 그만큼 빼 준다\nB 선물은 선물이고 300은 다 받는다\n\n사귈 때 빌려준 돈, 돌려받은 사람 있어?",
-    "tags": ["#전남친", "#사이다", "#이별", "#연애썰"],
-    "closing": "mind",
-    "why": "붕어빵값까지 청구한 상대가 자기 말에 걸려 시원하고, 빌려준 돈 경험담이 나온다"
-  },
-  {
-    "id": "s-mon-08",
-    "hook": "영수증엔 꽃 2개\n내가 받은 건 1개",
-    "hookEm": ["꽃 2개"],
-    "hookSay": "남친이 꽃다발을 두 개 샀더라",
-    "hero": "yuna", "heroMood": "annoyed",
-    "partner": "junho", "them": "준호♥",
-    "lines": [
-      { "from": "me", "text": "차에 꽃집 영수증 있더라", "tone": "cold" },
-      { "from": "them", "text": "어… 봤어?", "tone": "nervous" },
-      { "from": "me", "text": "꽃다발 두 개던데", "tone": "cold" },
-      { "from": "them", "text": "하나는 모른 척해 주라", "tone": "nervous" },
-      { "from": "me", "text": "누구 줬는데", "tone": "angry" },
-      { "cut": "them", "mood": "shaken", "text": "이건 진짜\n말 못 하는데", "tone": "whisper" },
-      { "from": "them", "text": "운전석에 두고 깔고 앉았어", "twist": true, "tone": "sad" }
-    ],
-    "ask": "말해 줘서 귀엽다\n끝까지 숨겼어야지",
-    "poll": ["말해 줘서 귀엽다", "끝까지 숨겼어야지"],
-    "caption": "기념일마다 꼭 하나씩 사고 치는 남친 있는 친구한테 보내 줘\n\n꽃을 깔고 앉아서 몰래 새로 사 온 남친\nA 솔직하게 말해 줘서 귀엽다\nB 감동 깨지게 왜 말해, 숨겼어야지\n\n선물 주기 직전에 망가뜨린 적 있는 사람?",
-    "tags": ["#꽃다발", "#기념일", "#커플", "#연애썰"],
-    "closing": "mind",
-    "why": "다른 여자를 의심하다가 납작해진 꽃이 떠올라 터지고, 말할지 숨길지로 갈린다"
-  },
-  {
-    "id": "s-mon-09",
-    "hook": "내가 준 건 32만원\n받은 건 9,900원",
-    "hookEm": ["9,900원"],
-    "hookSay": "내 생일 선물이 구천구백 원이래",
-    "hero": "minjae", "heroMood": "annoyed",
-    "partner": "harin", "them": "하린이",
-    "lines": [
-      { "from": "them", "text": "선물 뜯어봤어?", "tone": "excited" },
-      { "from": "me", "text": "응 열쇠고리 고마워", "tone": "cold" },
-      { "from": "them", "text": "반응이 왜 그래", "tone": "nervous" },
-      { "from": "me", "text": "9,900원 가격표 붙어 있더라", "tone": "cold" },
-      { "from": "them", "text": "헐 그것만 봤어?", "tone": "shocked" },
-      { "cut": "hero", "mood": "annoyed", "text": "난 32만원\n썼는데", "tone": "whisper" },
-      { "from": "me", "text": "열쇠 모양 장식도 봤어", "tone": "casual" },
-      { "from": "them", "text": "장식 아니고 우리 집 열쇠야", "twist": true, "tone": "sweet" }
-    ],
-    "ask": "32만원보다 좋다\n그래도 좀 서운하다",
-    "poll": ["32만원보다 좋다", "그래도 서운하다"],
-    "caption": "선물 받고 가격부터 검색해 본 사람한테 보내 줘\n\n9,900원 열쇠고리에 달린 집 열쇠, 받으면?\nA 32만원짜리보다 좋다\nB 그래도 생일인데 좀 서운하다\n\n제일 쌌는데 제일 좋았던 선물은 뭐야?",
-    "tags": ["#생일선물", "#커플", "#연애썰", "#남친선물"],
-    "closing": "mind",
-    "why": "가격 차이에 같이 서운해하다가 열쇠 한 줄에 설레고, 돈이냐 마음이냐로 갈린다"
-  },
-  {
-    "id": "s-mon-10",
-    "hook": "썸녀가 3일째\n송금을 안 받는다",
-    "hookEm": ["3일째"],
-    "hookSay": "커피값 보냈는데 삼 일째 안 받아",
-    "hero": "junho", "heroMood": "curious",
-    "partner": "jiwoo", "them": "지우",
-    "lines": [
-      { "from": "me", "text": "커피값 4,500원 보냈는데", "tone": "casual" },
-      { "from": "them", "text": "응 봤어", "tone": "casual" },
-      { "from": "me", "text": "오늘 지나면 취소된대", "tone": "nervous" },
-      { "from": "them", "text": "알아 일부러 안 받은 거야", "tone": "serious" },
-      { "from": "me", "text": "나 뭐 잘못했어?", "tone": "nervous" },
-      { "cut": "hero", "mood": "shaken", "text": "이거\n선 긋는 거지", "tone": "whisper" },
-      { "from": "them", "text": "받으면 너 톡 안 할 거잖아", "twist": true, "tone": "cute" }
-    ],
-    "ask": "지금 보자고 한다\n4,500원 또 보낸다",
-    "poll": ["지금 보자고 한다", "4,500원 또 보낸다"],
-    "caption": "송금 안 받는 썸 때문에 머리 싸맨 친구한테 보내 줘\n\n받으면 톡 끊길까 봐 안 받았다는 지우, 다음 답장은?\nA 지금 보자고 한다\nB 모른 척 4,500원을 또 보낸다\n\n연락하려고 만들어 본 핑계 중에 제일 웃긴 건?",
-    "tags": ["#썸톡", "#썸녀", "#더치페이", "#연애썰"],
-    "closing": "win",
-    "why": "선 긋기로 읽히던 행동이 전부 호감이었고, 다음 답장을 직접 고르고 싶어진다"
-  }
+ {
+  "id": "s-mon-01",
+  "hook": "내가 준 선물\n중고로 떴다",
+  "hookEm": [
+   "중고"
+  ],
+  "hookSay": "내가 준 지갑이 중고로 올라왔어",
+  "hero": "sera",
+  "heroMood": "shock",
+  "partner": "minjae",
+  "them": "지갑 판매자",
+  "lines": [
+   {
+    "from": "me",
+    "text": "지갑 아직 있나요?",
+    "time": "오후 2:10",
+    "tone": "cold"
+   },
+   {
+    "from": "them",
+    "text": "네 한 번도 안 썼어요",
+    "tone": "casual"
+   },
+   {
+    "from": "me",
+    "text": "새건데 왜 파세요?",
+    "tone": "nervous"
+   },
+   {
+    "from": "them",
+    "text": "전여친이 준 거라서요",
+    "tone": "casual"
+   },
+   {
+    "cut": "hero",
+    "mood": "shock",
+    "text": "나 지금\n여친인데?",
+    "tone": "shocked"
+   },
+   {
+    "from": "me",
+    "text": "헤어진 지 오래됐어요?",
+    "tone": "cold"
+   },
+   {
+    "from": "them",
+    "text": "아직요 오늘 저녁에 말하려고요",
+    "twist": true,
+    "tone": "casual"
+   }
+  ],
+  "ask": "사러 나가서 만난다\n톡으로 먼저 찬다",
+  "poll": [
+   "사러 나가서 만난다",
+   "톡으로 먼저 찬다"
+  ],
+  "caption": "내가 준 선물 요즘 안 보인다는 친구한테 보내 줘\n\n오늘 저녁에 차일 걸 낮 2시에 알았다면?\nA 구매자인 척 직접 만나러 간다\nB 저녁 되기 전에 톡으로 먼저 찬다\n\n내가 준 선물, 제일 충격적인 데서 발견한 사람?",
+  "tags": [
+   "#중고거래",
+   "#남친",
+   "#이별",
+   "#연애썰"
+  ],
+  "closing": "mind",
+  "why": "전여친이 된 줄도 모르던 주인공이 차일 시간까지 알게 돼, 복수 방법을 고르고 싶어진다"
+ },
+ {
+  "id": "s-mon-02",
+  "hook": "오늘 1000일\n남친이 조용하다",
+  "hookEm": [
+   "1000일"
+  ],
+  "hookSay": "오늘 천 일인데 아무 말이 없어",
+  "hero": "seoyeon",
+  "heroMood": "annoyed",
+  "partner": "junho",
+  "them": "준호",
+  "lines": [
+   {
+    "from": "me",
+    "text": "오늘 무슨 날인지 알아?",
+    "tone": "cold"
+   },
+   {
+    "from": "them",
+    "text": "목요일?",
+    "tone": "casual"
+   },
+   {
+    "from": "me",
+    "text": "와 진짜 까먹었네",
+    "tone": "angry"
+   },
+   {
+    "from": "me",
+    "text": "우리 1000일이잖아",
+    "tone": "sad"
+   },
+   {
+    "from": "them",
+    "text": "다시 세어 봐",
+    "tone": "serious"
+   },
+   {
+    "from": "me",
+    "text": "디데이 앱에 떴거든?",
+    "tone": "angry"
+   },
+   {
+    "cut": "them",
+    "mood": "cool",
+    "text": "그 앱\n언제 깔았어?",
+    "tone": "cold"
+   },
+   {
+    "from": "them",
+    "text": "나랑은 872일이야",
+    "twist": true,
+    "tone": "cold"
+   }
+  ],
+  "ask": "실수니까 봐준다\n이건 못 넘어간다",
+  "poll": [
+   "실수니까 봐준다",
+   "못 넘어간다"
+  ],
+  "caption": "디데이 앱 쓰는 친구한테 지금 확인하라고 보내 줘\n\n전남친이랑 사귄 날짜로 1000일을 챙긴 여친, 네가 준호라면?\nA 안 지운 것뿐이니까 봐준다\nB 이건 못 넘어간다\n\n전 애인 흔적 때문에 싸워 본 적 있어?",
+  "tags": [
+   "#기념일",
+   "#1000일",
+   "#커플",
+   "#연애썰"
+  ],
+  "closing": "mind",
+  "why": "까먹은 남친을 욕하다가 잘못한 사람이 주인공으로 바뀌어 다시 돌려 보게 된다"
+ },
+ {
+  "id": "s-mon-03",
+  "hook": "헤어진 다음 날\n정산 47,300원",
+  "hookEm": [
+   "47,300원"
+  ],
+  "hookSay": "헤어진 지 하루 만에 돈을 달래",
+  "hero": "jiwoo",
+  "heroMood": "annoyed",
+  "partner": "taeo",
+  "them": "전남친",
+  "lines": [
+   {
+    "from": "them",
+    "text": "47,300원 보내줘",
+    "tone": "cold"
+   },
+   {
+    "from": "me",
+    "text": "우리 어제 헤어졌거든?",
+    "tone": "angry"
+   },
+   {
+    "from": "them",
+    "text": "어제 카페 9,300원",
+    "tone": "cold"
+   },
+   {
+    "from": "them",
+    "text": "어제 꽃 38,000원",
+    "tone": "sad"
+   },
+   {
+    "cut": "hero",
+    "mood": "annoyed",
+    "text": "꽃까지\n청구한다고?",
+    "tone": "angry"
+   },
+   {
+    "from": "me",
+    "text": "나 꽃 받은 적 없는데",
+    "tone": "cold"
+   },
+   {
+    "from": "them",
+    "text": "응 네가 헤어지재서 못 줬어",
+    "twist": true,
+    "tone": "sad"
+   }
+  ],
+  "ask": "돈만 보내고 끝낸다\n꽃 어딨냐고 묻는다",
+  "poll": [
+   "돈만 보내고 끝",
+   "꽃 어딨냐고 묻는다"
+  ],
+  "caption": "헤어진 다음 날 정산 톡 받아 본 친구한테 보내 줘\n\n못 받은 꽃값 38,000원, 너라면?\nA 돈만 보내고 끝낸다\nB 그 꽃 지금 어디 있냐고 묻는다\n\n헤어지고 나서야 알게 된 거, 하나씩만 적어 줘",
+  "tags": [
+   "#이별",
+   "#전남친",
+   "#연애썰",
+   "#정산"
+  ],
+  "closing": "mind",
+  "why": "쪼잔한 전남친 욕하다가 못 준 꽃에서 마음이 뒤집혀, 끝낼지 물어볼지로 갈린다"
+ },
+ {
+  "id": "s-mon-04",
+  "hook": "2주년 저녁에\n여친이 딴 예약",
+  "hookEm": [
+   "딴 예약"
+  ],
+  "hookSay": "우리 이 주년에 여친이 딴 예약을 했대",
+  "hero": "taeo",
+  "heroMood": "shaken",
+  "partner": "minjae",
+  "them": "민재(식당)",
+  "lines": [
+   {
+    "from": "them",
+    "text": "네 여친 우리 가게 예약했던데",
+    "tone": "casual"
+   },
+   {
+    "from": "me",
+    "text": "엥 언제?",
+    "tone": "casual"
+   },
+   {
+    "from": "them",
+    "text": "토요일 7시 2명",
+    "tone": "casual"
+   },
+   {
+    "from": "me",
+    "text": "그날 우리 2주년인데",
+    "tone": "nervous"
+   },
+   {
+    "from": "me",
+    "text": "나한텐 야근이라 했어",
+    "tone": "sad"
+   },
+   {
+    "from": "them",
+    "text": "아… 요청사항도 있는데",
+    "tone": "nervous"
+   },
+   {
+    "cut": "hero",
+    "mood": "shaken",
+    "text": "나 말고\n누구랑 가는데",
+    "tone": "whisper"
+   },
+   {
+    "from": "them",
+    "text": "'남친한테는 비밀'이래",
+    "twist": true,
+    "tone": "nervous"
+   }
+  ],
+  "ask": "깜짝 이벤트다\n다른 남자다",
+  "poll": [
+   "깜짝 이벤트다",
+   "다른 남자다"
+  ],
+  "caption": "식당에서 일하는 친구 있는 사람한테 보내 줘\n\n2주년 저녁 7시, 2명, '남친한테는 비밀'\nA 깜짝 이벤트다\nB 다른 남자다\n\n너라면 모른 척 기다려, 아니면 바로 물어봐?",
+  "tags": [
+   "#기념일",
+   "#2주년",
+   "#커플",
+   "#연애썰"
+  ],
+  "closing": "mind",
+  "why": "한 줄이 이벤트로도 바람으로도 읽혀서, 자기 해석을 댓글로 우기고 싶어진다"
+ },
+ {
+  "id": "s-mon-05",
+  "hook": "생일선물 열었는데\n편지가 이상하다",
+  "hookEm": [
+   "편지"
+  ],
+  "hookSay": "친구 선물에 편지가 들어 있었어",
+  "hero": "sera",
+  "heroMood": "curious",
+  "partner": "yuna",
+  "them": "절친 유나",
+  "lines": [
+   {
+    "from": "them",
+    "text": "향수 마음에 들어?",
+    "tone": "excited"
+   },
+   {
+    "from": "me",
+    "text": "응 어떻게 골랐어?",
+    "tone": "casual"
+   },
+   {
+    "from": "them",
+    "text": "딱 네 생각 나서 샀지",
+    "tone": "sweet"
+   },
+   {
+    "from": "me",
+    "text": "상자에 편지도 있더라",
+    "tone": "casual"
+   },
+   {
+    "from": "them",
+    "text": "아 맞다 ㅎㅎ 감동이지?",
+    "tone": "nervous"
+   },
+   {
+    "cut": "hero",
+    "mood": "cool",
+    "text": "이거\n내 글씨인데",
+    "tone": "whisper"
+   },
+   {
+    "from": "me",
+    "text": "'유나야 생일 축하해'래",
+    "twist": true,
+    "tone": "teasing"
+   }
+  ],
+  "ask": "웃고 넘어간다\n내년에 또 준다",
+  "poll": [
+   "웃고 넘어간다",
+   "내년에 또 준다"
+  ],
+  "caption": "작년에 내가 준 선물, 아직 안 뜯었을 것 같은 친구 태그해\n\n내가 준 향수가 편지째 돌아왔다면?\nA 웃고 넘어간다\nB 그대로 포장해서 내년에 또 준다\n\n받은 선물 다른 사람한테 줘 본 적, 솔직히 있지?",
+  "tags": [
+   "#생일선물",
+   "#절친",
+   "#선물",
+   "#친구썰"
+  ],
+  "closing": "mind",
+  "why": "아는 척하던 친구가 편지 첫 줄에서 딱 걸려 웃기고, 바로 태그할 친구가 떠오른다"
+ },
+ {
+  "id": "s-mon-06",
+  "hook": "데이트 통장\n잔액 312원",
+  "hookEm": [
+   "312원"
+  ],
+  "hookSay": "여행 갈 돈이 삼백십이 원 남았어",
+  "hero": "doyun",
+  "heroMood": "shock",
+  "partner": "sera",
+  "them": "세라♥",
+  "lines": [
+   {
+    "from": "me",
+    "text": "통장에 87만원 어디 갔어",
+    "tone": "angry"
+   },
+   {
+    "from": "them",
+    "text": "이제 봤구나",
+    "tone": "cold"
+   },
+   {
+    "from": "me",
+    "text": "토요일 밤 11시 술집이네",
+    "tone": "cold"
+   },
+   {
+    "from": "me",
+    "text": "누구랑 있었어",
+    "tone": "angry"
+   },
+   {
+    "from": "them",
+    "text": "진짜 기억 안 나?",
+    "tone": "serious"
+   },
+   {
+    "cut": "hero",
+    "mood": "shaken",
+    "text": "나 토요일에\n뭐 했지",
+    "tone": "nervous"
+   },
+   {
+    "from": "them",
+    "text": "네가 골든벨 울렸잖아",
+    "twist": true,
+    "tone": "cold"
+   }
+  ],
+  "ask": "울린 사람이 다 낸다\n안 말렸으니 반반",
+  "poll": [
+   "울린 사람이 다 낸다",
+   "안 말렸으니 반반"
+  ],
+  "caption": "술만 마시면 지갑 여는 친구한테 조용히 보내 줘\n\n취해서 데이트 통장으로 골든벨 87만원\nA 울린 사람이 다 채운다\nB 옆에서 안 말렸으니까 반반\n\n취해서 제일 크게 긁은 금액 얼마야?",
+  "tags": [
+   "#데이트통장",
+   "#골든벨",
+   "#커플",
+   "#연애썰"
+  ],
+  "closing": "mind",
+  "why": "여친을 의심하다가 범인이 본인이라 웃기고, 술버릇 있는 친구를 부르게 된다"
+ },
+ {
+  "id": "s-mon-07",
+  "hook": "전남친 청구서\n1,284,000원",
+  "hookEm": [
+   "1,284,000원"
+  ],
+  "hookSay": "사귈 때 쓴 돈을 다 내놓으래",
+  "hero": "seoyeon",
+  "heroMood": "cool",
+  "partner": "doyun",
+  "them": "잠깐차단풀음",
+  "lines": [
+   {
+    "from": "them",
+    "text": "사귈 때 내가 쓴 돈이야",
+    "tone": "cold"
+   },
+   {
+    "from": "them",
+    "text": "1,284,000원 보내",
+    "tone": "serious"
+   },
+   {
+    "from": "me",
+    "text": "붕어빵 2천원도 넣었네",
+    "tone": "laughing"
+   },
+   {
+    "from": "them",
+    "text": "돈은 확실히 해야지",
+    "tone": "cold"
+   },
+   {
+    "from": "me",
+    "text": "그치 확실히 해야지",
+    "tone": "casual"
+   },
+   {
+    "cut": "hero",
+    "mood": "cool",
+    "text": "그 말\n기다렸어",
+    "tone": "whisper"
+   },
+   {
+    "from": "me",
+    "text": "네가 빌려 간 300에서 빼",
+    "twist": true,
+    "tone": "cold"
+   }
+  ],
+  "ask": "선물값은 빼 준다\n300 다 받아 낸다",
+  "poll": [
+   "선물값은 빼 준다",
+   "300 다 받아 낸다"
+  ],
+  "caption": "헤어지고 돈 얘기 못 꺼내는 친구한테 보내 줘\n\n붕어빵값까지 청구한 전남친, 근데 300을 빌려 갔다면?\nA 깔끔하게 그만큼 빼 준다\nB 선물은 선물이고 300은 다 받는다\n\n사귈 때 빌려준 돈, 돌려받은 사람 있어?",
+  "tags": [
+   "#전남친",
+   "#사이다",
+   "#이별",
+   "#연애썰"
+  ],
+  "closing": "mind",
+  "why": "붕어빵값까지 청구한 상대가 자기 말에 걸려 시원하고, 빌려준 돈 경험담이 나온다"
+ },
+ {
+  "id": "s-mon-08",
+  "hook": "영수증엔 꽃 2개\n내가 받은 건 1개",
+  "hookEm": [
+   "꽃 2개"
+  ],
+  "hookSay": "남친이 꽃다발을 두 개 샀더라",
+  "hero": "yuna",
+  "heroMood": "annoyed",
+  "partner": "junho",
+  "them": "준호♥",
+  "lines": [
+   {
+    "from": "me",
+    "text": "차에 꽃집 영수증 있더라",
+    "tone": "cold"
+   },
+   {
+    "from": "them",
+    "text": "어… 봤어?",
+    "tone": "nervous"
+   },
+   {
+    "from": "me",
+    "text": "꽃다발 두 개던데",
+    "tone": "cold"
+   },
+   {
+    "from": "them",
+    "text": "하나는 모른 척해 주라",
+    "tone": "nervous"
+   },
+   {
+    "from": "me",
+    "text": "누구 줬는데",
+    "tone": "angry"
+   },
+   {
+    "cut": "them",
+    "mood": "shaken",
+    "text": "이건 진짜\n말 못 하는데",
+    "tone": "whisper"
+   },
+   {
+    "from": "them",
+    "text": "운전석에 두고 깔고 앉았어",
+    "twist": true,
+    "tone": "sad"
+   }
+  ],
+  "ask": "말해 줘서 귀엽다\n끝까지 숨겼어야지",
+  "poll": [
+   "말해 줘서 귀엽다",
+   "끝까지 숨겼어야지"
+  ],
+  "caption": "기념일마다 꼭 하나씩 사고 치는 남친 있는 친구한테 보내 줘\n\n꽃을 깔고 앉아서 몰래 새로 사 온 남친\nA 솔직하게 말해 줘서 귀엽다\nB 감동 깨지게 왜 말해, 숨겼어야지\n\n선물 주기 직전에 망가뜨린 적 있는 사람?",
+  "tags": [
+   "#꽃다발",
+   "#기념일",
+   "#커플",
+   "#연애썰"
+  ],
+  "closing": "mind",
+  "why": "다른 여자를 의심하다가 납작해진 꽃이 떠올라 터지고, 말할지 숨길지로 갈린다"
+ },
+ {
+  "id": "s-mon-09",
+  "hook": "내가 준 건 32만원\n받은 건 9,900원",
+  "hookEm": [
+   "9,900원"
+  ],
+  "hookSay": "내 생일 선물이 구천구백 원이래",
+  "hero": "taeo",
+  "heroMood": "annoyed",
+  "partner": "harin",
+  "them": "하린이",
+  "lines": [
+   {
+    "from": "them",
+    "text": "선물 뜯어봤어?",
+    "tone": "excited"
+   },
+   {
+    "from": "me",
+    "text": "응 열쇠고리 고마워",
+    "tone": "cold"
+   },
+   {
+    "from": "them",
+    "text": "반응이 왜 그래",
+    "tone": "nervous"
+   },
+   {
+    "from": "me",
+    "text": "9,900원 가격표 붙어 있더라",
+    "tone": "cold"
+   },
+   {
+    "from": "them",
+    "text": "헐 그것만 봤어?",
+    "tone": "shocked"
+   },
+   {
+    "cut": "hero",
+    "mood": "annoyed",
+    "text": "난 32만원\n썼는데",
+    "tone": "whisper"
+   },
+   {
+    "from": "me",
+    "text": "열쇠 모양 장식도 봤어",
+    "tone": "casual"
+   },
+   {
+    "from": "them",
+    "text": "장식 아니고 우리 집 열쇠야",
+    "twist": true,
+    "tone": "sweet"
+   }
+  ],
+  "ask": "32만원보다 좋다\n그래도 좀 서운하다",
+  "poll": [
+   "32만원보다 좋다",
+   "그래도 서운하다"
+  ],
+  "caption": "선물 받고 가격부터 검색해 본 사람한테 보내 줘\n\n9,900원 열쇠고리에 달린 집 열쇠, 받으면?\nA 32만원짜리보다 좋다\nB 그래도 생일인데 좀 서운하다\n\n제일 쌌는데 제일 좋았던 선물은 뭐야?",
+  "tags": [
+   "#생일선물",
+   "#커플",
+   "#연애썰",
+   "#남친선물"
+  ],
+  "closing": "mind",
+  "why": "가격 차이에 같이 서운해하다가 열쇠 한 줄에 설레고, 돈이냐 마음이냐로 갈린다"
+ },
+ {
+  "id": "s-mon-10",
+  "hook": "썸녀가 3일째\n송금을 안 받는다",
+  "hookEm": [
+   "3일째"
+  ],
+  "hookSay": "커피값 보냈는데 삼 일째 안 받아",
+  "hero": "junho",
+  "heroMood": "shaken",
+  "partner": "jiwoo",
+  "them": "지우",
+  "lines": [
+   {
+    "from": "me",
+    "text": "커피값 4,500원 보냈는데",
+    "tone": "casual"
+   },
+   {
+    "from": "them",
+    "text": "응 봤어",
+    "tone": "casual"
+   },
+   {
+    "from": "me",
+    "text": "오늘 지나면 취소된대",
+    "tone": "nervous"
+   },
+   {
+    "from": "them",
+    "text": "알아 일부러 안 받은 거야",
+    "tone": "serious"
+   },
+   {
+    "from": "me",
+    "text": "나 뭐 잘못했어?",
+    "tone": "nervous"
+   },
+   {
+    "cut": "hero",
+    "mood": "shaken",
+    "text": "이거\n선 긋는 거지",
+    "tone": "whisper"
+   },
+   {
+    "from": "them",
+    "text": "받으면 너 톡 안 할 거잖아",
+    "twist": true,
+    "tone": "cute"
+   }
+  ],
+  "ask": "지금 보자고 한다\n4,500원 또 보낸다",
+  "poll": [
+   "지금 보자고 한다",
+   "4,500원 또 보낸다"
+  ],
+  "caption": "송금 안 받는 썸 때문에 머리 싸맨 친구한테 보내 줘\n\n받으면 톡 끊길까 봐 안 받았다는 지우, 다음 답장은?\nA 지금 보자고 한다\nB 모른 척 4,500원을 또 보낸다\n\n연락하려고 만들어 본 핑계 중에 제일 웃긴 건?",
+  "tags": [
+   "#썸톡",
+   "#썸녀",
+   "#더치페이",
+   "#연애썰"
+  ],
+  "closing": "win",
+  "why": "선 긋기로 읽히던 행동이 전부 호감이었고, 다음 답장을 직접 고르고 싶어진다"
+ }
 ]
