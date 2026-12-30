@@ -6,29 +6,35 @@ import { inWindow } from './learn.mjs';
 export const REPO = 'songharry77ss-sketch/mylovecoach';
 /*
  * 언제 올리나 — GitHub 예약 실행은 이 저장소에서 「매시간」으로 걸어도 하루 3~4번만, 아무 때나 돈다
- * (2026-11-10: 11:10 · 18:55 · 02:54 · 08:26 KST). 그것만으로는 하루 두 칸을 다 못 써 글이 4일까지 밀려서, 10분마다 도는 서비스 감시(uptime.yml)가
- * 12:30·21:00 이 지나면 한 번씩 깨운다(2026-12-23). 어느 쪽이 부르든 규칙은 같다:
- *   · 오전 10시~자정(POST_HOURS)에 도는 실행에서만 올리고 — 새벽에 올라가지 않게,
- *   · 예정 시각 9시간 전(EARLY_HOURS)부터 올릴 수 있게 해 — 21:00 항목이면 그날 12시 이후 첫 실행에,
- *     항목에 early(0~9시간)가 있으면 그만큼만 일찍 — 저녁에 나가야 하는 시리즈 같은 것 (예: 21:00 · early 3 → 18시 이후),
- *   · 하루(한국 날짜)에 피드 글은 채널마다 FEED_PER_DAY 개까지 — 2026-11-17 「더 적극적으로」: 점심 12:30 · 밤 21:00 두 개(FEED_TIMES),
+ * (2026-11-10: 11:10 · 18:55 · 02:54 · 08:26 KST). 그것만으로는 글이 4일까지 밀려서, 10분마다 도는 서비스 감시(uptime.yml)가
+ * 게시 칸(POST_TIMES)마다 깨운다(2026-12-23). 어느 쪽이 부르든 규칙은 같다:
+ *   · 오전 7시~자정(POST_HOURS)에 도는 실행에서만 올리고 — 새벽에 올라가지 않게,
+ *   · 예정 시각(at)부터 올린다. 항목에 early(0~EARLY_MAX 시간)가 있으면 그만큼 일찍 (예: 21:00 · early 3 → 18시 이후).
+ *     2026-12-30 까지는 9시간 전부터 열어 뒀다 — 하루 여덟 번 깨우면 저녁 글이 낮 칸으로 당겨져서(12-31 21:00 카운트다운 글이 12:30 에) 바꿨다,
+ *   · 하루(한국 날짜)에 피드 글은 채널마다 FEED_PER_DAY 개까지 — 2026-12-30 「릴스 100편 자동으로」: 여덟 칸(POST_TIMES).
+ *     토요일 자동 생산은 그중 둘(FEED_TIMES)만 채운다. 21:00 글은 늦어도 21:30 칸에 올라간다,
  *   · 한 번 실행에 피드 글은 채널마다 하나, 직전 피드 글과 MIN_GAP_HOURS 는 띄운다 — 두 글이 연달아 붙어 나가지 않게,
  *   · from·until(YYYY-MM-DD)이 있으면 그 날짜 안에서만 — 크리스마스·새해 글이 때를 지나 올라가지 않게,
  *   · 순서는 때가 끝나 가는 글(until 이 SEASON_SOON_DAYS 일 안) → 오늘 글 → 밀린 글. 밀린 글은 오늘 글이 없는 칸에만 들어간다
  *     — 밀린 글부터 올리면 한 번 빠질 때마다 그 뒤 글이 모두 밀렸다(2026-12),
  *   · 예정일에서 STALE_DAYS 넘게 지난 항목은 버린다.
  *   · after(다른 항목 id)가 있으면 그 항목이 먼저 올라간 뒤에만 — 릴스 스토리가 릴스보다 먼저 나가지 않게. 이어지는 시리즈의 다음 화에도 쓴다.
- * 스토리는 하루 개수·간격에 세지 않는다.
+ * 스토리는 하루 개수·간격에 세지 않는다. 딸린 스토리(after)는 피드와 같은 실행에서 나간다.
  */
-export const POST_HOURS = [10, 24];
-export const EARLY_HOURS = 9;
-export const FEED_PER_DAY = 2;
+export const POST_HOURS = [7, 24];
+/** 게시 칸 — uptime.yml 의 깨우기 목록과 같아야 한다 (social.test.mjs 가 견준다) */
+export const POST_TIMES = ['08:00', '10:30', '12:30', '15:30', '18:00', '20:00', '21:30', '23:00'];
+export const FEED_PER_DAY = 8;
+/** 토요일 자동 생산(tools/social-make)이 채우는 칸 — 여덟 칸을 다 채우지 않게 따로 둔다 */
 export const FEED_TIMES = ['12:30', '21:00'];
-export const MIN_GAP_HOURS = 3;
+export const EARLY_HOURS = 0;
+export const EARLY_MAX = 9;
+export const MIN_GAP_HOURS = 1.25;
 export const STALE_DAYS = 7;
 export const SEASON_SOON_DAYS = 2;
 const HOUR = 3600_000;
 const DAY = 24 * HOUR;
+const STORY_LEAD = 5 * 60_000;
 
 export const CHANNELS = ['instagram', 'threads'];
 export const KINDS = {
@@ -44,15 +50,15 @@ export function kst(at) {
   return new Date(Date.UTC(y, mo - 1, d, h - 9, mi));
 }
 
-/** jsDelivr 주소 — 커밋에 고정돼 바뀌지 않고, 그림은 image/*, 영상은 video/mp4 로 나간다 (GitHub raw 는 영상을 octet-stream 으로 줌) */
+/**
+ * GitHub 원본(raw) 주소 — 커밋에 고정돼 바뀌지 않는다. 그림은 image/jpeg 로, 영상은 application/octet-stream 으로 나간다(인스타가 받는다 — 11월부터 이렇게 올림).
+ * jsDelivr 는 쓰지 않는다: 게시 가지가 커지면 막는다(2026-11-14~17 에 20MB 를 넘자 새 커밋의 mp4 를 404 로 줌). 하루 여덟 편이면 가지가 훨씬 커져서 그림도 원본에서(2026-12-30)
+ */
 export function mediaUrl(path, ref) {
   if (!/^[0-9a-f]{7,40}$/.test(String(ref))) throw new Error(`커밋 해시가 필요해요: "${ref}"`);
   const clean = String(path).replace(/^\/+/, '');
   if (clean.includes('..')) throw new Error(`잘못된 경로: ${path}`);
-  const enc = clean.split('/').map(encodeURIComponent).join('/');
-  // 영상은 GitHub 원본에서 바로 — 2026-11-14 부터 jsDelivr 가 이 저장소 새 커밋의 mp4 를 「Failed to fetch … from GitHub」 404 로 돌려줌 (그림은 정상)
-  if (/\.mp4$/i.test(clean)) return `https://raw.githubusercontent.com/${REPO}/${ref}/${enc}`;
-  return `https://cdn.jsdelivr.net/gh/${REPO}@${ref}/${enc}`;
+  return `https://raw.githubusercontent.com/${REPO}/${ref}/${clean.split('/').map(encodeURIComponent).join('/')}`;
 }
 
 /** 같은 글인지 볼 때 — 줄 끝 공백·연속 빈 줄 차이는 무시 */
@@ -92,7 +98,7 @@ export function problems(entry) {
     say(e.message);
   }
   if (entry.after !== undefined && (!/^[a-z0-9][a-z0-9-]{1,60}$/.test(String(entry.after)) || entry.after === entry.id)) say('after 는 먼저 올라가야 할 다른 항목의 id');
-  if (entry.early !== undefined && !(typeof entry.early === 'number' && entry.early >= 0 && entry.early <= EARLY_HOURS)) say(`early 는 0~${EARLY_HOURS} (예정 시각 몇 시간 전부터 올릴지)`);
+  if (entry.early !== undefined && !(typeof entry.early === 'number' && entry.early >= 0 && entry.early <= EARLY_MAX)) say(`early 는 0~${EARLY_MAX} (예정 시각 몇 시간 전부터 올릴지)`);
   for (const k of ['from', 'until']) if (entry[k] !== undefined && !DAY_FORM.test(String(entry[k]))) say(`${k} 는 YYYY-MM-DD`);
   const feedPost = entry.channel === 'instagram' && ['carousel', 'image', 'reel'].includes(entry.kind);
   if (entry.poll !== undefined) {
@@ -231,7 +237,11 @@ export function dueEntries(queue, now, posted = { posts: [] }) {
   }
 
   const t = now.getTime();
-  const opensAt = (e) => kst(e.at).getTime() - (e.early ?? EARLY_HOURS) * HOUR;
+  // 딸린 스토리(at 이 피드 1분 뒤)는 피드의 early 를 따르고 몇 분 먼저 연다 — 정각에 깨어난 실행에서 피드만 나가고 스토리가 다음 칸까지 밀리지 않게
+  const opensAt = (e) => {
+    const feed = e.kind === 'story' ? byId.get(e.after) : undefined;
+    return kst(e.at).getTime() - (e.early ?? feed?.early ?? EARLY_HOURS) * HOUR - (feed ? STORY_LEAD : 0);
+  };
   const isToday = (e) => kstDay(kst(e.at)) === today;
   const turn = (e) => (endsSoon(e, now) ? 0 : isToday(e) ? 1 : 2); // 2 = 밀린 글
   const waiting = entries.filter((x) => x.approved === true && !done.has(x.id) && inWindow(x, today));
@@ -260,8 +270,11 @@ export function dueEntries(queue, now, posted = { posts: [] }) {
 /** 다음 한국 날짜 */
 export const nextKstDay = (day) => kstDay(new Date(kst(`${day} 12:00`).getTime() + DAY));
 
+/** 그 시각의 글이 나가는 칸 — 21:00 글은 21:30 칸 */
+const slotOf = (at) => POST_TIMES.find((x) => x >= at.slice(-5)) ?? POST_TIMES.at(-1);
+
 /**
- * 밀린 일정 다시 잡기 — 예정 시각이 지났는데 안 올라간 피드만, 예정 순서대로 지금 뒤의 빈 칸(날마다 FEED_TIMES)으로 옮긴다. 딸린 스토리(after)도 같이.
+ * 밀린 일정 다시 잡기 — 예정 시각이 지났는데 안 올라간 피드만, 예정 순서대로 지금 뒤의 빈 칸(날마다 POST_TIMES)으로 옮긴다. 딸린 스토리(after)도 같이.
  * 앞날 항목은 건드리지 않는다 — 예전엔 하루 하나씩 다시 깔아서, 하루 둘로 짠 일정에서 「허락」을 누르면 크리스마스·새해 글까지 며칠씩 뒤로 밀렸다.
  * 바뀐 항목 [{ id, from, to }] 를 돌려준다 (entries 를 직접 고친다)
  */
@@ -277,8 +290,8 @@ export function reschedule(queue, now, posted = { posts: [] }) {
     for (const e of late) {
       let time;
       for (;;) {
-        const busy = taken.filter((at) => at.startsWith(day));
-        time = busy.length < FEED_PER_DAY ? FEED_TIMES.find((x) => !busy.includes(`${day} ${x}`) && kst(`${day} ${x}`) > now) : undefined;
+        const busy = taken.filter((at) => at.startsWith(day)).map(slotOf);
+        time = busy.length < FEED_PER_DAY ? POST_TIMES.find((x) => !busy.includes(x) && kst(`${day} ${x}`) > now) : undefined;
         if (time) break;
         day = nextKstDay(day);
       }

@@ -79,8 +79,8 @@ jobs:
           sleep 540
           gh workflow run uptime.yml --ref "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" -f chained=true
           echo "다음 회차를 불렀습니다"
-      # 게시 시각(12:30·21:00 KST)이 지나면 자동 게시(social-post.yml)를 칸마다 한 번 깨운다. GitHub 예약 실행은 하루 3~4번만 아무 때나 돌아
-      # 하루 두 칸을 다 못 쓰고 글이 4일까지 밀렸다(2026-12-23). 이 사슬은 10분마다 고르게 돌아 새 비밀값 없이 제때 부를 수 있다.
+      # 게시 칸(하루 여덟 번 — tools/lib/social.mjs POST_TIMES)이 되면 자동 게시(social-post.yml)를 깨운다. GitHub 예약 실행은 하루 3~4번만 아무 때나 돌아
+      # 글이 4일까지 밀렸다(2026-12-23). 이 사슬은 10분마다 고르게 돌아 새 비밀값 없이 제때 부를 수 있다.
       # 감시와 상관없는 일이라 다음 회차를 부른 뒤 맨 끝에 둔다 — 여기서 실패하거나 멈춰도 사슬은 이미 이어져 있다.
       - name: 게시 시각이면 자동 게시 깨우기
         if: ${{ !cancelled() && !(inputs.sample > 0) && github.ref_name == github.event.repository.default_branch }}
@@ -91,17 +91,23 @@ jobs:
         run: |
           now=$(date +%s)
           mins=$(( (now / 60 + 540) % 1440 )) # 한국 시각으로 0시부터 몇 분
-          for slot in 750 1260; do # 12:30 · 21:00 (tools/lib/social.mjs FEED_TIMES)
-            late=$(( mins - slot ))
-            if [ "$late" -lt 0 ] || [ "$late" -ge 180 ]; then continue; fi
-            # 이 칸에 이미 돈 실행(예약 실행이나 앞 회차가 깨운 것)이 있으면 다시 깨우지 않는다. 사람이 손으로 돌린 연습은 세지 않는다
-            since=$(date -u -d "@$(( now - now % 60 - late * 60 ))" +%Y-%m-%dT%H:%M:%SZ)
-            ran=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/social-post.yml/runs?per_page=20" \
-              --jq "[.workflow_runs[] | select(.created_at >= \"$since\" and (.event == \"schedule\" or .actor.login == \"github-actions[bot]\"))] | length")
-            if [ "$ran" = 0 ]; then
-              gh workflow run social-post.yml --ref "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" -f dry_run=false
-              echo "자동 게시를 불렀습니다"
-            else
-              echo "이 칸은 이미 돌았습니다"
-            fi
+          # 지금 들어 있는 칸 하나만 본다 — 지난 칸까지 보면 사슬이 쉬었다 돌아온 회차가 두 번 깨운다
+          slot=
+          for s in 480 630 750 930 1080 1200 1290 1380; do # 08:00 · 10:30 · 12:30 · 15:30 · 18:00 · 20:00 · 21:30 · 23:00
+            if [ "$mins" -ge "$s" ]; then slot=$s; fi
           done
+          if [ -z "$slot" ]; then exit 0; fi
+          # 칸이 시작된 뒤 돈 실행(예약 실행이나 앞 회차가 깨운 것)이 없으면 깨우고, 그 칸 안에서 30분마다 한 번 더 깨운다 —
+          # 그림 서버 503·러너 대기로 못 올린 글이(2026-12-28·29) 다음 칸을 밀어내지 않게. 올릴 게 없으면 몇 초 만에 끝난다.
+          # 사람이 손으로 돌린 연습은 세지 않는다
+          late=$(( mins - slot ))
+          if [ "$late" -gt 30 ]; then late=30; fi
+          since=$(date -u -d "@$(( now - now % 60 - late * 60 ))" +%Y-%m-%dT%H:%M:%SZ)
+          ran=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/social-post.yml/runs?per_page=20" \
+            --jq "[.workflow_runs[] | select(.created_at >= \"$since\" and (.event == \"schedule\" or .actor.login == \"github-actions[bot]\"))] | length")
+          if [ "$ran" = 0 ]; then
+            gh workflow run social-post.yml --ref "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" -f dry_run=false
+            echo "자동 게시를 불렀습니다"
+          else
+            echo "이 칸은 이미 돌았습니다"
+          fi
