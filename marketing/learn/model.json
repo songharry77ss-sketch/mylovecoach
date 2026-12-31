@@ -1,23 +1,23 @@
 {
-  "at": "2026-12-30T07:31:22.628Z",
-  "scored": 91,
+  "at": "2026-12-31T07:35:28.274Z",
+  "scored": 93,
   "measuring": 6,
   "base": {
     "views": 127,
     "spread": 0
   },
   "kinds": {
-    "reel": 0.39,
+    "reel": 0.37,
     "carousel": -1.63,
     "image": -1.45
   },
   "formats": {
     "chat-reel": {
-      "n": 20,
-      "mean": 0.47,
-      "score": 0.46,
-      "views": 147,
-      "spread": 1
+      "n": 22,
+      "mean": 0.43,
+      "score": 0.42,
+      "views": 145,
+      "spread": 0.9
     },
     "pick-carousel": {
       "n": 6,
@@ -92,14 +92,14 @@
     "drama-reel": {
       "n": 1,
       "mean": -0.05,
-      "score": 0.28,
+      "score": 0.27,
       "views": 122,
       "spread": 0
     }
   },
   "topics": {
     "썸": {
-      "n": 55,
+      "n": 56,
       "score": -0.5,
       "views": 102,
       "spread": 0.5
@@ -111,10 +111,10 @@
       "spread": 0.2
     },
     "꼴: 받은 카톡": {
-      "n": 7,
-      "score": -0.21,
-      "views": 97,
-      "spread": 1.9
+      "n": 8,
+      "score": -0.2,
+      "views": 100,
+      "spread": 1.7
     },
     "성향·궁합": {
       "n": 14,
@@ -147,15 +147,15 @@
       "spread": 0
     },
     "꼴: 대비": {
-      "n": 7,
-      "score": 0.31,
-      "views": 154,
-      "spread": 0.5
+      "n": 8,
+      "score": 0.29,
+      "views": 152,
+      "spread": 0.4
     },
     "커플": {
-      "n": 14,
-      "score": 0.26,
-      "views": 146,
+      "n": 15,
+      "score": 0.25,
+      "views": 145,
       "spread": 0.3
     }
   },
