@@ -1,6 +1,144 @@
 {
-  "updatedAt": "2026-12-31T21:29:41.364Z",
+  "updatedAt": "2027-01-01T14:48:48.319Z",
   "clicks": [
+    {
+      "day": "2027-01-01",
+      "code": "seo-anniversary-message",
+      "device": "w",
+      "count": 1
+    },
+    {
+      "day": "2027-01-01",
+      "code": "seo-blunt-reply",
+      "device": "w",
+      "count": 1
+    },
+    {
+      "day": "2027-01-01",
+      "code": "seo-breakup-message",
+      "device": "w",
+      "count": 2
+    },
+    {
+      "day": "2027-01-01",
+      "code": "seo-compliment-reply",
+      "device": "w",
+      "count": 2
+    },
+    {
+      "day": "2027-01-01",
+      "code": "seo-confession-reject",
+      "device": "w",
+      "count": 2
+    },
+    {
+      "day": "2027-01-01",
+      "code": "seo-contact-less",
+      "device": "w",
+      "count": 1
+    },
+    {
+      "day": "2027-01-01",
+      "code": "seo-dating-app-first",
+      "device": "w",
+      "count": 1
+    },
+    {
+      "day": "2027-01-01",
+      "code": "seo-emoticon-meaning",
+      "device": "w",
+      "count": 2
+    },
+    {
+      "day": "2027-01-01",
+      "code": "seo-ex-contacted",
+      "device": "w",
+      "count": 1
+    },
+    {
+      "day": "2027-01-01",
+      "code": "seo-his-mind",
+      "device": "w",
+      "count": 1
+    },
+    {
+      "day": "2027-01-01",
+      "code": "seo-jealousy-talk",
+      "device": "w",
+      "count": 1
+    },
+    {
+      "day": "2027-01-01",
+      "code": "seo-keep-conversation",
+      "device": "w",
+      "count": 1
+    },
+    {
+      "day": "2027-01-01",
+      "code": "seo-make-up-after-fight",
+      "device": "w",
+      "count": 1
+    },
+    {
+      "day": "2027-01-01",
+      "code": "seo-military-gomsin",
+      "device": "w",
+      "count": 1
+    },
+    {
+      "day": "2027-01-01",
+      "code": "seo-read-no-reply",
+      "device": "w",
+      "count": 1
+    },
+    {
+      "day": "2027-01-01",
+      "code": "seo-reply-recommend",
+      "device": "w",
+      "count": 1
+    },
+    {
+      "day": "2027-01-01",
+      "code": "seo-reunion-message",
+      "device": "w",
+      "count": 1
+    },
+    {
+      "day": "2027-01-01",
+      "code": "seo-slow-reply",
+      "device": "w",
+      "count": 1
+    },
+    {
+      "day": "2027-01-01",
+      "code": "seo-sogaeting-after",
+      "device": "w",
+      "count": 1
+    },
+    {
+      "day": "2027-01-01",
+      "code": "seo-sogaeting-decline",
+      "device": "w",
+      "count": 1
+    },
+    {
+      "day": "2027-01-01",
+      "code": "seo-sseom-topics",
+      "device": "w",
+      "count": 1
+    },
+    {
+      "day": "2027-01-01",
+      "code": "seo-tell-hurt-feelings",
+      "device": "w",
+      "count": 3
+    },
+    {
+      "day": "2027-01-01",
+      "code": "seo-tf-kakao",
+      "device": "w",
+      "count": 1
+    },
     {
       "day": "2026-12-23",
       "code": "andsam",
