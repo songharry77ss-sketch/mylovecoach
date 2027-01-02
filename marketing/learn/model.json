@@ -1,22 +1,22 @@
 {
-  "at": "2027-01-01T07:48:30.398Z",
-  "scored": 95,
-  "measuring": 6,
+  "at": "2027-01-02T07:24:32.591Z",
+  "scored": 98,
+  "measuring": 5,
   "base": {
     "views": 127,
     "spread": 0
   },
   "kinds": {
-    "reel": 0.37,
+    "reel": 0.35,
     "carousel": -1.63,
     "image": -1.45
   },
   "formats": {
     "chat-reel": {
-      "n": 23,
-      "mean": 0.41,
-      "score": 0.4,
-      "views": 144,
+      "n": 24,
+      "mean": 0.39,
+      "score": 0.39,
+      "views": 143,
       "spread": 0.9
     },
     "pick-carousel": {
@@ -48,18 +48,18 @@
       "spread": 0
     },
     "app-reel": {
-      "n": 10,
-      "mean": 0.14,
-      "score": 0.2,
-      "views": 125,
+      "n": 11,
+      "mean": 0.12,
+      "score": 0.17,
+      "views": 124,
       "spread": 0.3
     },
     "old-reel": {
-      "n": 7,
-      "mean": 0.31,
-      "score": 0.33,
+      "n": 8,
+      "mean": 0.3,
+      "score": 0.31,
       "views": 152,
-      "spread": 0.6
+      "spread": 0.5
     },
     "old-carousel": {
       "n": 4,
@@ -78,7 +78,7 @@
     "real-reel": {
       "n": 1,
       "mean": 3.7,
-      "score": 1.2,
+      "score": 1.19,
       "views": 607,
       "spread": 4.1
     },
@@ -92,16 +92,16 @@
     "drama-reel": {
       "n": 1,
       "mean": -0.05,
-      "score": 0.26,
+      "score": 0.25,
       "views": 122,
       "spread": 0
     }
   },
   "topics": {
     "썸": {
-      "n": 58,
-      "score": -0.48,
-      "views": 103,
+      "n": 59,
+      "score": -0.47,
+      "views": 104,
       "spread": 0.5
     },
     "연락 텀·읽씹": {
@@ -135,10 +135,10 @@
       "spread": 0
     },
     "약속·데이트": {
-      "n": 14,
-      "score": 0.17,
+      "n": 15,
+      "score": 0.16,
       "views": 124,
-      "spread": 1.1
+      "spread": 1
     },
     "애착유형": {
       "n": 1,
@@ -147,15 +147,15 @@
       "spread": 0
     },
     "꼴: 대비": {
-      "n": 8,
-      "score": 0.29,
-      "views": 152,
+      "n": 9,
+      "score": 0.26,
+      "views": 149,
       "spread": 0.4
     },
     "커플": {
-      "n": 15,
-      "score": 0.25,
-      "views": 145,
+      "n": 16,
+      "score": 0.24,
+      "views": 144,
       "spread": 0.3
     }
   },
