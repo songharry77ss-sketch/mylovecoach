@@ -1,0 +1,82 @@
+{
+  "at": "2027-01-02T07:54:08.870Z",
+  "note": "운영 코치 서버(/api/coach)가 돌려준 실제 결과 — app-reel 녹화에 넣음",
+  "request": {
+    "crush": {
+      "name": "시우",
+      "gender": "male",
+      "relationship": "dating",
+      "style": [],
+      "notes": "",
+      "heat": 0
+    },
+    "user": {
+      "name": "",
+      "gender": "female",
+      "style": []
+    },
+    "tone": "natural",
+    "emoji": "on",
+    "toneChosen": false,
+    "emojiChosen": false,
+    "text": "나: 다음 주부터 방학이다 ㅎㅎ\n시우: 오 그럼 시간 많겠네\n시우: 우리 1월에 당일치기 여행 갈래? 바다 보러",
+    "history": [],
+    "today": "1/2(토)"
+  },
+  "analysis": {
+    "lastTurn": {
+      "who": "them",
+      "quote": "우리 1월에 당일치기 여행 갈래? 바다 보러",
+      "waiting": ""
+    },
+    "readable": true,
+    "signals": [
+      {
+        "kind": "good",
+        "quote": "우리 1월에 당일치기 여행 갈래?",
+        "why": "상대가 먼저 구체적인 여행 데이트를 제안함",
+        "weight": 3
+      }
+    ],
+    "refusal": false,
+    "callName": null,
+    "speechLevel": "casual",
+    "summary": "시우 님이 먼저 당일치기 바다 여행을 제안했어요! 신나게 호응하면서 구체적인 날짜를 정해보세요.",
+    "temperature": "warm",
+    "interestScore": 65,
+    "heatDelta": 15,
+    "insights": [
+      "시우 님이 방학 소식을 듣고 바로 당일치기 바다 여행을 제안하며 적극적으로 호감을 표현했어요.",
+      "기분 좋게 승낙하면서 구체적인 날짜나 구상을 물어보면 대화가 바로 데이트 계획으로 연결돼요."
+    ],
+    "replies": [
+      {
+        "tone": "natural",
+        "text": "완전 좋아! 바다 보러 가자 ㅎㅎ 1월 언제쯤이 편해?",
+        "why": "기분 좋은 승낙과 함께 구체적인 날짜를 물어 약속을 확정 짓는 정석 답장",
+        "expectedReaction": "좋지! 1월 둘째 주 주말은 어때?",
+        "successRate": 95
+      },
+      {
+        "tone": "flirty",
+        "text": "대박 좋다 바다 보면서 맛있는 것도 먹고 오자 ㅎㅎ 생각만 해도 신나!",
+        "why": "여행에 대한 설렘을 적극적으로 드러내며 분위기를 띄우는 답장",
+        "expectedReaction": "ㅋㅋ 맛있는 것도 많이 먹고 오자!",
+        "successRate": 90
+      },
+      {
+        "tone": "cool",
+        "text": "좋아! 나 방학하자마자 바로 갈까? 1월 둘째 주 주말 어때?",
+        "why": "망설이지 않고 먼저 날짜를 제안해 속도감 있게 추진하는 답장",
+        "expectedReaction": "나도 둘째 주 좋아! 강릉 쪽으로 알아볼까?",
+        "successRate": 88
+      }
+    ],
+    "nextStep": "신나게 승낙한 뒤 1월 중 편한 요일이나 날짜 후보를 먼저 꺼내보세요.",
+    "warnings": [],
+    "memory": [
+      "시우가 나의 방학 소식을 듣고 1월에 당일치기 바다 여행을 가자고 먼저 제안함."
+    ],
+    "memoryDrop": []
+  }
+}

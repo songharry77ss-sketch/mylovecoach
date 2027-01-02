@@ -1,0 +1,88 @@
+{
+  "at": "2027-01-02T07:50:53.219Z",
+  "note": "운영 코치 서버(/api/coach)가 돌려준 실제 결과 — app-reel 녹화에 넣음",
+  "request": {
+    "crush": {
+      "name": "채원",
+      "gender": "female",
+      "relationship": "talking",
+      "style": [],
+      "notes": "",
+      "heat": 0
+    },
+    "user": {
+      "name": "",
+      "gender": "male",
+      "style": []
+    },
+    "tone": "natural",
+    "emoji": "on",
+    "toneChosen": false,
+    "emojiChosen": false,
+    "text": "썸녀한테 새해 계획 물어봤는데 이렇게 왔어\n채원: 올해는 연애 좀 해 보고 싶다 ㅎㅎ\n채원: 너는?",
+    "history": [],
+    "today": "1/2(토)"
+  },
+  "analysis": {
+    "lastTurn": {
+      "who": "them",
+      "quote": "너는?",
+      "waiting": ""
+    },
+    "readable": true,
+    "signals": [
+      {
+        "kind": "good",
+        "quote": "올해는 연애 좀 해 보고 싶다",
+        "why": "연애 의사를 언급하며 썸 관계에 호감을 드러냄",
+        "weight": 3
+      },
+      {
+        "kind": "good",
+        "quote": "너는?",
+        "why": "되물으며 대화를 이어가려는 노력이 보임",
+        "weight": 2
+      }
+    ],
+    "refusal": false,
+    "callName": null,
+    "speechLevel": "casual",
+    "summary": "「올해는 연애 좀 해 보고 싶다」는 당신과의 관계 발전을 염두에 둔 아주 긍정적인 신호예요. 위트 있게 나도 연애 의사가 있음을 알려주세요.",
+    "temperature": "warm",
+    "interestScore": 73,
+    "heatDelta": 12,
+    "insights": [
+      "연애하고 싶다는 말은 나를 향한 은근한 기대를 내포하고 있어요.",
+      "너는? 하고 바로 물어본 건 내 답을 기대한다는 뚜렷한 신호예요."
+    ],
+    "replies": [
+      {
+        "tone": "natural",
+        "text": "나도 올해는 연애가 1순위지 ㅋㅋ 마음에 맞는 사람 만나서 맛있는 것도 많이 먹으러 다니고 싶어",
+        "why": "자연스럽게 공감하며 대화를 이어가기 좋은 표현",
+        "expectedReaction": "오 대박 ㅋㅋ 어떤 연애 하고 싶은데?",
+        "successRate": 90
+      },
+      {
+        "tone": "flirty",
+        "text": "나도 연애! 마침 내 새해 목표 중 하나가 너랑 더 자주 맛있는 거 먹으러 가는 거였는데 ㅋㅋ",
+        "why": "상대의 연애 언급에 자연스럽게 내 사심을 얹는 직진 멘트",
+        "expectedReaction": "ㅋㅋ 뭐야 은근슬쩍 어필하는 거야?",
+        "successRate": 85
+      },
+      {
+        "tone": "witty",
+        "text": "나도 연애하고 싶지 ㅎㅎ 그럼 우리 둘 다 올해 목표 꼭 달성해보자",
+        "why": "둘의 목표를 묶어 은근히 관계 발전을 뉘앙스로 풍기는 답장",
+        "expectedReaction": "ㅋㅋ 오 진짜? 우리 둘 다 성공할 수 있으려나?",
+        "successRate": 80
+      }
+    ],
+    "nextStep": "답장을 보낸 뒤 자연스럽게 좋아하는 데이트 스타일이나 주말 일정 얘기로 이어가세요.",
+    "warnings": [],
+    "memory": [
+      "채원은 올해 새해 계획으로 연애를 하고 싶다고 말했다 (1/2)."
+    ],
+    "memoryDrop": []
+  }
+}

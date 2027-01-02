@@ -1,0 +1,88 @@
+{
+  "at": "2027-01-02T07:55:25.089Z",
+  "note": "운영 코치 서버(/api/coach)가 돌려준 실제 결과 — app-reel 녹화에 넣음",
+  "request": {
+    "crush": {
+      "name": "수아",
+      "gender": "female",
+      "relationship": "dating",
+      "style": [],
+      "notes": "",
+      "heat": 0
+    },
+    "user": {
+      "name": "",
+      "gender": "male",
+      "style": []
+    },
+    "tone": "natural",
+    "emoji": "on",
+    "toneChosen": false,
+    "emojiChosen": false,
+    "text": "나: 토요일에 우리 보기로 한 거 기억하지? ㅎㅎ\n수아: 아 맞다… 근데 그날 고등학교 친구들이 오랜만에 모인대\n수아: 우리 일요일에 보면 안 될까? 진짜 미안해",
+    "history": [],
+    "today": "1/2(토)"
+  },
+  "analysis": {
+    "lastTurn": {
+      "who": "them",
+      "quote": "우리 일요일에 보면 안 될까? 진짜 미안해",
+      "waiting": ""
+    },
+    "readable": true,
+    "signals": [
+      {
+        "kind": "bad",
+        "quote": "그날 고등학교 친구들이",
+        "why": "토요일 약속을 변경함",
+        "weight": 2
+      },
+      {
+        "kind": "good",
+        "quote": "우리 일요일에 보면 안 될까?",
+        "why": "일요일이라는 대안을 바로 제안함",
+        "weight": 2
+      }
+    ],
+    "refusal": false,
+    "callName": null,
+    "speechLevel": "casual",
+    "summary": "토요일 약속을 일요일로 바꾸자는 상황이에요. 대안을 바로 제시하며 미안해하고 있으니 쿨하게 배려해주며 일요일 데이트를 기대하게 만들어보세요.",
+    "temperature": "neutral",
+    "interestScore": 50,
+    "heatDelta": 2,
+    "insights": [
+      "토요일 약속을 미뤘지만 일요일이라는 대안을 바로 제시했어요.",
+      "쿨하게 배려해 주면 미안함과 고마움 때문에 일요일에 더 잘해줄 거예요."
+    ],
+    "replies": [
+      {
+        "tone": "natural",
+        "text": "에이 괜찮아! 오랜만에 친구들 만나는 거면 다녀와야지ㅋㅋ 일요일에 맛있는 거 먹으러 가자!",
+        "why": "친구 모임을 선뜻 이해해주며 일요일 데이트 기대를 높여줘요",
+        "expectedReaction": "고마워 ㅠㅠ 일요일에 맛있는 거 먹자!",
+        "successRate": 95
+      },
+      {
+        "tone": "witty",
+        "text": "일요일로 바꿔주는 대신 일요일엔 나한테 풀로 집중하기다? 친구들이랑 재밌게 놀다 와 ㅎㅎ",
+        "why": "쿨하게 보내주면서 귀여운 조건으로 애정을 표현해요",
+        "expectedReaction": "당연하지! 일요일에 완전 올인할게 ㅎㅎ",
+        "successRate": 90
+      },
+      {
+        "tone": "sincere",
+        "text": "친구들 오랜만에 보면 재밌겠네! 일요일엔 몇 시쯤 볼까?",
+        "why": "상대의 부담을 덜어주고 자연스럽게 일요일 일정을 잡아냅니다",
+        "expectedReaction": "일요일 점심쯤 어때? 미안하고 고마워!",
+        "successRate": 85
+      }
+    ],
+    "nextStep": "일요일 약속을 기분 좋게 수락하고, 구체적인 시간과 장소를 정해보세요.",
+    "warnings": [],
+    "memory": [
+      "1/2(토) 수아가 고등학교 친구 모임 때문에 토요일 약속을 일요일로 변경 요청함"
+    ],
+    "memoryDrop": []
+  }
+}
